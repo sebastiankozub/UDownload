@@ -16,6 +16,8 @@
 |---|---|---|
 | Search query | phrase plus filters and order that we ask for | the `yt-dlp` command line |
 | Search result | one hit: video, playlist or channel | a manifest |
+| Search page | a page that searches one kind of search result: video search (`/video-search`), later playlist and channel search ([decision 001](decisions/001-search-pages.md)) | |
+| Video list | the sortable table of videos, shared by video search and the playlist and channel panel; owns the sort order, results are added one by one | the results of one search |
 | Source filter | filter YouTube applies (`sp=`): upload period, length (short, medium, long), feature, type | |
 | Source order | order YouTube applies: relevance or view count (rough) | Sort order |
 | Local filter | filter we apply to received results: duration range, minimum views, title (text, or `/regex/`) | |

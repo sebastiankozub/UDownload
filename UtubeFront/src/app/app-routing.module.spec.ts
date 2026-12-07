@@ -1,0 +1,28 @@
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { AppModule } from './app.module';
+import { VideoSearchComponent } from './video-search/video-search.component';
+
+describe('AppRoutingModule', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [AppModule] }).compileComponents();
+  });
+
+  it('shows the video search page at /video-search', async () => {
+    const harness = await RouterTestingHarness.create();
+
+    const page = await harness.navigateByUrl('/video-search');
+
+    expect(page).toBeInstanceOf(VideoSearchComponent);
+  });
+
+  it('redirects /search to /video-search', async () => {
+    const harness = await RouterTestingHarness.create();
+
+    const page = await harness.navigateByUrl('/search');
+
+    expect(TestBed.inject(Router).url).toBe('/video-search');
+    expect(page).toBeInstanceOf(VideoSearchComponent);
+  });
+});

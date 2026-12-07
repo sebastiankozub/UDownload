@@ -21,7 +21,8 @@ describe('AppComponent', () => {
     const topBar = shell.querySelector('.top-bar')!;
     expect(topBar.textContent).toContain('UDownload');
     expect(Array.from(topBar.querySelectorAll('a'), a => a.textContent?.trim()))
-      .toEqual(['Home', 'Live Search', 'Files Download', 'Downloaded Files', 'Video Display']);
+      .toEqual(['Home', 'Video search', 'Files Download', 'Downloaded Files', 'Video Display']);
+    expect(topBar.querySelectorAll('a')[1].getAttribute('href')).toBe('/video-search');
     expect(topBar.querySelector('button.theme-switch')).not.toBeNull();
 
     const parts = Array.from(shell.querySelectorAll('.top-bar, main router-outlet, .bottom-bar'));

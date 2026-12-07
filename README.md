@@ -29,7 +29,7 @@ The app has **no authentication** and uses your personal YouTube cookies. Keep i
 
 ## What works today
 
-- **Search** (`/search`): fast (flat) YouTube search through `yt-dlp`, up to 10000 videos streamed live to the page (Server-Sent Events), with thumbnail, channel, duration, views, approximate upload date, live badge and short description. Let YouTube filter by upload period, length and features or order by views, filter the results by duration, views and title (text or `/regex/`), and sort by clicking column headers. Filters sit in a folded panel that sums up what is set; only the visible result rows are drawn, so thousands of results stay smooth.
+- **Video search** (`/video-search`, old `/search` links redirect there): fast (flat) YouTube search through `yt-dlp`, up to 10000 videos streamed live to the page (Server-Sent Events), with thumbnail, channel, duration, views, approximate upload date, live badge and short description. Let YouTube filter by upload period, length and features or order by views, filter the results by duration, views and title (text or `/regex/`), and sort by clicking column headers. Filters sit in a folded panel that sums up what is set; only the visible result rows are drawn, so thousands of results stay smooth.
 - **Format picker** (`/manifest/:videoId`): lists only the downloadable audio and video streams of a video with their quality, codec and size.
 - **Download**: pick one video stream, one audio stream, or both (merged with `ffmpeg`). The request is queued and downloaded in the background.
 - **Library** (`/downloads`): lists every file in the download folder, newest first.
@@ -61,7 +61,7 @@ Requirements: Docker, Node.js 20+ (for the frontend), and for HTTPS the ASP.NET 
    ```powershell
    cd UtubeFront; npm install; npm start
    ```
-   UI: `http://localhost:64100/search`.
+   UI: `http://localhost:64100/video-search`.
 4. Downloaded files appear in `./download` on the host.
 
 In Visual Studio, use the `Docker Compose` launch profile or the `Container (Dockerfile)` profile of `UtubeRest`. Troubleshooting volumes: [TROUBLESHOOTING_VOLUME_MOUNT.md](TROUBLESHOOTING_VOLUME_MOUNT.md), [DOCKER_VOLUME_PATHS.md](DOCKER_VOLUME_PATHS.md).

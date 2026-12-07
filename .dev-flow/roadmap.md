@@ -14,7 +14,7 @@ See `mvp/mvp.md`, section 3.
 | 2 | local-filters | filter by duration, views, title and sort the results | S3, S4 | done |
 | 2a | fix-manifest-formats | (bug) pick and download formats again: the manifest page lists no audio or video streams | F2, F3 | done |
 | 3 | source-filters | filter by upload period, length, features; order by views | S3, S9 | done |
-| 4 | video-search-page | use today's search as the "Video search" page (see `decisions/001-search-pages.md`) | - | next |
+| 4 | video-search-page | use today's search as the "Video search" page (see `decisions/001-search-pages.md`) | - | in progress |
 | 4a | search-errors | see when a search failed, timed out or was rejected, instead of an empty or "Done" list (gaps in `IDEAS.md`) | - | todo |
 | 5 | playlist-search | search playlists and see a playlist's videos beside the results | S7 | todo |
 | 6 | channel-search | search channels and see a channel's videos beside the results | S7 | todo |

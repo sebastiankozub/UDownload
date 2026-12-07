@@ -2,13 +2,14 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { HomeComponent } from './home/home.component';
 import { FileQualityPickerComponent } from './file-quality-picker/file-quality-picker.component';
-import { SearchStreamComponent } from './search-stream/search-stream.component';
+import { VideoSearchComponent } from './video-search/video-search.component';
 import { VideoDisplayComponent } from './video-display/video-display.component';
 import { DownloadsListComponent } from './downloads-list/downloads-list.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
-  { path: 'search', component: SearchStreamComponent },
+  { path: 'video-search', component: VideoSearchComponent },
+  { path: 'search', redirectTo: 'video-search', pathMatch: 'full' },
   { path: 'manifest/:videoId', component: FileQualityPickerComponent },
   { path: 'file-quality-picker', component: FileQualityPickerComponent },
   { path: 'downloads', component: DownloadsListComponent },

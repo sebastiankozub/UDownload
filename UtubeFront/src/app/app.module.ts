@@ -19,9 +19,10 @@ import { FileQualityPickerComponent } from './file-quality-picker/file-quality-p
 import { CheckboxListComponent } from './file-quality-picker/checkbox-list/checkbox-list.component';
 import { HttpClientModule, provideHttpClient } from '@angular/common/http';
 import { HomeComponent } from './home/home.component';
-import { SearchStreamComponent } from './search-stream/search-stream.component';
+import { VideoSearchComponent } from './video-search/video-search.component';
 import { VideoDisplayComponent } from './video-display/video-display.component';
 import { DownloadsListComponent } from './downloads-list/downloads-list.component';
+import { VideoListComponent } from './video-list/video-list.component';
 
 
 
@@ -30,9 +31,10 @@ import { DownloadsListComponent } from './downloads-list/downloads-list.componen
     AppComponent,
     FileQualityPickerComponent,
     HomeComponent,
-    SearchStreamComponent,
+    VideoSearchComponent,
     VideoDisplayComponent,
-    DownloadsListComponent
+    DownloadsListComponent,
+    VideoListComponent
   ],
   imports: [
     BrowserModule,

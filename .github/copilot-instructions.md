@@ -76,11 +76,12 @@ Export cookies from a browser logged into YouTube, in Netscape cookies.txt forma
 
 API base URL is `https://localhost:7101/api` (hardcoded in `service/utube.service.ts`, also in `environments/environment.ts`). Dev server: `http://localhost:64100`.
 
-Look: Angular Material 19 (decision `.dev-flow/decisions/002-ui-look.md`). `AppComponent` is the frame: top bar (menu, dark/light switch), the page, bottom bar. The theme is one `mat.theme` in `styles.scss`, switched by `color-scheme` on `<html>`; the choice is kept in `localStorage` (`theme.ts`). A page puts its status and buttons in the bottom bar with an `<ng-template cdkPortal>` handed to `BottomBar` (see `SearchStreamComponent`). Restart `ng serve` after adding packages or changing `angular.json`.
+Look: Angular Material 19 (decision `.dev-flow/decisions/002-ui-look.md`). `AppComponent` is the frame: top bar (menu, dark/light switch), the page, bottom bar. The theme is one `mat.theme` in `styles.scss`, switched by `color-scheme` on `<html>`; the choice is kept in `localStorage` (`theme.ts`). A page puts its status and buttons in the bottom bar with an `<ng-template cdkPortal>` handed to `BottomBar` (see `VideoSearchComponent`). Restart `ng serve` after adding packages or changing `angular.json`.
 
 Routes:
 
-- `/search`: `SearchStreamComponent`, live search via `Search/stream`. Material search row; YouTube and local filters in a folded panel whose header sums up what is set (`filter-summary.ts`); results in a CDK virtual scroll list (only visible rows are drawn, fixed row height `rowHeight` matching the CSS) under a header with sortable columns (`search-sort.ts`). An arriving result is placed with `insertSorted`, not by sorting the whole list again.
+- `/video-search` (menu "Video search"; `/search` redirects here): `VideoSearchComponent`, live search via `Search/stream`. Material search row; YouTube and local filters in a folded panel whose header sums up what is set (`filter-summary.ts`); results go to `<app-video-list>`.
+- `VideoListComponent` (`video-list/`, no route): the sortable table of videos, meant to be reused by the playlist and channel pages. The page calls `add(video)` per arriving result and `clear()` before a search; the list owns the sort order. CDK virtual scroll list (only visible rows are drawn, fixed row height `rowHeight` matching the CSS) under a header with sortable columns (`search-sort.ts`). An arriving result is placed with `insertSorted`, not by sorting the whole list again.
 - `/manifest/:videoId`: `FileQualityPickerComponent`, shows formats from `fetchmanifest`, posts selection to `StreamStorage/Import`.
 - `/downloads`: `DownloadsListComponent`, lists `StreamStorage/files`.
 - `/video-display?path=...`: `VideoDisplayComponent`, plays video or audio via `StreamStorage/stream`.

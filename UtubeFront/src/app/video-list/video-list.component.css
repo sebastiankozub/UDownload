@@ -1,55 +1,6 @@
-/* The page fills the frame; the result list takes the height that is left and scrolls on its own. */
+/* No box of its own: `.results` sits in the page's column, takes the height left and scrolls on its own. */
 :host {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  height: 100%;
-}
-
-.search-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.search-row .phrase {
-  flex: 1;
-}
-
-.search-row .count {
-  width: 120px;
-}
-
-.filters {
-  flex: none;
-}
-
-.hint {
-  margin: 0 0 12px;
-  color: var(--mat-sys-on-surface-variant);
-  font: var(--mat-sys-body-small);
-}
-
-.filter-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.group-label {
-  width: 72px;
-  color: var(--mat-sys-on-surface-variant);
-  font: var(--mat-sys-label-large);
-}
-
-.filter-row .number {
-  width: 130px;
-}
-
-.filter-row .title-filter {
-  width: 240px;
+  display: contents;
 }
 
 .results {
@@ -183,8 +134,4 @@
 .verified {
   flex: none;
   color: var(--mat-sys-primary);
-}
-
-.status {
-  flex: 1;
 }

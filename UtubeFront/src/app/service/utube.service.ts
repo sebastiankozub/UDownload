@@ -25,6 +25,24 @@ export interface SearchFilter {
   title?: string;
 }
 
+/** One video of a search, as `Search/stream` sends it. */
+export interface VideoResult {
+  id: string;
+  title: string;
+  duration?: number;
+  uploader?: string;
+  channel?: string;
+  viewCount?: number;
+  webpageUrl?: string;
+  thumbnail?: string;
+  uploadDate?: string;
+  dateIsApproximate?: boolean;
+  liveStatus?: 'live' | 'upcoming' | 'was_live';
+  channelUrl?: string;
+  channelVerified?: boolean;
+  description?: string;
+}
+
 export interface DownloadedFileItem {
   name: string;
   path: string;

@@ -1,36 +1,20 @@
 import { Component, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CdkPortal } from '@angular/cdk/portal';
 import { BottomBar } from '../bottom-bar';
-import { UtubeApiService } from '../service/utube.service';
+import { UtubeApiService, VideoResult } from '../service/utube.service';
+import { VideoListComponent } from '../video-list/video-list.component';
 import { summarizeFilters } from './filter-summary';
-import { insertSorted, SortDirection, SortKey, sortResults } from './search-sort';
-
-interface SearchResultItem {
-  id: string;
-  title: string;
-  duration?: number;
-  uploader?: string;
-  channel?: string;
-  viewCount?: number;
-  webpageUrl?: string;
-  thumbnail?: string;
-  uploadDate?: string;
-  dateIsApproximate?: boolean;
-  liveStatus?: 'live' | 'upcoming' | 'was_live';
-  channelUrl?: string;
-  channelVerified?: boolean;
-  description?: string;
-}
 
 @Component({
-  selector: 'app-search-stream',
-  templateUrl: './search-stream.component.html',
-  styleUrl: './search-stream.component.css',
+  selector: 'app-video-search',
+  templateUrl: './video-search.component.html',
+  styleUrl: './video-search.component.css',
   standalone: false
 })
-export class SearchStreamComponent implements OnInit, OnDestroy {
+export class VideoSearchComponent implements OnInit, OnDestroy {
   /** Status line and Stop, shown in the bottom bar. */
   @ViewChild(CdkPortal, { static: true }) private bottomBarContent!: CdkPortal;
+  @ViewChild(VideoListComponent, { static: true }) private videoList!: VideoListComponent;
 
   query = `can't touch this`;
   count = 20;
@@ -47,14 +31,9 @@ export class SearchStreamComponent implements OnInit, OnDestroy {
     { value: 'subtitles', label: 'Subtitles', selected: false },
     { value: '4k', label: '4K', selected: false },
   ];
-  /** In arrival (relevance) order; `sortedResults` is what the table shows. */
-  results: SearchResultItem[] = [];
-  sortedResults: SearchResultItem[] = [];
-  sortKey: SortKey = 'relevance';
-  sortDirection: SortDirection = 'asc';
+  /** Videos received by the current search. */
+  received = 0;
   statusMessage = 'Ready to search.';
-  /** Pixels; the row height in the CSS must match. */
-  readonly rowHeight = 76;
   isSearching = false;
 
   private eventSource?: EventSource;
@@ -87,8 +66,8 @@ export class SearchStreamComponent implements OnInit, OnDestroy {
     this.count ||= 20;
 
     this.stopSearch(false);
-    this.results = [];
-    this.sortedResults = [];
+    this.received = 0;
+    this.videoList.clear();
     this.isSearching = true;
     this.statusMessage = 'Searching...';
 
@@ -107,18 +86,16 @@ export class SearchStreamComponent implements OnInit, OnDestroy {
 
     eventSource.onmessage = (event) => {
       this.ngZone.run(() => {
-        const item = JSON.parse(event.data) as SearchResultItem;
-        // Only the new result is placed; the list is not sorted again.
-        this.results.push(item);
-        this.sortedResults = insertSorted(this.sortedResults, item, this.sortKey, this.sortDirection);
-        this.statusMessage = `Received ${this.results.length} result(s)...`;
+        this.videoList.add(JSON.parse(event.data) as VideoResult);
+        this.received++;
+        this.statusMessage = `Received ${this.received} result(s)...`;
       });
     };
 
     eventSource.addEventListener('done', () => {
       this.ngZone.run(() => {
         this.isSearching = false;
-        this.statusMessage = `Done. Received ${this.results.length} result(s).`;
+        this.statusMessage = `Done. Received ${this.received} result(s).`;
         this.closeStream();
       });
     });
@@ -130,8 +107,8 @@ export class SearchStreamComponent implements OnInit, OnDestroy {
         }
 
         this.isSearching = false;
-        this.statusMessage = this.results.length > 0
-          ? `Stream closed after ${this.results.length} result(s).`
+        this.statusMessage = this.received > 0
+          ? `Stream closed after ${this.received} result(s).`
           : 'Search stream failed.';
         this.closeStream();
       });
@@ -140,35 +117,11 @@ export class SearchStreamComponent implements OnInit, OnDestroy {
 
   stopSearch(updateStatus = true) {
     if (updateStatus && this.isSearching) {
-      this.statusMessage = `Stopped after ${this.results.length} result(s).`;
+      this.statusMessage = `Stopped after ${this.received} result(s).`;
     }
 
     this.isSearching = false;
     this.closeStream();
-  }
-
-  /** First click sorts, the second reverses, the third goes back to relevance. */
-  sortBy(key: Exclude<SortKey, 'relevance'>) {
-    const firstDirection: SortDirection = key === 'title' ? 'asc' : 'desc';
-
-    if (this.sortKey !== key) {
-      this.sortKey = key;
-      this.sortDirection = firstDirection;
-    } else if (this.sortDirection === firstDirection) {
-      this.sortDirection = firstDirection === 'asc' ? 'desc' : 'asc';
-    } else {
-      this.sortKey = 'relevance';
-    }
-
-    this.applySort();
-  }
-
-  sortMark(key: SortKey): string {
-    if (this.sortKey !== key) {
-      return '';
-    }
-
-    return this.sortDirection === 'asc' ? '\u25B2' : '\u25BC';
   }
 
   /** What the folded filters panel shows. */
@@ -187,62 +140,13 @@ export class SearchStreamComponent implements OnInit, OnDestroy {
     return words.length > 0 ? words.join(' · ') : 'No filters';
   }
 
-  trackById(_: number, result: SearchResultItem): string {
-    return result.id;
-  }
-
   ngOnDestroy(): void {
     this.bottomBar.clear(this.bottomBarContent);
     this.closeStream();
   }
 
-  formatDuration(seconds?: number): string {
-    if (!seconds || seconds <= 0) {
-      return '-';
-    }
-
-    const hours = Math.floor(seconds / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    const remainingSeconds = seconds % 60;
-
-    if (hours > 0) {
-      return `${hours}:${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
-    }
-
-    return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
-  }
-
-  formatViews(viewCount?: number): string {
-    if (!viewCount || viewCount <= 0) {
-      return '-';
-    }
-
-    return viewCount.toLocaleString();
-  }
-
-  formatDate(result: SearchResultItem): string {
-    if (!result.uploadDate) {
-      return '-';
-    }
-
-    return result.dateIsApproximate ? `~${result.uploadDate}` : result.uploadDate;
-  }
-
-  liveBadge(status?: SearchResultItem['liveStatus']): string {
-    switch (status) {
-      case 'live': return 'LIVE';
-      case 'upcoming': return 'UPCOMING';
-      case 'was_live': return 'WAS LIVE';
-      default: return '';
-    }
-  }
-
   private selectedFeatures(): string[] {
     return this.features.filter((feature) => feature.selected).map((feature) => feature.value);
-  }
-
-  private applySort() {
-    this.sortedResults = sortResults(this.results, this.sortKey, this.sortDirection);
   }
 
   private toSeconds(minutes: number | null): number | undefined {

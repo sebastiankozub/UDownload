@@ -1,0 +1,35 @@
+<div class="results" *ngIf="sortedResults.length > 0">
+  <div class="row header" role="row">
+    <span class="number">#</span>
+    <span></span>
+    <button mat-button type="button" (click)="sortBy('title')">Title {{ sortMark('title') }}</button>
+    <span>Channel</span>
+    <button mat-button type="button" class="end" (click)="sortBy('duration')">Duration {{ sortMark('duration') }}</button>
+    <button mat-button type="button" class="end" (click)="sortBy('views')">Views {{ sortMark('views') }}</button>
+    <button mat-button type="button" class="end" (click)="sortBy('date')">Uploaded {{ sortMark('date') }}</button>
+  </div>
+
+  <!-- Only the visible rows are drawn; itemSize must match the row height in the CSS. -->
+  <cdk-virtual-scroll-viewport class="list" [itemSize]="rowHeight" minBufferPx="400" maxBufferPx="800">
+    <div class="row" role="row" *cdkVirtualFor="let result of sortedResults; index as i; trackBy: trackById">
+      <span class="number">{{ i + 1 }}</span>
+      <span class="thumb">
+        <img *ngIf="result.thumbnail" [src]="result.thumbnail" alt="" width="112" height="63" loading="lazy" />
+      </span>
+      <span class="title">
+        <span class="title-line">
+          <span *ngIf="liveBadge(result.liveStatus) as badge" class="badge" [class.live]="result.liveStatus === 'live'">{{ badge }}</span>
+          <a [routerLink]="['/manifest', result.id]" [title]="result.title">{{ result.title }}</a>
+        </span>
+        <small *ngIf="result.description" class="description">{{ result.description }}</small>
+      </span>
+      <span class="channel">
+        <span class="ellipsis">{{ result.channel || result.uploader || '-' }}</span>
+        <span *ngIf="result.channelVerified" class="verified" title="Verified channel">&#10003;</span>
+      </span>
+      <span class="end">{{ formatDuration(result.duration) }}</span>
+      <span class="end">{{ formatViews(result.viewCount) }}</span>
+      <span class="end" [title]="result.dateIsApproximate ? 'Approximate date' : ''">{{ formatDate(result) }}</span>
+    </div>
+  </cdk-virtual-scroll-viewport>
+</div>
