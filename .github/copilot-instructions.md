@@ -27,7 +27,8 @@ The intended MVP is:
   - `yt-dlp-commands.md`: tried-out commands and notes on search, filtering, sorting and downloads,
   - `yt-dlp-help.txt`: `yt-dlp --help` output,
   - `yt-dlp-README.md`: copy of the upstream README (large, search it, don't read it whole).
-- Known gaps and planned features are in `IDEAS.md`; read it before proposing new features.
+- The MVP definition and current priority (advanced search) are in `.dev-flow/mvp/mvp.md`.
+- Other known gaps and ideas are in `IDEAS.md`; read both before proposing new features.
 - `yt-dlp` options (cookies, user agent, rate limit, retries) come from the `YtDlp` section of `appsettings.json` (`YtDlpOptions`).
 - `yt-dlp` needs a JS runtime (Node.js, installed in the Dockerfile) to solve YouTube's JS challenge; downloads fail without it.
 - `yt-dlp` must be recent: when searches return nothing and logs show "Signature solving failed" / "n challenge solving failed" / "Only images are available", rebuild the image (the Dockerfile reinstalls `yt-dlp` whenever a new release is out). "Sign in to confirm you're not a bot" means the cookies expired instead.

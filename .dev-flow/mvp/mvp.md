@@ -1,0 +1,136 @@
+# UDownload MVP
+
+Self-hosted YouTube helper for a homelab: search, pick formats, download, browse and play from your own server.
+Experimental / educational use only.
+
+**Current priority: bring as much of `yt-dlp`'s search capability as possible into our search (backend + frontend).**
+
+## 1. What exists today
+
+| # | Capability | Backend | Frontend |
+|---|---|---|---|
+| F1 | Live search | `GET /api/Search/stream?q&count` (SSE), `GET /api/Search?q&count` | `/search` |
+| F2 | Format picker | `GET /api/Search/fetchmanifest/{videoId}` | `/manifest/:videoId` |
+| F3 | Download video and/or audio, merge | `POST /api/StreamStorage/Import`, background queue | `/manifest/:videoId` |
+| F4 | Library | `GET /api/StreamStorage/files` | `/downloads` |
+| F5 | Player with seeking | `GET /api/StreamStorage/stream?path` | `/video-display` |
+| F6 | YouTube cookies | `YtDlp` options, `cookies/youtube.txt` | - |
+
+### Search as it is now
+
+- Command: `yt-dlp --js-runtime node [--cookies ...] --dump-json "ytsearch{count}:{query}"` (`YtService.BuildSearchCommand`).
+- Inputs: phrase and result count. No filters, no sorting, no paging.
+- Every result is **fully extracted** (one video page per hit), so it is slow, needs working cookies and invites rate limiting.
+- Result columns: thumbnail, title, channel, duration, views, id.
+
+## 2. What yt-dlp search can really do
+
+Verified on 2026-12-07 in the backend image, `yt-dlp 2026.12.06`, without cookies.
+YouTube changes often: re-check when something stops working.
+
+### Works
+
+| Capability | How | Notes |
+|---|---|---|
+| Fast result list | `--flat-playlist` | about 1.5 s for 5-20 results; no cookies needed in the test (full extraction was refused without them) |
+| Fields in flat mode | `--dump-json` | id, title, duration, view_count, channel, channel_url, channel_is_verified, description, live_status, thumbnails |
+| Approximate upload date | `--extractor-args youtubetab:approximate_date` | rounded ("2 years ago"); missing for some entries |
+| Filter by duration, views, title | `--match-filters` | regex with `~=` |
+| Paging / slicing | `ytsearch{N}:` with `-I from:to` | |
+| Uploaded this week / this year | search URL with `sp=` | YouTube-side filter |
+| Duration under 4 min / over 20 min | `sp=` | |
+| Live now, 4K | `sp=` | live entries have no duration or views |
+| Result type: channel, playlist | `sp=` | entries have `ie_key=YoutubeTab` |
+| Sort by view count | `sp=CAM%3D` | roughly sorted, not strict |
+| Sort and filter combined | `sp=CAMSAggF` (views + this year) | |
+| Search inside a channel | `https://www.youtube.com/@name/search?query=...` | may include playlists |
+| YouTube Music search | `https://music.youtube.com/search?q=...` | mixed videos, artists, playlists; the latter two came back without titles |
+
+### Does not work
+
+| Capability | Result of the test | Consequence |
+|---|---|---|
+| `ytsearchdate:` | `Unsupported url scheme` | do not use |
+| `--dateafter`, `--datebefore`, `--match-filters upload_date` in flat mode | old videos still pass | filter dates in our backend, or use the `sp=` upload filter |
+| Sort by upload date (`sp=CAI%3D`) | results not in date order | sort in our app on the approximate date |
+| Sort by rating (`sp=CAE%3D`) | no visible rating order, no rating field in flat mode | drop |
+
+### Not verified yet
+
+`sp=` values for last hour / today / this month, 4-20 minutes, HD, subtitles and the movie type; `like_count` filters (needs full extraction); search with cookies in flat mode.
+
+## 3. Search MVP: requirements
+
+### Must have
+
+| id | Requirement |
+|---|---|
+| S1 | Search uses flat mode; full extraction happens only when a video is opened (F2 already does that). |
+| S2 | Results show thumbnail, title, channel (with verified mark), duration, views, approximate date, live badge, short description. |
+| S3 | Filters: upload period, duration range, minimum views, title contains / regex. |
+| S4 | Sorting: relevance (YouTube order), views, date, duration, title. Column sorting happens in the browser on received results. |
+| S5 | "Load more" paging. |
+| S6 | Non-video entries (Mix, playlist, channel) are hidden unless that type was asked for. |
+
+### Should have
+
+| id | Requirement |
+|---|---|
+| S7 | Result type switch: videos, playlists, channels; opening a playlist or channel lists its videos. |
+| S8 | Search inside a channel. |
+| S9 | Features: live, 4K (HD, subtitles after verification). |
+| S10 | Paste a YouTube search or playlist URL and list it. |
+| S11 | Search settings kept in the page URL, so a search can be bookmarked. |
+
+### Later
+
+YouTube Music search, saved searches, hiding already downloaded videos.
+
+## 4. Design
+
+### API
+
+Extend the existing endpoints, keeping `q` and `count` working:
+
+```
+GET /api/Search/stream?q=&count=&offset=
+    &type=video|playlist|channel
+    &uploaded=any|week|year
+    &length=any|short|long
+    &features=live,4k
+    &order=relevance|views
+    &minDuration=&maxDuration=&minViews=&title=
+    &channel=
+```
+
+- `type`, `uploaded`, `length`, `features`, `order` are applied by YouTube: the backend turns them into the `sp=` value of a results URL. With none of them set, keep `ytsearch{N}:`.
+- `minDuration`, `maxDuration`, `minViews`, `title` are applied by the backend on the parsed results (one place, testable, no user text inside a yt-dlp filter expression). With filters active a page can return fewer than `count` hits.
+
+`SearchResult` gains: `thumbnail` (picked from `thumbnails`, flat mode has no `thumbnail` field), `uploadDate`, `dateIsApproximate`, `liveStatus`, `channelUrl`, `channelVerified`, `description`, `type`.
+
+### Rules
+
+- All of it lives in `YtService`; controllers only validate.
+- Accept only known enum values; quote everything else with `YtService.ShellQuote`.
+- Pasted URLs: allow only `youtube.com` / `music.youtube.com` over https, otherwise yt-dlp becomes a fetch-anything proxy.
+- Cap `count` (today 10000) at a sane value such as 200 per page.
+
+## 5. Delivery steps
+
+Each step is usable on its own.
+
+1. **Flat search**: S1, S2, S6; thumbnail and new fields.
+2. **Local filters and sorting**: S3 (without upload period), S4.
+3. **YouTube-side filters**: `sp=` builder, upload period, length, features, order by views.
+4. **Paging**: S5.
+5. **Types and channels**: S7, S8, S10, S11.
+
+### Done when
+
+- 20 results arrive in a few seconds.
+- Each filter visibly changes the result set and combinations work.
+- Unit tests cover the `sp=` builder, result parsing from saved flat-mode JSON, and local filters (the repo has no backend tests yet: add the test project in step 1).
+
+## 6. Out of scope for this MVP
+
+Authentication, download job status, library management, homelab deployment: see [IDEAS.md](../../IDEAS.md).

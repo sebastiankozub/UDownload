@@ -15,13 +15,7 @@ What is missing today and what could come next. Move an item out of this file on
 
 ### Advanced search
 
-Based on [yt-dlp-commands.md](yt-dlp-commands.md):
-
-1. Keep `--dump-json` for search and metadata.
-2. Optional "newest first" mode (`ytsearchdateN:`) and "oldest first" (`--playlist-reverse`).
-3. Expose filters: date range (`--dateafter` / `--datebefore`), minimum duration, minimum views, title regex (`--match-filters`).
-4. Accept a pasted YouTube search URL, to reuse YouTube's own sort/filter state (`sp=`).
-5. Sort by rating or size in the app after collecting results (yt-dlp can't sort search results).
+Current priority, planned in [.dev-flow/mvp/mvp.md](.dev-flow/mvp/mvp.md).
 
 ### Library management
 

@@ -71,27 +71,16 @@ $YT --print '%(id)s\t%(title)s' "ytsearch4:van damme"
 
 This is what `/api/Search` does (`ytsearch{count}:{query}` with `--dump-json`).
 
-### Newest first: `ytsearchdateN:`
+### Newest first
 
-```bash
-$YT --dateafter now-3years --print '%(upload_date)s\t%(id)s\t%(title)s' "ytsearchdate50:van damme"
-$YT --dateafter now-10years --print '%(upload_date)s\t%(id)s\t%(title)s' "ytsearchdate100:rammstein concert"
-```
-
-Oldest first: add `--playlist-reverse`:
-
-```bash
-$YT --dateafter now-3years --playlist-reverse --print '%(upload_date)s\t%(id)s\t%(title)s' "ytsearchdate100:van damme"
-```
-
-`ytsearchdate` works in the commands above but isn't documented in the bundled `yt-dlp-help.txt` / `yt-dlp-README.md`. Treat it as possibly unstable.
+`ytsearchdateN:` no longer works (`Unsupported url scheme`, checked 2026-12-07 with yt-dlp 2026.12.06). Sorting by upload date through `sp=CAI%3D` doesn't return date order either: sort the results yourself. Details: [.dev-flow/mvp/mvp.md](.dev-flow/mvp/mvp.md).
 
 ### Title phrase: `intitle:"..."`
 
 YouTube query syntax passed through inside the search string:
 
 ```bash
-$YT --dateafter now-20years --print '%(upload_date)s\t%(id)s\t%(title)s' "ytsearchdate1000:intitle:\"rammstein concert\""
+$YT --dateafter now-20years --print '%(upload_date)s\t%(id)s\t%(title)s' "ytsearch1000:intitle:\"rammstein concert\""
 ```
 
 ### YouTube search URLs
@@ -112,6 +101,8 @@ More sample URLs:
 ## Filtering
 
 ### By date
+
+These need full extraction. With `--flat-playlist` they don't filter anything.
 
 ```bash
 --date 20240101
@@ -161,10 +152,10 @@ Formats: `YYYYMMDD`, or relative like `now-3years`, `today-14days`, `yesterday-2
 # long videos (20 min+) from the last 10 years
 $YT --dump-json --dateafter now-10years --match-filters "duration >= 1200" "ytsearch200:rammstein concert"
 
-# long concerts, newest first, with duration in the output
+# long concerts, with duration in the output
 $YT --dateafter now-20years --match-filters "duration >= 1800" \
   --print '%(upload_date)s\t%(duration_string)s\t%(id)s\t%(title)s' \
-  "ytsearchdate8000:intitle:\"rammstein concert\""
+  "ytsearch200:intitle:\"rammstein concert\""
 
 # title regex combined with duration
 $YT --dump-json --match-filters "duration >= 1200 & title ~= '(?i)concert'" "ytsearch100:rammstein"
@@ -177,12 +168,12 @@ $YT --dateafter now-30years --match-filters "duration >= 1200" \
   --print '%(upload_date)s\t%(duration_string)s\t%(id)s\t%(title)s\t%(description)s' \
   --parse-metadata "description:(?s)(?P<description>.+)" \
   --replace-in-metadata "description" "[\n\r]+" " " \
-  "ytsearchdate1000:intitle:\"concert rammstein\""
+  "ytsearch1000:intitle:\"concert rammstein\""
 ```
 
 ## What yt-dlp can't do here
 
 - **Sort search results by rating, views or size**: there is no switch for that. Filter with `--match-filters`, then sort in the app after collecting the JSON.
-- **Exact date sort guarantees**: `ytsearchdate` is undocumented; for reliable sort/filter state use a YouTube search URL with `sp=`.
+- **Sort by upload date**: neither `ytsearchdate` nor `sp=CAI%3D` does it.
 
-See [IDEAS.md](IDEAS.md) for how these could become advanced search in the app.
+See [.dev-flow/mvp/mvp.md](.dev-flow/mvp/mvp.md) for the advanced search plan.
