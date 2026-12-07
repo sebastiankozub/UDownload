@@ -106,13 +106,14 @@ namespace UtubeRest.Service
             Func<SearchResult, Task> onResult,
             CancellationToken cancellationToken = default)
         {
-            var cmd = BuildSearchCommand(query, count);
+            var cmd = SearchCommand.Build(query, count, BuildCommonArgsSimple());
+            var results = new SearchResults();
 
             await RunUnixCommandStreamingAsync(
                 cmd,
                 async line =>
                 {
-                    var result = SearchResultParser.Parse(line);
+                    var result = results.Accept(line);
                     if (result is not null)
                     {
                         await onResult(result);
@@ -216,15 +217,6 @@ namespace UtubeRest.Service
             //    sb.Append($" --user-agent \"{_ytDlpOptions.UserAgent}\"");
 
             return sb.ToString();
-        }
-
-        private string BuildSearchCommand(string query, int count)
-        {
-            var param = BuildCommonArgsSimple();
-            var jsRuntime = "--js-runtime node";
-            var searchArg = ShellQuote($"ytsearch{count}:{query}");
-
-            return $"yt-dlp {jsRuntime} {param} --dump-json {searchArg}".Trim();   // --dump-json --flat-playlist  instead of --print-json
         }
 
         private string BuildManifestCommand(string url)
@@ -698,7 +690,7 @@ namespace UtubeRest.Service
             return DateTimeOffset.MinValue;
         }
 
-        private static string ShellQuote(string value)
+        internal static string ShellQuote(string value)
         {
             return $"'{value.Replace("'", "'\"'\"'")}'";
         }

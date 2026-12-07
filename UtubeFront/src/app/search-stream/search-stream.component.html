@@ -12,7 +12,7 @@
       type="number"
       [(ngModel)]="count"
       min="1"
-      max="10000" />
+      max="600" />
 
     <button type="button" (click)="startSearch()" [disabled]="isSearching">Start search</button>
     <button type="button" (click)="stopSearch()" [disabled]="!isSearching">Stop</button>
@@ -29,6 +29,7 @@
         <th>Channel</th>
         <th>Duration</th>
         <th>Views</th>
+        <th>Uploaded</th>
         <th>Video ID</th>
       </tr>
     </thead>
@@ -36,15 +37,21 @@
       <tr *ngFor="let result of results; index as i">
         <td>{{ i + 1 }}</td>
         <td>
-          <img *ngIf="result.thumbnail" [src]="result.thumbnail" [alt]="result.title" width="120" />
+          <img *ngIf="result.thumbnail" [src]="result.thumbnail" [alt]="result.title" width="120" height="67" loading="lazy" />
         </td>
         <td>
-          <a [routerLink]="['/manifest', result.id]">{{ result.title || '(no title)' }}</a>
+          <a [routerLink]="['/manifest', result.id]">{{ result.title }}</a>
+          <strong *ngIf="liveBadge(result.liveStatus) as badge"> [{{ badge }}]</strong>
+          <div *ngIf="result.description"><small>{{ result.description }}</small></div>
         </td>
-        <td>{{ result.channel || result.uploader || '-' }}</td>
+        <td>
+          {{ result.channel || result.uploader || '-' }}
+          <span *ngIf="result.channelVerified" title="Verified channel">&#10003;</span>
+        </td>
         <td>{{ formatDuration(result.duration) }}</td>
         <td>{{ formatViews(result.viewCount) }}</td>
-        <td>{{ result.id || '(no id)' }}</td>
+        <td>{{ formatDate(result) }}</td>
+        <td>{{ result.id }}</td>
       </tr>
     </tbody>
   </table>

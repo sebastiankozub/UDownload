@@ -73,4 +73,62 @@ public class SearchResultParserTests
     {
         Assert.Null(SearchResultParser.Parse("WARNING: [youtube] Falling back to generic n function search"));
     }
+
+    private static readonly string[] DatedLines = Fixture.ReadLines("search-flat-dated.jsonl");
+
+    [Fact]
+    public void Parses_flat_mode_details()
+    {
+        var result = SearchResultParser.Parse(DatedLines[0]);
+
+        Assert.NotNull(result);
+        Assert.Equal(new DateOnly(2022, 12, 7), result.UploadDate);
+        Assert.True(result.DateIsApproximate);
+        Assert.EndsWith("rs=AOn4CLBsbMTx1evh72jfc4JDtfDXYVhYNg", result.Thumbnail);
+        Assert.Equal("https://www.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow", result.ChannelUrl);
+        Assert.True(result.ChannelVerified);
+        Assert.StartsWith("Listen on Spotify", result.Description);
+    }
+
+    [Fact]
+    public void Live_entry_is_marked_live_and_undated()
+    {
+        var result = SearchResultParser.Parse(DatedLines[1]);
+
+        Assert.NotNull(result);
+        Assert.Equal("live", result.LiveStatus);
+        Assert.Null(result.UploadDate);
+        Assert.False(result.DateIsApproximate);
+        Assert.Null(result.Duration);
+        Assert.Null(result.ViewCount);
+    }
+
+    [Fact]
+    public void Missing_details_stay_empty()
+    {
+        var result = SearchResultParser.Parse("""{"id":"abc","title":"t"}""");
+
+        Assert.NotNull(result);
+        Assert.Null(result.Thumbnail);
+        Assert.Null(result.UploadDate);
+        Assert.False(result.DateIsApproximate);
+        Assert.Null(result.LiveStatus);
+        Assert.False(result.ChannelVerified);
+    }
+
+    [Fact]
+    public void Non_video_entry_is_dropped()
+    {
+        Assert.Null(SearchResultParser.Parse("""{"id":"PLabc","title":"A playlist","ie_key":"YoutubeTab"}"""));
+    }
+
+    [Fact]
+    public void Fractional_numbers_do_not_drop_the_result()
+    {
+        var result = SearchResultParser.Parse("""{"id":"abc","title":"t","duration":212.0,"view_count":1500.0}""");
+
+        Assert.NotNull(result);
+        Assert.Equal(212, result.Duration);
+        Assert.Equal(1500, result.ViewCount);
+    }
 }

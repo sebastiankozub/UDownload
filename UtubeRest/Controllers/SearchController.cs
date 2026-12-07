@@ -24,9 +24,6 @@ public class SearchController : ControllerBase
         if (string.IsNullOrWhiteSpace(q))
             return BadRequest("Missing q");
 
-        if (count <= 0 || count > 10000)
-            count = 10000;
-
         var results = await _ytService.SearchAsync(q, count);
         return Ok(results);
     }
@@ -40,9 +37,6 @@ public class SearchController : ControllerBase
             await Response.WriteAsync("Missing q", cancellationToken);
             return;
         }
-
-        if (count <= 0 || count > 10000)
-            count = 10000;
 
         Response.ContentType = "text/event-stream";
         Response.Headers.Append("Cache-Control", "no-cache");

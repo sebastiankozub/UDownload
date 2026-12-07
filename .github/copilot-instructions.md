@@ -56,7 +56,7 @@ Export cookies from a browser logged into YouTube, in Netscape cookies.txt forma
 
 ### Product flow (used by the frontend)
 
-- `GET /api/Search?q=...&count=...`: `yt-dlp` search, returns `{ id, title }` results.
+- `GET /api/Search?q=...&count=...`: flat `yt-dlp` search, returns videos (`id`, `title`, channel, duration, views, thumbnail, approximate `uploadDate`, `liveStatus`, description; see `ViewModel/SearchResult.cs`), at most 600.
 - `GET /api/Search/stream?q=...&count=...`: same search as Server-Sent Events (one `data:` per result, then `event: done`).
 - `GET /api/Search/fetchmanifest/{videoId}`: `yt-dlp` format manifest (only downloadable audio/video streams).
 - `POST /api/StreamStorage/Import`: body `{ videoId, audioFormatIds[], videoFormatIds[] }` (max one of each). Queues the job (`StreamDownloadQueue`), returns `202` with `jobId`; `StreamDownloadBackgroundService` runs `YtService.DownloadSelectedStreamsAsync` (merge when both are selected).

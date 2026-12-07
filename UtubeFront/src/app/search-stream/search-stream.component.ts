@@ -10,6 +10,12 @@ interface SearchResultItem {
   viewCount?: number;
   webpageUrl?: string;
   thumbnail?: string;
+  uploadDate?: string;
+  dateIsApproximate?: boolean;
+  liveStatus?: 'live' | 'upcoming' | 'was_live';
+  channelUrl?: string;
+  channelVerified?: boolean;
+  description?: string;
 }
 
 @Component({
@@ -37,6 +43,9 @@ export class SearchStreamComponent implements OnDestroy {
       return;
     }
 
+    // An emptied number input gives null.
+    this.count ||= 20;
+
     this.stopSearch(false);
     this.results = [];
     this.isSearching = true;
@@ -48,23 +57,7 @@ export class SearchStreamComponent implements OnDestroy {
 
     eventSource.onmessage = (event) => {
       this.ngZone.run(() => {
-        const rawItem = JSON.parse(event.data) as Partial<SearchResultItem> & {
-          Id?: string;
-          Title?: string;
-          ViewCount?: number;
-          view_count?: number;
-          webpage_url?: string;
-        };
-        const item: SearchResultItem = {
-          id: rawItem.id ?? rawItem.Id ?? '',
-          title: rawItem.title ?? rawItem.Title ?? '',
-          duration: rawItem.duration,
-          uploader: rawItem.uploader,
-          channel: rawItem.channel,
-          viewCount: rawItem.viewCount ?? rawItem.ViewCount ?? rawItem.view_count,
-          webpageUrl: rawItem.webpageUrl ?? rawItem.webpage_url,
-          thumbnail: rawItem.thumbnail,
-        };
+        const item = JSON.parse(event.data) as SearchResultItem;
         this.results = [...this.results, item];
         this.statusMessage = `Received ${this.results.length} result(s)...`;
       });
@@ -128,6 +121,23 @@ export class SearchStreamComponent implements OnDestroy {
     }
 
     return viewCount.toLocaleString();
+  }
+
+  formatDate(result: SearchResultItem): string {
+    if (!result.uploadDate) {
+      return '-';
+    }
+
+    return result.dateIsApproximate ? `~${result.uploadDate}` : result.uploadDate;
+  }
+
+  liveBadge(status?: SearchResultItem['liveStatus']): string {
+    switch (status) {
+      case 'live': return 'LIVE';
+      case 'upcoming': return 'UPCOMING';
+      case 'was_live': return 'WAS LIVE';
+      default: return '';
+    }
   }
 
   private closeStream() {

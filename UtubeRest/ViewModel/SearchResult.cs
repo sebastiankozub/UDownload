@@ -1,30 +1,23 @@
-using System.Text.Json.Serialization;
-
 namespace UtubeRest.ViewModel;
 
+/// <summary>One video found by a search, as the API returns it.</summary>
 public class SearchResult
 {
-    [JsonPropertyName("id")]
     public required string Id { get; set; }
-
-    [JsonPropertyName("title")]
     public required string Title { get; set; }
-
-    [JsonPropertyName("duration")]
     public int? Duration { get; set; }
-
-    [JsonPropertyName("uploader")]
     public string? Uploader { get; set; }
-
-    [JsonPropertyName("channel")]
     public string? Channel { get; set; }
-
-    [JsonPropertyName("view_count")]
+    public string? ChannelUrl { get; set; }
+    public bool ChannelVerified { get; set; }
     public long? ViewCount { get; set; }
-
-    [JsonPropertyName("webpage_url")]
     public string? WebpageUrl { get; set; }
-
-    [JsonPropertyName("thumbnail")]
     public string? Thumbnail { get; set; }
+    public DateOnly? UploadDate { get; set; }
+
+    /// <summary>True when <see cref="UploadDate"/> is derived from "2 years ago".</summary>
+    public bool DateIsApproximate { get; set; }
+
+    public string? LiveStatus { get; set; }
+    public string? Description { get; set; }
 }

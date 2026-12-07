@@ -9,9 +9,9 @@ What is missing today and what could come next. Move an item out of this file on
 - **Development mode only**: the backend runs as `Development` with the Visual Studio dev HTTPS certificate.
 - **No authentication**: anyone on the network can search, download and play. Keep it on the LAN / VPN.
 - **Unused storage setup**: `TableStorage` (Azurite, `UseDevelopmentStorage=true`) is configured in Development but not used by the product flow; the Azure Functions projects are leftovers of an earlier queue-based design.
-- **Search results dropped silently**: `SearchResultParser` returns nothing for a line it can't read (for example a fractional `duration` or `view_count`, which don't fit `int?` / `long?`), and nothing is logged. Check during slice `flat-search`, which changes the parser.
-- **Search errors look like "no results"**: when `yt-dlp` fails (expired cookies, old version) the search endpoints return an empty list, and yt-dlp's stderr isn't logged. Log stderr and report the error to the UI; fits slice `flat-search`.
-- **Timeout looks like success**: `OsService.RunUnixCommandStreamingAsync` kills `yt-dlp` after 240 s and swallows the exception, so `Search/stream` still sends `event: done` and the UI shows "Done" for a cut-off search. Report the timeout instead (likely in slice `flat-search`).
+- **Search results dropped silently**: `SearchResultParser` returns nothing for a line it can't read and nothing is logged.
+- **Search errors look like "no results"**: when `yt-dlp` fails (expired cookies, old version) the search endpoints return an empty list, and yt-dlp's stderr isn't logged. Log stderr and report the error to the UI.
+- **Timeout looks like success**: `OsService.RunUnixCommandStreamingAsync` kills `yt-dlp` after 240 s and swallows the exception, so `Search/stream` still sends `event: done` and the UI shows "Done" for a cut-off search. Report the timeout instead.
 - **Manifest request isn't cancelled**: `GET /api/Search/fetchmanifest/{id}` (and the plain `GET /api/Search`) don't pass the request's cancellation token, so leaving `/manifest/...` while it loads leaves `yt-dlp` running until it ends or hits 240 s. The streaming search does cancel: checked 2026-12-07, the process is killed within seconds of the client disconnecting.
 - **Hardcoded container paths**: `/home/app/downloads` is repeated in `YtService`, `StreamStorageController` and `ValuesController` instead of coming from configuration.
 

@@ -18,10 +18,10 @@ Experimental / educational use only.
 
 ### Search as it is now
 
-- Command: `yt-dlp --js-runtime node [--cookies ...] --dump-json "ytsearch{count}:{query}"` (`YtService.BuildSearchCommand`).
-- Inputs: phrase and result count. No filters, no sorting, no paging.
-- Every result is **fully extracted** (one video page per hit), so it is slow, needs working cookies and invites rate limiting.
-- Result columns: thumbnail, title, channel, duration, views, id.
+- Command: `yt-dlp --js-runtime node [--cookies ...] --flat-playlist --lazy-playlist --extractor-args youtubetab:approximate_date --dump-json "ytsearch{count}:{query}"` (`SearchCommand.Build`).
+- Inputs: phrase and result count (at most 600). No filters, no sorting, no paging.
+- Videos only, each listed once. Details of one video are extracted when it is opened.
+- Result columns: thumbnail, title with live badge and description, channel with verified mark, duration, views, approximate date, id.
 
 ## 2. What yt-dlp search can really do
 
@@ -67,7 +67,7 @@ YouTube changes often: re-check when something stops working.
 | id | Requirement |
 |---|---|
 | S1 | Search uses flat mode; full extraction happens only when a video is opened (F2 already does that). |
-| S12 | Results keep appearing while the search runs (SSE stream, `--lazy-playlist`), up to 200 per search. Today's full extraction needs about 3 s per result, so 200 results never finish within the 240 s limit. |
+| S12 | Results keep appearing while the search runs (SSE stream, `--lazy-playlist`), up to 600 per search. Full extraction needed about 3 s per result, so 200 results never finished within the 240 s limit. |
 | S2 | Results show thumbnail, title, channel (with verified mark), duration, views, approximate date, live badge, short description. |
 | S3 | Filters: upload period, duration range, minimum views, title contains / regex. |
 | S4 | Sorting: relevance (YouTube order), views, date, duration, title. Column sorting happens in the browser on received results. |
@@ -115,7 +115,7 @@ GET /api/Search/stream?q=&count=&offset=
 - All of it lives in `YtService`; controllers only validate.
 - Accept only known enum values; quote everything else with `YtService.ShellQuote`.
 - Pasted URLs: allow only `youtube.com` / `music.youtube.com` over https, otherwise yt-dlp becomes a fetch-anything proxy.
-- Cap `count` (today 10000) at a sane value such as 200 per page.
+- `count` is capped at 600 (`SearchCommand.MaxCount`).
 - Keep the streaming endpoint (`Search/stream`) as the main one, and run `yt-dlp` with `--flat-playlist --lazy-playlist` so lines reach the stream as YouTube pages arrive.
 
 ## 5. Delivery
@@ -124,7 +124,7 @@ Slices and their order: [roadmap.md](../roadmap.md). How we work: [dev-flow](../
 
 ### Done when
 
-- 20 results arrive in a few seconds; with 200 requested, the first ones show up within about 2 s and the rest keep coming.
+- 20 results arrive in a few seconds; with 600 requested, the first ones show up within about 2 s and the rest keep coming.
 - Each filter visibly changes the result set and combinations work.
 - Unit tests cover the `sp=` builder, result parsing from saved flat-mode JSON, and local filters (the repo has no backend tests yet: slice `test-harness` adds the test project).
 
