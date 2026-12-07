@@ -43,7 +43,7 @@ Fixture: `search-flat-sample.jsonl`, 5 lines of real `--flat-playlist --dump-jso
 3. Add the test project to `UDownload.sln`.
 4. Move `YtService.ParseSearchResult` (private) into `internal static class SearchResultParser` in `UtubeRest/Service/` (no `Process`, no options); `YtService.SearchStreamAsync` calls it. `InternalsVisibleTo("UtubeRest.Tests")` in `UtubeRest.csproj`.
 5. `SearchResultParserTests`, examples 2-8.
-6. Docs: `CLAUDE.md` "Checking changes" (backend tests exist, command), `.github/copilot-instructions.md` if it mentions tests.
+6. Docs: `CLAUDE.md` "Checking changes" (backend tests exist, command), and its project instructions if they mention tests.
 
 Existing files verified: `UtubeRest/Service/YtService.cs` (`ParseSearchResult` at line ~507, `SearchJsonOptions`), `UtubeRest/ViewModel/SearchResult.cs`, `UDownload.sln`, `UtubeRest/Dockerfile`.
 

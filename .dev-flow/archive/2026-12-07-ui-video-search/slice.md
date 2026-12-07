@@ -40,7 +40,7 @@ The user can read and use video search easily: a tidy search row, filters folded
 3. `UtubeFront/src/app/app.module.ts`: Material form field, input, select, checkbox, expansion panel; CDK scrolling.
 4. `search-stream.component.html` / `.ts` / `.css` (new): Material search row and filters panel; results as rows in a virtual scroll list (only visible rows are drawn) with a sticky header.
 5. `UtubeFront/src/styles.scss`: drop the temporary page rules this page no longer needs, if no other page uses them.
-6. Docs: `copilot-instructions.md` frontend section.
+6. Docs: `CLAUDE.md` frontend section.
 
 ## Manual check
 

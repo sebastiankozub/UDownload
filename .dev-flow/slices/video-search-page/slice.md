@@ -42,7 +42,7 @@ The user can open today's search as the "Video search" page at `/video-search`, 
 4. `UtubeFront/src/app/app.module.ts`: declare both components.
 5. `UtubeFront/src/app/app-routing.module.ts`: `video-search` route, `search` → `video-search` redirect (`pathMatch: 'full'`); `app-routing.module.spec.ts` (new) for examples 1-2.
 6. `UtubeFront/src/app/app.component.html` and `.spec.ts`: menu entry "Video search"; `home/home.component.html` link.
-7. Docs: `.github/copilot-instructions.md` (frontend routes, `BottomBar` example), `README.md` (`/search` mentions), `IDEAS.md` (line on `/search`).
+7. Docs: `.github/copilot-instructions.md` (frontend routes, `BottomBar` example), `README.md` (`/search` mentions), `IDEAS.md` (line on `/search`). After merging `docs/claude-instructions` the instructions live in `CLAUDE.md` and ideas in `docs/IDEAS.md`; the route notes were carried over there.
 
 All files named above exist except the new ones.
 
@@ -60,4 +60,5 @@ All files named above exist except the new ones.
 - Virtual scroll draws rows only after the viewport has a size; the list spec gives the viewport a fixed height and waits for `whenStable` before reading rows.
 - Example 4 passed already against the empty stub (an empty template shows nothing); it guards the `*ngIf` now that the list draws.
 - The list's host is `display: contents`, so `.results` keeps its old place in the page's flex column and an empty page reserves no space, as before.
+- `domain.md` R5 and R11 named the old `SearchStreamComponent`; now `VideoListComponent` and `VideoSearchComponent`.
 - Smoke run after implementing: `/search` lands on `/video-search` with "Video search" highlighted; a 5-result search filled the list and the Views header sorted it; no console errors. Example 8 in full is still for the user.

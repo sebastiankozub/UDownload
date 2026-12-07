@@ -45,7 +45,7 @@ The user can narrow a search by upload period, length and features, and ask YouT
 3. `UtubeRest/Service/SearchResults.cs`: drop unknown duration under a length filter.
 4. `UtubeRest/Service/YtService.cs`, `UtubeRest/Controllers/SearchController.cs`: `uploaded`, `length`, `features`, `order` on both endpoints.
 5. `UtubeFront/src/app/service/utube.service.ts`, `search-stream/search-stream.component.ts` / `.html`: selects and checkboxes.
-6. Docs: `mvp.md`, `domain.md`, `.github/copilot-instructions.md`.
+6. Docs: `mvp.md`, `domain.md`, `CLAUDE.md`.
 
 ## Manual check
 

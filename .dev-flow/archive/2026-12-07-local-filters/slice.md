@@ -48,7 +48,7 @@ The user can narrow a search by duration range, minimum views and title, and sor
 5. `UtubeFront/src/app/search-stream/search-sort.ts` and `search-sort.spec.ts` (new): pure sort function.
 6. `UtubeFront/src/app/service/utube.service.ts`: filter parameters in the stream URL.
 7. `search-stream.component.ts` / `.html`: filter inputs (duration entered in minutes, sent in seconds), sortable headers (click: sort, again: reverse, third: relevance).
-8. Docs: `mvp.md`, `domain.md`, `copilot-instructions.md` (endpoint parameters).
+8. Docs: `mvp.md`, `domain.md`, `CLAUDE.md` (endpoint parameters).
 
 ## Manual check
 
@@ -63,4 +63,4 @@ The user can narrow a search by duration range, minimum views and title, and sor
 - Checked 2026-12-07: Karma runs headless on the host; 3 specs pass, 2 scaffold specs fail (`FileQualityPickerComponent` has no `HttpClient`, `AppComponent` title).
 - Decided with the user: `/.../` marks a regex; unknown values are hidden by a filter on them.
 - Implemented. `RegexParseException` and `NotSupportedException` are both turned into `ArgumentException` (400). Image builds. The UI and the running API were not checked.
-- 2026-12-07: example 10 and the unfiltered search confirmed by the user. Review: one nit (fractional Min views gives 400), moved to `IDEAS.md`.
+- 2026-12-07: example 10 and the unfiltered search confirmed by the user. Review: one nit (fractional Min views gives 400), moved to `docs/IDEAS.md`.

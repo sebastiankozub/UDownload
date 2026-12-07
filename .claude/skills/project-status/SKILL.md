@@ -1,6 +1,11 @@
-# Project status and MVP prompt
+---
+name: project-status
+description: Quick project-aware summary of UDownload (endpoints, screens, YouTube access, MVP gaps, tool versions) before coding. Use for "project status", "where are we", "what's missing for the MVP".
+---
 
-Use this prompt when you need a quick project-aware summary before coding.
+# Project status and MVP
+
+Use this when you need a quick project-aware summary before coding.
 
 Review the current UDownload repository and answer using these rules:
 
