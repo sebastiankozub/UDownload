@@ -34,4 +34,4 @@ cd UtubeFront; npm install; npm start
 - Don't commit anything from `download/` or `cookies/` (media and personal cookies).
 - Don't touch `UtubeFunctionApp` / `NewFunctionAppCsproj` unless asked.
 - Don't run `yt-dlp` against YouTube on the host to "test" changes: it runs in the container, with the user's cookies.
-- Commit messages: short, lowercase, describe the feature (match `git log`).
+- Commit messages: Conventional Commits, see "Commit messages" in the shared instructions.

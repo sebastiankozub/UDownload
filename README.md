@@ -1,4 +1,77 @@
 # udownload
 
-1. use only for experimental and educational purpose
-2. delete files from azurite storage or used volumes after experiments
+A self-hosted YouTube helper for a **homelab**: search YouTube, pick the audio/video formats you want, download them with [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) onto a local disk, then browse and play them from your own server in the browser.
+
+> **Experimental and educational use only.** Respect YouTube's terms and copyright.
+> Delete files from Azurite storage and the mounted volumes after experiments.
+
+## Homelab idea
+
+One Docker host on your local network (a mini PC, NAS or home server) runs the backend container. The container already includes `yt-dlp`, `ffmpeg` and Node.js (needed by `yt-dlp` for YouTube's JS challenge). Two folders on the host are mounted into it:
+
+```
+host                         container
+./download   ── rw ──►  /home/app/downloads     downloaded media library
+./cookies    ── ro ──►  /home/app/cookies       youtube.txt (your browser cookies)
+```
+
+The Angular frontend talks to the backend API, and every device in the house uses it through a browser. Media is streamed from the backend with HTTP range requests, so you can seek in long videos without downloading them again.
+
+The app has **no authentication** and uses your personal YouTube cookies. Keep it on the LAN or behind a VPN (WireGuard, Tailscale). Don't expose it to the internet.
+
+## Components
+
+| Folder | What | Status |
+|---|---|---|
+| `UtubeRest` | ASP.NET Core 8 API, wraps `yt-dlp` / `ffmpeg`, runs in a Linux container | main backend |
+| `UtubeFront` | Angular 19 web UI | main frontend |
+| `UtubeFunctionApp`, `NewFunctionAppCsproj` | Azure Functions (queue-triggered download experiments with Azurite) | legacy, not used |
+
+## What works today
+
+- **Search** (`/search`): YouTube search through `yt-dlp`, with results streamed live to the page (Server-Sent Events).
+- **Format picker** (`/manifest/:videoId`): lists only the downloadable audio and video streams of a video with their quality, codec and size.
+- **Download**: pick one video stream, one audio stream, or both (merged with `ffmpeg`). The request is queued and downloaded in the background.
+- **Library** (`/downloads`): lists every file in the download folder, newest first.
+- **Player** (`/video-display`): plays video or audio from the server in the browser, with seeking.
+- **Cookies**: if `cookies/youtube.txt` exists, `yt-dlp` uses it (restricted / rate-limited content).
+- **Diagnostics**: `GET /api/Values` checks that `ffmpeg` and `yt-dlp` work in the container. Swagger UI is at `/swagger`.
+
+Downloads from the format picker are organised as:
+
+```
+download/<title> [<videoId>]/<merge|video|audio>/<quality>/<title>.[<videoId>].<ext>
+```
+
+## Not there yet
+
+No download progress/status, the frontend isn't containerized (API address hardcoded to `localhost:7101`), Development mode only, no authentication. Details and plans: [IDEAS.md](IDEAS.md).
+
+## Running it
+
+Requirements: Docker, Node.js 20+ (for the frontend), and for HTTPS the ASP.NET dev certificate exported to `%APPDATA%\ASP.NET\Https\UtubeRest.pfx` (Visual Studio does this, or see [CLAUDE.md](CLAUDE.md)).
+
+1. Optional: export YouTube cookies to `cookies/youtube.txt` (see [COOKIES_SETUP.md](COOKIES_SETUP.md)).
+2. Start the backend:
+   ```powershell
+   docker compose up --build
+   ```
+   API: `https://localhost:7101` (and `http://localhost:5101`). Smoke test: `https://localhost:7101/api/Values`.
+3. Start the frontend:
+   ```powershell
+   cd UtubeFront; npm install; npm start
+   ```
+   UI: `http://localhost:64100/search`.
+4. Downloaded files appear in `./download` on the host.
+
+In Visual Studio, use the `Docker Compose` launch profile or the `Container (Dockerfile)` profile of `UtubeRest`. Troubleshooting volumes: [TROUBLESHOOTING_VOLUME_MOUNT.md](TROUBLESHOOTING_VOLUME_MOUNT.md), [DOCKER_VOLUME_PATHS.md](DOCKER_VOLUME_PATHS.md).
+
+## Documentation
+
+- [IDEAS.md](IDEAS.md): known gaps and ideas (advanced search, library management, audio player, homelab deployment).
+- [yt-dlp-commands.md](yt-dlp-commands.md): tried-out `yt-dlp` commands for search, filtering, formats and downloads.
+- `yt-dlp-help.txt`, `yt-dlp-README.md`: `yt-dlp` reference.
+
+## Working with AI agents
+
+Project context for GitHub Copilot and Claude Code lives in [.github/copilot-instructions.md](.github/copilot-instructions.md). [CLAUDE.md](CLAUDE.md) imports it and adds build/run notes.

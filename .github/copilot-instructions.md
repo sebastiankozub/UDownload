@@ -24,10 +24,10 @@ The intended MVP is:
 - **Use `yt-dlp` for YouTube integration.** `YoutubeExplode` is legacy: don't add new flows on it (only `ViewModel/AvManifest.cs` still references it).
 - Put new `yt-dlp` functionality in `YtService` (`UtubeRest/Service/YtService.cs`), not as shell commands in controllers. Shell execution goes through `OsService`.
 - `yt-dlp` reference material in the repository root:
+  - `yt-dlp-commands.md`: tried-out commands and notes on search, filtering, sorting and downloads,
   - `yt-dlp-help.txt`: `yt-dlp --help` output,
-  - `yt-dlp-interesting-commands.txt`: useful commands,
-  - `yt-dlp-search-summary.md`: notes on search / format selection,
   - `yt-dlp-README.md`: copy of the upstream README (large, search it, don't read it whole).
+- Known gaps and planned features are in `IDEAS.md`; read it before proposing new features.
 - `yt-dlp` options (cookies, user agent, rate limit, retries) come from the `YtDlp` section of `appsettings.json` (`YtDlpOptions`).
 - `yt-dlp` needs a JS runtime (Node.js, installed in the Dockerfile) to solve YouTube's JS challenge; downloads fail without it.
 
@@ -68,11 +68,6 @@ Export cookies from a browser logged into YouTube, in Netscape cookies.txt forma
 - `/api/AvManifestEndpoint`: minimal API placeholder with dummy data.
 - Template leftovers (`WeatherForecast`, generic `Values` CRUD): not part of the product.
 
-### Known gaps
-
-- No job status endpoint: the frontend can't see progress or failures of a queued import (only backend logs).
-- `TableStorage` (Azurite, `UseDevelopmentStorage=true`) is configured in Development but not used by the product flow.
-
 ## Frontend (`UtubeFront`)
 
 API base URL is `https://localhost:7101/api` (hardcoded in `service/utube.service.ts`, also in `environments/environment.ts`). Dev server: `http://localhost:64100`.
@@ -92,3 +87,12 @@ Routes:
 - Keep new product work aligned to the MVP above.
 - For metadata/manifest work, use or extend the `yt-dlp` models (`AvYtManifest`, `AvYtFormatManifest`), not `YoutubeExplode`.
 - Quote shell arguments built from user input (`YtService.ShellQuote`): commands run through a shell inside the container.
+
+## Commit messages
+
+Use [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<optional scope>): <short summary>`, lowercase, imperative, no trailing period.
+
+- Types: `feat` (new feature), `fix` (bug fix), `chore` (tooling, config, docs housekeeping, dependencies), `docs` (documentation only), `refactor`, `test`, `perf`, `build`, `ci`.
+- Scopes, when useful: `rest`, `front`, `docker`, `yt-dlp`.
+- Examples: `feat(rest): add download job status endpoint`, `fix(docker): mount download volume read-write`, `chore: merge yt-dlp notes into one file`.
+- Older history before this rule used free-form messages; don't rewrite it.
