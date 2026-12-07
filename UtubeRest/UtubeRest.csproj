@@ -19,4 +19,8 @@
     <PackageReference Include="YoutubeExplode" Version="6.5.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="UtubeRest.Tests" />
+  </ItemGroup>
+
 </Project>

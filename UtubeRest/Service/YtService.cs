@@ -112,7 +112,7 @@ namespace UtubeRest.Service
                 cmd,
                 async line =>
                 {
-                    var result = ParseSearchResult(line);
+                    var result = SearchResultParser.Parse(line);
                     if (result is not null)
                     {
                         await onResult(result);
@@ -502,30 +502,6 @@ namespace UtubeRest.Service
 
             var formatId = match.Groups["id"].Value;
             return formatId.All(char.IsLetterOrDigit) ? formatId : null;
-        }
-
-        private static SearchResult? ParseSearchResult(string line)
-        {
-            if (string.IsNullOrWhiteSpace(line))
-            {
-                return null;
-            }
-
-            try
-            {
-                var result = JsonSerializer.Deserialize<SearchResult>(line, SearchJsonOptions);
-                if (result is null || string.IsNullOrWhiteSpace(result.Id) || string.IsNullOrWhiteSpace(result.Title))
-                {
-                    return null;
-                }
-
-                result.WebpageUrl ??= $"https://www.youtube.com/watch?v={result.Id}";
-                return result;
-            }
-            catch (JsonException)
-            {
-                return null;
-            }
         }
 
         private AvManifest MapManifest(AvYtManifest manifest)
