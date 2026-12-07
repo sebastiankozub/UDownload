@@ -28,7 +28,7 @@ Angular Material with switchable dark and light themes, see `decisions/002-ui-lo
 
 | # | Slice id | The user can ... | Status |
 |---|---|---|---|
-| U1 | ui-foundation | use the app with a top bar (menu, dark/light switch), a bottom bar and a right side box, in Material style | todo |
+| U1 | ui-foundation | use the app with a top bar (menu, dark/light switch), a bottom bar and a right side box, in Material style | in progress |
 | U2 | ui-video-search | read video search easily: tidy filters, nicer results | todo |
 | U3 | ui-other-pages | get the same look on format picker, downloads, player, and the playlist and channel pages where needed | todo |
 

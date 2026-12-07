@@ -76,6 +76,8 @@ Export cookies from a browser logged into YouTube, in Netscape cookies.txt forma
 
 API base URL is `https://localhost:7101/api` (hardcoded in `service/utube.service.ts`, also in `environments/environment.ts`). Dev server: `http://localhost:64100`.
 
+Look: Angular Material 19 (decision `.dev-flow/decisions/002-ui-look.md`). `AppComponent` is the frame: top bar (menu, dark/light switch), the page, bottom bar. The theme is one `mat.theme` in `styles.scss`, switched by `color-scheme` on `<html>`; the choice is kept in `localStorage` (`theme.ts`). A page puts its status and buttons in the bottom bar with an `<ng-template cdkPortal>` handed to `BottomBar` (see `SearchStreamComponent`). Restart `ng serve` after adding packages or changing `angular.json`.
+
 Routes:
 
 - `/search`: `SearchStreamComponent`, live search via `Search/stream`, with YouTube and local filters and sortable columns (`search-sort.ts`).

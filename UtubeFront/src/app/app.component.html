@@ -1,16 +1,34 @@
-<div class="app-shell">
-  <header class="app-header">
-    <h1>{{ title }}</h1>
-    <p>Search YouTube, inspect streams, and play downloaded media.</p>
+<div class="app-frame">
+  <header class="top-bar">
+    <mat-toolbar>
+      <span class="app-name">UDownload</span>
+      <nav>
+        <a mat-button routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+        <a mat-button routerLink="/search" routerLinkActive="active">Live Search</a>
+        <a mat-button routerLink="/file-quality-picker" routerLinkActive="active">Files Download</a>
+        <a mat-button routerLink="/downloads" routerLinkActive="active">Downloaded Files</a>
+        <a mat-button routerLink="/video-display" routerLinkActive="active">Video Display</a>
+      </nav>
+      <span class="spacer"></span>
+      <button
+        mat-icon-button
+        type="button"
+        class="theme-switch"
+        (click)="switchTheme()"
+        [attr.aria-label]="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+        [title]="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'">
+        {{ theme === 'dark' ? '&#9728;' : '&#9790;' }}
+      </button>
+    </mat-toolbar>
   </header>
 
-  <nav>
-    <a routerLink="/">Home</a>
-    <a routerLink="/search">Live Search</a>
-    <a routerLink="/file-quality-picker">Files Download</a>
-    <a routerLink="/downloads">Downloaded Files</a>
-    <a routerLink="/video-display">Video Display</a>
-  </nav>
+  <main class="page">
+    <router-outlet />
+  </main>
 
-  <router-outlet />
+  <footer class="bottom-bar">
+    <mat-toolbar>
+      <ng-template [cdkPortalOutlet]="bottomBar.content()" />
+    </mat-toolbar>
+  </footer>
 </div>

@@ -25,7 +25,7 @@ Minimum for the better look:
 - A dark and a light theme, switched from the top bar (CSS `color-scheme`); the choice is remembered in the browser, the first visit follows the system.
 - Top bar: app name, menu, theme switch.
 - Bottom bar: status and buttons of the current page, e.g. search status, result count, Stop.
-- Side box on the right: the videos of a clicked playlist or channel. `ui-foundation` builds the empty box; `playlist-search` fills it.
+- Side box on the right: the videos of a clicked playlist or channel. Built in `playlist-search`, where it is first used.
 
 ## Not doing
 

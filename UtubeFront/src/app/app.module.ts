@@ -1,7 +1,10 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 
-import { FormsModule } from '@angular/forms'; 
+import { FormsModule } from '@angular/forms';
+import { PortalModule } from '@angular/cdk/portal';
+import { MatButtonModule } from '@angular/material/button';
+import { MatToolbarModule } from '@angular/material/toolbar';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -28,6 +31,9 @@ import { DownloadsListComponent } from './downloads-list/downloads-list.componen
     BrowserModule,
     AppRoutingModule,
     FormsModule,
+    PortalModule,
+    MatButtonModule,
+    MatToolbarModule,
     CheckboxListComponent
 ],
   providers: [

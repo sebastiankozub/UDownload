@@ -1,4 +1,6 @@
-import { Component, NgZone, OnDestroy } from '@angular/core';
+import { Component, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { CdkPortal } from '@angular/cdk/portal';
+import { BottomBar } from '../bottom-bar';
 import { UtubeApiService } from '../service/utube.service';
 import { SortDirection, SortKey, sortResults } from './search-sort';
 
@@ -24,7 +26,10 @@ interface SearchResultItem {
   templateUrl: './search-stream.component.html',
   standalone: false
 })
-export class SearchStreamComponent implements OnDestroy {
+export class SearchStreamComponent implements OnInit, OnDestroy {
+  /** Status line and Stop, shown in the bottom bar. */
+  @ViewChild(CdkPortal, { static: true }) private bottomBarContent!: CdkPortal;
+
   query = `can't touch this`;
   count = 20;
   minMinutes: number | null = null;
@@ -52,7 +57,12 @@ export class SearchStreamComponent implements OnDestroy {
 
   constructor(
     private utubeService: UtubeApiService,
-    private ngZone: NgZone) {}
+    private ngZone: NgZone,
+    private bottomBar: BottomBar) {}
+
+  ngOnInit(): void {
+    this.bottomBar.show(this.bottomBarContent);
+  }
 
   startSearch() {
     const trimmedQuery = this.query.trim();
@@ -161,6 +171,7 @@ export class SearchStreamComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.bottomBar.clear(this.bottomBarContent);
     this.closeStream();
   }
 

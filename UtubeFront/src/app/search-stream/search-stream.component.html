@@ -15,7 +15,6 @@
       max="10000" />
 
     <button type="button" (click)="startSearch()" [disabled]="isSearching">Start search</button>
-    <button type="button" (click)="stopSearch()" [disabled]="!isSearching">Stop</button>
   </div>
 
   <fieldset>
@@ -57,7 +56,10 @@
     <label>Title <input type="text" [(ngModel)]="titleFilter" placeholder="text or /regex/" /></label>
   </fieldset>
 
-  <p>{{ statusMessage }}</p>
+  <ng-template cdkPortal>
+    <span class="status">{{ statusMessage }}</span>
+    <button mat-stroked-button type="button" (click)="stopSearch()" [disabled]="!isSearching">Stop</button>
+  </ng-template>
 
   <table *ngIf="results.length > 0">
     <thead>
