@@ -3,11 +3,12 @@ import { RouterModule } from '@angular/router';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { MatButtonModule } from '@angular/material/button';
 import { VideoResult } from '../service/utube.service';
+import { VideoList } from './video-list';
 import { VideoListComponent } from './video-list.component';
 
 describe('VideoListComponent', () => {
   let fixture: ComponentFixture<VideoListComponent>;
-  let list: VideoListComponent;
+  let list: VideoList;
 
   const few: VideoResult = { id: 'a1', title: 'Few views', viewCount: 10 };
   const many: VideoResult = { id: 'b2', title: 'Many views', viewCount: 1000 };
@@ -20,7 +21,8 @@ describe('VideoListComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(VideoListComponent);
-    list = fixture.componentInstance;
+    list = new VideoList();
+    fixture.componentRef.setInput('list', list);
     // Virtual scroll draws rows only inside a viewport that has a size.
     const host: HTMLElement = fixture.nativeElement;
     host.style.display = 'flex';
@@ -76,6 +78,7 @@ describe('VideoListComponent', () => {
     await draw();
     expect(titles()).toEqual(['Many views', 'Some views', 'Few views']);
     expect(header('Views').textContent).toContain('▼');
+    expect(list.sortKey).toBe('views');
 
     header('Views').click();
     await draw();

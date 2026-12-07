@@ -1,59 +1,56 @@
-import { Component } from '@angular/core';
+import { Component, Input, OnDestroy, ViewChild } from '@angular/core';
+import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
+import { Subscription } from 'rxjs';
 import { VideoResult } from '../service/utube.service';
 import { formatDuration, formatViews } from '../formatting';
-import { insertSorted, SortDirection, SortKey, sortResults } from './search-sort';
+import { SortKey } from './search-sort';
+import { VideoList } from './video-list';
 
-/** The sortable table of videos. It owns the sort order; videos are added one by one as they arrive. */
+/** Draws a `VideoList` as a sortable table; the list holds the videos and the sort order. */
 @Component({
   selector: 'app-video-list',
   templateUrl: './video-list.component.html',
   styleUrl: './video-list.component.css',
   standalone: false
 })
-export class VideoListComponent {
+export class VideoListComponent implements OnDestroy {
   /** Pixels; the row height in the CSS must match. */
   readonly rowHeight = 76;
-  /** What the table shows; `results` keeps arrival (relevance) order. */
-  sortedResults: VideoResult[] = [];
-  sortKey: SortKey = 'relevance';
-  sortDirection: SortDirection = 'asc';
 
-  private results: VideoResult[] = [];
+  /** The videos to draw; the page that owns the search owns the list. */
+  @Input({ required: true }) list!: VideoList;
 
-  /** Only the new video is placed; the list is not sorted again. */
-  add(video: VideoResult) {
-    this.results.push(video);
-    this.sortedResults = insertSorted(this.sortedResults, video, this.sortKey, this.sortDirection);
-  }
+  private scrolling?: Subscription;
 
-  /** Empties the list; the sort order stays. */
-  clear() {
-    this.results = [];
-    this.sortedResults = [];
-  }
-
-  /** First click sorts, the second reverses, the third goes back to relevance. */
-  sortBy(key: Exclude<SortKey, 'relevance'>) {
-    const firstDirection: SortDirection = key === 'title' ? 'asc' : 'desc';
-
-    if (this.sortKey !== key) {
-      this.sortKey = key;
-      this.sortDirection = firstDirection;
-    } else if (this.sortDirection === firstDirection) {
-      this.sortDirection = firstDirection === 'asc' ? 'desc' : 'asc';
-    } else {
-      this.sortKey = 'relevance';
+  /** The viewport exists only while the list has videos; each new one lands on the list's saved offset. */
+  @ViewChild(CdkVirtualScrollViewport) private set viewport(viewport: CdkVirtualScrollViewport | undefined) {
+    this.scrolling?.unsubscribe();
+    if (!viewport) {
+      return;
     }
 
-    this.sortedResults = sortResults(this.results, this.sortKey, this.sortDirection);
+    const offset = this.list.scrollOffset;
+    // After the viewport has sized its content; scrolling earlier is clamped to the top.
+    requestAnimationFrame(() => viewport.scrollToOffset(offset));
+    this.scrolling = viewport.elementScrolled().subscribe(() => {
+      this.list.scrollOffset = viewport.measureScrollOffset('top');
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.scrolling?.unsubscribe();
+  }
+
+  sortBy(key: Exclude<SortKey, 'relevance'>) {
+    this.list.sortBy(key);
   }
 
   sortMark(key: SortKey): string {
-    if (this.sortKey !== key) {
+    if (this.list.sortKey !== key) {
       return '';
     }
 
-    return this.sortDirection === 'asc' ? '▲' : '▼';
+    return this.list.sortDirection === 'asc' ? '▲' : '▼';
   }
 
   trackById(_: number, video: VideoResult): string {

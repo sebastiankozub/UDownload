@@ -1,21 +1,21 @@
-<form class="search-row" (ngSubmit)="startSearch()">
+<form class="search-row" (ngSubmit)="session.start()">
   <mat-form-field class="phrase" appearance="outline" subscriptSizing="dynamic">
     <mat-label>Search YouTube</mat-label>
-    <input matInput name="query" [(ngModel)]="query" />
+    <input matInput name="query" [(ngModel)]="session.query" />
   </mat-form-field>
 
   <mat-form-field class="count" appearance="outline" subscriptSizing="dynamic">
     <mat-label>Results</mat-label>
-    <input matInput type="number" name="count" [(ngModel)]="count" min="1" max="10000" />
+    <input matInput type="number" name="count" [(ngModel)]="session.count" min="1" max="10000" />
   </mat-form-field>
 
-  <button mat-flat-button type="submit" [disabled]="isSearching">Search</button>
+  <button mat-flat-button type="submit" [disabled]="session.isSearching">Search</button>
 </form>
 
 <mat-expansion-panel class="filters">
   <mat-expansion-panel-header>
     <mat-panel-title>Filters</mat-panel-title>
-    <mat-panel-description>{{ filterSummary() }}</mat-panel-description>
+    <mat-panel-description>{{ session.filterSummary() }}</mat-panel-description>
   </mat-expansion-panel-header>
 
   <p class="hint">Applied on the next search.</p>
@@ -25,7 +25,7 @@
 
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>Uploaded</mat-label>
-      <mat-select [(ngModel)]="uploaded">
+      <mat-select [(ngModel)]="session.uploaded">
         <mat-option value="">any time</mat-option>
         <mat-option value="hour">last hour</mat-option>
         <mat-option value="today">today</mat-option>
@@ -37,7 +37,7 @@
 
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>Length</mat-label>
-      <mat-select [(ngModel)]="length">
+      <mat-select [(ngModel)]="session.length">
         <mat-option value="">any</mat-option>
         <mat-option value="short">short (under 4 min)</mat-option>
         <mat-option value="medium">medium (4–20 min)</mat-option>
@@ -47,13 +47,13 @@
 
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>Order</mat-label>
-      <mat-select [(ngModel)]="order">
+      <mat-select [(ngModel)]="session.order">
         <mat-option value="">relevance</mat-option>
         <mat-option value="views">most viewed (rough)</mat-option>
       </mat-select>
     </mat-form-field>
 
-    <mat-checkbox *ngFor="let feature of features" [(ngModel)]="feature.selected">{{ feature.label }}</mat-checkbox>
+    <mat-checkbox *ngFor="let feature of session.features" [(ngModel)]="feature.selected">{{ feature.label }}</mat-checkbox>
   </div>
 
   <div class="filter-row">
@@ -61,29 +61,29 @@
 
     <mat-form-field class="number" appearance="outline" subscriptSizing="dynamic">
       <mat-label>Min minutes</mat-label>
-      <input matInput type="number" [(ngModel)]="minMinutes" min="0" />
+      <input matInput type="number" name="minMinutes" [(ngModel)]="session.minMinutes" min="0" />
     </mat-form-field>
 
     <mat-form-field class="number" appearance="outline" subscriptSizing="dynamic">
       <mat-label>Max minutes</mat-label>
-      <input matInput type="number" [(ngModel)]="maxMinutes" min="0" />
+      <input matInput type="number" name="maxMinutes" [(ngModel)]="session.maxMinutes" min="0" />
     </mat-form-field>
 
     <mat-form-field class="number" appearance="outline" subscriptSizing="dynamic">
       <mat-label>Min views</mat-label>
-      <input matInput type="number" [(ngModel)]="minViews" min="0" step="1" />
+      <input matInput type="number" name="minViews" [(ngModel)]="session.minViews" min="0" step="1" />
     </mat-form-field>
 
     <mat-form-field class="title-filter" appearance="outline" subscriptSizing="dynamic">
       <mat-label>Title</mat-label>
-      <input matInput [(ngModel)]="titleFilter" placeholder="text or /regex/" />
+      <input matInput name="titleFilter" [(ngModel)]="session.titleFilter" placeholder="text or /regex/" />
     </mat-form-field>
   </div>
 </mat-expansion-panel>
 
 <ng-template cdkPortal>
-  <span class="status">{{ statusMessage }}</span>
-  <button mat-stroked-button type="button" (click)="stopSearch()" [disabled]="!isSearching">Stop</button>
+  <span class="status">{{ session.statusMessage }}</span>
+  <button mat-stroked-button type="button" (click)="session.stop()" [disabled]="!session.isSearching">Stop</button>
 </ng-template>
 
-<app-video-list />
+<app-video-list [list]="session.videoList" />

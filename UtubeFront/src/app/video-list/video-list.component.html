@@ -1,4 +1,4 @@
-<div class="results" *ngIf="sortedResults.length > 0">
+<div class="results" *ngIf="list.sorted.length > 0">
   <div class="row header" role="row">
     <span class="number">#</span>
     <span></span>
@@ -11,7 +11,7 @@
 
   <!-- Only the visible rows are drawn; itemSize must match the row height in the CSS. -->
   <cdk-virtual-scroll-viewport class="list" [itemSize]="rowHeight" minBufferPx="400" maxBufferPx="800">
-    <div class="row" role="row" *cdkVirtualFor="let result of sortedResults; index as i; trackBy: trackById">
+    <div class="row" role="row" *cdkVirtualFor="let result of list.sorted; index as i; trackBy: trackById">
       <span class="number">{{ i + 1 }}</span>
       <span class="thumb">
         <img *ngIf="result.thumbnail" [src]="result.thumbnail" alt="" width="112" height="63" loading="lazy" />
