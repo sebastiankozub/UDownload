@@ -1,6 +1,6 @@
 # source-filters: filter and order a search on YouTube's side
 
-Status: in progress
+Status: done
 Roadmap: 3   MVP refs: S3 (upload period), S9
 
 ## Goal
@@ -20,7 +20,7 @@ The user can narrow a search by upload period, length and features, and ask YouT
 - **Source filter**: upload period (`hour`, `today`, `week`, `month`, `year`), length (`short` under 4 min, `medium` up to 20, `long` over 20), features (`live`, `hd`, `subtitles`, `4k`).
 - **Source order**: `relevance` or `views`, applied by YouTube.
 - New rule: a length filter never lists a result with unknown duration (like R8).
-- New rule: `live` cannot be combined with a length.
+- New rule: `live` cannot be combined with a length or a local duration filter.
 - R4: the search phrase reaches the shell only quoted.
 
 ## Examples = tests
@@ -35,7 +35,8 @@ The user can narrow a search by upload period, length and features, and ask YouT
 | 6 | empty values, other letter case, `features=hd,4k` | the filter is created | empty means any; case is ignored | `SourceFilterTests.Values_are_read_from_the_request` | [x] |
 | 7 | `uploaded=decade`, `length=tiny`, `features=3d`, `order=date`, or `live` with a length | the filter is created | rejected with a message; the API answers 400 | `SourceFilterTests.Invalid_source_filter_is_rejected` | [x] |
 | 8 | length `short`; lines for a live stream and a short video | accepted | only the short video is listed | `SearchResultsTests.A_length_filter_drops_unknown_duration` | [x] |
-| 9 | the running app | choose upload period, length, features, order and search | results match the choice and appear as they arrive; with nothing chosen the search is as before | by hand | [ ] |
+| 8a | feature `live` and a local min or max duration | the two filters are checked together | rejected; the API answers 400 | `SourceFilterTests.Live_is_rejected_with_a_local_duration` | [x] |
+| 9 | the running app | choose upload period, length, features, order and search | results match the choice and appear as they arrive; with nothing chosen the search is as before | by hand | [x] |
 
 ## Approach
 
@@ -49,10 +50,10 @@ The user can narrow a search by upload period, length and features, and ask YouT
 ## Manual check
 
 - [x] `dotnet test UtubeRest.Tests` green, `npx ng build --configuration development` clean.
-- [ ] `lofi`, upload `week`, length `long`: recent videos over 20 minutes.
-- [ ] `funny cats`, length `short`, count 60: about 60 videos under 4 minutes.
-- [ ] Feature `live`: only LIVE badges. `live` with a length cannot be searched.
-- [ ] Order by views: roughly descending views.
+- [x] `lofi`, upload `week`, length `long`: recent videos over 20 minutes.
+- [x] `funny cats`, length `short`, count 60: about 60 videos under 4 minutes.
+- [x] Feature `live`: only LIVE badges. `live` with a length, Min or Max minutes cannot be searched.
+- [x] Order by views: roughly descending views.
 
 ## Notes
 
@@ -67,3 +68,5 @@ Checked 2026-12-07 in the `utuberest` image, `yt-dlp 2026.12.06`, without cookie
 - Implemented. Examples 1 and 4 passed as soon as written (existing behaviour, and covered by example 3); the others failed first.
 - All filter codes in the tests were re-run in the container. `lofi` with `short`, first 30: all live, so that search lists nothing.
 - Order by views alone also asks for videos only (`CAMSAhAB`, verified).
+- Cloud review (`/code-review ultra`): one nit, Live with a local duration filter listed nothing. Fixed as example 8a.
+- 2026-12-07: all manual checks confirmed by the user. A first report that Live and "this month" did not filter could not be reproduced through the API and was gone on retry; probably a backend still running the old code.
