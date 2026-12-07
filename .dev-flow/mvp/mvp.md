@@ -19,7 +19,7 @@ Experimental / educational use only.
 ### Search as it is now
 
 - Command: `yt-dlp --js-runtime node [--cookies ...] --flat-playlist --lazy-playlist --extractor-args youtubetab:approximate_date --dump-json "ytsearch{count}:{query}"` (`SearchCommand.Build`). With a source filter or order, the last argument becomes `--playlist-end {count}` and `https://www.youtube.com/results?search_query=...&sp=...`.
-- Inputs: phrase, result count (at most 10000) and local filters: duration range, minimum views, title (text or `/regex/`). A filtered search can show fewer than asked. YouTube-side filters: upload period, length, features, order by views (`SourceFilter`). No paging.
+- Inputs: phrase, result count (at most 10000) and local filters: duration range, minimum views, title (text or `/regex/`). A filtered search can show fewer than asked. YouTube-side filters: upload period, length, features, order by views (`SourceFilter`).
 - Sorting in the browser by views, date, duration or title; relevance is the arrival order.
 - Videos only, each listed once. Details of one video are extracted when it is opened.
 - Result columns: thumbnail, title with live badge and description, channel with verified mark, duration, views, approximate date, id.
@@ -72,14 +72,13 @@ YouTube changes often: re-check when something stops working.
 | S2 | Results show thumbnail, title, channel (with verified mark), duration, views, approximate date, live badge, short description. |
 | S3 | Filters: upload period, duration range, minimum views, title contains / regex. |
 | S4 | Sorting: relevance (YouTube order), views, date, duration, title. Column sorting happens in the browser on received results. |
-| S5 | "Load more" paging. |
 | S6 | Non-video entries (Mix, playlist, channel) are hidden unless that type was asked for. |
 
 ### Should have
 
 | id | Requirement |
 |---|---|
-| S7 | Result type switch: videos, playlists, channels; opening a playlist or channel lists its videos. |
+| S7 | Separate search pages for videos, playlists and channels; clicking a playlist or channel lists its videos on the right side of the screen ([decision 001](../decisions/001-search-pages.md)). |
 | S8 | Search inside a channel. |
 | S9 | Features: live, 4K (HD, subtitles after verification). |
 | S10 | Paste a YouTube search or playlist URL and list it. |
@@ -96,7 +95,7 @@ YouTube Music search, saved searches, hiding already downloaded videos.
 Extend the existing endpoints, keeping `q` and `count` working:
 
 ```
-GET /api/Search/stream?q=&count=&offset=
+GET /api/Search/stream?q=&count=
     &type=video|playlist|channel
     &uploaded=hour|today|week|month|year
     &length=short|medium|long
@@ -107,7 +106,7 @@ GET /api/Search/stream?q=&count=&offset=
 ```
 
 - `type`, `uploaded`, `length`, `features`, `order` are applied by YouTube: the backend turns them into the `sp=` value of a results URL. With none of them set, keep `ytsearch{N}:`.
-- `minDuration`, `maxDuration`, `minViews`, `title` are applied by the backend on the parsed results (one place, testable, no user text inside a yt-dlp filter expression). With filters active a page can return fewer than `count` hits.
+- `minDuration`, `maxDuration`, `minViews`, `title` are applied by the backend on the parsed results (one place, testable, no user text inside a yt-dlp filter expression). With filters active a search can return fewer than `count` hits.
 
 `SearchResult` gains: `thumbnail` (picked from `thumbnails`, flat mode has no `thumbnail` field), `uploadDate`, `dateIsApproximate`, `liveStatus`, `channelUrl`, `channelVerified`, `description`, `type`.
 
