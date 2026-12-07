@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { UtubeApiService } from '../service/utube.service';
 
+/** Plays one library item from the download volume. */
 @Component({
   selector: 'app-video-display',
   templateUrl: './video-display.component.html',
@@ -12,8 +13,9 @@ export class VideoDisplayComponent implements OnInit {
 
   mediaUrl: string | null = null;
   mediaPath: string | null = null;
+  /** The file name, without its folders. */
+  mediaName: string | null = null;
   isVideo = true;
-  loading = true;
   error: string | null = null;
 
   constructor(
@@ -27,29 +29,21 @@ export class VideoDisplayComponent implements OnInit {
   }
 
   loadMedia(path: string | null): void {
-    this.loading = true;
     this.error = null;
     this.mediaUrl = null;
     this.mediaPath = path;
+    this.mediaName = path ? path.split(/[\\/]/).pop() ?? path : null;
 
     if (!path) {
-      this.error = 'Missing file path.';
-      this.loading = false;
       return;
     }
 
     this.isVideo = !this.isAudioFile(path);
     this.mediaUrl = this.utubeService.getStreamUrl(path);
-    this.loading = false;
-  }
-
-  onMediaCanPlay(): void {
-    this.loading = false;
   }
 
   onMediaError(event: Event): void {
-    this.error = 'Failed to load media.';
-    this.loading = false;
+    this.error = 'Failed to load the file.';
     console.error('Media error:', event);
   }
 

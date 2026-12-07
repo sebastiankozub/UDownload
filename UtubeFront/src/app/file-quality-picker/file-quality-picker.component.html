@@ -1,100 +1,137 @@
-<section>
-  <h2>Manifest Viewer</h2>
+<form class="fetch-row" (ngSubmit)="fetchAvManifest()">
+  <mat-form-field class="video-id" appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Video id or URL</mat-label>
+    <input matInput name="resourceId" [(ngModel)]="resourceId" />
+  </mat-form-field>
+  <button mat-flat-button type="submit" [disabled]="loading">Fetch formats</button>
+</form>
 
-  <div>
-    <input type="text" [(ngModel)]="resourceId" placeholder="Enter video ID or URL" />
-    <button type="button" (click)="fetchAvManifest()">Fetch manifest</button>
-  </div>
+<p *ngIf="!avManifest && !loading && !fetchError" class="hint">
+  Open a video from <a routerLink="/video-search">Video search</a>, or enter its id or URL.
+</p>
 
-  <article *ngIf="avManifest as manifest">
-    <h3>{{ manifest.title }}</h3>
+<div *ngIf="loading" class="loading">
+  <mat-spinner diameter="32" />
+  <span>Loading formats...</span>
+</div>
 
-    <div *ngIf="manifest.thumbnail">
-      <img [src]="manifest.thumbnail" [alt]="manifest.title" width="240" />
+<p *ngIf="fetchError" class="error">{{ fetchError }}</p>
+
+<ng-container *ngIf="avManifest as manifest">
+  <mat-card appearance="outlined" class="video">
+    <img *ngIf="manifest.thumbnail" class="thumbnail" [src]="manifest.thumbnail" [alt]="manifest.title" />
+    <div class="details">
+      <h2 class="title"><a [href]="manifest.url" target="_blank" rel="noopener">{{ manifest.title }}</a></h2>
+      <p class="meta">
+        {{ manifest.channel || manifest.uploader || '-' }}
+        · {{ formatDuration(manifest.duration) }}
+        · {{ formatViews(manifest.viewCount) }} views
+      </p>
+      <mat-expansion-panel *ngIf="manifest.description" class="description">
+        <mat-expansion-panel-header>
+          <mat-panel-title>Description</mat-panel-title>
+        </mat-expansion-panel-header>
+        <p class="description-text">{{ manifest.description }}</p>
+      </mat-expansion-panel>
     </div>
+  </mat-card>
 
-    <p><strong>Video:</strong> <a [href]="manifest.url" target="_blank" rel="noopener">{{ manifest.url }}</a></p>
-    <p><strong>Channel:</strong> {{ manifest.channel || manifest.uploader || '-' }}</p>
-    <p><strong>Duration:</strong> {{ formatDuration(manifest.duration) }}</p>
-    <p><strong>Views:</strong> {{ formatViews(manifest.viewCount) }}</p>
-    <p *ngIf="manifest.description"><strong>Description:</strong> {{ manifest.description }}</p>
-    <p><strong>Download:</strong> select one audio stream, one video stream, or one of each, then queue the download.</p>
+  <p class="hint">Click one audio format, one video format, or one of each; click again to clear. One of each is merged into one file.</p>
 
-    <p *ngIf="audioStreams.length === 0 && videoStreams.length === 0">No downloadable formats.</p>
+  <p *ngIf="audioStreams.length === 0 && videoStreams.length === 0" class="error">No downloadable formats.</p>
 
-    <div *ngIf="audioStreams.length > 0">
-      <h4>Audio formats</h4>
-      <table *ngIf="audioStreams.length > 0">
-        <thead>
-          <tr>
-            <th>Select</th>
-            <th>Format</th>
-            <th>Note</th>
-            <th>Codec</th>
-            <th>Bitrate</th>
-            <th>Size</th>
-            <th>Language</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let stream of audioStreams">
-            <td>
-              <input
-                type="checkbox"
-                [checked]="isAudioSelected(stream.formatId)"
-                (change)="toggleAudioStream(stream.formatId, $any($event.target).checked)" />
-            </td>
-            <td>{{ stream.formatId }}</td>
-            <td>{{ stream.formatNote || '-' }}</td>
-            <td>{{ stream.audioCodec }}</td>
-            <td>{{ stream.bitrate || '-' }}</td>
-            <td>{{ stream.size || '-' }}</td>
-            <td>{{ stream.audioLanguage || '-' }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+  <section *ngIf="videoStreams.length > 0">
+    <h3>Video formats</h3>
+    <table mat-table [dataSource]="videoStreams" class="formats">
+      <ng-container matColumnDef="formatId">
+        <th mat-header-cell *matHeaderCellDef>Format</th>
+        <td mat-cell *matCellDef="let stream">{{ stream.formatId }}</td>
+      </ng-container>
+      <ng-container matColumnDef="videoQuality">
+        <th mat-header-cell *matHeaderCellDef>Quality</th>
+        <td mat-cell *matCellDef="let stream">{{ stream.videoQuality || '-' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="videoResolution">
+        <th mat-header-cell *matHeaderCellDef>Resolution</th>
+        <td mat-cell *matCellDef="let stream">{{ stream.videoResolution || '-' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="videoCodec">
+        <th mat-header-cell *matHeaderCellDef>Codec</th>
+        <td mat-cell *matCellDef="let stream">{{ stream.videoCodec || '-' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="bitrate">
+        <th mat-header-cell *matHeaderCellDef>Bitrate</th>
+        <td mat-cell *matCellDef="let stream">{{ stream.bitrate || '-' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="size">
+        <th mat-header-cell *matHeaderCellDef>Size</th>
+        <td mat-cell *matCellDef="let stream">{{ stream.size || '-' }}</td>
+      </ng-container>
 
-    <div *ngIf="videoStreams.length > 0">
-      <h4>Video formats</h4>
-      <table *ngIf="videoStreams.length > 0">
-        <thead>
-          <tr>
-            <th>Select</th>
-            <th>Format</th>
-            <th>Note</th>
-            <th>Quality</th>
-            <th>Resolution</th>
-            <th>Codec</th>
-            <th>Bitrate</th>
-            <th>Size</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let stream of videoStreams">
-            <td>
-              <input
-                type="checkbox"
-                [checked]="isVideoSelected(stream.formatId)"
-                (change)="toggleVideoStream(stream.formatId, $any($event.target).checked)" />
-            </td>
-            <td>{{ stream.formatId }}</td>
-            <td>{{ stream.formatNote || '-' }}</td>
-            <td>{{ stream.videoQuality || '-' }}</td>
-            <td>{{ stream.videoResolution || '-' }}</td>
-            <td>{{ stream.videoCodec }}</td>
-            <td>{{ stream.bitrate || '-' }}</td>
-            <td>{{ stream.size || '-' }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+      <tr mat-header-row *matHeaderRowDef="videoColumns; sticky: true"></tr>
+      <tr
+        mat-row
+        *matRowDef="let stream; columns: videoColumns"
+        class="format-row"
+        [class.selected]="isSelected('video', stream.formatId)"
+        [attr.aria-selected]="isSelected('video', stream.formatId)"
+        tabindex="0"
+        (click)="pick('video', stream.formatId)"
+        (keydown.enter)="pick('video', stream.formatId)"
+        (keydown.space)="$event.preventDefault(); pick('video', stream.formatId)"></tr>
+    </table>
+  </section>
 
-    <button type="button" (click)="downloadStreams()" [disabled]="downloading || !canQueueDownload()">Queue download</button>
+  <section *ngIf="audioStreams.length > 0">
+    <h3>Audio formats</h3>
+    <table mat-table [dataSource]="audioStreams" class="formats">
+      <ng-container matColumnDef="formatId">
+        <th mat-header-cell *matHeaderCellDef>Format</th>
+        <td mat-cell *matCellDef="let stream">{{ stream.formatId }}</td>
+      </ng-container>
+      <ng-container matColumnDef="formatNote">
+        <th mat-header-cell *matHeaderCellDef>Note</th>
+        <td mat-cell *matCellDef="let stream">{{ stream.formatNote || '-' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="audioCodec">
+        <th mat-header-cell *matHeaderCellDef>Codec</th>
+        <td mat-cell *matCellDef="let stream">{{ stream.audioCodec || '-' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="bitrate">
+        <th mat-header-cell *matHeaderCellDef>Bitrate</th>
+        <td mat-cell *matCellDef="let stream">{{ stream.bitrate || '-' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="size">
+        <th mat-header-cell *matHeaderCellDef>Size</th>
+        <td mat-cell *matCellDef="let stream">{{ stream.size || '-' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="audioLanguage">
+        <th mat-header-cell *matHeaderCellDef>Language</th>
+        <td mat-cell *matCellDef="let stream">{{ stream.audioLanguage || '-' }}</td>
+      </ng-container>
 
-    <div *ngIf="downloading">Queueing download...</div>
-    <div *ngIf="downloadInitSuccess">Download queued</div>
-    <div *ngIf="downloadError">{{ downloadError }}</div>
-    <div *ngIf="downloadComplete">Downloads Complete</div>
-  </article>
-</section>
+      <tr mat-header-row *matHeaderRowDef="audioColumns; sticky: true"></tr>
+      <tr
+        mat-row
+        *matRowDef="let stream; columns: audioColumns"
+        class="format-row"
+        [class.selected]="isSelected('audio', stream.formatId)"
+        [attr.aria-selected]="isSelected('audio', stream.formatId)"
+        tabindex="0"
+        (click)="pick('audio', stream.formatId)"
+        (keydown.enter)="pick('audio', stream.formatId)"
+        (keydown.space)="$event.preventDefault(); pick('audio', stream.formatId)"></tr>
+    </table>
+  </section>
+</ng-container>
+
+<ng-template cdkPortal>
+  <span class="status" [class.error]="queueError">{{ statusMessage() }}</span>
+  <button
+    mat-flat-button
+    type="button"
+    (click)="downloadStreams()"
+    [disabled]="queueing || !avManifest || !selection.canQueue">
+    Queue download
+  </button>
+</ng-template>

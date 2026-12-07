@@ -26,11 +26,11 @@ The user can pick formats, see downloaded files and play them on pages that look
 
 | # | Given | When | Then | Test | Done |
 |---|---|---|---|---|---|
-| 1 | durations 0, unknown, 59, 3599, 3600 s; view counts unknown, 0, 1234567 | formatted | `-`, `-`, `0:59`, `59:59`, `1:00:00`; `-`, `-`, `1,234,567` (one formatter, used by video list and format picker) | `formatting.spec.ts`: duration and views | [ ] |
-| 2 | file sizes unknown, 0, 512, 1536, 15 728 640 bytes | formatted | `-`, `-`, `512 B`, `1.5 KB`, `15 MB` | `formatting.spec.ts`: file size | [ ] |
-| 3 | nothing selected | the selection is read | cannot queue; no request | `format-selection.spec.ts`: empty selection | [ ] |
-| 4 | audio A selected | audio B is picked, then video V | only B and V are selected; request `{ videoId, audioFormatIds: [B], videoFormatIds: [V] }` | `format-selection.spec.ts`: one of each kind | [ ] |
-| 5 | audio A selected | A is picked again | nothing selected | `format-selection.spec.ts`: picking again clears | [ ] |
+| 1 | durations 0, unknown, 59, 3599, 3600 s; view counts unknown, 0, 1234567 | formatted | `-`, `-`, `0:59`, `59:59`, `1:00:00`; `-`, `-`, `1,234,567` (one formatter, used by video list and format picker) | `formatting.spec.ts`: duration and views | [x] |
+| 2 | file sizes unknown, 0, 512, 1536, 15 728 640 bytes | formatted | `-`, `-`, `512 B`, `1.5 KB`, `15 MB` | `formatting.spec.ts`: file size | [x] |
+| 3 | nothing selected | the selection is read | cannot queue; no request | `format-selection.spec.ts`: empty selection | [x] |
+| 4 | audio A selected | audio B is picked, then video V | only B and V are selected; request `{ videoId, audioFormatIds: [B], videoFormatIds: [V] }` | `format-selection.spec.ts`: one of each kind | [x] |
+| 5 | audio A selected | A is picked again | nothing selected | `format-selection.spec.ts`: picking again clears | [x] |
 | 6 | the format picker for a video, both themes | opened | while loading a spinner; then a video card (thumbnail, title, channel, duration, views, description), audio and video format tables in Material; clicking a row selects it (highlighted), clicking it again clears it; bottom bar: what is selected ("1080p + 140" or "nothing selected") and Queue download; queueing, queued and errors in the bottom bar | by hand | [ ] |
 | 7 | the format picker with no video id, or an id the manifest call refuses | opened / fetched | an id field with Fetch; the error is shown on the page, not an empty page | by hand | [ ] |
 | 8 | the downloads page, both themes | opened | Material table: name, type, size, modified, Play button for playable files; bottom bar: file count and Refresh; loading, error and "no files" states | by hand | [ ] |
@@ -65,3 +65,9 @@ The user can pick formats, see downloaded files and play them on pages that look
 - `CheckboxListComponent` is imported in `AppModule` but no template uses it.
 - Decided with the user: a format is chosen by clicking its row (click again to clear), no checkboxes or radios.
 - Decided with the user: the menu keeps both pages, renamed "Formats" and "Player"; without an id or a path each page says what to do.
+- `app.component.spec.ts` pinned the old menu labels; its expected list now holds the approved ones (example 10).
+- `formatViews` takes an optional locale so the test does not depend on the machine's locale; the pages still use the browser's.
+- Removed with `CheckboxListComponent`: the client-only `friendlyName` on formats, which only it used.
+- Format rows can be picked with the keyboard too (Tab, Enter or Space).
+- Not done: the "Formats" menu entry is not marked active on `/manifest/:videoId` (it links to `/file-quality-picker`).
+- Still failing, as before this slice: the scaffold spec `FileQualityPickerComponent should create` (no `HttpClient` provider).

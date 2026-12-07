@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { VideoResult } from '../service/utube.service';
+import { formatDuration, formatViews } from '../formatting';
 import { insertSorted, SortDirection, SortKey, sortResults } from './search-sort';
 
 /** The sortable table of videos. It owns the sort order; videos are added one by one as they arrive. */
@@ -59,29 +60,8 @@ export class VideoListComponent {
     return video.id;
   }
 
-  formatDuration(seconds?: number): string {
-    if (!seconds || seconds <= 0) {
-      return '-';
-    }
-
-    const hours = Math.floor(seconds / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    const remainingSeconds = seconds % 60;
-
-    if (hours > 0) {
-      return `${hours}:${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
-    }
-
-    return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
-  }
-
-  formatViews(viewCount?: number): string {
-    if (!viewCount || viewCount <= 0) {
-      return '-';
-    }
-
-    return viewCount.toLocaleString();
-  }
+  readonly formatDuration = formatDuration;
+  readonly formatViews = formatViews;
 
   formatDate(video: VideoResult): string {
     if (!video.uploadDate) {

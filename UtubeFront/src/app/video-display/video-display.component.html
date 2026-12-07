@@ -1,27 +1,32 @@
-<h2>Media Display</h2>
+<a mat-button routerLink="/downloads" class="back">&larr; Downloaded files</a>
 
-<p *ngIf="mediaPath"><strong>File:</strong> {{ mediaPath }}</p>
-<div *ngIf="loading">Loading media...</div>
-<div *ngIf="error" class="error">{{ error }}</div>
+<ng-container *ngIf="mediaPath; else noPath">
+  <h2 class="name">{{ mediaName }}</h2>
+  <p class="path">{{ mediaPath }}</p>
 
-<video 
-  *ngIf="mediaUrl && isVideo" 
-  [src]="mediaUrl" 
-  controls 
-  preload="metadata"
-  (canplay)="onMediaCanPlay()"
-  (error)="onMediaError($event)"
-  style="width: 100%; max-width: 800px;">
-  Your browser does not support the video tag.
-</video>
+  <p *ngIf="error" class="error">{{ error }}</p>
 
-<audio
-  *ngIf="mediaUrl && !isVideo"
-  [src]="mediaUrl"
-  controls
-  preload="metadata"
-  (canplay)="onMediaCanPlay()"
-  (error)="onMediaError($event)"
-  style="width: 100%; max-width: 800px;">
-  Your browser does not support the audio tag.
-</audio>
+  <div class="media">
+    <video
+      *ngIf="mediaUrl && isVideo"
+      [src]="mediaUrl"
+      controls
+      preload="metadata"
+      (error)="onMediaError($event)">
+      Your browser does not support the video tag.
+    </video>
+
+    <audio
+      *ngIf="mediaUrl && !isVideo"
+      [src]="mediaUrl"
+      controls
+      preload="metadata"
+      (error)="onMediaError($event)">
+      Your browser does not support the audio tag.
+    </audio>
+  </div>
+</ng-container>
+
+<ng-template #noPath>
+  <p class="hint">No file chosen. Pick one to play in <a routerLink="/downloads">Downloaded files</a>.</p>
+</ng-template>

@@ -1,6 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { StreamImportRequest, UtubeApiService } from '../service/utube.service';
+import { CdkPortal } from '@angular/cdk/portal';
+import { BottomBar } from '../bottom-bar';
+import { formatDuration, formatViews } from '../formatting';
+import { UtubeApiService } from '../service/utube.service';
+import { FormatKind, FormatSelection } from './format-selection';
 
 export interface AvManifest {
   id: string;
@@ -38,33 +42,43 @@ export interface AvStream {
   size: string;
   bitrate: string;
   hashId: string;
-  friendlyName: string;
 }
 
+/** Shows the formats of one video and queues the selected ones for download. */
 @Component({
   selector: 'file-quality-picker',
   standalone: false,
   templateUrl: './file-quality-picker.component.html',
   styleUrl: './file-quality-picker.component.css'
 })
-export class FileQualityPickerComponent {
-  downloading = false;
-  downloadError: string | null = null;
-  downloadComplete = false;
-  downloadInitSuccess = false;
+export class FileQualityPickerComponent implements OnInit, OnDestroy {
+  /** Selection and Queue download, shown in the bottom bar. */
+  @ViewChild(CdkPortal, { static: true }) private bottomBarContent!: CdkPortal;
+
+  readonly audioColumns = ['formatId', 'formatNote', 'audioCodec', 'bitrate', 'size', 'audioLanguage'];
+  readonly videoColumns = ['formatId', 'videoQuality', 'videoResolution', 'videoCodec', 'bitrate', 'size'];
+  readonly formatDuration = formatDuration;
+  readonly formatViews = formatViews;
 
   resourceId = '';
-  videoStreams: VideoStream[] = [];
-  audioStreams: AudioStream[] = [];
   avManifest?: AvManifest;
+  audioStreams: AudioStream[] = [];
+  videoStreams: VideoStream[] = [];
+  selection = new FormatSelection();
 
-  selectedVideoFormatIds: string[] = [];
-  selectedAudioFormatIds: string[] = [];
+  loading = false;
+  fetchError: string | null = null;
+  queueing = false;
+  queued = false;
+  queueError: string | null = null;
 
   constructor(
     private utubeService: UtubeApiService,
-    private route: ActivatedRoute)
-  {
+    private route: ActivatedRoute,
+    private bottomBar: BottomBar) {}
+
+  ngOnInit(): void {
+    this.bottomBar.show(this.bottomBarContent);
     this.route.paramMap.subscribe(params => {
       const videoId = params.get('videoId');
       if (videoId) {
@@ -74,158 +88,96 @@ export class FileQualityPickerComponent {
     });
   }
 
+  ngOnDestroy(): void {
+    this.bottomBar.clear(this.bottomBarContent);
+  }
+
   fetchAvManifest() {
     const trimmedId = this.resourceId.trim();
     if (!trimmedId) {
+      this.fetchError = 'Enter a video id or URL first.';
       return;
     }
 
-    this.downloadError = null;
-    this.downloadInitSuccess = false;
-    this.downloadComplete = false;
-    this.downloading = false;
+    this.loading = true;
+    this.fetchError = null;
     this.avManifest = undefined;
     this.audioStreams = [];
     this.videoStreams = [];
+    this.resetQueueState();
+    this.selection = new FormatSelection();
 
-    this.utubeService.fetchManifest(trimmedId)
-      .subscribe((manifest: AvManifest) => {
-        this.audioStreams = manifest.audioStreams.map(stream => ({
-          ...stream,
-          friendlyName: this.buildAudioFriendlyName(stream),
-        }));
-
-        this.videoStreams = manifest.videoStreams.map(stream => ({
-          ...stream,
-          friendlyName: this.buildVideoFriendlyName(stream),
-        }));
-
-        this.selectedAudioFormatIds = [];
-        this.selectedVideoFormatIds = [];
+    this.utubeService.fetchManifest(trimmedId).subscribe({
+      next: (manifest: AvManifest) => {
+        this.audioStreams = manifest.audioStreams;
+        this.videoStreams = manifest.videoStreams;
         this.avManifest = manifest;
-      }, error => {
-        this.downloadError = error?.error?.detail ?? 'Failed to fetch manifest.';
-      });
+        this.loading = false;
+      },
+      error: error => {
+        this.fetchError = error?.error?.detail ?? error?.error?.title ?? 'Failed to fetch the formats.';
+        this.loading = false;
+      }
+    });
   }
 
-  toggleAudioStream(formatId: string, checked: boolean) {
-    this.downloadError = null;
-    this.downloadInitSuccess = false;
-    this.selectedAudioFormatIds = checked ? [formatId] : [];
+  pick(kind: FormatKind, formatId: string) {
+    this.resetQueueState();
+    this.selection.pick(kind, formatId);
   }
 
-  toggleVideoStream(formatId: string, checked: boolean) {
-    this.downloadError = null;
-    this.downloadInitSuccess = false;
-    this.selectedVideoFormatIds = checked ? [formatId] : [];
+  isSelected(kind: FormatKind, formatId: string): boolean {
+    return this.selection.isSelected(kind, formatId);
   }
 
-  isAudioSelected(formatId: string): boolean {
-    return this.selectedAudioFormatIds.includes(formatId);
+  /** The bottom bar line: what is going on, else what is selected. */
+  statusMessage(): string {
+    if (this.queueing) {
+      return 'Queueing download...';
+    }
+    if (this.queueError) {
+      return this.queueError;
+    }
+    if (this.queued) {
+      return 'Download queued. It appears in Downloaded files when it is done.';
+    }
+    if (!this.avManifest) {
+      return this.loading ? 'Loading formats...' : 'No video opened.';
+    }
+
+    const video = this.videoStreams.find(stream => stream.formatId === this.selection.videoFormatId);
+    const audio = this.audioStreams.find(stream => stream.formatId === this.selection.audioFormatId);
+    const parts = [
+      video ? `video ${video.videoQuality ? `${video.videoQuality} (${video.formatId})` : video.formatId}` : null,
+      audio ? `audio ${audio.formatId}` : null,
+    ].filter(Boolean);
+
+    return parts.length > 0 ? `Selected: ${parts.join(' + ')}` : 'Nothing selected: click an audio or a video format.';
   }
 
-  isVideoSelected(formatId: string): boolean {
-    return this.selectedVideoFormatIds.includes(formatId);
-  }
-
-  async downloadStreams() {
-    const request = this.buildDownloadRequest();
-    if (!request) {
-      this.downloadError = 'Select one audio stream, one video stream, or one of each.';
+  downloadStreams() {
+    const request = this.selection.request(this.avManifest?.id ?? '');
+    if (!request || this.queueing) {
       return;
     }
 
-    if (this.downloading) {
-      return;
-    }
+    this.queueing = true;
+    this.resetQueueState();
 
-    this.downloading = true;
-    this.downloadError = null;
-    this.downloadInitSuccess = false;
-
-    this.utubeService.postDownload(request)
-      .subscribe({
-        next: (response) => {
-          this.downloading = false;
-          this.downloadInitSuccess = true;
-          console.log('Download initiated:', response);
-        },
-        error: (error) => {
-          this.downloading = false;
-          console.error('Error initiating download:', error);
-          this.downloadError = error?.error?.detail
-            ?? error?.error?.title
-            ?? 'Failed to queue download.';
-        }
-      });
+    this.utubeService.postDownload(request).subscribe({
+      next: () => {
+        this.queueing = false;
+        this.queued = true;
+      },
+      error: error => {
+        this.queueing = false;
+        this.queueError = error?.error?.detail ?? error?.error?.title ?? 'Failed to queue the download.';
+      }
+    });
   }
 
-  formatDuration(seconds?: number): string {
-    if (!seconds || seconds <= 0) {
-      return '-';
-    }
-
-    const hours = Math.floor(seconds / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    const remainingSeconds = seconds % 60;
-
-    if (hours > 0) {
-      return `${hours}:${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
-    }
-
-    return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
-  }
-
-  formatViews(viewCount?: number): string {
-    if (!viewCount || viewCount <= 0) {
-      return '-';
-    }
-
-    return viewCount.toLocaleString();
-  }
-
-  private buildAudioFriendlyName(stream: AudioStream): string {
-    return [
-      stream.formatId,
-      stream.formatNote,
-      stream.audioCodec,
-      stream.bitrate,
-      stream.size,
-    ].filter(Boolean).join(' | ');
-  }
-
-  private buildVideoFriendlyName(stream: VideoStream): string {
-    return [
-      stream.formatId,
-      stream.formatNote,
-      stream.videoQuality,
-      stream.videoResolution,
-      stream.videoCodec,
-      stream.bitrate,
-      stream.size,
-    ].filter(Boolean).join(' | ');
-  }
-
-  canQueueDownload(): boolean {
-    const totalSelected = this.selectedAudioFormatIds.length + this.selectedVideoFormatIds.length;
-    return totalSelected >= 1 && totalSelected <= 2;
-  }
-
-  private buildDownloadRequest(): StreamImportRequest | null {
-    const videoId = this.avManifest?.id ?? this.resourceId.trim();
-    const totalSelected = this.selectedAudioFormatIds.length + this.selectedVideoFormatIds.length;
-
-    if (!videoId
-      || this.selectedAudioFormatIds.length > 1
-      || this.selectedVideoFormatIds.length > 1
-      || totalSelected === 0) {
-      return null;
-    }
-
-    return {
-      videoId,
-      audioFormatIds: [...this.selectedAudioFormatIds],
-      videoFormatIds: [...this.selectedVideoFormatIds],
-    };
+  private resetQueueState() {
+    this.queued = false;
+    this.queueError = null;
   }
 }

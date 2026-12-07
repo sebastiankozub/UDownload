@@ -1,11 +1,21 @@
-<section>
-  <h2>UDownload MVP</h2>
-  <p>Use the links below to test the current flows.</p>
+<h1 class="title">UDownload</h1>
+<p class="intro">Search YouTube, pick formats, download them to your server, and play them here.</p>
 
-  <ul>
-    <li><a routerLink="/video-search">Video search</a> - stream yt-dlp search results to the browser as they arrive.</li>
-    <li><a routerLink="/file-quality-picker">Files Download</a> - inspect legacy stream manifests and trigger import requests.</li>
-    <li><a routerLink="/downloads">Downloaded Files</a> - browse files stored in the download volume and open them in the player.</li>
-    <li><a routerLink="/video-display">Video Display</a> - play a selected downloaded file from the backend stream endpoint.</li>
-  </ul>
-</section>
+<div class="cards">
+  <a mat-stroked-button class="card" routerLink="/video-search">
+    <span class="card-title">Video search</span>
+    <span class="card-text">Find videos; results appear as they arrive.</span>
+  </a>
+  <a mat-stroked-button class="card" routerLink="/file-quality-picker">
+    <span class="card-title">Formats</span>
+    <span class="card-text">See the audio and video formats of a video and queue a download.</span>
+  </a>
+  <a mat-stroked-button class="card" routerLink="/downloads">
+    <span class="card-title">Downloaded files</span>
+    <span class="card-text">Browse the download folder and open a file in the player.</span>
+  </a>
+  <a mat-stroked-button class="card" routerLink="/video-display">
+    <span class="card-title">Player</span>
+    <span class="card-text">Play a downloaded file, with seeking.</span>
+  </a>
+</div>

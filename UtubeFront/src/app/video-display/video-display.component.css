@@ -1,17 +1,50 @@
-.video-container {
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.back {
+  align-self: flex-start;
+}
+
+.name {
+  margin: 0;
+  font: var(--mat-sys-title-large);
+  word-break: break-word;
+}
+
+.path {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+  word-break: break-all;
+}
+
+.hint {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.error {
+  margin: 0;
+  color: var(--mat-sys-error);
+}
+
+.media {
   display: flex;
   justify-content: center;
-  align-items: center;
-  margin: 20px;
+  margin-top: 8px;
 }
 
 video {
-  max-width: 100%;
-  height: auto;
+  width: 100%;
+  max-width: 960px;
+  max-height: 70vh;
+  border-radius: 8px;
+  background: black;
 }
 
-.loading {
-  text-align: center;
-  font-size: 1.2rem;
-  color: var(--gray-700);
+audio {
+  width: 100%;
+  max-width: 640px;
 }

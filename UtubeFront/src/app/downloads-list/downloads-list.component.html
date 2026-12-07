@@ -1,32 +1,47 @@
-<section>
-  <h2>Downloaded Files</h2>
+<div *ngIf="loading" class="loading">
+  <mat-spinner diameter="32" />
+  <span>Loading files...</span>
+</div>
 
-  <p *ngIf="loading">Loading files...</p>
-  <p *ngIf="error">{{ error }}</p>
+<p *ngIf="error" class="error">{{ error }}</p>
 
-  <table *ngIf="!loading && !error && files.length > 0">
-    <thead>
-      <tr>
-        <th>Name</th>
-        <th>Type</th>
-        <th>Size</th>
-        <th>Modified</th>
-        <th>Play</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let file of files">
-        <td>{{ file.name }}</td>
-        <td>{{ file.contentType }}</td>
-        <td>{{ formatFileSize(file.sizeBytes) }}</td>
-        <td>{{ formatModifiedAt(file.modifiedAtUtc) }}</td>
-        <td>
-          <a *ngIf="file.isPlayable" [routerLink]="['/video-display']" [queryParams]="{ path: file.path }">Open</a>
-          <span *ngIf="!file.isPlayable">-</span>
-        </td>
-      </tr>
-    </tbody>
-  </table>
+<p *ngIf="!loading && !error && files.length === 0" class="hint">
+  No downloaded files yet. Find a video in <a routerLink="/video-search">Video search</a> and queue a download.
+</p>
 
-  <p *ngIf="!loading && !error && files.length === 0">No downloaded files found.</p>
-</section>
+<table mat-table *ngIf="!loading && !error && files.length > 0" [dataSource]="files" class="files">
+  <ng-container matColumnDef="name">
+    <th mat-header-cell *matHeaderCellDef>Name</th>
+    <td mat-cell *matCellDef="let file" class="name" [title]="file.path">{{ file.name }}</td>
+  </ng-container>
+  <ng-container matColumnDef="contentType">
+    <th mat-header-cell *matHeaderCellDef>Type</th>
+    <td mat-cell *matCellDef="let file">{{ file.contentType || '-' }}</td>
+  </ng-container>
+  <ng-container matColumnDef="size">
+    <th mat-header-cell *matHeaderCellDef class="end">Size</th>
+    <td mat-cell *matCellDef="let file" class="end">{{ formatFileSize(file.sizeBytes) }}</td>
+  </ng-container>
+  <ng-container matColumnDef="modified">
+    <th mat-header-cell *matHeaderCellDef>Modified</th>
+    <td mat-cell *matCellDef="let file">{{ formatModifiedAt(file.modifiedAtUtc) }}</td>
+  </ng-container>
+  <ng-container matColumnDef="play">
+    <th mat-header-cell *matHeaderCellDef></th>
+    <td mat-cell *matCellDef="let file" class="end">
+      <a
+        *ngIf="file.isPlayable"
+        mat-stroked-button
+        [routerLink]="['/video-display']"
+        [queryParams]="{ path: file.path }">Play</a>
+    </td>
+  </ng-container>
+
+  <tr mat-header-row *matHeaderRowDef="columns; sticky: true"></tr>
+  <tr mat-row *matRowDef="let file; columns: columns"></tr>
+</table>
+
+<ng-template cdkPortal>
+  <span class="status">{{ statusMessage() }}</span>
+  <button mat-stroked-button type="button" (click)="loadFiles()" [disabled]="loading">Refresh</button>
+</ng-template>

@@ -1,21 +1,38 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { CdkPortal } from '@angular/cdk/portal';
+import { BottomBar } from '../bottom-bar';
+import { formatFileSize } from '../formatting';
 import { DownloadedFileItem, UtubeApiService } from '../service/utube.service';
 
+/** Lists the library items in the download volume. */
 @Component({
   selector: 'app-downloads-list',
   standalone: false,
   templateUrl: './downloads-list.component.html',
   styleUrl: './downloads-list.component.css'
 })
-export class DownloadsListComponent implements OnInit {
+export class DownloadsListComponent implements OnInit, OnDestroy {
+  /** File count and Refresh, shown in the bottom bar. */
+  @ViewChild(CdkPortal, { static: true }) private bottomBarContent!: CdkPortal;
+
+  readonly columns = ['name', 'contentType', 'size', 'modified', 'play'];
+  readonly formatFileSize = formatFileSize;
+
   files: DownloadedFileItem[] = [];
   loading = true;
   error: string | null = null;
 
-  constructor(private utubeService: UtubeApiService) { }
+  constructor(
+    private utubeService: UtubeApiService,
+    private bottomBar: BottomBar) { }
 
   ngOnInit(): void {
+    this.bottomBar.show(this.bottomBarContent);
     this.loadFiles();
+  }
+
+  ngOnDestroy(): void {
+    this.bottomBar.clear(this.bottomBarContent);
   }
 
   loadFiles(): void {
@@ -35,21 +52,14 @@ export class DownloadsListComponent implements OnInit {
     });
   }
 
-  formatFileSize(sizeBytes: number): string {
-    if (!sizeBytes || sizeBytes <= 0) {
-      return '-';
+  statusMessage(): string {
+    if (this.loading) {
+      return 'Loading files...';
     }
-
-    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
-    let size = sizeBytes;
-    let unitIndex = 0;
-
-    while (size >= 1024 && unitIndex < units.length - 1) {
-      size /= 1024;
-      unitIndex++;
+    if (this.error) {
+      return 'Could not list the files.';
     }
-
-    return `${size.toFixed(size >= 10 || unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`;
+    return this.files.length === 1 ? '1 file' : `${this.files.length} files`;
   }
 
   formatModifiedAt(value: string): string {

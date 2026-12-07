@@ -6,17 +6,19 @@ import { PortalModule } from '@angular/cdk/portal';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
+import { MatTableModule } from '@angular/material/table';
 import { MatToolbarModule } from '@angular/material/toolbar';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { FileQualityPickerComponent } from './file-quality-picker/file-quality-picker.component';
-import { CheckboxListComponent } from './file-quality-picker/checkbox-list/checkbox-list.component';
 import { HttpClientModule, provideHttpClient } from '@angular/common/http';
 import { HomeComponent } from './home/home.component';
 import { VideoSearchComponent } from './video-search/video-search.component';
@@ -43,14 +45,16 @@ import { VideoListComponent } from './video-list/video-list.component';
     PortalModule,
     ScrollingModule,
     MatButtonModule,
+    MatCardModule,
     MatCheckboxModule,
     MatExpansionModule,
     MatFormFieldModule,
     MatInputModule,
+    MatProgressSpinnerModule,
     MatSelectModule,
-    MatToolbarModule,
-    CheckboxListComponent
-],
+    MatTableModule,
+    MatToolbarModule
+  ],
   providers: [
   provideHttpClient(),
   provideAnimationsAsync()

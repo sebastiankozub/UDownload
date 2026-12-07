@@ -30,28 +30,3 @@ body {
 a {
   color: var(--mat-sys-primary);
 }
-
-// Pages are not restyled yet: keep their tables and fields readable in both themes.
-table {
-  border-collapse: collapse;
-}
-
-th,
-td {
-  border-bottom: 1px solid var(--mat-sys-outline-variant);
-  padding: 4px 8px;
-  text-align: left;
-  vertical-align: top;
-}
-
-input,
-select,
-button,
-textarea {
-  color: inherit;
-  background: var(--mat-sys-surface-container);
-  border: 1px solid var(--mat-sys-outline);
-  border-radius: 4px;
-  font: inherit;
-  padding: 2px 6px;
-}
