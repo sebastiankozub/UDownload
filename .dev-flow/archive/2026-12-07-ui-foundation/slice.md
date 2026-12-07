@@ -40,7 +40,7 @@ No domain words: this slice changes only the frame around the pages. UI words us
 4. `UtubeFront/src/app/app.component.*`, `app.module.ts`: Material toolbar as top bar (name, links, theme button) and bottom bar, the page between them.
 5. `search-stream.component.*`: status line and Stop into the bottom bar.
 6. `app.component.spec.ts`: replace the scaffold title spec.
-7. Docs: `copilot-instructions.md` (frontend section), `README.md` if it describes the look.
+7. Docs: `CLAUDE.md` (frontend section), `README.md` if it describes the look.
 
 ## Manual check
 
@@ -60,4 +60,4 @@ No domain words: this slice changes only the frame around the pages. UI words us
 - Production build: 446 kB initial, under the 500 kB warning.
 - The running `ng serve` on 64100 kept the old look until restarted (new packages, `styles.scss` in `angular.json`). A second dev server on 64101 showed the frame in both themes, the switch saved `light`, the bottom bar had the status and Stop. Search itself was not tried there (CORS allows only 64100).
 - Pages are kept readable by a few global rules in `styles.scss` (table borders, fields that follow the theme); `ui-video-search` and `ui-other-pages` replace them.
-- 2026-12-07: manual checks and examples 7 and 8 confirmed by the user ("works"). Review of the diff: no findings. The `FileQualityPickerComponent` scaffold spec still fails (known gap in `IDEAS.md`).
+- 2026-12-07: manual checks and examples 7 and 8 confirmed by the user ("works"). Review of the diff: no findings. The `FileQualityPickerComponent` scaffold spec still fails (known gap in `docs/IDEAS.md`).

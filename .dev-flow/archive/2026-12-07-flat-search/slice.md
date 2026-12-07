@@ -47,7 +47,7 @@ The user can search and see up to 600 videos appear within seconds, each with th
 5. `UtubeRest/Service/YtService.cs`: `SearchStreamAsync` skips ids already emitted.
 6. `UtubeRest/Controllers/SearchController.cs`: default and cap for `count`.
 7. `UtubeFront/src/app/search-stream/search-stream.component.ts` and `.html`: new fields, input `max="600"`, drop the PascalCase / snake_case fallbacks.
-8. Docs: `mvp.md` "Search as it is now", `domain.md`, `copilot-instructions.md` if endpoint text changes.
+8. Docs: `mvp.md` "Search as it is now", `domain.md`, `CLAUDE.md` if endpoint text changes.
 
 ## Manual check
 

@@ -4,7 +4,7 @@ Read before planning a slice. One entry: what happens, and the rule.
 
 - **Old yt-dlp finds nothing** ("n challenge solving failed", "Only images are available"). Rule: rebuild the image first.
 - **"Sign in to confirm you're not a bot"** means the cookies are missing or expired, not a code bug. In the app it shows only as an empty search list (`[]`), with the message in the container log. Rule: before a manual check, run one search and read `docker compose logs` if it comes back empty.
-- **Cookies exported from a browser you keep using die within ~30 minutes**: YouTube rotates the session and the exported copy goes stale. Rule: export from a private window, then close it and never use that session again (steps in `COOKIES_SETUP.md`).
+- **Cookies exported from a browser you keep using die within ~30 minutes**: YouTube rotates the session and the exported copy goes stale. Rule: export from a private window, then close it and never use that session again (steps in `docs/COOKIES_SETUP.md`).
 - **Visual Studio's Docker mode never runs the Dockerfile.** It mounts `UtubeRest/` into the `utuberest:dev` container and runs the DLL built on the host, so a working app proves nothing about the image. Rule: when a change touches projects, files the image copies, or the Dockerfile, also run `docker compose -f docker-compose.yml build`.
 - **yt-dlp writes to the cookies file.** Rule: mount `cookies` read-write.
 - **Documented options may not work** (`ytsearchdate`, date filters in flat mode). Rule: try it in the container before designing on it.

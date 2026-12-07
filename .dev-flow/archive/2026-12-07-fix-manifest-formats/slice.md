@@ -38,7 +38,7 @@ The user can open a video, see its audio and video streams and queue a download.
 3. `UtubeRest/Service/YtService.cs`: use both; delete the `-F` call (`BuildListFormatsCommand`, `GetAvailableFormatIdsAsync`, `ParseFormatIdFromListLine`) and the filtering by it.
 4. `UtubeRest.Tests/Fixtures/`: a trimmed saved manifest, stream URLs replaced by placeholders, no cookies or personal data.
 5. `file-quality-picker.component.html`: the "No downloadable formats." message.
-6. Docs: `domain.md` (R3), `copilot-instructions.md` if the manifest text changes.
+6. Docs: `domain.md` (R3), `CLAUDE.md` if the manifest text changes.
 
 ## Manual check
 

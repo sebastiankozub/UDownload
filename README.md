@@ -45,13 +45,13 @@ download/<title> [<videoId>]/<merge|video|audio>/<quality>/<title>.[<videoId>].<
 
 ## Not there yet
 
-No download progress/status, the frontend isn't containerized (API address hardcoded to `localhost:7101`), Development mode only, no authentication. Details and plans: [IDEAS.md](IDEAS.md).
+No download progress/status, the frontend isn't containerized (API address hardcoded to `localhost:7101`), Development mode only, no authentication. Details and plans: [docs/IDEAS.md](docs/IDEAS.md).
 
 ## Running it
 
 Requirements: Docker, Node.js 20+ (for the frontend), and for HTTPS the ASP.NET dev certificate exported to `%APPDATA%\ASP.NET\Https\UtubeRest.pfx` (Visual Studio does this, or see [CLAUDE.md](CLAUDE.md)).
 
-1. Optional: export YouTube cookies to `cookies/youtube.txt` (see [COOKIES_SETUP.md](COOKIES_SETUP.md)).
+1. Optional: export YouTube cookies to `cookies/youtube.txt` (see [docs/COOKIES_SETUP.md](docs/COOKIES_SETUP.md)).
 2. Start the backend:
    ```powershell
    docker compose up --build
@@ -64,14 +64,15 @@ Requirements: Docker, Node.js 20+ (for the frontend), and for HTTPS the ASP.NET 
    UI: `http://localhost:64100/search`.
 4. Downloaded files appear in `./download` on the host.
 
-In Visual Studio, use the `Docker Compose` launch profile or the `Container (Dockerfile)` profile of `UtubeRest`. Troubleshooting volumes: [TROUBLESHOOTING_VOLUME_MOUNT.md](TROUBLESHOOTING_VOLUME_MOUNT.md), [DOCKER_VOLUME_PATHS.md](DOCKER_VOLUME_PATHS.md).
+In Visual Studio, use the `Docker Compose` launch profile or the `Container (Dockerfile)` profile of `UtubeRest`. Troubleshooting volumes: [docs/TROUBLESHOOTING_VOLUME_MOUNT.md](docs/TROUBLESHOOTING_VOLUME_MOUNT.md), [docs/DOCKER_VOLUME_PATHS.md](docs/DOCKER_VOLUME_PATHS.md).
 
 ## Documentation
 
-- [IDEAS.md](IDEAS.md): known gaps and ideas (advanced search, library management, audio player, homelab deployment).
-- [yt-dlp-commands.md](yt-dlp-commands.md): tried-out `yt-dlp` commands for search, filtering, formats and downloads.
-- `yt-dlp-help.txt`, `yt-dlp-README.md`: `yt-dlp` reference.
+- [docs/IDEAS.md](docs/IDEAS.md): known gaps and ideas (advanced search, library management, audio player, homelab deployment).
+- [docs/yt-dlp-commands.md](docs/yt-dlp-commands.md): tried-out `yt-dlp` commands for search, filtering, formats and downloads.
+- [docs/yt-dlp-help.txt](docs/yt-dlp-help.txt), [docs/yt-dlp-README.md](docs/yt-dlp-README.md): `yt-dlp` reference.
+- [docs/VISUAL_STUDIO_DOCKER_SETUP.md](docs/VISUAL_STUDIO_DOCKER_SETUP.md): running the backend from Visual Studio with cookies.
 
 ## Working with AI agents
 
-Project context for GitHub Copilot and Claude Code lives in [.github/copilot-instructions.md](.github/copilot-instructions.md). [CLAUDE.md](CLAUDE.md) imports it and adds build/run notes.
+Project context, conventions and build/run notes for Claude Code live in [CLAUDE.md](CLAUDE.md); dev-flow skills are in `.claude/skills/`.

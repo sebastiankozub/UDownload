@@ -21,7 +21,7 @@ What is missing today and what could come next. Move an item out of this file on
 
 ### Advanced search
 
-Current priority, planned in [.dev-flow/mvp/mvp.md](.dev-flow/mvp/mvp.md).
+Current priority, planned in [.dev-flow/mvp/mvp.md](../.dev-flow/mvp/mvp.md).
 
 ### Library management
 

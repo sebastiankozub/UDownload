@@ -130,4 +130,4 @@ Slices and their order: [roadmap.md](../roadmap.md). How we work: [dev-flow](../
 
 ## 6. Out of scope for this MVP
 
-Authentication, download job status, library management, homelab deployment: see [IDEAS.md](../../IDEAS.md).
+Authentication, download job status, library management, homelab deployment: see [IDEAS.md](../../docs/IDEAS.md).

@@ -15,7 +15,7 @@ See `mvp/mvp.md`, section 3.
 | 2a | fix-manifest-formats | (bug) pick and download formats again: the manifest page lists no audio or video streams | F2, F3 | done |
 | 3 | source-filters | filter by upload period, length, features; order by views | S3, S9 | done |
 | 4 | video-search-page | use today's search as the "Video search" page (see `decisions/001-search-pages.md`) | - | next |
-| 4a | search-errors | see when a search failed, timed out or was rejected, instead of an empty or "Done" list (gaps in `IDEAS.md`) | - | todo |
+| 4a | search-errors | see when a search failed, timed out or was rejected, instead of an empty or "Done" list (gaps in `docs/IDEAS.md`) | - | todo |
 | 5 | playlist-search | search playlists and see a playlist's videos beside the results | S7 | todo |
 | 6 | channel-search | search channels and see a channel's videos beside the results | S7 | todo |
 | 7 | search-in-channel | search inside the opened channel | S8 | todo |
@@ -52,4 +52,4 @@ See `decisions/004-personal-folders.md`. Personal folders need accounts (M3).
 | F-2 | personal-folders | create, rename and delete their own folders in a tree | todo |
 | F-3 | sort-files | move files into their folders, browse them there and give them their own names | todo |
 
-Parked ideas: `../IDEAS.md`.
+Parked ideas: `../docs/IDEAS.md`.

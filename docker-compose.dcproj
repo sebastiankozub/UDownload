@@ -11,15 +11,15 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="cookies\youtube.txt.template" />
-    <None Include="COOKIES_SETUP.md" />
+    <None Include="docs\1.md" />
     <None Include="docker-compose.override.yml">
       <DependentUpon>docker-compose.yml</DependentUpon>
     </None>
     <None Include="docker-compose.yml" />
     <None Include=".dockerignore" />
-    <None Include="DOCKER_VOLUME_PATHS.md" />
-    <None Include="TROUBLESHOOTING_VOLUME_MOUNT.md" />
+    <None Include="docs\1.md" />
+    <None Include="docs\1.md" />
     <None Include="verify-docker-volume.ps1" />
-    <None Include="VISUAL_STUDIO_DOCKER_SETUP.md" />
+    <None Include="docs\1.md" />
   </ItemGroup>
 </Project>
