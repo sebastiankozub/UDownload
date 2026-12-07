@@ -1,99 +1,123 @@
-<section>
-  <h2>Live Search</h2>
-  <p>Results should appear line by line as yt-dlp returns them.</p>
+<form class="search-row" (ngSubmit)="startSearch()">
+  <mat-form-field class="phrase" appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Search YouTube</mat-label>
+    <input matInput name="query" [(ngModel)]="query" />
+  </mat-form-field>
 
-  <div>
-    <input
-      type="text"
-      [(ngModel)]="query"
-      placeholder="Search YouTube" />
+  <mat-form-field class="count" appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Results</mat-label>
+    <input matInput type="number" name="count" [(ngModel)]="count" min="1" max="10000" />
+  </mat-form-field>
 
-    <input
-      type="number"
-      [(ngModel)]="count"
-      min="1"
-      max="10000" />
+  <button mat-flat-button type="submit" [disabled]="isSearching">Search</button>
+</form>
 
-    <button type="button" (click)="startSearch()" [disabled]="isSearching">Start search</button>
+<mat-expansion-panel class="filters">
+  <mat-expansion-panel-header>
+    <mat-panel-title>Filters</mat-panel-title>
+    <mat-panel-description>{{ filterSummary() }}</mat-panel-description>
+  </mat-expansion-panel-header>
+
+  <p class="hint">Applied on the next search.</p>
+
+  <div class="filter-row">
+    <span class="group-label">YouTube</span>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Uploaded</mat-label>
+      <mat-select [(ngModel)]="uploaded">
+        <mat-option value="">any time</mat-option>
+        <mat-option value="hour">last hour</mat-option>
+        <mat-option value="today">today</mat-option>
+        <mat-option value="week">this week</mat-option>
+        <mat-option value="month">this month</mat-option>
+        <mat-option value="year">this year</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Length</mat-label>
+      <mat-select [(ngModel)]="length">
+        <mat-option value="">any</mat-option>
+        <mat-option value="short">short (under 4 min)</mat-option>
+        <mat-option value="medium">medium (4–20 min)</mat-option>
+        <mat-option value="long">long (over 20 min)</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Order</mat-label>
+      <mat-select [(ngModel)]="order">
+        <mat-option value="">relevance</mat-option>
+        <mat-option value="views">most viewed (rough)</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-checkbox *ngFor="let feature of features" [(ngModel)]="feature.selected">{{ feature.label }}</mat-checkbox>
   </div>
 
-  <fieldset>
-    <legend>YouTube filters (applied on the next search)</legend>
-    <label>Uploaded
-      <select [(ngModel)]="uploaded">
-        <option value="">any time</option>
-        <option value="hour">last hour</option>
-        <option value="today">today</option>
-        <option value="week">this week</option>
-        <option value="month">this month</option>
-        <option value="year">this year</option>
-      </select>
-    </label>
-    <label>Length
-      <select [(ngModel)]="length">
-        <option value="">any</option>
-        <option value="short">short (under 4 min)</option>
-        <option value="medium">medium (up to 20 min)</option>
-        <option value="long">long (over 20 min)</option>
-      </select>
-    </label>
-    <label *ngFor="let feature of features">
-      <input type="checkbox" [(ngModel)]="feature.selected" /> {{ feature.label }}
-    </label>
-    <label>Order
-      <select [(ngModel)]="order">
-        <option value="">relevance</option>
-        <option value="views">most viewed (rough)</option>
-      </select>
-    </label>
-  </fieldset>
+  <div class="filter-row">
+    <span class="group-label">Received</span>
 
-  <fieldset>
-    <legend>Filters (applied on the next search)</legend>
-    <label>Min minutes <input type="number" [(ngModel)]="minMinutes" min="0" /></label>
-    <label>Max minutes <input type="number" [(ngModel)]="maxMinutes" min="0" /></label>
-    <label>Min views <input type="number" [(ngModel)]="minViews" min="0" step="1" /></label>
-    <label>Title <input type="text" [(ngModel)]="titleFilter" placeholder="text or /regex/" /></label>
-  </fieldset>
+    <mat-form-field class="number" appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Min minutes</mat-label>
+      <input matInput type="number" [(ngModel)]="minMinutes" min="0" />
+    </mat-form-field>
 
-  <ng-template cdkPortal>
-    <span class="status">{{ statusMessage }}</span>
-    <button mat-stroked-button type="button" (click)="stopSearch()" [disabled]="!isSearching">Stop</button>
-  </ng-template>
+    <mat-form-field class="number" appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Max minutes</mat-label>
+      <input matInput type="number" [(ngModel)]="maxMinutes" min="0" />
+    </mat-form-field>
 
-  <table *ngIf="results.length > 0">
-    <thead>
-      <tr>
-        <th>#</th>
-        <th>Thumb</th>
-        <th><button type="button" (click)="sortBy('title')">Title {{ sortMark('title') }}</button></th>
-        <th>Channel</th>
-        <th><button type="button" (click)="sortBy('duration')">Duration {{ sortMark('duration') }}</button></th>
-        <th><button type="button" (click)="sortBy('views')">Views {{ sortMark('views') }}</button></th>
-        <th><button type="button" (click)="sortBy('date')">Uploaded {{ sortMark('date') }}</button></th>
-        <th>Video ID</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let result of sortedResults; index as i; trackBy: trackById">
-        <td>{{ i + 1 }}</td>
-        <td>
-          <img *ngIf="result.thumbnail" [src]="result.thumbnail" [alt]="result.title" width="120" height="67" loading="lazy" />
-        </td>
-        <td>
-          <a [routerLink]="['/manifest', result.id]">{{ result.title }}</a>
-          <strong *ngIf="liveBadge(result.liveStatus) as badge"> [{{ badge }}]</strong>
-          <div *ngIf="result.description"><small>{{ result.description }}</small></div>
-        </td>
-        <td>
-          {{ result.channel || result.uploader || '-' }}
-          <span *ngIf="result.channelVerified" title="Verified channel">&#10003;</span>
-        </td>
-        <td>{{ formatDuration(result.duration) }}</td>
-        <td>{{ formatViews(result.viewCount) }}</td>
-        <td>{{ formatDate(result) }}</td>
-        <td>{{ result.id }}</td>
-      </tr>
-    </tbody>
-  </table>
-</section>
+    <mat-form-field class="number" appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Min views</mat-label>
+      <input matInput type="number" [(ngModel)]="minViews" min="0" step="1" />
+    </mat-form-field>
+
+    <mat-form-field class="title-filter" appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Title</mat-label>
+      <input matInput [(ngModel)]="titleFilter" placeholder="text or /regex/" />
+    </mat-form-field>
+  </div>
+</mat-expansion-panel>
+
+<ng-template cdkPortal>
+  <span class="status">{{ statusMessage }}</span>
+  <button mat-stroked-button type="button" (click)="stopSearch()" [disabled]="!isSearching">Stop</button>
+</ng-template>
+
+<div class="results" *ngIf="results.length > 0">
+  <div class="row header" role="row">
+    <span class="number">#</span>
+    <span></span>
+    <button mat-button type="button" (click)="sortBy('title')">Title {{ sortMark('title') }}</button>
+    <span>Channel</span>
+    <button mat-button type="button" class="end" (click)="sortBy('duration')">Duration {{ sortMark('duration') }}</button>
+    <button mat-button type="button" class="end" (click)="sortBy('views')">Views {{ sortMark('views') }}</button>
+    <button mat-button type="button" class="end" (click)="sortBy('date')">Uploaded {{ sortMark('date') }}</button>
+  </div>
+
+  <!-- Only the visible rows are drawn; itemSize must match the row height in the CSS. -->
+  <cdk-virtual-scroll-viewport class="list" [itemSize]="rowHeight" minBufferPx="400" maxBufferPx="800">
+    <div class="row" role="row" *cdkVirtualFor="let result of sortedResults; index as i; trackBy: trackById">
+      <span class="number">{{ i + 1 }}</span>
+      <span class="thumb">
+        <img *ngIf="result.thumbnail" [src]="result.thumbnail" alt="" width="112" height="63" loading="lazy" />
+      </span>
+      <span class="title">
+        <span class="title-line">
+          <span *ngIf="liveBadge(result.liveStatus) as badge" class="badge" [class.live]="result.liveStatus === 'live'">{{ badge }}</span>
+          <a [routerLink]="['/manifest', result.id]" [title]="result.title">{{ result.title }}</a>
+        </span>
+        <small *ngIf="result.description" class="description">{{ result.description }}</small>
+      </span>
+      <span class="channel">
+        <span class="ellipsis">{{ result.channel || result.uploader || '-' }}</span>
+        <span *ngIf="result.channelVerified" class="verified" title="Verified channel">&#10003;</span>
+      </span>
+      <span class="end">{{ formatDuration(result.duration) }}</span>
+      <span class="end">{{ formatViews(result.viewCount) }}</span>
+      <span class="end" [title]="result.dateIsApproximate ? 'Approximate date' : ''">{{ formatDate(result) }}</span>
+    </div>
+  </cdk-virtual-scroll-viewport>
+</div>

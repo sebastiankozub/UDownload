@@ -80,7 +80,7 @@ Look: Angular Material 19 (decision `.dev-flow/decisions/002-ui-look.md`). `AppC
 
 Routes:
 
-- `/search`: `SearchStreamComponent`, live search via `Search/stream`, with YouTube and local filters and sortable columns (`search-sort.ts`).
+- `/search`: `SearchStreamComponent`, live search via `Search/stream`. Material search row; YouTube and local filters in a folded panel whose header sums up what is set (`filter-summary.ts`); results in a CDK virtual scroll list (only visible rows are drawn, fixed row height `rowHeight` matching the CSS) under a header with sortable columns (`search-sort.ts`). An arriving result is placed with `insertSorted`, not by sorting the whole list again.
 - `/manifest/:videoId`: `FileQualityPickerComponent`, shows formats from `fetchmanifest`, posts selection to `StreamStorage/Import`.
 - `/downloads`: `DownloadsListComponent`, lists `StreamStorage/files`.
 - `/video-display?path=...`: `VideoDisplayComponent`, plays video or audio via `StreamStorage/stream`.

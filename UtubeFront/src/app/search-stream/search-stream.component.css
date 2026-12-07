@@ -1,0 +1,190 @@
+/* The page fills the frame; the result list takes the height that is left and scrolls on its own. */
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.search-row .phrase {
+  flex: 1;
+}
+
+.search-row .count {
+  width: 120px;
+}
+
+.filters {
+  flex: none;
+}
+
+.hint {
+  margin: 0 0 12px;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.group-label {
+  width: 72px;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-large);
+}
+
+.filter-row .number {
+  width: 130px;
+}
+
+.filter-row .title-filter {
+  width: 240px;
+}
+
+.results {
+  flex: 1;
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* Header and rows share the columns. Both reserve the scrollbar's room so they line up. */
+.row {
+  display: grid;
+  grid-template-columns: 48px 120px minmax(200px, 1fr) minmax(120px, 220px) 90px 120px 120px;
+  align-items: center;
+  column-gap: 8px;
+  padding: 0 8px;
+  scrollbar-gutter: stable;
+  box-sizing: border-box;
+}
+
+.row.header {
+  flex: none;
+  min-height: 44px;
+  overflow: hidden;
+  background: var(--mat-sys-surface-container);
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  font: var(--mat-sys-title-small);
+}
+
+.row.header button {
+  justify-self: start;
+  min-width: 0;
+  padding: 0 8px;
+}
+
+.row.header button.end {
+  justify-self: end;
+}
+
+.list {
+  flex: 1;
+  scrollbar-gutter: stable;
+}
+
+/* Must match `rowHeight` in the component. */
+.list .row {
+  height: 76px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.list .row:hover {
+  background: var(--mat-sys-surface-container-low);
+}
+
+.number {
+  color: var(--mat-sys-on-surface-variant);
+  text-align: right;
+}
+
+.end {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.thumb img {
+  display: block;
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--mat-sys-surface-container-high);
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.title-line a,
+.description,
+.ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.title-line a {
+  font: var(--mat-sys-title-small);
+  text-decoration: none;
+}
+
+.title-line a:hover {
+  text-decoration: underline;
+}
+
+.description {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.badge {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font: var(--mat-sys-label-small);
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
+.badge.live {
+  background: var(--mat-sys-error);
+  color: var(--mat-sys-on-error);
+}
+
+.channel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.verified {
+  flex: none;
+  color: var(--mat-sys-primary);
+}
+
+.status {
+  flex: 1;
+}

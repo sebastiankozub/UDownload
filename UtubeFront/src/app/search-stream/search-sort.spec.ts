@@ -1,4 +1,4 @@
-import { SortKey, sortResults } from './search-sort';
+import { insertSorted, SortKey, sortResults } from './search-sort';
 
 describe('sortResults', () => {
   // The API sends null for unknown values.
@@ -27,5 +27,32 @@ describe('sortResults', () => {
     sortResults(results, 'views', 'desc');
 
     expect(sortResults(results, 'relevance', 'asc').map(r => r.title)).toEqual(['beta', 'live', 'Alpha', 'gamma']);
+  });
+});
+
+describe('insertSorted', () => {
+  const arriving = [
+    { title: 'a', viewCount: 5 },
+    { title: 'b', viewCount: null },
+    { title: 'c', viewCount: 50 },
+    { title: 'd', viewCount: 5 },
+    { title: 'e', viewCount: 0 },
+    { title: 'f', viewCount: null },
+    { title: 'g', viewCount: 500 },
+  ];
+
+  it('keeps the sort: same order as sorting everything again, unknown values last', () => {
+    let shown: typeof arriving = [];
+    for (const result of arriving) {
+      shown = insertSorted(shown, result, 'views', 'desc');
+    }
+
+    expect(shown.map(r => r.title)).toEqual(sortResults(arriving, 'views', 'desc').map(r => r.title));
+  });
+
+  it('appends for relevance', () => {
+    const shown = [arriving[0], arriving[1]];
+
+    expect(insertSorted(shown, arriving[6], 'relevance', 'asc').map(r => r.title)).toEqual(['a', 'b', 'g']);
   });
 });

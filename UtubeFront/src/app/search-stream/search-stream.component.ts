@@ -2,7 +2,8 @@ import { Component, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CdkPortal } from '@angular/cdk/portal';
 import { BottomBar } from '../bottom-bar';
 import { UtubeApiService } from '../service/utube.service';
-import { SortDirection, SortKey, sortResults } from './search-sort';
+import { summarizeFilters } from './filter-summary';
+import { insertSorted, SortDirection, SortKey, sortResults } from './search-sort';
 
 interface SearchResultItem {
   id: string;
@@ -24,6 +25,7 @@ interface SearchResultItem {
 @Component({
   selector: 'app-search-stream',
   templateUrl: './search-stream.component.html',
+  styleUrl: './search-stream.component.css',
   standalone: false
 })
 export class SearchStreamComponent implements OnInit, OnDestroy {
@@ -51,6 +53,8 @@ export class SearchStreamComponent implements OnInit, OnDestroy {
   sortKey: SortKey = 'relevance';
   sortDirection: SortDirection = 'asc';
   statusMessage = 'Ready to search.';
+  /** Pixels; the row height in the CSS must match. */
+  readonly rowHeight = 76;
   isSearching = false;
 
   private eventSource?: EventSource;
@@ -71,7 +75,7 @@ export class SearchStreamComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const features = this.features.filter((feature) => feature.selected).map((feature) => feature.value);
+    const features = this.selectedFeatures();
     // The server rejects this too, but the stream can only say that it failed.
     const hasDuration = this.length !== '' || this.minMinutes !== null || this.maxMinutes !== null;
     if (hasDuration && features.includes('live')) {
@@ -104,8 +108,9 @@ export class SearchStreamComponent implements OnInit, OnDestroy {
     eventSource.onmessage = (event) => {
       this.ngZone.run(() => {
         const item = JSON.parse(event.data) as SearchResultItem;
-        this.results = [...this.results, item];
-        this.applySort();
+        // Only the new result is placed; the list is not sorted again.
+        this.results.push(item);
+        this.sortedResults = insertSorted(this.sortedResults, item, this.sortKey, this.sortDirection);
         this.statusMessage = `Received ${this.results.length} result(s)...`;
       });
     };
@@ -166,6 +171,22 @@ export class SearchStreamComponent implements OnInit, OnDestroy {
     return this.sortDirection === 'asc' ? '\u25B2' : '\u25BC';
   }
 
+  /** What the folded filters panel shows. */
+  filterSummary(): string {
+    const words = summarizeFilters({
+      uploaded: this.uploaded,
+      length: this.length,
+      features: this.selectedFeatures(),
+      order: this.order,
+      minMinutes: this.minMinutes,
+      maxMinutes: this.maxMinutes,
+      minViews: this.minViews,
+      title: this.titleFilter,
+    });
+
+    return words.length > 0 ? words.join(' · ') : 'No filters';
+  }
+
   trackById(_: number, result: SearchResultItem): string {
     return result.id;
   }
@@ -214,6 +235,10 @@ export class SearchStreamComponent implements OnInit, OnDestroy {
       case 'was_live': return 'WAS LIVE';
       default: return '';
     }
+  }
+
+  private selectedFeatures(): string[] {
+    return this.features.filter((feature) => feature.selected).map((feature) => feature.value);
   }
 
   private applySort() {

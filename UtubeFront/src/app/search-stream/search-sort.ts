@@ -8,6 +8,8 @@ export interface SortableResult {
   uploadDate?: string | null;
 }
 
+type Compare = (a: SortableResult, b: SortableResult) => number;
+
 const values: Record<Exclude<SortKey, 'relevance'>, (result: SortableResult) => string | number | null | undefined> = {
   views: result => result.viewCount,
   date: result => result.uploadDate,
@@ -15,16 +17,12 @@ const values: Record<Exclude<SortKey, 'relevance'>, (result: SortableResult) => 
   title: result => result.title,
 };
 
-/** Returns a sorted copy. Unknown values go last in both directions; relevance is arrival order. */
-export function sortResults<T extends SortableResult>(results: readonly T[], key: SortKey, direction: SortDirection): T[] {
-  if (key === 'relevance') {
-    return [...results];
-  }
-
+/** Unknown values go last in both directions. */
+function comparer(key: Exclude<SortKey, 'relevance'>, direction: SortDirection): Compare {
   const value = values[key];
   const sign = direction === 'asc' ? 1 : -1;
 
-  return [...results].sort((a, b) => {
+  return (a, b) => {
     const left = value(a);
     const right = value(b);
 
@@ -35,5 +33,39 @@ export function sortResults<T extends SortableResult>(results: readonly T[], key
     return sign * (typeof left === 'number'
       ? left - (right as number)
       : left.localeCompare(right as string));
-  });
+  };
+}
+
+/** Returns a sorted copy. Unknown values go last in both directions; relevance is arrival order. */
+export function sortResults<T extends SortableResult>(results: readonly T[], key: SortKey, direction: SortDirection): T[] {
+  if (key === 'relevance') {
+    return [...results];
+  }
+
+  return [...results].sort(comparer(key, direction));
+}
+
+/** Returns a copy with `result` put where `sortResults` would put it, without sorting everything again. */
+export function insertSorted<T extends SortableResult>(sorted: readonly T[], result: T, key: SortKey, direction: SortDirection): T[] {
+  if (key === 'relevance') {
+    return [...sorted, result];
+  }
+
+  const compare = comparer(key, direction);
+
+  // After every equal result, as the stable sort keeps arrival order.
+  let low = 0;
+  let high = sorted.length;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (compare(sorted[middle], result) <= 0) {
+      low = middle + 1;
+    } else {
+      high = middle;
+    }
+  }
+
+  const copy = [...sorted];
+  copy.splice(low, 0, result);
+  return copy;
 }
