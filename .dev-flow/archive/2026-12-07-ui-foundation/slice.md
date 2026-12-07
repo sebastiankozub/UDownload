@@ -1,6 +1,6 @@
 # ui-foundation: Material shell with dark and light themes
 
-Status: in progress
+Status: done
 Roadmap: U1 (M2)   MVP refs: - (decision `002-ui-look.md`)
 
 ## Goal
@@ -28,8 +28,8 @@ No domain words: this slice changes only the frame around the pages. UI words us
 | 4 | saved value `purple` | the app starts | follows the system | `theme.spec.ts`: unknown saved value is ignored | [x] |
 | 5 | dark theme | the theme button is clicked | light, and `light` is saved; again gives dark | `theme.spec.ts`: switching saves the choice | [x] |
 | 6 | the app | it is shown | top bar with app name, the current menu links and the theme button; bottom bar; the page in between | `app.component.spec.ts` (replaces the failing scaffold spec) | [x] |
-| 7 | the search page while searching | results arrive | the status line and Stop are in the bottom bar | by hand | [ ] |
-| 8 | every page, both themes | opened | readable: text and links follow the theme, nothing white-on-white | by hand | [ ] |
+| 7 | the search page while searching | results arrive | the status line and Stop are in the bottom bar | by hand | [x] |
+| 8 | every page, both themes | opened | readable: text and links follow the theme, nothing white-on-white | by hand | [x] |
 | 9 | the production build | `ng build` | no budget error with Material added | build | [x] |
 
 ## Approach
@@ -45,9 +45,9 @@ No domain words: this slice changes only the frame around the pages. UI words us
 ## Manual check
 
 - [x] `npx ng test --watch=false --browsers=ChromeHeadless` green apart from the `FileQualityPickerComponent` scaffold spec; `npx ng build` (production) and the development build clean.
-- [ ] Theme button switches; reload keeps the choice; with the saved choice removed (devtools, Application → Local storage) the app follows the system setting.
-- [ ] Every menu page in both themes is readable and works as before.
-- [ ] A search shows its status and Stop in the bottom bar.
+- [x] Theme button switches; reload keeps the choice; with the saved choice removed (devtools, Application → Local storage) the app follows the system setting.
+- [x] Every menu page in both themes is readable and works as before.
+- [x] A search shows its status and Stop in the bottom bar.
 
 ## Notes
 
@@ -60,3 +60,4 @@ No domain words: this slice changes only the frame around the pages. UI words us
 - Production build: 446 kB initial, under the 500 kB warning.
 - The running `ng serve` on 64100 kept the old look until restarted (new packages, `styles.scss` in `angular.json`). A second dev server on 64101 showed the frame in both themes, the switch saved `light`, the bottom bar had the status and Stop. Search itself was not tried there (CORS allows only 64100).
 - Pages are kept readable by a few global rules in `styles.scss` (table borders, fields that follow the theme); `ui-video-search` and `ui-other-pages` replace them.
+- 2026-12-07: manual checks and examples 7 and 8 confirmed by the user ("works"). Review of the diff: no findings. The `FileQualityPickerComponent` scaffold spec still fails (known gap in `IDEAS.md`).
