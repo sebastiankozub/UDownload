@@ -1,5 +1,6 @@
 import { Component, NgZone, OnDestroy } from '@angular/core';
 import { UtubeApiService } from '../service/utube.service';
+import { SortDirection, SortKey, sortResults } from './search-sort';
 
 interface SearchResultItem {
   id: string;
@@ -26,7 +27,15 @@ interface SearchResultItem {
 export class SearchStreamComponent implements OnDestroy {
   query = `can't touch this`;
   count = 20;
+  minMinutes: number | null = null;
+  maxMinutes: number | null = null;
+  minViews: number | null = null;
+  titleFilter = '';
+  /** In arrival (relevance) order; `sortedResults` is what the table shows. */
   results: SearchResultItem[] = [];
+  sortedResults: SearchResultItem[] = [];
+  sortKey: SortKey = 'relevance';
+  sortDirection: SortDirection = 'asc';
   statusMessage = 'Ready to search.';
   isSearching = false;
 
@@ -48,10 +57,16 @@ export class SearchStreamComponent implements OnDestroy {
 
     this.stopSearch(false);
     this.results = [];
+    this.sortedResults = [];
     this.isSearching = true;
     this.statusMessage = 'Searching...';
 
-    const streamUrl = this.utubeService.getSearchStreamUrl(trimmedQuery, this.count);
+    const streamUrl = this.utubeService.getSearchStreamUrl(trimmedQuery, this.count, {
+      minDuration: this.toSeconds(this.minMinutes),
+      maxDuration: this.toSeconds(this.maxMinutes),
+      minViews: this.minViews ?? undefined,
+      title: this.titleFilter.trim(),
+    });
     const eventSource = new EventSource(streamUrl);
     this.eventSource = eventSource;
 
@@ -59,6 +74,7 @@ export class SearchStreamComponent implements OnDestroy {
       this.ngZone.run(() => {
         const item = JSON.parse(event.data) as SearchResultItem;
         this.results = [...this.results, item];
+        this.applySort();
         this.statusMessage = `Received ${this.results.length} result(s)...`;
       });
     };
@@ -93,6 +109,34 @@ export class SearchStreamComponent implements OnDestroy {
 
     this.isSearching = false;
     this.closeStream();
+  }
+
+  /** First click sorts, the second reverses, the third goes back to relevance. */
+  sortBy(key: Exclude<SortKey, 'relevance'>) {
+    const firstDirection: SortDirection = key === 'title' ? 'asc' : 'desc';
+
+    if (this.sortKey !== key) {
+      this.sortKey = key;
+      this.sortDirection = firstDirection;
+    } else if (this.sortDirection === firstDirection) {
+      this.sortDirection = firstDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.sortKey = 'relevance';
+    }
+
+    this.applySort();
+  }
+
+  sortMark(key: SortKey): string {
+    if (this.sortKey !== key) {
+      return '';
+    }
+
+    return this.sortDirection === 'asc' ? '\u25B2' : '\u25BC';
+  }
+
+  trackById(_: number, result: SearchResultItem): string {
+    return result.id;
   }
 
   ngOnDestroy(): void {
@@ -138,6 +182,14 @@ export class SearchStreamComponent implements OnDestroy {
       case 'was_live': return 'WAS LIVE';
       default: return '';
     }
+  }
+
+  private applySort() {
+    this.sortedResults = sortResults(this.results, this.sortKey, this.sortDirection);
+  }
+
+  private toSeconds(minutes: number | null): number | undefined {
+    return minutes === null ? undefined : Math.round(minutes * 60);
   }
 
   private closeStream() {

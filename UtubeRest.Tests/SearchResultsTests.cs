@@ -20,4 +20,20 @@ public class SearchResultsTests
 
         Assert.Equal(["first", "second", "third"], listed.Select(r => r.Title));
     }
+
+    [Fact]
+    public void Only_matching_results_are_listed()
+    {
+        var results = new SearchResults(SearchFilter.Create(minDuration: 60));
+        string[] lines =
+        [
+            """{"id":"a","title":"short","duration":10}""",
+            """{"id":"b","title":"long","duration":100}""",
+            """{"id":"b","title":"long again","duration":100}""",
+        ];
+
+        var listed = lines.Select(results.Accept).OfType<UtubeRest.ViewModel.SearchResult>().ToList();
+
+        Assert.Equal(["long"], listed.Select(r => r.Title));
+    }
 }

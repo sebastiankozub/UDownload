@@ -84,13 +84,14 @@ namespace UtubeRest.Service
             }
         }
 
-        public async Task<IEnumerable<SearchResult>> SearchAsync(string query, int count)
+        public async Task<IEnumerable<SearchResult>> SearchAsync(string query, int count, SearchFilter filter)
         {
             var results = new List<SearchResult>();
 
             await SearchStreamAsync(
                 query,
                 count,
+                filter,
                 result =>
                 {
                     results.Add(result);
@@ -103,11 +104,12 @@ namespace UtubeRest.Service
         public async Task SearchStreamAsync(
             string query,
             int count,
+            SearchFilter filter,
             Func<SearchResult, Task> onResult,
             CancellationToken cancellationToken = default)
         {
             var cmd = SearchCommand.Build(query, count, BuildCommonArgsSimple());
-            var results = new SearchResults();
+            var results = new SearchResults(filter);
 
             await RunUnixCommandStreamingAsync(
                 cmd,

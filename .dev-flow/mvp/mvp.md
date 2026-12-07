@@ -19,7 +19,8 @@ Experimental / educational use only.
 ### Search as it is now
 
 - Command: `yt-dlp --js-runtime node [--cookies ...] --flat-playlist --lazy-playlist --extractor-args youtubetab:approximate_date --dump-json "ytsearch{count}:{query}"` (`SearchCommand.Build`).
-- Inputs: phrase and result count (at most 600). No filters, no sorting, no paging.
+- Inputs: phrase, result count (at most 600) and local filters: duration range, minimum views, title (text or `/regex/`). A filtered search can show fewer than asked. No YouTube-side filters, no paging.
+- Sorting in the browser by views, date, duration or title; relevance is the arrival order.
 - Videos only, each listed once. Details of one video are extracted when it is opened.
 - Result columns: thumbnail, title with live badge and description, channel with verified mark, duration, views, approximate date, id.
 

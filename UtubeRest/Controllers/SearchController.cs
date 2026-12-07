@@ -17,24 +17,59 @@ public class SearchController : ControllerBase
         _ytService = ytService;
     }
 
-    // GET api/search?q=some query&count=4
+    // GET api/search?q=some query&count=4&minDuration=60&maxDuration=600&minViews=1000&title=/live|remix/
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<SearchResult>>> Get([FromQuery] string q, [FromQuery] int count = 4)
+    public async Task<ActionResult<IEnumerable<SearchResult>>> Get(
+        [FromQuery] string q,
+        [FromQuery] int count = 4,
+        [FromQuery] int? minDuration = null,
+        [FromQuery] int? maxDuration = null,
+        [FromQuery] long? minViews = null,
+        [FromQuery] string? title = null)
     {
         if (string.IsNullOrWhiteSpace(q))
             return BadRequest("Missing q");
 
-        var results = await _ytService.SearchAsync(q, count);
+        SearchFilter filter;
+        try
+        {
+            filter = SearchFilter.Create(minDuration, maxDuration, minViews, title);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+
+        var results = await _ytService.SearchAsync(q, count, filter);
         return Ok(results);
     }
 
     [HttpGet("stream")]
-    public async Task Stream([FromQuery] string q, [FromQuery] int count = 4, CancellationToken cancellationToken = default)
+    public async Task Stream(
+        [FromQuery] string q,
+        [FromQuery] int count = 4,
+        [FromQuery] int? minDuration = null,
+        [FromQuery] int? maxDuration = null,
+        [FromQuery] long? minViews = null,
+        [FromQuery] string? title = null,
+        CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(q))
         {
             Response.StatusCode = StatusCodes.Status400BadRequest;
             await Response.WriteAsync("Missing q", cancellationToken);
+            return;
+        }
+
+        SearchFilter filter;
+        try
+        {
+            filter = SearchFilter.Create(minDuration, maxDuration, minViews, title);
+        }
+        catch (ArgumentException ex)
+        {
+            Response.StatusCode = StatusCodes.Status400BadRequest;
+            await Response.WriteAsync(ex.Message, cancellationToken);
             return;
         }
 
@@ -50,6 +85,7 @@ public class SearchController : ControllerBase
             await _ytService.SearchStreamAsync(
                 q,
                 count,
+                filter,
                 async result =>
                 {
                     var payload = JsonSerializer.Serialize(result, SseJsonOptions);

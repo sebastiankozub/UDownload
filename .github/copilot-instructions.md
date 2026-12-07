@@ -58,6 +58,7 @@ Export cookies from a browser logged into YouTube, in Netscape cookies.txt forma
 
 - `GET /api/Search?q=...&count=...`: flat `yt-dlp` search, returns videos (`id`, `title`, channel, duration, views, thumbnail, approximate `uploadDate`, `liveStatus`, description; see `ViewModel/SearchResult.cs`), at most 600.
 - `GET /api/Search/stream?q=...&count=...`: same search as Server-Sent Events (one `data:` per result, then `event: done`).
+  Both take optional local filters `minDuration`, `maxDuration` (seconds), `minViews`, `title` (text, or `/regex/`); an invalid one gives 400 (`Service/SearchFilter.cs`).
 - `GET /api/Search/fetchmanifest/{videoId}`: `yt-dlp` format manifest (only downloadable audio/video streams).
 - `POST /api/StreamStorage/Import`: body `{ videoId, audioFormatIds[], videoFormatIds[] }` (max one of each). Queues the job (`StreamDownloadQueue`), returns `202` with `jobId`; `StreamDownloadBackgroundService` runs `YtService.DownloadSelectedStreamsAsync` (merge when both are selected).
 - `GET /api/StreamStorage/files`: recursive list of files in the download volume.
@@ -76,7 +77,7 @@ API base URL is `https://localhost:7101/api` (hardcoded in `service/utube.servic
 
 Routes:
 
-- `/search`: `SearchStreamComponent`, live search via `Search/stream`.
+- `/search`: `SearchStreamComponent`, live search via `Search/stream`, with filters and sortable columns (`search-sort.ts`).
 - `/manifest/:videoId`: `FileQualityPickerComponent`, shows formats from `fetchmanifest`, posts selection to `StreamStorage/Import`.
 - `/downloads`: `DownloadsListComponent`, lists `StreamStorage/files`.
 - `/video-display?path=...`: `VideoDisplayComponent`, plays video or audio via `StreamStorage/stream`.

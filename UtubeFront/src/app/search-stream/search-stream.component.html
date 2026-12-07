@@ -18,6 +18,14 @@
     <button type="button" (click)="stopSearch()" [disabled]="!isSearching">Stop</button>
   </div>
 
+  <fieldset>
+    <legend>Filters (applied on the next search)</legend>
+    <label>Min minutes <input type="number" [(ngModel)]="minMinutes" min="0" /></label>
+    <label>Max minutes <input type="number" [(ngModel)]="maxMinutes" min="0" /></label>
+    <label>Min views <input type="number" [(ngModel)]="minViews" min="0" step="1" /></label>
+    <label>Title <input type="text" [(ngModel)]="titleFilter" placeholder="text or /regex/" /></label>
+  </fieldset>
+
   <p>{{ statusMessage }}</p>
 
   <table *ngIf="results.length > 0">
@@ -25,16 +33,16 @@
       <tr>
         <th>#</th>
         <th>Thumb</th>
-        <th>Title</th>
+        <th><button type="button" (click)="sortBy('title')">Title {{ sortMark('title') }}</button></th>
         <th>Channel</th>
-        <th>Duration</th>
-        <th>Views</th>
-        <th>Uploaded</th>
+        <th><button type="button" (click)="sortBy('duration')">Duration {{ sortMark('duration') }}</button></th>
+        <th><button type="button" (click)="sortBy('views')">Views {{ sortMark('views') }}</button></th>
+        <th><button type="button" (click)="sortBy('date')">Uploaded {{ sortMark('date') }}</button></th>
         <th>Video ID</th>
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let result of results; index as i">
+      <tr *ngFor="let result of sortedResults; index as i; trackBy: trackById">
         <td>{{ i + 1 }}</td>
         <td>
           <img *ngIf="result.thumbnail" [src]="result.thumbnail" [alt]="result.title" width="120" height="67" loading="lazy" />

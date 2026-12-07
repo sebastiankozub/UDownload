@@ -8,6 +8,14 @@ export interface StreamImportRequest {
   videoFormatIds: string[];
 }
 
+/** Local filter of a search; durations in seconds. */
+export interface SearchFilter {
+  minDuration?: number;
+  maxDuration?: number;
+  minViews?: number;
+  title?: string;
+}
+
 export interface DownloadedFileItem {
   name: string;
   path: string;
@@ -46,11 +54,17 @@ export class UtubeApiService {
     return `${this.baseUrl}/StreamStorage/stream?path=${encodeURIComponent(path)}`;
   }
 
-  getSearchStreamUrl(query: string, count: number): string {
+  getSearchStreamUrl(query: string, count: number, filter: SearchFilter = {}): string {
     const params = new URLSearchParams({
       q: query,
       count: count.toString(),
     });
+
+    for (const [name, value] of Object.entries(filter)) {
+      if (value !== undefined && value !== null && value !== '') {
+        params.set(name, String(value));
+      }
+    }
 
     return `${this.baseUrl}/Search/stream?${params.toString()}`;
   }
