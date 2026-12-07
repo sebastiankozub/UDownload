@@ -30,10 +30,11 @@ The app has **no authentication** and uses your personal YouTube cookies. Keep i
 ## What works today
 
 - **Video search** (`/video-search`, old `/search` links redirect there): fast (flat) YouTube search through `yt-dlp`, up to 10000 videos streamed live to the page (Server-Sent Events), with thumbnail, channel, duration, views, approximate upload date, live badge and short description. Let YouTube filter by upload period, length and features or order by views, filter the results by duration, views and title (text or `/regex/`), and sort by clicking column headers. Filters sit in a folded panel that sums up what is set; only the visible result rows are drawn, so thousands of results stay smooth.
-- **Format picker** (`/manifest/:videoId`): lists only the downloadable audio and video streams of a video with their quality, codec and size.
+- **Formats** (`/manifest/:videoId`, or the menu entry with an id field): lists only the downloadable audio and video streams of a video with their quality, codec and size; click a row to pick it, click again to clear it.
 - **Download**: pick one video stream, one audio stream, or both (merged with `ffmpeg`). The request is queued and downloaded in the background.
-- **Library** (`/downloads`): lists every file in the download folder, newest first.
-- **Player** (`/video-display`): plays video or audio from the server in the browser, with seeking.
+- **Downloaded files** (`/downloads`): lists every file in the download folder, newest first, with a Play button.
+- **Player** (`/video-display`, opened from Downloaded files): plays video or audio from the server in the browser, with seeking.
+- **Look**: Angular Material with a dark and a light theme (switch in the top bar); each page keeps its status and buttons in the bottom bar.
 - **Cookies**: if `cookies/youtube.txt` exists, `yt-dlp` uses it (restricted / rate-limited content).
 - **Diagnostics**: `GET /api/Values` checks that `ffmpeg` and `yt-dlp` work in the container. Swagger UI is at `/swagger`.
 

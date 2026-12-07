@@ -30,7 +30,7 @@ Angular Material with switchable dark and light themes, see `decisions/002-ui-lo
 |---|---|---|---|
 | U1 | ui-foundation | use the app with a top bar (menu, dark/light switch), a bottom bar and a right side box, in Material style | done |
 | U2 | ui-video-search | read video search easily: tidy filters, nicer results | done |
-| U3 | ui-other-pages | get the same look on format picker, downloads, player, and the playlist and channel pages where needed | in progress |
+| U3 | ui-other-pages | get the same look on format picker, downloads, player, and the playlist and channel pages where needed | done |
 
 ## M3: accounts and history
 

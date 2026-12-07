@@ -1,6 +1,6 @@
 # ui-other-pages: format picker, downloads and player in Material style
 
-Status: in progress
+Status: done
 Roadmap: U3 (M2)   MVP refs: F2, F3, F4, F5 (look only)
 
 ## Goal
@@ -31,11 +31,11 @@ The user can pick formats, see downloaded files and play them on pages that look
 | 3 | nothing selected | the selection is read | cannot queue; no request | `format-selection.spec.ts`: empty selection | [x] |
 | 4 | audio A selected | audio B is picked, then video V | only B and V are selected; request `{ videoId, audioFormatIds: [B], videoFormatIds: [V] }` | `format-selection.spec.ts`: one of each kind | [x] |
 | 5 | audio A selected | A is picked again | nothing selected | `format-selection.spec.ts`: picking again clears | [x] |
-| 6 | the format picker for a video, both themes | opened | while loading a spinner; then a video card (thumbnail, title, channel, duration, views, description), audio and video format tables in Material; clicking a row selects it (highlighted), clicking it again clears it; bottom bar: what is selected ("1080p + 140" or "nothing selected") and Queue download; queueing, queued and errors in the bottom bar | by hand | [ ] |
-| 7 | the format picker with no video id, or an id the manifest call refuses | opened / fetched | an id field with Fetch; the error is shown on the page, not an empty page | by hand | [ ] |
-| 8 | the downloads page, both themes | opened | Material table: name, type, size, modified, Play button for playable files; bottom bar: file count and Refresh; loading, error and "no files" states | by hand | [ ] |
-| 9 | the player | opened from Downloaded files; opened with no path | file name as heading, media centred, link back to Downloaded files; without a path a message with that link | by hand | [ ] |
-| 10 | the running app, both themes | home, menu (Home, Video search, Formats, Downloaded files, Player), search → open → pick → queue → Downloaded files → play | home in Material style; the whole flow works as before; the temporary global `input`/`button`/`table` rules in `styles.scss` are gone and nothing looks broken | by hand | [ ] |
+| 6 | the format picker for a video, both themes | opened | while loading a spinner; then a video card (thumbnail, title, channel, duration, views, description), audio and video format tables in Material; clicking a row selects it (highlighted), clicking it again clears it; bottom bar: what is selected ("1080p + 140" or "nothing selected") and Queue download; queueing, queued and errors in the bottom bar | by hand | [x] |
+| 7 | the format picker with no video id, or an id the manifest call refuses | opened / fetched | an id field with Fetch; the error is shown on the page, not an empty page | by hand | [x] |
+| 8 | the downloads page, both themes | opened | Material table: name, type, size, modified, Play button for playable files; bottom bar: file count and Refresh; loading, error and "no files" states | by hand | [x] |
+| 9 | the player | opened from Downloaded files; opened with no path | file name as heading, media centred, link back to Downloaded files; without a path a message with that link | by hand | [x] |
+| 10 | the running app, both themes | home, menu (Home, Video search, Formats, Downloaded files, Player), search → open → pick → queue → Downloaded files → play | home in Material style; the whole flow works as before; the temporary global `input`/`button`/`table` rules in `styles.scss` are gone and nothing looks broken | by hand | [x] |
 
 ## Approach
 
@@ -52,9 +52,9 @@ The user can pick formats, see downloaded files and play them on pages that look
 
 ## Manual check
 
-- [ ] `npx ng test --watch=false --browsers=ChromeHeadless` green apart from the known scaffold specs; development and production builds clean.
-- [ ] Restart `ng serve` after the module changes; restart the backend and run one search first (lessons: cookies).
-- [ ] Examples 6-10 in light and dark.
+- [x] `npx ng test --watch=false --browsers=ChromeHeadless` green apart from the known scaffold specs; development and production builds clean.
+- [x] Restart `ng serve` after the module changes; restart the backend and run one search first (lessons: cookies).
+- [x] Examples 6-10 in light and dark.
 
 ## Notes
 
@@ -71,3 +71,6 @@ The user can pick formats, see downloaded files and play them on pages that look
 - Format rows can be picked with the keyboard too (Tab, Enter or Space).
 - Not done: the "Formats" menu entry is not marked active on `/manifest/:videoId` (it links to `/file-quality-picker`).
 - Still failing, as before this slice: the scaffold spec `FileQualityPickerComponent should create` (no `HttpClient` provider).
+- The video table drops the old "Note" column: the backend fills Quality from the same format note.
+- Review: the diff was read through before closing (no `/code-review` run); no bugs found.
+- Examples 6-10 confirmed by the user in the running app; parts of 6, 8, 9 and 10 also checked in the browser pane (formats load, row pick and clear, file list, audio file plays, light and dark).

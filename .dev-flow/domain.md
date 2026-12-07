@@ -28,7 +28,7 @@
 | Search failure | why a search ended before `yt-dlp` finished normally: kind (`cookies`, `outdated`, `timeout`, `rejected`, `failed`) and a message for the user | a search with no results; a search the user stopped |
 | Manifest | all details and formats of one video | |
 | Format | one downloadable audio or video stream | |
-| Selection | at most one video and one audio format of one video | |
+| Selection | at most one video and one audio format of one video; on the format picker a format is picked by clicking its row, picking it again clears it | |
 | Download job | a queued selection with a state | |
 | Library item | a downloaded file in the download volume | |
 
@@ -36,7 +36,7 @@
 
 | id | Rule | Enforced in | Tested |
 |---|---|---|---|
-| R1 | A selection has at least one format, at most one audio and one video | `StreamStorageController.Import` | no |
+| R1 | A selection has at least one format, at most one audio and one video | `StreamStorageController.Import`; in the browser `FormatSelection` | client only (`format-selection.spec.ts`) |
 | R2 | A library path never leaves the download root | `StreamStorageController.Stream` (weak: plain prefix check, a sibling like `downloads-x` passes) | no |
 | R3 | Only formats that can really be downloaded are offered | `ManifestCommand.Build` (JS runtime), `ManifestMapper.Map` | yes (`ManifestCommandTests`, `ManifestMapperTests`) |
 | R4 | User text reaches the shell only quoted | `YtService.ShellQuote` | partly (`SearchCommandTests`: search phrase) |
