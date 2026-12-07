@@ -1,7 +1,7 @@
 # Roadmap
 
 Four milestones are open. One slice at a time, in this order:
-`video-search-page`, `ui-foundation`, `ui-video-search`, `search-errors`, the rest of M1 top to bottom, then `ui-other-pages`, then M3, then M4 (`files-page` may go any time).
+`video-search-page`, `ui-foundation`, `ui-video-search`, `search-errors`, `keep-results`, the rest of M1 top to bottom, then `ui-other-pages`, then M3, then M4 (`files-page` may go any time).
 
 ## M1: advanced search
 
@@ -16,11 +16,11 @@ See `mvp/mvp.md`, section 3.
 | 3 | source-filters | filter by upload period, length, features; order by views | S3, S9 | done |
 | 4 | video-search-page | use today's search as the "Video search" page (see `decisions/001-search-pages.md`) | - | done |
 | 4a | search-errors | see when a search failed, timed out or was rejected, instead of an empty or "Done" list (gaps in `docs/IDEAS.md`) | - | done |
-| 5 | playlist-search | search playlists and see a playlist's videos beside the results | S7 | next |
+| 4b | keep-results | switch pages or open a video and come back without losing results; moves the video list into a plain class the playlist and channel panels reuse | - | next |
+| 5 | playlist-search | search playlists and see a playlist's videos beside the results | S7 | todo |
 | 6 | channel-search | search channels and see a channel's videos beside the results | S7 | todo |
 | 7 | search-in-channel | search inside the opened channel | S8 | todo |
-| 8 | keep-results | switch pages or open a video and come back without losing results | - | todo |
-| 9 | paste-and-bookmark | paste a YouTube URL; bookmark a search | S10, S11 | todo |
+| 8 | paste-and-bookmark | paste a YouTube URL; bookmark a search | S10, S11 | todo |
 
 ## M2: better look
 
@@ -30,7 +30,7 @@ Angular Material with switchable dark and light themes, see `decisions/002-ui-lo
 |---|---|---|---|
 | U1 | ui-foundation | use the app with a top bar (menu, dark/light switch), a bottom bar and a right side box, in Material style | done |
 | U2 | ui-video-search | read video search easily: tidy filters, nicer results | done |
-| U3 | ui-other-pages | get the same look on format picker, downloads, player, and the playlist and channel pages where needed | todo |
+| U3 | ui-other-pages | get the same look on format picker, downloads, player, and the playlist and channel pages where needed | in progress |
 
 ## M3: accounts and history
 

@@ -39,10 +39,10 @@ B (chosen by the user).
 ## Slices
 
 1. `video-search-page`: rename route, component and menu; extract the video table so the panel can reuse it.
-2. `playlist-search`: playlist results, panel with the playlist's videos (S7).
-3. `channel-search`: channel results, panel with the channel's videos (S7).
-4. `search-in-channel`: search box in the channel panel (S8).
-5. `keep-results`: results survive page changes.
+2. `keep-results`: results survive page changes. Moved ahead of the panels (2026-12-07): it turns the video list into a plain class held by a search session service, which the panels then reuse.
+3. `playlist-search`: playlist results, panel with the playlist's videos (S7).
+4. `channel-search`: channel results, panel with the channel's videos (S7).
+5. `search-in-channel`: search box in the channel panel (S8).
 
 ## Answers
 
