@@ -1,6 +1,6 @@
 # video-search-page: today's search becomes the "Video search" page
 
-Status: in progress
+Status: done
 Roadmap: 4 (M1)   MVP refs: - (prepares S7)
 
 ## Goal
@@ -32,7 +32,7 @@ The user can open today's search as the "Video search" page at `/video-search`, 
 | 5 | video list, relevance order | three videos are added | three rows in arrival order, numbered 1-3; each title links to `/manifest/<id>` | `video-list.component.spec.ts`: rows in arrival order | [x] |
 | 6 | video list with three videos | the Views header is clicked once, twice, three times | most viewed first (▼); least viewed first (▲); arrival order again, no mark | `video-list.component.spec.ts`: header click cycle | [x] |
 | 7 | video list sorted by views | a fourth video arrives, then the list is cleared and one more arrives | the fourth sits in its place by views; after clearing only the new one is listed, still sorted by views | `video-list.component.spec.ts`: adding keeps the sort, clearing keeps the order | [x] |
-| 8 | the running app, both themes | search, every filter, live with a duration, sorting, Stop, opening a result and coming back | works and looks as before; status and Stop still in the bottom bar | by hand | [ ] |
+| 8 | the running app, both themes | search, every filter, live with a duration, sorting, Stop, opening a result and coming back | works and looks as before; status and Stop still in the bottom bar | by hand | [x] |
 
 ## Approach
 
@@ -49,7 +49,7 @@ All files named above exist except the new ones.
 ## Manual check
 
 - [x] `npx ng test --watch=false --browsers=ChromeHeadless` green apart from the known scaffold spec (`FileQualityPickerComponent should create`); development and production builds clean.
-- [ ] Restart `ng serve`, then example 8; open `http://localhost:64100/search` and see `/video-search`.
+- [x] Restart `ng serve`, then example 8; open `http://localhost:64100/search` and see `/video-search`.
 
 ## Notes
 
@@ -62,3 +62,5 @@ All files named above exist except the new ones.
 - The list's host is `display: contents`, so `.results` keeps its old place in the page's flex column and an empty page reserves no space, as before.
 - `domain.md` R5 and R11 named the old `SearchStreamComponent`; now `VideoListComponent` and `VideoSearchComponent`.
 - Smoke run after implementing: `/search` lands on `/video-search` with "Video search" highlighted; a 5-result search filled the list and the Views header sorted it; no console errors. Example 8 in full is still for the user.
+- Example 8 confirmed by the user, 2026-12-07.
+- Review at close: nothing blocking. Left open: the page counts received videos beside the list (could drift if the list ever skips one); the list spec sets its own host size, so the real page layout is covered only by hand; a result count outside 1-10000 is not clamped (pre-existing, noted in `docs/IDEAS.md` for `search-errors`).
