@@ -9,3 +9,4 @@ Read before planning a slice. One entry: what happens, and the rule.
 - **yt-dlp writes to the cookies file.** Rule: mount `cookies` read-write.
 - **Documented options may not work** (`ytsearchdate`, date filters in flat mode). Rule: try it in the container before designing on it.
 - **Ports 7101/5101 are shared** by all launch profiles. Rule: run one backend at a time; a leftover local process wins over Docker on `localhost`.
+- **Every `yt-dlp` call that reads formats needs `--js-runtime node`.** Without it only storyboards are listed ("n challenge solving failed", hidden by `--no-warnings`) and the manifest page shows no streams, even with a current image. Rule: build `yt-dlp` commands so the runtime cannot be left out.

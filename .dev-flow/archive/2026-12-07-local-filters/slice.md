@@ -1,6 +1,6 @@
 # local-filters: filter and sort search results
 
-Status: in progress
+Status: done
 Roadmap: 2   MVP refs: S3 (duration, views, title), S4
 
 ## Goal
@@ -37,7 +37,7 @@ The user can narrow a search by duration range, minimum views and title, and sor
 | 7 | title `/(/`, min above max, a negative number | the filter is created | rejected with a message; the API answers 400 | `SearchFilterTests.Invalid_filter_is_rejected` | [x] |
 | 8 | lines: a short video, a long one, the long one again | accepted with min duration | the long one is listed once | `SearchResultsTests.Only_matching_results_are_listed` | [x] |
 | 9 | results with some unknown values | sorted by views, date, duration, title, either direction, then relevance | ordered, unknown values last in both directions; relevance gives arrival order | `search-sort.spec.ts` | [x] |
-| 10 | the running app, `lofi hip hop`, count 100 | set filters, search, click column headers, also while results arrive | only matching rows; new rows land in their sorted place | by hand | [ ] |
+| 10 | the running app, `lofi hip hop`, count 100 | set filters, search, click column headers, also while results arrive | only matching rows; new rows land in their sorted place | by hand | [x] |
 
 ## Approach
 
@@ -54,8 +54,8 @@ The user can narrow a search by duration range, minimum views and title, and sor
 
 - [x] `dotnet test UtubeRest.Tests` green, `npx ng build --configuration development` clean.
 - [x] `npx ng test --watch=false --browsers=ChromeHeadless`: only the two old failures.
-- [ ] Example 10 in `docker compose up --build`.
-- [ ] No filters: the search behaves as before.
+- [x] Example 10 in `docker compose up --build`.
+- [x] No filters: the search behaves as before.
 
 ## Notes
 
@@ -63,3 +63,4 @@ The user can narrow a search by duration range, minimum views and title, and sor
 - Checked 2026-12-07: Karma runs headless on the host; 3 specs pass, 2 scaffold specs fail (`FileQualityPickerComponent` has no `HttpClient`, `AppComponent` title).
 - Decided with the user: `/.../` marks a regex; unknown values are hidden by a filter on them.
 - Implemented. `RegexParseException` and `NotSupportedException` are both turned into `ArgumentException` (400). Image builds. The UI and the running API were not checked.
+- 2026-12-07: example 10 and the unfiltered search confirmed by the user. Review: one nit (fractional Min views gives 400), moved to `IDEAS.md`.
