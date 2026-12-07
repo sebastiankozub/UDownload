@@ -3,7 +3,8 @@
 Read before planning a slice. One entry: what happens, and the rule.
 
 - **Old yt-dlp finds nothing** ("n challenge solving failed", "Only images are available"). Rule: rebuild the image first.
-- **"Sign in to confirm you're not a bot"** means the cookies are missing or expired, not a code bug.
+- **"Sign in to confirm you're not a bot"** means the cookies are missing or expired, not a code bug. In the app it shows only as an empty search list (`[]`), with the message in the container log. Rule: before a manual check, run one search and read `docker compose logs` if it comes back empty.
+- **Visual Studio's Docker mode never runs the Dockerfile.** It mounts `UtubeRest/` into the `utuberest:dev` container and runs the DLL built on the host, so a working app proves nothing about the image. Rule: when a change touches projects, files the image copies, or the Dockerfile, also run `docker compose -f docker-compose.yml build`.
 - **yt-dlp writes to the cookies file.** Rule: mount `cookies` read-write.
 - **Documented options may not work** (`ytsearchdate`, date filters in flat mode). Rule: try it in the container before designing on it.
 - **Ports 7101/5101 are shared** by all launch profiles. Rule: run one backend at a time; a leftover local process wins over Docker on `localhost`.

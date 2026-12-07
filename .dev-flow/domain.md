@@ -34,3 +34,4 @@
 | R3 | Only formats that can really be downloaded are offered | `YtService.FetchManifestAsync` | no |
 | R4 | User text reaches the shell only quoted | `YtService.ShellQuote` | no |
 | R5 | An approximate date is always marked as approximate | not yet (search slices) | no |
+| R6 | A search result always has an id and a title; a `yt-dlp` line without them is dropped | `SearchResultParser.Parse` | yes (`SearchResultParserTests`) |

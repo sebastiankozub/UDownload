@@ -9,6 +9,7 @@ What is missing today and what could come next. Move an item out of this file on
 - **Development mode only**: the backend runs as `Development` with the Visual Studio dev HTTPS certificate.
 - **No authentication**: anyone on the network can search, download and play. Keep it on the LAN / VPN.
 - **Unused storage setup**: `TableStorage` (Azurite, `UseDevelopmentStorage=true`) is configured in Development but not used by the product flow; the Azure Functions projects are leftovers of an earlier queue-based design.
+- **Search results dropped silently**: `SearchResultParser` returns nothing for a line it can't read (for example a fractional `duration` or `view_count`, which don't fit `int?` / `long?`), and nothing is logged. Check during slice `flat-search`, which changes the parser.
 - **Hardcoded container paths**: `/home/app/downloads` is repeated in `YtService`, `StreamStorageController` and `ValuesController` instead of coming from configuration.
 
 ## Ideas

@@ -1,6 +1,6 @@
 # test-harness: backend test project with a first test on saved yt-dlp JSON
 
-Status: in progress
+Status: done
 Roadmap: 0   MVP refs: - (foundation for the "Done when" unit tests in `mvp.md` section 5)
 
 ## Goal

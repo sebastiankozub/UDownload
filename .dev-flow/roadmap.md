@@ -4,8 +4,8 @@ Milestone M1: advanced search (see `mvp/mvp.md`, section 3). One slice at a time
 
 | # | Slice id | The user can ... | MVP | Status |
 |---|---|---|---|---|
-| 0 | test-harness | (foundation) run `dotnet test` with a first test on saved `yt-dlp` JSON | - | in progress |
-| 1 | flat-search | get results in seconds, with date, live badge and description | S1, S2, S6 | todo |
+| 0 | test-harness | (foundation) run `dotnet test` with a first test on saved `yt-dlp` JSON | - | done |
+| 1 | flat-search | get results in seconds, with date, live badge and description | S1, S2, S6 | next |
 | 2 | local-filters | filter by duration, views, title and sort the results | S3, S4 | todo |
 | 3 | source-filters | filter by upload period, length, features; order by views | S3, S9 | todo |
 | 4 | load-more | page through results | S5 | todo |
