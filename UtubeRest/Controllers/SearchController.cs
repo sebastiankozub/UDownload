@@ -17,7 +17,7 @@ public class SearchController : ControllerBase
         _ytService = ytService;
     }
 
-    // GET api/search?q=some query&count=4&minDuration=60&maxDuration=600&minViews=1000&title=/live|remix/
+    // GET api/search?q=some query&count=4&minDuration=60&maxDuration=600&minViews=1000&title=/live|remix/&uploaded=week&length=long&features=hd,4k&order=views
     [HttpGet]
     public async Task<ActionResult<IEnumerable<SearchResult>>> Get(
         [FromQuery] string q,
@@ -25,22 +25,28 @@ public class SearchController : ControllerBase
         [FromQuery] int? minDuration = null,
         [FromQuery] int? maxDuration = null,
         [FromQuery] long? minViews = null,
-        [FromQuery] string? title = null)
+        [FromQuery] string? title = null,
+        [FromQuery] string? uploaded = null,
+        [FromQuery] string? length = null,
+        [FromQuery] string? features = null,
+        [FromQuery] string? order = null)
     {
         if (string.IsNullOrWhiteSpace(q))
             return BadRequest("Missing q");
 
         SearchFilter filter;
+        SourceFilter source;
         try
         {
             filter = SearchFilter.Create(minDuration, maxDuration, minViews, title);
+            source = SourceFilter.Create(uploaded, length, features, order);
         }
         catch (ArgumentException ex)
         {
             return BadRequest(ex.Message);
         }
 
-        var results = await _ytService.SearchAsync(q, count, filter);
+        var results = await _ytService.SearchAsync(q, count, filter, source);
         return Ok(results);
     }
 
@@ -52,6 +58,10 @@ public class SearchController : ControllerBase
         [FromQuery] int? maxDuration = null,
         [FromQuery] long? minViews = null,
         [FromQuery] string? title = null,
+        [FromQuery] string? uploaded = null,
+        [FromQuery] string? length = null,
+        [FromQuery] string? features = null,
+        [FromQuery] string? order = null,
         CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(q))
@@ -62,9 +72,11 @@ public class SearchController : ControllerBase
         }
 
         SearchFilter filter;
+        SourceFilter source;
         try
         {
             filter = SearchFilter.Create(minDuration, maxDuration, minViews, title);
+            source = SourceFilter.Create(uploaded, length, features, order);
         }
         catch (ArgumentException ex)
         {
@@ -86,6 +98,7 @@ public class SearchController : ControllerBase
                 q,
                 count,
                 filter,
+                source,
                 async result =>
                 {
                     var payload = JsonSerializer.Serialize(result, SseJsonOptions);

@@ -27,4 +27,23 @@ public class SearchCommandTests
 
         Assert.EndsWith("'ytsearch600:x'", command);
     }
+
+    [Fact]
+    public void Without_source_filters_the_search_is_unchanged()
+    {
+        var command = SearchCommand.Build("x", 20, "", SourceFilter.Create());
+
+        Assert.EndsWith("--dump-json 'ytsearch20:x'", command);
+        Assert.DoesNotContain("--playlist-end", command);
+    }
+
+    [Fact]
+    public void Source_filters_search_through_the_results_page()
+    {
+        var command = SearchCommand.Build("can't & #1", 10000, "", SourceFilter.Create(uploaded: "week"));
+
+        Assert.Contains("--flat-playlist --lazy-playlist", command);
+        Assert.Contains("--playlist-end 600", command);
+        Assert.EndsWith("'https://www.youtube.com/results?search_query=can%27t%20%26%20%231&sp=EgQIAxAB'", command);
+    }
 }

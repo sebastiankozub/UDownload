@@ -16,7 +16,8 @@
 |---|---|---|
 | Search query | phrase plus filters and order that we ask for | the `yt-dlp` command line |
 | Search result | one hit: video, playlist or channel | a manifest |
-| Source filter | filter YouTube applies (`sp=`): upload period, length, feature, type | |
+| Source filter | filter YouTube applies (`sp=`): upload period, length (short, medium, long), feature, type | |
+| Source order | order YouTube applies: relevance or view count (rough) | Sort order |
 | Local filter | filter we apply to received results: duration range, minimum views, title (text, or `/regex/`) | |
 | Sort order | order of the received results in the browser: relevance, views, date, duration, title | the `sp=` order YouTube applies |
 | Approximate date | upload date derived from "2 years ago" | an exact upload date |
@@ -39,3 +40,6 @@
 | R6 | A search result always has an id and a title; a `yt-dlp` line without them is dropped | `SearchResultParser.Parse` | yes (`SearchResultParserTests`) |
 | R7 | One search lists a video once | `SearchResults.Accept` | yes (`SearchResultsTests`) |
 | R8 | An unknown duration or view count never passes a local filter on that value | `SearchFilter.Matches` | yes (`SearchFilterTests`) |
+| R9 | A source filter or order always asks for videos only | `SourceFilter.Create` | yes (`SourceFilterTests`) |
+| R10 | A length filter never lists a result with unknown duration | `SearchResults.Accept` | yes (`SearchResultsTests`) |
+| R11 | Live is not combined with a length | `SourceFilter.Create`, `SearchStreamComponent` | server only (`SourceFilterTests`) |

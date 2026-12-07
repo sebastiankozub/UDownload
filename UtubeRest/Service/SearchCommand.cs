@@ -6,14 +6,17 @@ namespace UtubeRest.Service
         public const int MaxCount = 600;
 
         /// <summary>A count outside 1..<see cref="MaxCount"/> asks for the maximum.</summary>
-        public static string Build(string query, int count, string commonArgs)
+        public static string Build(string query, int count, string commonArgs, SourceFilter? source = null)
         {
             if (count <= 0 || count > MaxCount)
             {
                 count = MaxCount;
             }
 
-            var searchArg = YtService.ShellQuote($"ytsearch{count}:{query}");
+            // ytsearch cannot carry source filters, the results page can.
+            var searchArg = source?.Sp is { } sp
+                ? $"--playlist-end {count} {YtService.ShellQuote($"https://www.youtube.com/results?search_query={Uri.EscapeDataString(query)}&sp={sp}")}"
+                : YtService.ShellQuote($"ytsearch{count}:{query}");
 
             return $"yt-dlp --js-runtime node {commonArgs} --flat-playlist --lazy-playlist --extractor-args youtubetab:approximate_date --dump-json {searchArg}";
         }

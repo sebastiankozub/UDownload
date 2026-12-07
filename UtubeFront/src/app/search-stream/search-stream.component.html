@@ -19,6 +19,37 @@
   </div>
 
   <fieldset>
+    <legend>YouTube filters (applied on the next search)</legend>
+    <label>Uploaded
+      <select [(ngModel)]="uploaded">
+        <option value="">any time</option>
+        <option value="hour">last hour</option>
+        <option value="today">today</option>
+        <option value="week">this week</option>
+        <option value="month">this month</option>
+        <option value="year">this year</option>
+      </select>
+    </label>
+    <label>Length
+      <select [(ngModel)]="length">
+        <option value="">any</option>
+        <option value="short">short (under 4 min)</option>
+        <option value="medium">medium (up to 20 min)</option>
+        <option value="long">long (over 20 min)</option>
+      </select>
+    </label>
+    <label *ngFor="let feature of features">
+      <input type="checkbox" [(ngModel)]="feature.selected" /> {{ feature.label }}
+    </label>
+    <label>Order
+      <select [(ngModel)]="order">
+        <option value="">relevance</option>
+        <option value="views">most viewed (rough)</option>
+      </select>
+    </label>
+  </fieldset>
+
+  <fieldset>
     <legend>Filters (applied on the next search)</legend>
     <label>Min minutes <input type="number" [(ngModel)]="minMinutes" min="0" /></label>
     <label>Max minutes <input type="number" [(ngModel)]="maxMinutes" min="0" /></label>

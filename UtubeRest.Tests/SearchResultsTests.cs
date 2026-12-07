@@ -36,4 +36,19 @@ public class SearchResultsTests
 
         Assert.Equal(["long"], listed.Select(r => r.Title));
     }
+
+    [Fact]
+    public void A_length_filter_drops_unknown_duration()
+    {
+        var results = new SearchResults(source: SourceFilter.Create(length: "short"));
+        string[] lines =
+        [
+            """{"id":"a","title":"live","live_status":"is_live"}""",
+            """{"id":"b","title":"short","duration":100}""",
+        ];
+
+        var listed = lines.Select(results.Accept).OfType<UtubeRest.ViewModel.SearchResult>().ToList();
+
+        Assert.Equal(["short"], listed.Select(r => r.Title));
+    }
 }

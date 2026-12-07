@@ -18,8 +18,8 @@ Experimental / educational use only.
 
 ### Search as it is now
 
-- Command: `yt-dlp --js-runtime node [--cookies ...] --flat-playlist --lazy-playlist --extractor-args youtubetab:approximate_date --dump-json "ytsearch{count}:{query}"` (`SearchCommand.Build`).
-- Inputs: phrase, result count (at most 600) and local filters: duration range, minimum views, title (text or `/regex/`). A filtered search can show fewer than asked. No YouTube-side filters, no paging.
+- Command: `yt-dlp --js-runtime node [--cookies ...] --flat-playlist --lazy-playlist --extractor-args youtubetab:approximate_date --dump-json "ytsearch{count}:{query}"` (`SearchCommand.Build`). With a source filter or order, the last argument becomes `--playlist-end {count}` and `https://www.youtube.com/results?search_query=...&sp=...`.
+- Inputs: phrase, result count (at most 600) and local filters: duration range, minimum views, title (text or `/regex/`). A filtered search can show fewer than asked. YouTube-side filters: upload period, length, features, order by views (`SourceFilter`). No paging.
 - Sorting in the browser by views, date, duration or title; relevance is the arrival order.
 - Videos only, each listed once. Details of one video are extracted when it is opened.
 - Result columns: thumbnail, title with live badge and description, channel with verified mark, duration, views, approximate date, id.
@@ -59,7 +59,7 @@ YouTube changes often: re-check when something stops working.
 
 ### Not verified yet
 
-`sp=` values for last hour / today / this month, 4-20 minutes, HD, subtitles and the movie type; `like_count` filters (needs full extraction); search with cookies in flat mode.
+`sp=` value of the movie type; `like_count` filters (needs full extraction); search with cookies in flat mode.
 
 ## 3. Search MVP: requirements
 
@@ -98,9 +98,9 @@ Extend the existing endpoints, keeping `q` and `count` working:
 ```
 GET /api/Search/stream?q=&count=&offset=
     &type=video|playlist|channel
-    &uploaded=any|week|year
-    &length=any|short|long
-    &features=live,4k
+    &uploaded=hour|today|week|month|year
+    &length=short|medium|long
+    &features=live,hd,subtitles,4k
     &order=relevance|views
     &minDuration=&maxDuration=&minViews=&title=
     &channel=

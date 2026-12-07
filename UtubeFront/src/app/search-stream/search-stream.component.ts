@@ -31,6 +31,15 @@ export class SearchStreamComponent implements OnDestroy {
   maxMinutes: number | null = null;
   minViews: number | null = null;
   titleFilter = '';
+  uploaded = '';
+  length = '';
+  order = '';
+  readonly features = [
+    { value: 'live', label: 'Live', selected: false },
+    { value: 'hd', label: 'HD', selected: false },
+    { value: 'subtitles', label: 'Subtitles', selected: false },
+    { value: '4k', label: '4K', selected: false },
+  ];
   /** In arrival (relevance) order; `sortedResults` is what the table shows. */
   results: SearchResultItem[] = [];
   sortedResults: SearchResultItem[] = [];
@@ -52,6 +61,13 @@ export class SearchStreamComponent implements OnDestroy {
       return;
     }
 
+    const features = this.features.filter((feature) => feature.selected).map((feature) => feature.value);
+    // The server rejects this too, but the stream can only say that it failed.
+    if (this.length && features.includes('live')) {
+      this.statusMessage = 'Live cannot be combined with a length.';
+      return;
+    }
+
     // An emptied number input gives null.
     this.count ||= 20;
 
@@ -66,6 +82,10 @@ export class SearchStreamComponent implements OnDestroy {
       maxDuration: this.toSeconds(this.maxMinutes),
       minViews: this.minViews ?? undefined,
       title: this.titleFilter.trim(),
+      uploaded: this.uploaded,
+      length: this.length,
+      features: features.join(','),
+      order: this.order,
     });
     const eventSource = new EventSource(streamUrl);
     this.eventSource = eventSource;

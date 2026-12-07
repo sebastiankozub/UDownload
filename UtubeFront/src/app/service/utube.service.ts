@@ -8,6 +8,15 @@ export interface StreamImportRequest {
   videoFormatIds: string[];
 }
 
+/** Source filter and source order of a search, applied by YouTube; empty means any. */
+export interface SourceFilter {
+  uploaded?: string;
+  length?: string;
+  /** Comma-separated. */
+  features?: string;
+  order?: string;
+}
+
 /** Local filter of a search; durations in seconds. */
 export interface SearchFilter {
   minDuration?: number;
@@ -54,7 +63,7 @@ export class UtubeApiService {
     return `${this.baseUrl}/StreamStorage/stream?path=${encodeURIComponent(path)}`;
   }
 
-  getSearchStreamUrl(query: string, count: number, filter: SearchFilter = {}): string {
+  getSearchStreamUrl(query: string, count: number, filter: SearchFilter & SourceFilter = {}): string {
     const params = new URLSearchParams({
       q: query,
       count: count.toString(),
