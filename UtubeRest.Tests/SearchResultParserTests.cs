@@ -61,6 +61,8 @@ public class SearchResultParserTests
     [Theory]
     [InlineData("""{"id":"abc","title":""}""")]
     [InlineData("""{"title":"t"}""")]
+    [InlineData("""{"id":"","title":"t"}""")]
+    [InlineData("""{"id":null,"title":"t"}""")]
     public void Line_without_id_or_title_gives_no_result(string line)
     {
         Assert.Null(SearchResultParser.Parse(line));

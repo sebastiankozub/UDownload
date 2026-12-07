@@ -26,7 +26,7 @@ cd UtubeFront; npm install; npm start
 
 - Backend compiles: `dotnet build UtubeRest/UtubeRest.csproj` (works on Windows; running doesn't).
 - Frontend compiles: `cd UtubeFront; npx ng build --configuration development`.
-- Backend tests: `dotnet test UtubeRest.Tests` (xUnit, runs on Windows, no container needed). They use saved `yt-dlp` output from `UtubeRest.Tests/Fixtures/`, never live YouTube calls. Use this path, not a bare `dotnet test`: the solution also holds the Function App projects and `docker-compose.dcproj`.
+- Backend tests: `dotnet test UtubeRest.Tests` (runs on Windows). Give the path, not a bare `dotnet test`, which would build the whole solution including the Function App projects and `docker-compose.dcproj`.
 - Frontend has Karma specs (`npm test`), mostly scaffold.
 - `UtubeRest/UtubeRest.http` has sample requests.
 
