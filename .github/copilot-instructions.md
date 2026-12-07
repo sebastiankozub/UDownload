@@ -30,6 +30,7 @@ The intended MVP is:
 - Known gaps and planned features are in `IDEAS.md`; read it before proposing new features.
 - `yt-dlp` options (cookies, user agent, rate limit, retries) come from the `YtDlp` section of `appsettings.json` (`YtDlpOptions`).
 - `yt-dlp` needs a JS runtime (Node.js, installed in the Dockerfile) to solve YouTube's JS challenge; downloads fail without it.
+- `yt-dlp` must be recent: when searches return nothing and logs show "Signature solving failed" / "n challenge solving failed" / "Only images are available", rebuild the image (the Dockerfile reinstalls `yt-dlp` whenever a new release is out). "Sign in to confirm you're not a bot" means the cookies expired instead.
 
 ## Paths (container vs host)
 
@@ -38,7 +39,7 @@ The backend assumes Linux container paths, hardcoded in `YtService`, `StreamStor
 | Container path | Host path (repo root) | Purpose |
 |---|---|---|
 | `/home/app/downloads` | `download\` | downloaded media (must be mounted **read-write**) |
-| `/home/app/cookies/youtube.txt` | `cookies\youtube.txt` | browser-exported cookies (Netscape format) |
+| `/home/app/cookies/youtube.txt` | `cookies\youtube.txt` | browser-exported cookies (Netscape format); must be mounted **read-write**, `yt-dlp` saves refreshed cookies back and fails on a read-only mount |
 
 Downloads through the selected-stream flow land in:
 `download\<title> [<videoId>]\<merge|video|audio>\<quality label>\<title>.[<id>].<ext>`.

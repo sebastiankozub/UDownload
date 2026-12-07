@@ -12,7 +12,7 @@ One Docker host on your local network (a mini PC, NAS or home server) runs the b
 ```
 host                         container
 ./download   ── rw ──►  /home/app/downloads     downloaded media library
-./cookies    ── ro ──►  /home/app/cookies       youtube.txt (your browser cookies)
+./cookies    ── rw ──►  /home/app/cookies       youtube.txt (your browser cookies; yt-dlp writes refreshed cookies back)
 ```
 
 The Angular frontend talks to the backend API, and every device in the house uses it through a browser. Media is streamed from the backend with HTTP range requests, so you can seek in long videos without downloading them again.

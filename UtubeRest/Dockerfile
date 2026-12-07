@@ -24,6 +24,10 @@ RUN rm -rf /var/lib/apt/lists/*
 
 USER $APP_UID
 
+# YouTube changes its player often and old yt-dlp versions stop solving the JS challenge.
+# The release metadata changes with every yt-dlp release, which invalidates the cache of the
+# install layer below, so a rebuild always picks up the newest yt-dlp (and only then).
+ADD https://pypi.org/pypi/yt-dlp/json /tmp/yt-dlp-release.json
 RUN pipx install "yt-dlp[default]"
 RUN pipx ensurepath 
 
