@@ -1,6 +1,11 @@
 # Roadmap
 
-Milestone M1: advanced search (see `mvp/mvp.md`, section 3). One slice at a time, top to bottom.
+Four milestones are open. One slice at a time, in this order:
+`video-search-page`, `ui-foundation`, `ui-video-search`, `search-errors`, the rest of M1 top to bottom, then `ui-other-pages`, then M3, then M4 (`files-page` may go any time).
+
+## M1: advanced search
+
+See `mvp/mvp.md`, section 3.
 
 | # | Slice id | The user can ... | MVP | Status |
 |---|---|---|---|---|
@@ -10,10 +15,41 @@ Milestone M1: advanced search (see `mvp/mvp.md`, section 3). One slice at a time
 | 2a | fix-manifest-formats | (bug) pick and download formats again: the manifest page lists no audio or video streams | F2, F3 | done |
 | 3 | source-filters | filter by upload period, length, features; order by views | S3, S9 | done |
 | 4 | video-search-page | use today's search as the "Video search" page (see `decisions/001-search-pages.md`) | - | next |
+| 4a | search-errors | see when a search failed, timed out or was rejected, instead of an empty or "Done" list (gaps in `IDEAS.md`) | - | todo |
 | 5 | playlist-search | search playlists and see a playlist's videos beside the results | S7 | todo |
 | 6 | channel-search | search channels and see a channel's videos beside the results | S7 | todo |
 | 7 | search-in-channel | search inside the opened channel | S8 | todo |
 | 8 | keep-results | switch pages or open a video and come back without losing results | - | todo |
 | 9 | paste-and-bookmark | paste a YouTube URL; bookmark a search | S10, S11 | todo |
+
+## M2: better look
+
+Angular Material with switchable dark and light themes, see `decisions/002-ui-look.md`.
+
+| # | Slice id | The user can ... | Status |
+|---|---|---|---|
+| U1 | ui-foundation | use the app with a top bar (menu, dark/light switch), a bottom bar and a right side box, in Material style | todo |
+| U2 | ui-video-search | read video search easily: tidy filters, nicer results | todo |
+| U3 | ui-other-pages | get the same look on format picker, downloads, player, and the playlist and channel pages where needed | todo |
+
+## M3: accounts and history
+
+See `decisions/003-accounts.md`. Saving history needs accounts first.
+
+| # | Slice id | The user can ... | Status |
+|---|---|---|---|
+| A1 | sign-in | sign in and out; nothing works without signing in | todo |
+| A2 | user-admin | as admin, create, disable and reset user accounts | todo |
+| A3 | search-history | see and repeat their own past searches | todo |
+
+## M4: files
+
+See `decisions/004-personal-folders.md`. Personal folders need accounts (M3).
+
+| # | Slice id | The user can ... | Status |
+|---|---|---|---|
+| F-1 | files-page | find "Downloaded Files" under the name "Files" | todo |
+| F-2 | personal-folders | create, rename and delete their own folders in a tree | todo |
+| F-3 | sort-files | move files into their folders, browse them there and give them their own names | todo |
 
 Parked ideas: `../IDEAS.md`.
