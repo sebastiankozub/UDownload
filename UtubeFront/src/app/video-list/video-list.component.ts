@@ -30,8 +30,12 @@ export class VideoListComponent implements OnDestroy {
     }
 
     const offset = this.list.scrollOffset;
-    // After the viewport has sized its content; scrolling earlier is clamped to the top.
-    requestAnimationFrame(() => viewport.scrollToOffset(offset));
+    // Once the page is laid out: a viewport made together with its page measures itself
+    // as 0 px high and then draws only its buffer rows; scrolling earlier is clamped to the top.
+    requestAnimationFrame(() => {
+      viewport.checkViewportSize();
+      viewport.scrollToOffset(offset);
+    });
     this.scrolling = viewport.elementScrolled().subscribe(() => {
       this.list.scrollOffset = viewport.measureScrollOffset('top');
     });

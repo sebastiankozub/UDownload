@@ -59,3 +59,4 @@ Frontend Karma specs. `VideoSearchComponent` specs recreate the component (as th
 - No `yt-dlp` behaviour is relied on; nothing to verify in the container.
 - Filter inputs got `name` attributes so the spec can find them.
 - `npm test`: 45 of 46 pass on 2026-12-07; the one failure is the scaffold `FileQualityPickerComponent` spec (`docs/IDEAS.md`). New specs alone: `npx ng test --watch=false --browsers=ChromeHeadless --include='src/app/video-*/**/*.spec.ts'`.
+- A viewport made together with its page (coming back with results) measured itself as 0 px high and drew only its buffer rows, leaving the rest of the table empty. `VideoListComponent` now calls `checkViewportSize()` before restoring the scroll. Found by hand 2026-12-07, checked in the browser (measured 782 px = real 782 px, rows 22-48 drawn at offset 2000).
