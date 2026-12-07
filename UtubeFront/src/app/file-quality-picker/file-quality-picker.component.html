@@ -20,7 +20,9 @@
     <p *ngIf="manifest.description"><strong>Description:</strong> {{ manifest.description }}</p>
     <p><strong>Download:</strong> select one audio stream, one video stream, or one of each, then queue the download.</p>
 
-    <div>
+    <p *ngIf="audioStreams.length === 0 && videoStreams.length === 0">No downloadable formats.</p>
+
+    <div *ngIf="audioStreams.length > 0">
       <h4>Audio formats</h4>
       <table *ngIf="audioStreams.length > 0">
         <thead>
@@ -53,7 +55,7 @@
       </table>
     </div>
 
-    <div>
+    <div *ngIf="videoStreams.length > 0">
       <h4>Video formats</h4>
       <table *ngIf="videoStreams.length > 0">
         <thead>

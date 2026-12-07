@@ -33,7 +33,7 @@
 |---|---|---|---|
 | R1 | A selection has at least one format, at most one audio and one video | `StreamStorageController.Import` | no |
 | R2 | A library path never leaves the download root | `StreamStorageController.Stream` (weak: plain prefix check, a sibling like `downloads-x` passes) | no |
-| R3 | Only formats that can really be downloaded are offered | `YtService.FetchManifestAsync` | no |
+| R3 | Only formats that can really be downloaded are offered | `ManifestCommand.Build` (JS runtime), `ManifestMapper.Map` | yes (`ManifestCommandTests`, `ManifestMapperTests`) |
 | R4 | User text reaches the shell only quoted | `YtService.ShellQuote` | partly (`SearchCommandTests`: search phrase) |
 | R5 | An approximate date is always marked as approximate | `SearchResultParser.Parse`, `~` in `SearchStreamComponent` | yes (`SearchResultParserTests`) |
 | R6 | A search result always has an id and a title; a `yt-dlp` line without them is dropped | `SearchResultParser.Parse` | yes (`SearchResultParserTests`) |

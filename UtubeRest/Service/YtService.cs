@@ -1,12 +1,11 @@
-using System.Globalization;
 using System.Text.RegularExpressions;
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using UtubeRest.Options;
 using UtubeRest.ViewModel;
+using static UtubeRest.Service.ManifestMapper;
 
 namespace UtubeRest.Service
 {
@@ -53,7 +52,7 @@ namespace UtubeRest.Service
 
         public async Task<AvYtManifest> GetAvManifestAsync(string url)
         {
-            var ytDlpVideoManifestCommand = BuildManifestCommand(url);
+            var ytDlpVideoManifestCommand = ManifestCommand.Build(url, BuildManifestArgs());
             var (ytDlpManifest, errorOutput) = await RunCommandCaptureAsync(ytDlpVideoManifestCommand);
 
             if (string.IsNullOrWhiteSpace(ytDlpManifest))
@@ -128,16 +127,8 @@ namespace UtubeRest.Service
         {
             var url = NormalizeToYoutubeUrl(videoIdOrUrl);
             var manifest = await GetAvManifestAsync(url);
-            var availableFormatIds = await GetAvailableFormatIdsAsync(url);
 
-            if (availableFormatIds.Count > 0)
-            {
-                manifest.Formats = (manifest.Formats ?? [])
-                    .Where(format => availableFormatIds.Contains(format.FormatId))
-                    .ToList();
-            }
-
-            return MapManifest(manifest);
+            return ManifestMapper.Map(manifest);
         }
 
         public async Task DownloadSelectedStreamsAsync(
@@ -219,15 +210,6 @@ namespace UtubeRest.Service
             //    sb.Append($" --user-agent \"{_ytDlpOptions.UserAgent}\"");
 
             return sb.ToString();
-        }
-
-        private string BuildManifestCommand(string url)
-        {
-            var param = BuildManifestArgs();
-            var jsRuntime = "--js-runtime node";
-            //--dump-json, and add --flat-playlist
-            //return $"yt-dlp {jsRuntime} {param} --no-progress --no-warnings --no-playlist --print-json {ShellQuote(url)}".Trim();
-            return $"yt-dlp {jsRuntime} {param} --no-progress --no-warnings --no-playlist --dump-json {ShellQuote(url)}".Trim();
         }
 
         private static string BuildFormatSelector(string? videoFormatId, string? audioFormatId)
@@ -431,12 +413,6 @@ namespace UtubeRest.Service
             return string.IsNullOrWhiteSpace(sanitized) ? fallback : sanitized;
         }
 
-        private string BuildListFormatsCommand(string url)
-        {
-            var param = BuildManifestArgs();
-            return $"yt-dlp {param} --no-progress --no-warnings --no-playlist -F {ShellQuote(url)}".Trim();
-        }
-
         private string BuildManifestArgs()
         {
             var sb = new StringBuilder();
@@ -459,217 +435,6 @@ namespace UtubeRest.Service
             return (result.Output, result.Error);
         }
 
-        private async Task<HashSet<string>> GetAvailableFormatIdsAsync(string url, CancellationToken cancellationToken = default)
-        {
-            var command = BuildListFormatsCommand(url);
-            var (output, error) = await RunCommandCaptureAsync(command, cancellationToken);
-            var combined = string.Join(
-                Environment.NewLine,
-                new[] { output, error }.Where(static text => !string.IsNullOrWhiteSpace(text)));
-
-            if (string.IsNullOrWhiteSpace(combined))
-            {
-                return [];
-            }
-
-            return combined
-                .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries)
-                .Select(ParseFormatIdFromListLine)
-                .Where(static formatId => !string.IsNullOrWhiteSpace(formatId))
-                .ToHashSet(StringComparer.Ordinal);
-        }
-
-        private static string? ParseFormatIdFromListLine(string line)
-        {
-            if (string.IsNullOrWhiteSpace(line)
-                || line.StartsWith("[", StringComparison.Ordinal)
-                || line.StartsWith("-", StringComparison.Ordinal))
-            {
-                return null;
-            }
-
-            var match = Regex.Match(line, @"^(?<id>\S+)\s+\S+");
-            if (!match.Success)
-            {
-                return null;
-            }
-
-            var formatId = match.Groups["id"].Value;
-            return formatId.All(char.IsLetterOrDigit) ? formatId : null;
-        }
-
-        private AvManifest MapManifest(AvYtManifest manifest)
-        {
-            return new AvManifest
-            {
-                Id = manifest.Id,
-                Title = manifest.Title,
-                Channel = manifest.Channel,
-                Uploader = manifest.Uploader,
-                Thumbnail = manifest.Thumbnail,
-                ViewCount = manifest.ViewCount,
-                Duration = manifest.Duration,
-                UploadDate = ParseUploadDate(manifest.UploadDateRaw),
-                Description = manifest.Description ?? string.Empty,
-                Keywords = manifest.Tags ?? [],
-                AudioStreams = (manifest.Formats ?? [])
-                    .Where(IsAudioOnlyFormat)
-                    .Select(MapAudioStream)
-                    .ToList(),
-                VideoStreams = (manifest.Formats ?? [])
-                    .Where(IsVideoOnlyFormat)
-                    .Select(MapVideoStream)
-                    .ToList(),
-            };
-        }
-
-        private static bool IsAudioOnlyFormat(AvYtFormatManifest format)
-        {
-            return HasDownloadUrl(format) && !IsNone(format.Acodec) && IsNone(format.Vcodec);
-        }
-
-        private static bool IsVideoOnlyFormat(AvYtFormatManifest format)
-        {
-            return HasDownloadUrl(format) && !IsNone(format.Vcodec) && IsNone(format.Acodec);
-        }
-
-        private static bool HasDownloadUrl(AvYtFormatManifest format)
-        {
-            return !string.IsNullOrWhiteSpace(format.Url);
-        }
-
-        private static bool IsNone(string? codec)
-        {
-            return string.IsNullOrWhiteSpace(codec) || string.Equals(codec, "none", StringComparison.OrdinalIgnoreCase);
-        }
-
-        private static AudioAvStream MapAudioStream(AvYtFormatManifest format)
-        {
-            return new AudioAvStream
-            {
-                HashId = ComputeHash(format.Url ?? format.FormatId),
-                FormatId = format.FormatId,
-                FormatNote = format.FormatNote,
-                Url = format.Url ?? string.Empty,
-                Container = format.Container ?? format.Ext ?? string.Empty,
-                Size = FormatFileSize(format.Filesize) ?? FormatFileSize(format.FilesizeApprox) ?? string.Empty,
-                Bitrate = FormatBitrate(format.Abr, format.Tbr),
-                AudioCodec = format.Acodec ?? string.Empty,
-                AudioLanguage = format.Language,
-                IsAudioLanguageDefault = (format.LanguagePreference == 10).ToString(),
-            };
-        }
-
-        private static VideoAvStream MapVideoStream(AvYtFormatManifest format)
-        {
-            return new VideoAvStream
-            {
-                HashId = ComputeHash(format.Url ?? format.FormatId),
-                FormatId = format.FormatId,
-                FormatNote = format.FormatNote,
-                Url = format.Url ?? string.Empty,
-                Container = format.Container ?? format.Ext ?? string.Empty,
-                Size = FormatFileSize(format.Filesize) ?? FormatFileSize(format.FilesizeApprox) ?? string.Empty,
-                Bitrate = FormatBitrate(format.Vbr, format.Tbr),
-                VideoCodec = format.Vcodec ?? string.Empty,
-                VideoQuality = format.FormatNote ?? format.FormatDescription ?? string.Empty,
-                VideoResolution = format.Resolution ?? BuildResolution(format.Width, format.Height),
-            };
-        }
-
-        private static string ComputeHash(string input)
-        {
-            return BitConverter.ToString(SHA256.HashData(Encoding.UTF8.GetBytes(input))).Replace("-", string.Empty);
-        }
-
-        private static string? FormatFileSize(object? value)
-        {
-            if (value is null)
-            {
-                return null;
-            }
-
-            if (value is long longValue)
-            {
-                return FormatFileSize(longValue);
-            }
-
-            if (value is int intValue)
-            {
-                return FormatFileSize(intValue);
-            }
-
-            if (value is JsonElement jsonElement)
-            {
-                if (jsonElement.ValueKind == JsonValueKind.Number && jsonElement.TryGetInt64(out var elementLong))
-                {
-                    return FormatFileSize(elementLong);
-                }
-            }
-
-            if (long.TryParse(value.ToString(), out var parsed))
-            {
-                return FormatFileSize(parsed);
-            }
-
-            return null;
-        }
-
-        private static string FormatFileSize(long bytes)
-        {
-            string[] units = ["B", "KB", "MB", "GB", "TB"];
-            double size = bytes;
-            var unitIndex = 0;
-
-            while (size >= 1024 && unitIndex < units.Length - 1)
-            {
-                size /= 1024;
-                unitIndex++;
-            }
-
-            return $"{size:0.#} {units[unitIndex]}";
-        }
-
-        private static string FormatBitrate(float? primary, object? fallback)
-        {
-            if (primary.HasValue && primary.Value > 0)
-            {
-                return $"{primary.Value:0.#} kbps";
-            }
-
-            if (fallback is JsonElement jsonElement && jsonElement.ValueKind == JsonValueKind.Number && jsonElement.TryGetDouble(out var doubleValue))
-            {
-                return $"{doubleValue:0.#} kbps";
-            }
-
-            if (fallback is double fallbackDouble && fallbackDouble > 0)
-            {
-                return $"{fallbackDouble:0.#} kbps";
-            }
-
-            if (fallback is float fallbackFloat && fallbackFloat > 0)
-            {
-                return $"{fallbackFloat:0.#} kbps";
-            }
-
-            if (fallback is string fallbackString && double.TryParse(fallbackString, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed))
-            {
-                return $"{parsed:0.#} kbps";
-            }
-
-            return string.Empty;
-        }
-
-        private static string BuildResolution(int? width, int? height)
-        {
-            if (width.HasValue && height.HasValue)
-            {
-                return $"{width}x{height}";
-            }
-
-            return string.Empty;
-        }
-
         private static string NormalizeToYoutubeUrl(string videoIdOrUrl)
         {
             if (videoIdOrUrl.Contains("youtube.com", StringComparison.OrdinalIgnoreCase)
@@ -679,17 +444,6 @@ namespace UtubeRest.Service
             }
 
             return $"https://www.youtube.com/watch?v={videoIdOrUrl}";
-        }
-
-        private static DateTimeOffset ParseUploadDate(string? rawUploadDate)
-        {
-            if (!string.IsNullOrWhiteSpace(rawUploadDate)
-                && DateTime.TryParseExact(rawUploadDate, "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsedDate))
-            {
-                return new DateTimeOffset(parsedDate, TimeSpan.Zero);
-            }
-
-            return DateTimeOffset.MinValue;
         }
 
         internal static string ShellQuote(string value)
