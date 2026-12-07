@@ -56,7 +56,7 @@ Export cookies from a browser logged into YouTube, in Netscape cookies.txt forma
 
 ### Product flow (used by the frontend)
 
-- `GET /api/Search?q=...&count=...`: flat `yt-dlp` search, returns videos (`id`, `title`, channel, duration, views, thumbnail, approximate `uploadDate`, `liveStatus`, description; see `ViewModel/SearchResult.cs`), at most 600.
+- `GET /api/Search?q=...&count=...`: flat `yt-dlp` search, returns videos (`id`, `title`, channel, duration, views, thumbnail, approximate `uploadDate`, `liveStatus`, description; see `ViewModel/SearchResult.cs`), at most 10000; a `yt-dlp` command is killed after 10 minutes.
 - `GET /api/Search/stream?q=...&count=...`: same search as Server-Sent Events (one `data:` per result, then `event: done`).
   Both take optional local filters `minDuration`, `maxDuration` (seconds), `minViews`, `title` (text, or `/regex/`); an invalid one gives 400 (`Service/SearchFilter.cs`).
   Both also take source filters applied by YouTube: `uploaded` (`hour|today|week|month|year`), `length` (`short|medium|long`), `features` (comma list of `live,hd,subtitles,4k`) and `order` (`relevance|views`); an unknown value, or `live` with a length, `minDuration` or `maxDuration`, gives 400 (`Service/SourceFilter.cs`).

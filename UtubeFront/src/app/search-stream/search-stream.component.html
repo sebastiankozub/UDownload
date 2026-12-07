@@ -12,7 +12,7 @@
       type="number"
       [(ngModel)]="count"
       min="1"
-      max="600" />
+      max="10000" />
 
     <button type="button" (click)="startSearch()" [disabled]="isSearching">Start search</button>
     <button type="button" (click)="stopSearch()" [disabled]="!isSearching">Stop</button>

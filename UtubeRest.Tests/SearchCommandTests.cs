@@ -17,15 +17,15 @@ public class SearchCommandTests
     }
 
     [Theory]
+    [InlineData(10001)]
     [InlineData(10000)]
-    [InlineData(600)]
     [InlineData(0)]
     [InlineData(-1)]
-    public void Count_is_capped_at_600(int count)
+    public void Count_is_capped_at_10000(int count)
     {
         var command = SearchCommand.Build("x", count, "");
 
-        Assert.EndsWith("'ytsearch600:x'", command);
+        Assert.EndsWith("'ytsearch10000:x'", command);
     }
 
     [Fact]
@@ -40,10 +40,10 @@ public class SearchCommandTests
     [Fact]
     public void Source_filters_search_through_the_results_page()
     {
-        var command = SearchCommand.Build("can't & #1", 10000, "", SourceFilter.Create(uploaded: "week"));
+        var command = SearchCommand.Build("can't & #1", 20000, "", SourceFilter.Create(uploaded: "week"));
 
         Assert.Contains("--flat-playlist --lazy-playlist", command);
-        Assert.Contains("--playlist-end 600", command);
+        Assert.Contains("--playlist-end 10000", command);
         Assert.EndsWith("'https://www.youtube.com/results?search_query=can%27t%20%26%20%231&sp=EgQIAxAB'", command);
     }
 }

@@ -7,6 +7,7 @@ namespace UtubeRest.Service
 
     public class OsService
     {
+        private static readonly TimeSpan CommandTimeout = TimeSpan.FromMinutes(10);
 
         public static string RunUnixCommand(string command)
         {
@@ -60,7 +61,7 @@ namespace UtubeRest.Service
             process.StartInfo.RedirectStandardError = true;
 
             using var timeoutSignal = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeoutSignal.CancelAfter(TimeSpan.FromSeconds(240));
+            timeoutSignal.CancelAfter(CommandTimeout);
 
             process.Start();
 
@@ -96,7 +97,7 @@ namespace UtubeRest.Service
             process.StartInfo.RedirectStandardError = true;
 
             using var timeoutSignal = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeoutSignal.CancelAfter(TimeSpan.FromSeconds(240));
+            timeoutSignal.CancelAfter(CommandTimeout);
 
             process.Start();
 
