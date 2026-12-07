@@ -1,135 +1,94 @@
-# Copilot instructions for UDownload
+# Project instructions for UDownload
+
+Shared by GitHub Copilot and Claude Code (`CLAUDE.md` imports this file). Keep it current when endpoints or screens change.
 
 ## Project purpose
 
-UDownload is a YouTube helper application with:
+UDownload is a YouTube helper application (experimental / educational use only):
 
-- **`UtubeRest`**: ASP.NET Core 8 backend API.
-- **`UtubeFront`**: Angular 19 frontend.
-- **`UtubeFunctionApp`** and **`NewFunctionAppCsproj`**: experimental or legacy Azure Functions projects, not the main product path.
+- **`UtubeRest`**: ASP.NET Core 8 backend API, runs in a Linux container (needs `yt-dlp`, `ffmpeg`, Node.js for the JS challenge).
+- **`UtubeFront`**: Angular 19 frontend (NgModule-based, not standalone).
+- **`UtubeFunctionApp`** and **`NewFunctionAppCsproj`**: experimental / legacy Azure Functions projects, not the main product path. Don't change them unless asked.
 
 The intended MVP is:
 
 1. Search YouTube videos.
-2. Inspect downloadable media options.
-3. Download chosen video or audio with `yt-dlp`.
+2. Inspect downloadable media options (formats).
+3. Download chosen video and/or audio (or merge them) with `yt-dlp`.
 4. Store downloaded files in the mounted download volume.
 5. List downloaded files from that volume.
 6. Play video or audio from the backend through the frontend.
 
-## Current technical direction
+## Technical direction
 
-- **Use `yt-dlp` for YouTube integration.**
-- `yt-dlp` commands (--help printout) in: (solution folder)/yt-dlp-full-help.txt
-- interesting commands for `yt-dlp` in (solution folder)/yt-dlp-interesting-commands.txt
-- huge instruction about `yt-dlp` is copy of gh repo readme: (solution folder)/yt-dlp-README.md
-- Do **not** add new `YoutubeExplode`-based flows unless explicitly asked.
-- Existing `YoutubeExplode` endpoints are legacy and should be considered migration targets.
-- Prefer extending `YtService` for new `yt-dlp` functionality instead of building shell commands directly in controllers.
+- **Use `yt-dlp` for YouTube integration.** `YoutubeExplode` is legacy: don't add new flows on it (only `ViewModel/AvManifest.cs` still references it).
+- Put new `yt-dlp` functionality in `YtService` (`UtubeRest/Service/YtService.cs`), not as shell commands in controllers. Shell execution goes through `OsService`.
+- `yt-dlp` reference material in the repository root:
+  - `yt-dlp-help.txt`: `yt-dlp --help` output,
+  - `yt-dlp-interesting-commands.txt`: useful commands,
+  - `yt-dlp-search-summary.md`: notes on search / format selection,
+  - `yt-dlp-README.md`: copy of the upstream README (large, search it, don't read it whole).
+- `yt-dlp` options (cookies, user agent, rate limit, retries) come from the `YtDlp` section of `appsettings.json` (`YtDlpOptions`).
+- `yt-dlp` needs a JS runtime (Node.js, installed in the Dockerfile) to solve YouTube's JS challenge; downloads fail without it.
+
+## Paths (container vs host)
+
+The backend assumes Linux container paths, hardcoded in `YtService`, `StreamStorageController` and `ValuesController`:
+
+| Container path | Host path (repo root) | Purpose |
+|---|---|---|
+| `/home/app/downloads` | `download\` | downloaded media (must be mounted **read-write**) |
+| `/home/app/cookies/youtube.txt` | `cookies\youtube.txt` | browser-exported cookies (Netscape format) |
+
+Downloads through the selected-stream flow land in:
+`download\<title> [<videoId>]\<merge|video|audio>\<quality label>\<title>.[<id>].<ext>`.
+The older `Values` endpoints write flat files to `download\` directly.
+
+Both `download/*` and `cookies/*.txt` are gitignored. Never commit media or cookies.
 
 ## Authentication / YouTube access
 
-Authentication for restricted or rate-limited YouTube access is handled through a browser-exported cookies file:
+Export cookies from a browser logged into YouTube, in Netscape cookies.txt format, to `cookies\youtube.txt`. `YtService` adds `--cookies <path>` when `YtDlp:UseCookies` is true and the file exists. See `COOKIES_SETUP.md`.
 
-- Export cookies from a browser while logged into YouTube.
-- Save them in **Netscape cookies.txt format**.
-- Place the file at `cookies\youtube.txt` in the repository root.
-- In Docker, the file is mounted to `/home/app/cookies/youtube.txt`.
-- `YtService` appends `--cookies <path>` when cookies are enabled and the file exists.
+## Backend endpoints
 
-This is the current approach for accessing content that may require logged-in browser state.
+### Product flow (used by the frontend)
 
-## Active backend endpoints and status
+- `GET /api/Search?q=...&count=...`: `yt-dlp` search, returns `{ id, title }` results.
+- `GET /api/Search/stream?q=...&count=...`: same search as Server-Sent Events (one `data:` per result, then `event: done`).
+- `GET /api/Search/fetchmanifest/{videoId}`: `yt-dlp` format manifest (only downloadable audio/video streams).
+- `POST /api/StreamStorage/Import`: body `{ videoId, audioFormatIds[], videoFormatIds[] }` (max one of each). Queues the job (`StreamDownloadQueue`), returns `202` with `jobId`; `StreamDownloadBackgroundService` runs `YtService.DownloadSelectedStreamsAsync` (merge when both are selected).
+- `GET /api/StreamStorage/files`: recursive list of files in the download volume.
+- `GET /api/StreamStorage/stream?path=...`: streams a file from the download volume with HTTP range support (relative path, path traversal guarded).
 
-### Working or mostly working
+### Diagnostic / older
 
-- **`GET /api/Search?q=...&count=...`**
-  - Uses `yt-dlp` search.
-  - Returns lightweight `{ id, title }` style results.
+- `GET /api/Values`: smoke test (checks `ffmpeg`, `yt-dlp`, sample manifest).
+- `POST /api/Values/download`, `POST /api/Values/download/video`: download by URL/ID into the volume root.
+- `/api/AvManifestEndpoint`: minimal API placeholder with dummy data.
+- Template leftovers (`WeatherForecast`, generic `Values` CRUD): not part of the product.
 
-- **`GET /api/Values`**
-  - Diagnostic endpoint.
-  - Checks `ffmpeg`, `yt-dlp`, and returns a sample manifest.
-  - Treat as a debug/smoke-test endpoint, not final product API.
+### Known gaps
 
-- **`POST /api/Values/download`**
-  - Uses `yt-dlp`.
-  - Downloads by URL.
-  - Supports merged output and separate audio/video output.
+- No job status endpoint: the frontend can't see progress or failures of a queued import (only backend logs).
+- `TableStorage` (Azurite, `UseDevelopmentStorage=true`) is configured in Development but not used by the product flow.
 
-- **`POST /api/Values/download/video`**
-  - Uses `yt-dlp`.
-  - Downloads a single URL or video ID using the backend download volume.
+## Frontend (`UtubeFront`)
 
-- **`GET /api/Media/stream?path=...`**
-  - Streams local files from the mounted download directory.
-  - Supports HTTP range requests, so browsers can play media.
+API base URL is `https://localhost:7101/api` (hardcoded in `service/utube.service.ts`, also in `environments/environment.ts`). Dev server: `http://localhost:64100`.
 
-### Working but legacy / migration target
+Routes:
 
-- **`GET /api/AvManifest/{avResourceId}`**
-  - Currently used by the Angular stream picker.
-  - Uses `YoutubeExplode`, not `yt-dlp`.
-  - This endpoint should be replaced or refactored to a `yt-dlp`-based manifest/details flow.
+- `/search`: `SearchStreamComponent`, live search via `Search/stream`.
+- `/manifest/:videoId`: `FileQualityPickerComponent`, shows formats from `fetchmanifest`, posts selection to `StreamStorage/Import`.
+- `/downloads`: `DownloadsListComponent`, lists `StreamStorage/files`.
+- `/video-display?path=...`: `VideoDisplayComponent`, plays video or audio via `StreamStorage/stream`.
+- `/`: `HomeComponent`.
 
-### Stubbed, placeholder, or incomplete
-
-- **`GET /api/AvManifest`**
-  - Throws `NotImplementedException`.
-
-- **`POST /api/StreamStorage/Import`**
-  - Intended to accept selected stream hash IDs and trigger queued downloads/import.
-  - Currently only returns `202 Accepted` and does not persist or execute the workflow.
-
-- **`/api/AvManifestEndpoint`**
-  - Minimal API placeholder with dummy data.
-
-- **`/api/OldAvManifest`**
-  - Legacy duplicate controller using `YoutubeExplode`.
-
-- Boilerplate/template endpoints such as WeatherForecast and generic Values CRUD methods
-  - Not part of the intended product flow.
-
-## Frontend status
-
-### Existing screens/components
-
-- **File quality picker**
-  - Calls `GET /api/AvManifest/{id}`.
-  - Displays audio and video streams.
-  - Sends selected stream hash IDs to `POST /api/StreamStorage/Import`.
-  - Current blocker: the backend import/download pipeline is not implemented.
-
-- **Video display**
-  - Uses `GET /api/Media/stream?path=...`.
-  - Can play a hardcoded downloaded media file.
-
-### Missing frontend features for MVP
-
-- Search UI wired to `GET /api/Search`.
-- Download-by-URL UI for the existing `yt-dlp` endpoints.
-- File list UI for downloaded items in the volume.
-- Audio-focused playback/listening flow.
-- Frontend integration with a future `yt-dlp`-based manifest/details endpoint.
-
-## Important implementation gaps
-
-The most important missing backend work is:
-
-1. Replace the `YoutubeExplode` manifest flow with `yt-dlp`.
-2. Implement a real selected-stream download/import flow behind `POST /api/StreamStorage/Import`.
-3. Add an endpoint to list downloaded files from the mounted download volume.
-4. Add playback support for both video and audio files through the frontend.
-
-## Infrastructure notes
-
-- Backend paths currently assume Linux-style container paths such as `/home/app/downloads` and `/home/app/cookies/youtube.txt`.
-- The repository uses Docker volume mounts for `cookies` and `download`.
-- Be careful with the Docker volume mode for `download`: if mounted read-only, `yt-dlp` downloads inside the container will fail.
-
-## Guidance for future Copilot changes
+## Guidance for changes
 
 - Prefer surgical changes inside `UtubeRest` and `UtubeFront`.
 - Reuse existing service patterns before adding new helpers.
 - Keep new product work aligned to the MVP above.
-- If implementing YouTube metadata/manifest functionality, use or update existing or create new `yt-dlp` output models rather than expanding `YoutubeExplode` usage.
+- For metadata/manifest work, use or extend the `yt-dlp` models (`AvYtManifest`, `AvYtFormatManifest`), not `YoutubeExplode`.
+- Quote shell arguments built from user input (`YtService.ShellQuote`): commands run through a shell inside the container.

@@ -1,6 +1,23 @@
-@UtubeRest_HostAddress = http://localhost:5247
+@UtubeRest_HostAddress = https://localhost:7101
 
-GET {{UtubeRest_HostAddress}}/weatherforecast/
-Accept: application/json
+### Smoke test: ffmpeg + yt-dlp available in the container
+GET {{UtubeRest_HostAddress}}/api/Values
 
-###
+### Search
+GET {{UtubeRest_HostAddress}}/api/Search?q=metallica&count=4
+
+### Formats of one video
+GET {{UtubeRest_HostAddress}}/api/Search/fetchmanifest/rNYi7gJDX3k
+
+### Queue download of chosen formats (format ids from fetchmanifest)
+POST {{UtubeRest_HostAddress}}/api/StreamStorage/Import
+Content-Type: application/json
+
+{
+  "videoId": "rNYi7gJDX3k",
+  "audioFormatIds": ["140"],
+  "videoFormatIds": []
+}
+
+### Files in the download volume
+GET {{UtubeRest_HostAddress}}/api/StreamStorage/files
