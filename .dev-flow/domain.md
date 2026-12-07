@@ -20,6 +20,7 @@
 | Source order | order YouTube applies: relevance or view count (rough) | Sort order |
 | Local filter | filter we apply to received results: duration range, minimum views, title (text, or `/regex/`) | |
 | Sort order | order of the received results in the browser: relevance, views, date, duration, title | the `sp=` order YouTube applies |
+| Filter summary | short words for each source and local filter that is set, shown on the folded filters panel (`filter-summary.ts`) | the query string |
 | Approximate date | upload date derived from "2 years ago" | an exact upload date |
 | Live status | live now, upcoming, was live, or none | |
 | Manifest | all details and formats of one video | |
