@@ -89,6 +89,7 @@ Routes:
 - Keep new product work aligned to the MVP above.
 - For metadata/manifest work, use or extend the `yt-dlp` models (`AvYtManifest`, `AvYtFormatManifest`), not `YoutubeExplode`.
 - Quote shell arguments built from user input (`YtService.ShellQuote`): commands run through a shell inside the container.
+- Parsing of `yt-dlp` output lives in plain classes without `Process` (e.g. `Service/SearchResultParser.cs`) and is tested in `UtubeRest.Tests` against saved output in `UtubeRest.Tests/Fixtures/` (`dotnet test UtubeRest.Tests`). Tests never call YouTube.
 
 ## Commit messages
 

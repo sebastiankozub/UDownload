@@ -28,12 +28,12 @@ Fixture: `search-flat-sample.jsonl`, 5 lines of real `--flat-playlist --dump-jso
 |---|---|---|---|---|---|
 | 1 | the test project | `dotnet test UtubeRest.Tests` | builds, runs, reports the tests below | `FixtureTests.Saved_flat_search_fixture_is_available_to_tests` (smoke) | [x] |
 | 2 | the 5-line fixture | each line is parsed | 5 search results, ids in fixture order (`rFZHOHl-L8A`, `n61ULEU7CO0`, ...) | `Parses_every_line_of_saved_flat_search` | [x] |
-| 3 | fixture line 2 (normal video) | parsed | id `n61ULEU7CO0`, title with emoji kept intact, channel `Lofi Girl`, duration 22258, views 59165017, url `https://www.youtube.com/watch?v=n61ULEU7CO0` | `Parses_video_fields` | [ ] |
-| 4 | fixture line 1 (live stream) | parsed | result returned, duration and views are null | `Live_entry_has_no_duration_or_views` | [ ] |
-| 5 | a line `{"id":"abc","title":"t"}` without `webpage_url` | parsed | url falls back to `https://www.youtube.com/watch?v=abc` | `Missing_webpage_url_falls_back_to_watch_url` | [ ] |
-| 6 | an empty or whitespace line | parsed | no result (null) | `Blank_line_gives_no_result` | [ ] |
-| 7 | a line with id but empty title, or title but no id | parsed | no result | `Line_without_id_or_title_gives_no_result` | [ ] |
-| 8 | a non-JSON line (e.g. a `yt-dlp` warning) | parsed | no result, no exception | `Malformed_line_gives_no_result` | [ ] |
+| 3 | fixture line 2 (normal video) | parsed | id `n61ULEU7CO0`, title with emoji kept intact, channel `Lofi Girl`, duration 22258, views 59165017, url `https://www.youtube.com/watch?v=n61ULEU7CO0` | `Parses_video_fields` | [x] |
+| 4 | fixture line 1 (live stream) | parsed | result returned, duration and views are null | `Live_entry_has_no_duration_or_views` | [x] |
+| 5 | a line `{"id":"abc","title":"t"}` without `webpage_url` | parsed | url falls back to `https://www.youtube.com/watch?v=abc` | `Missing_webpage_url_falls_back_to_watch_url` | [x] |
+| 6 | an empty or whitespace line | parsed | no result (null) | `Blank_line_gives_no_result` | [x] |
+| 7 | a line with id but empty title, or title but no id | parsed | no result | `Line_without_id_or_title_gives_no_result` | [x] |
+| 8 | a non-JSON line (e.g. a `yt-dlp` warning) | parsed | no result, no exception | `Malformed_line_gives_no_result` | [x] |
 | 9 | the change | `docker compose up --build`, then a search in the app | image builds as before, search still returns results | by hand | [x] |
 
 ## Approach
@@ -49,7 +49,7 @@ Existing files verified: `UtubeRest/Service/YtService.cs` (`ParseSearchResult` a
 
 ## Manual check
 
-- [ ] `dotnet test UtubeRest.Tests` on Windows: all green.
+- [x] `dotnet test UtubeRest.Tests` on Windows: all green.
 - [x] `dotnet build UtubeRest/UtubeRest.csproj` still clean.
 - [x] `docker compose up --build`, `/search` for any phrase still lists results.
 
@@ -62,3 +62,4 @@ Existing files verified: `UtubeRest/Service/YtService.cs` (`ParseSearchResult` a
 - Host has .NET SDK 10/11 and runtime 8.0.34: `net8.0` tests run on Windows.
 - Plain `dotnet test` at the root would pick `UDownload.sln`, which also holds the Function App projects and `docker-compose.dcproj`; not checked whether that builds. Use `dotnet test UtubeRest.Tests` as the documented command.
 - Manual check 2026-12-07: search failed at first with "Sign in to confirm you're not a bot" (expired cookies, not this change); after refreshing `cookies\youtube.txt` it works in `/search`. The app ran in Visual Studio's Docker mode, which mounts `UtubeRest/` and runs the host-built DLL (checked: it contains `SearchResultParser`). That mode skips the Dockerfile, so `docker compose -f docker-compose.yml build` was run separately: image builds.
+- Examples 3-8 passed on the first run: the behaviour already existed, the tests lock it in before `flat-search` changes the parser. Checked they can fail: with the id/title check, the url fallback and the `JsonException` catch removed, examples 5, 7 (both cases) and 8 failed; restored afterwards.
