@@ -1,6 +1,6 @@
 # fix-manifest-formats: list audio and video streams again
 
-Status: in progress
+Status: done
 Roadmap: 2a   MVP refs: F2, F3
 
 ## Goal
@@ -29,7 +29,7 @@ The user can open a video, see its audio and video streams and queue a download.
 | 3 | the same manifest with audio format `140-drc` | mapped | it is listed next to `140` | `ManifestMapperTests.Format_id_with_a_suffix_is_listed` | [x] |
 | 4 | an audio format without a URL | mapped | it is not offered (R3) | `ManifestMapperTests.Format_without_url_is_not_offered` | [x] |
 | 5 | a manifest with only storyboards | the page shows it | "No downloadable formats." instead of two empty headings | by hand (temporary stub) or review | [x] |
-| 6 | the running app | open a video, pick one audio and one video stream, queue | streams are listed, the merged file appears in `/downloads` and plays | by hand | [ ] |
+| 6 | the running app | open a video, pick one audio and one video stream, queue | streams are listed, the merged file appears in `/downloads` and plays | by hand | [x] |
 
 ## Approach
 
@@ -43,7 +43,7 @@ The user can open a video, see its audio and video streams and queue a download.
 ## Manual check
 
 - [x] `dotnet test UtubeRest.Tests` green, `npx ng build --configuration development` clean.
-- [ ] Example 6, after restarting the backend. Also an audio-only download.
+- [x] Example 6, after restarting the backend. Also an audio-only download. (Confirmed by the user.)
 
 ## Notes
 
