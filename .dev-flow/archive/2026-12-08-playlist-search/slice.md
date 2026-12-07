@@ -1,6 +1,6 @@
 # playlist-search: search playlists, see a playlist's videos beside the results
 
-Status: in progress (examples approved 2026-12-08)
+Status: done (2026-12-08)
 Roadmap: M1 #5   MVP refs: S7 (also S6: playlists only when asked for)
 
 ## Goal
@@ -41,7 +41,7 @@ The user can search YouTube for playlists on a "Playlist search" page and, by cl
 | 9 | saved lines of a playlist's videos (`ie_key` `Youtube`, `playlist_count` 29) | accepted for the panel | videos as on video search (date approximate), each once; the playlist's total 29 is known | `SearchResultsTests.Playlist_videos_are_videos` (fixture `playlist-videos.jsonl`) | [x] |
 | 10 | stderr `ERROR: [youtube:tab] PLx: Unable to download API page: HTTP Error 400: Bad Request`, exit 1 | failure read | `failed` with that message (shown as "Playlist failed: ...") | `SearchFailureTests.Unknown_playlist_fails` (fixture `stderr-unknown-playlist.txt`) | [x] |
 | 11 | a playlist search with results and an open panel streaming | user leaves the page and comes back; then opens another playlist | both lists and statuses are still there (R14); opening another playlist closes the first panel stream and clears the panel | `playlist-search.component.spec.ts` (fake `EVENT_SOURCE`, 6 specs) | [x] |
-| 12 | page with results | by hand | layout: results left, panel right; clicking a panel video opens `/manifest/<id>`; menu "Playlist search" | manual | [ ] |
+| 12 | page with results | by hand | layout: results left, panel right; clicking a panel video opens `/manifest/<id>`; menu "Playlist search" | manual | [x] |
 
 Twelve rows: rows 11 and 12 are the frontend; rows 1-3 and 7-8 are small and could be one test class each.
 
@@ -70,13 +70,13 @@ Frontend (`UtubeFront`):
 
 Restart the backend first (lessons: the frontend reloads, the backend does not); run one video search to check cookies.
 
-- [ ] Menu "Playlist search": search `lofi`, 20 → playlists appear as they arrive with thumbnail, title, channel; status "Done. Received 20 playlist(s)."
-- [ ] Title filter `/rain/` → only matching playlists.
-- [ ] Click a playlist → panel opens on the right, its videos stream in with duration, views, `~` date; status shows received of total (e.g. "Done. 20 of 29 videos.").
-- [ ] Sort the panel by views; click a video → format picker of that video; Back → page, results and panel still there.
-- [ ] Click another playlist while the panel streams → panel clears, the new playlist streams, the old one stops.
-- [ ] Panel count 10000 on a big playlist, Stop → status "Stopped after N".
-- [ ] Video search still works and keeps its own results.
+- [x] Menu "Playlist search": search `lofi`, 20 → playlists appear as they arrive with thumbnail, title, channel; status "Done. Received 20 playlist(s)."
+- [x] Title filter `/rain/` → only matching playlists.
+- [x] Click a playlist → panel opens on the right, its videos stream in with duration, views, `~` date; status shows received of total (e.g. "Done. 20 of 29 videos.").
+- [x] Sort the panel by views; click a video → format picker of that video; Back → page, results and panel still there.
+- [x] Click another playlist while the panel streams → panel clears, the new playlist streams, the old one stops.
+- [x] Panel count 10000 on a big playlist, Stop → status "Stopped after N".
+- [x] Video search still works and keeps its own results.
 - [x] `docker compose -f docker-compose.yml build` passes (2026-12-08) (lessons: VS Docker mode skips the Dockerfile).
 
 ## Notes
@@ -104,3 +104,5 @@ Code review fixes, 2026-12-08:
 - The panel closes its stream before reading the `done` data, so unreadable data can no longer leave an EventSource that reconnects and lists the playlist again.
 - `SearchResults` reads `playlist_count` from the first line only; before, a search with a source filter (`playlist_count` null) parsed every line twice.
 - `q` is nullable on `GET /api/Search` and `Search/stream`, so a missing `q` is the documented `rejected` event (and a 400 with the message) instead of MVC's automatic 400; the plain GET passes the request's cancellation on.
+
+Closed 2026-12-08: manual checks confirmed by the user; backend 124 tests, frontend 52 of 53 specs (the known `FileQualityPickerComponent` scaffold failure).

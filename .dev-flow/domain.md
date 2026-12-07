@@ -44,8 +44,8 @@
 | R3 | Only formats that can really be downloaded are offered | `ManifestCommand.Build` (JS runtime), `ManifestMapper.Map` | yes (`ManifestCommandTests`, `ManifestMapperTests`) |
 | R4 | User text reaches the shell only quoted | `YtService.ShellQuote` | partly (`SearchCommandTests`: search phrase) |
 | R5 | An approximate date is always marked as approximate | `SearchResultParser.Parse`, `~` in `VideoListComponent` | yes (`SearchResultParserTests`) |
-| R6 | A search result always has an id and a title; a `yt-dlp` line without them is dropped | `SearchResultParser.Parse` | yes (`SearchResultParserTests`) |
-| R7 | One search lists a video once | `SearchResults.Accept` | yes (`SearchResultsTests`) |
+| R6 | A search result always has an id and a title; a `yt-dlp` line without them is dropped | `SearchResultParser.Parse`, `PlaylistResultParser.Parse` | yes (`SearchResultParserTests`, `PlaylistResultParserTests`) |
+| R7 | One search lists a video once; a playlist search a playlist once, a playlist panel a video once | `SearchResults.Accept`, `PlaylistResults.Accept` | yes (`SearchResultsTests`, `PlaylistResultsTests`) |
 | R8 | An unknown duration or view count never passes a local filter on that value | `SearchFilter.Matches` | yes (`SearchFilterTests`) |
 | R9 | A source filter or order always asks for videos only | `SourceFilter.Create` | yes (`SourceFilterTests`) |
 | R10 | A length filter never lists a result with unknown duration | `SearchResults.Accept` | yes (`SearchResultsTests`) |

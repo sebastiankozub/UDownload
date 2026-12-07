@@ -24,6 +24,8 @@ What is missing today and what could come next. Move an item out of this file on
 
 Current priority, planned in [.dev-flow/mvp/mvp.md](../.dev-flow/mvp/mvp.md).
 
+- Playlist details: flat playlist search gives no video count, description or update date. Show them only if a cheap way turns up (full extraction per playlist is slow).
+- Radio mixes (`RD<videoId>`) and channels in a playlist search are dropped (`PlaylistResultParser`), since `/playlist?list=` cannot open them. Check in the container whether a mix can be listed through `watch?v=<id>&list=<mixId>` before showing them.
 - More than ~600 results for one phrase: run several YouTube searches split by source filter (upload period, length) and merge them without duplicates. Try in the container first how many distinct videos the splits really add.
 
 ### Library management
