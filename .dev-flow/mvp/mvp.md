@@ -115,21 +115,15 @@ GET /api/Search/stream?q=&count=&offset=
 - Pasted URLs: allow only `youtube.com` / `music.youtube.com` over https, otherwise yt-dlp becomes a fetch-anything proxy.
 - Cap `count` (today 10000) at a sane value such as 200 per page.
 
-## 5. Delivery steps
+## 5. Delivery
 
-Each step is usable on its own.
-
-1. **Flat search**: S1, S2, S6; thumbnail and new fields.
-2. **Local filters and sorting**: S3 (without upload period), S4.
-3. **YouTube-side filters**: `sp=` builder, upload period, length, features, order by views.
-4. **Paging**: S5.
-5. **Types and channels**: S7, S8, S10, S11.
+Slices and their order: [roadmap.md](../roadmap.md). How we work: [dev-flow](../README.md).
 
 ### Done when
 
 - 20 results arrive in a few seconds.
 - Each filter visibly changes the result set and combinations work.
-- Unit tests cover the `sp=` builder, result parsing from saved flat-mode JSON, and local filters (the repo has no backend tests yet: add the test project in step 1).
+- Unit tests cover the `sp=` builder, result parsing from saved flat-mode JSON, and local filters (the repo has no backend tests yet: slice `test-harness` adds the test project).
 
 ## 6. Out of scope for this MVP
 

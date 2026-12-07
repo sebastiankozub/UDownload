@@ -27,7 +27,7 @@ The intended MVP is:
   - `yt-dlp-commands.md`: tried-out commands and notes on search, filtering, sorting and downloads,
   - `yt-dlp-help.txt`: `yt-dlp --help` output,
   - `yt-dlp-README.md`: copy of the upstream README (large, search it, don't read it whole).
-- The MVP definition and current priority (advanced search) are in `.dev-flow/mvp/mvp.md`.
+- Work follows `.dev-flow/README.md` (slices, TDD, light DDD). Read `.dev-flow/roadmap.md`, `domain.md` and `lessons.md` before changing code; the MVP and current priority (advanced search) are in `.dev-flow/mvp/mvp.md`.
 - Other known gaps and ideas are in `IDEAS.md`; read both before proposing new features.
 - `yt-dlp` options (cookies, user agent, rate limit, retries) come from the `YtDlp` section of `appsettings.json` (`YtDlpOptions`).
 - `yt-dlp` needs a JS runtime (Node.js, installed in the Dockerfile) to solve YouTube's JS challenge; downloads fail without it.
