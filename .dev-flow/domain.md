@@ -42,4 +42,4 @@
 | R8 | An unknown duration or view count never passes a local filter on that value | `SearchFilter.Matches` | yes (`SearchFilterTests`) |
 | R9 | A source filter or order always asks for videos only | `SourceFilter.Create` | yes (`SourceFilterTests`) |
 | R10 | A length filter never lists a result with unknown duration | `SearchResults.Accept` | yes (`SearchResultsTests`) |
-| R11 | Live is not combined with a length | `SourceFilter.Create`, `SearchStreamComponent` | server only (`SourceFilterTests`) |
+| R11 | Live is not combined with a length or a local duration filter | `SourceFilter.Create`, `SourceFilter.CheckAgainst`, `SearchStreamComponent` | server only (`SourceFilterTests`) |

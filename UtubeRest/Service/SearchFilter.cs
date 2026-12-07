@@ -11,6 +11,8 @@ namespace UtubeRest.Service
         private long? _minViews;
         private Regex? _title;
 
+        public bool HasDuration => _minDuration is not null || _maxDuration is not null;
+
         public static SearchFilter Create(int? minDuration = null, int? maxDuration = null, long? minViews = null, string? title = null)
         {
             if (minDuration < 0 || maxDuration < 0 || minViews < 0)

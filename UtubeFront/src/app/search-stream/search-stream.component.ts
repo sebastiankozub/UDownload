@@ -63,8 +63,9 @@ export class SearchStreamComponent implements OnDestroy {
 
     const features = this.features.filter((feature) => feature.selected).map((feature) => feature.value);
     // The server rejects this too, but the stream can only say that it failed.
-    if (this.length && features.includes('live')) {
-      this.statusMessage = 'Live cannot be combined with a length.';
+    const hasDuration = this.length !== '' || this.minMinutes !== null || this.maxMinutes !== null;
+    if (hasDuration && features.includes('live')) {
+      this.statusMessage = 'Live cannot be combined with a length or duration.';
       return;
     }
 

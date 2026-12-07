@@ -40,6 +40,7 @@ public class SearchController : ControllerBase
         {
             filter = SearchFilter.Create(minDuration, maxDuration, minViews, title);
             source = SourceFilter.Create(uploaded, length, features, order);
+            source.CheckAgainst(filter);
         }
         catch (ArgumentException ex)
         {
@@ -77,6 +78,7 @@ public class SearchController : ControllerBase
         {
             filter = SearchFilter.Create(minDuration, maxDuration, minViews, title);
             source = SourceFilter.Create(uploaded, length, features, order);
+            source.CheckAgainst(filter);
         }
         catch (ArgumentException ex)
         {

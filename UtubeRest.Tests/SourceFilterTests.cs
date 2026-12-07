@@ -36,6 +36,16 @@ public class SourceFilterTests
         Assert.Equal("CAMSBggFEAEYAQ%3D%3D", SourceFilter.Create(uploaded: "year", length: "short", order: "views").Sp);
     }
 
+    [Theory]
+    [InlineData(60, null)]
+    [InlineData(null, 1800)]
+    public void Live_is_rejected_with_a_local_duration(int? minDuration, int? maxDuration)
+    {
+        var source = SourceFilter.Create(features: "live");
+
+        Assert.Throws<ArgumentException>(() => source.CheckAgainst(SearchFilter.Create(minDuration, maxDuration)));
+    }
+
     [Fact]
     public void Values_are_read_from_the_request()
     {

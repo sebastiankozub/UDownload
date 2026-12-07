@@ -59,7 +59,7 @@ Export cookies from a browser logged into YouTube, in Netscape cookies.txt forma
 - `GET /api/Search?q=...&count=...`: flat `yt-dlp` search, returns videos (`id`, `title`, channel, duration, views, thumbnail, approximate `uploadDate`, `liveStatus`, description; see `ViewModel/SearchResult.cs`), at most 600.
 - `GET /api/Search/stream?q=...&count=...`: same search as Server-Sent Events (one `data:` per result, then `event: done`).
   Both take optional local filters `minDuration`, `maxDuration` (seconds), `minViews`, `title` (text, or `/regex/`); an invalid one gives 400 (`Service/SearchFilter.cs`).
-  Both also take source filters applied by YouTube: `uploaded` (`hour|today|week|month|year`), `length` (`short|medium|long`), `features` (comma list of `live,hd,subtitles,4k`) and `order` (`relevance|views`); an unknown value, or `live` with a length, gives 400 (`Service/SourceFilter.cs`).
+  Both also take source filters applied by YouTube: `uploaded` (`hour|today|week|month|year`), `length` (`short|medium|long`), `features` (comma list of `live,hd,subtitles,4k`) and `order` (`relevance|views`); an unknown value, or `live` with a length, `minDuration` or `maxDuration`, gives 400 (`Service/SourceFilter.cs`).
 - `GET /api/Search/fetchmanifest/{videoId}`: `yt-dlp` format manifest (only downloadable audio/video streams).
 - `POST /api/StreamStorage/Import`: body `{ videoId, audioFormatIds[], videoFormatIds[] }` (max one of each). Queues the job (`StreamDownloadQueue`), returns `202` with `jobId`; `StreamDownloadBackgroundService` runs `YtService.DownloadSelectedStreamsAsync` (merge when both are selected).
 - `GET /api/StreamStorage/files`: recursive list of files in the download volume.

@@ -20,6 +20,7 @@ namespace UtubeRest.Service
         };
 
         private string? _sp;
+        private bool _isLive;
 
         /// <summary>YouTube mixes live streams into a length filter; they have no duration.</summary>
         public bool HasLength { get; private init; }
@@ -74,11 +75,20 @@ namespace UtubeRest.Service
 
             byte[] message = [.. byViews ? new byte[] { 0x08, 3 } : [], 0x12, (byte)filters.Count, .. filters];
 
-            return new() { _sp = Uri.EscapeDataString(Convert.ToBase64String(message)), HasLength = size is not null };
+            return new() { _sp = Uri.EscapeDataString(Convert.ToBase64String(message)), HasLength = size is not null, _isLive = featureCodes.Contains(Features["live"]) };
         }
 
         /// <summary>YouTube's <c>sp</c> value, or null when nothing is asked of YouTube.</summary>
         public string? Sp => _sp;
+
+        /// <summary>A local duration filter would drop every live stream.</summary>
+        public void CheckAgainst(SearchFilter filter)
+        {
+            if (_isLive && filter.HasDuration)
+            {
+                throw new ArgumentException("Live cannot be combined with a duration.");
+            }
+        }
 
         private static byte Code(Dictionary<string, byte> codes, string value, string name) =>
             codes.TryGetValue(value, out var code) ? code : throw new ArgumentException($"Unknown {name}: {value}.");
