@@ -15,8 +15,8 @@ See `mvp/mvp.md`, section 3.
 | 2a | fix-manifest-formats | (bug) pick and download formats again: the manifest page lists no audio or video streams | F2, F3 | done |
 | 3 | source-filters | filter by upload period, length, features; order by views | S3, S9 | done |
 | 4 | video-search-page | use today's search as the "Video search" page (see `decisions/001-search-pages.md`) | - | done |
-| 4a | search-errors | see when a search failed, timed out or was rejected, instead of an empty or "Done" list (gaps in `docs/IDEAS.md`) | - | in progress |
-| 5 | playlist-search | search playlists and see a playlist's videos beside the results | S7 | todo |
+| 4a | search-errors | see when a search failed, timed out or was rejected, instead of an empty or "Done" list (gaps in `docs/IDEAS.md`) | - | done |
+| 5 | playlist-search | search playlists and see a playlist's videos beside the results | S7 | next |
 | 6 | channel-search | search channels and see a channel's videos beside the results | S7 | todo |
 | 7 | search-in-channel | search inside the opened channel | S8 | todo |
 | 8 | keep-results | switch pages or open a video and come back without losing results | - | todo |

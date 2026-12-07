@@ -14,7 +14,7 @@ namespace UtubeRest.Options
         public int Retries { get; set; } = 6;
         public int FragmentRetries { get; set; } = 6;
 
-        /// <summary>A search running longer is killed and reported as a timeout.</summary>
+        /// <summary>A search running longer is killed and reported as a timeout; zero or less means 600.</summary>
         public int SearchTimeoutSeconds { get; set; } = 600;
     }
 }

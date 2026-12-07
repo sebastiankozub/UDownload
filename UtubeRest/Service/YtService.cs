@@ -130,18 +130,25 @@ namespace UtubeRest.Service
                     }
                 },
                 cancellationToken: cancellationToken,
-                timeout: TimeSpan.FromSeconds(_ytDlpOptions.SearchTimeoutSeconds));
+                timeout: SearchTimeout());
 
             var failure = SearchFailure.From(outcome.ExitCode, outcome.Error, outcome.TimedOut);
             if (failure is not null)
             {
                 _logger.LogWarning(
-                    "Search {Query} failed ({Kind}), exit code {ExitCode}, timed out {TimedOut}. yt-dlp stderr:\n{Stderr}",
-                    query, failure.Kind, outcome.ExitCode, outcome.TimedOut, outcome.Error);
+                    "Search {Query} failed ({Kind}), exit code {ExitCode}, timed out {TimedOut}. Last yt-dlp stderr lines:\n{Stderr}",
+                    query, failure.Kind, outcome.ExitCode, outcome.TimedOut, LastLines(outcome.Error, 50));
             }
 
             return failure;
         }
+
+        /// <summary>The configured search time limit; zero or less means the 10-minute default.</summary>
+        private TimeSpan SearchTimeout() =>
+            TimeSpan.FromSeconds(_ytDlpOptions.SearchTimeoutSeconds > 0 ? _ytDlpOptions.SearchTimeoutSeconds : 600);
+
+        private static string LastLines(string text, int count) =>
+            string.Join('\n', text.Split('\n', StringSplitOptions.RemoveEmptyEntries).TakeLast(count));
 
         public async Task<AvManifest> FetchManifestAsync(string videoIdOrUrl)
         {

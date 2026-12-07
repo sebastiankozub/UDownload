@@ -26,6 +26,16 @@ public class SearchFailureTests
         Assert.EndsWith("Connection refused\"))')).", failure.Message);
     }
 
+    [Fact]
+    public void EchoedQuery_IsNotAKnownMessage()
+    {
+        var stderr = "ERROR: query \"not a bot\" page 1: Unable to download API page: Connection refused";
+
+        var failure = SearchFailure.From(exitCode: 1, stderr, timedOut: false);
+
+        Assert.Equal(SearchFailure.Failed, failure?.Kind);
+    }
+
     [Theory]
     [InlineData(0, "WARNING: [youtube] dQw4w9WgXcQ: Sign in to confirm you're not a bot. Use --cookies-from-browser or --cookies for the authentication.")]
     [InlineData(1, "ERROR: [youtube] dQw4w9WgXcQ: Sign in to confirm you’re not a bot. Use --cookies-from-browser or --cookies for the authentication.")]
@@ -55,7 +65,7 @@ public class SearchFailureTests
         var failure = SearchFailure.From(exitCode, stderr, timedOut: true);
 
         Assert.Equal(
-            new SearchFailure(SearchFailure.Timeout, "The search took longer than the time limit and was stopped; the results so far are kept."),
+            new SearchFailure(SearchFailure.Timeout, "The search took longer than the time limit and was stopped."),
             failure);
     }
 }

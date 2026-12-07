@@ -101,6 +101,11 @@ namespace UtubeRest.Service
                 }
 
                 cancellationToken.ThrowIfCancellationRequested();
+                if (!timeoutSignal.IsCancellationRequested)
+                {
+                    throw;
+                }
+
                 return new CommandOutcome(-1, errorBuilder.ToString(), TimedOut: true);
             }
 

@@ -1,7 +1,9 @@
+using System.Text.RegularExpressions;
+
 namespace UtubeRest.Service
 {
     /// <summary>Why a search ended before <c>yt-dlp</c> finished normally.</summary>
-    public sealed record SearchFailure(string Kind, string Message)
+    public sealed partial record SearchFailure(string Kind, string Message)
     {
         public const string Failed = "failed";
         public const string Cookies = "cookies";
@@ -26,12 +28,15 @@ namespace UtubeRest.Service
         {
             if (timedOut)
             {
-                return new SearchFailure(Timeout, "The search took longer than the time limit and was stopped; the results so far are kept.");
+                return new SearchFailure(Timeout, "The search took longer than the time limit and was stopped.");
             }
+
+            // yt-dlp repeats the search phrase in its messages; a phrase must not pass for a known message.
+            var messages = EchoedQuery().Replace(stderr, "query");
 
             foreach (var (phrases, failure) in Known)
             {
-                if (phrases.Any(p => stderr.Contains(p, StringComparison.OrdinalIgnoreCase)))
+                if (phrases.Any(p => messages.Contains(p, StringComparison.OrdinalIgnoreCase)))
                 {
                     return failure;
                 }
@@ -60,5 +65,9 @@ namespace UtubeRest.Service
             var tail = message.IndexOf(ReportTail, StringComparison.Ordinal);
             return tail >= 0 ? message[..tail] + "." : message;
         }
+
+        /// <summary><c>query "phrase" page 1</c>, as in <c>ERROR: query "x" page 1: Unable to ...</c>.</summary>
+        [GeneratedRegex(@"query "".*"" page \d+", RegexOptions.CultureInvariant)]
+        private static partial Regex EchoedQuery();
     }
 }

@@ -48,4 +48,4 @@
 | R10 | A length filter never lists a result with unknown duration | `SearchResults.Accept` | yes (`SearchResultsTests`) |
 | R11 | Live is not combined with a length or a local duration filter | `SourceFilter.Create`, `SourceFilter.CheckAgainst`, `VideoSearchComponent` | server only (`SourceFilterTests`) |
 | R12 | A search that did not end normally never ends as done: it ends with a search failure; results received before it stay | `SearchFailure.From`, `SearchController.Stream`, `VideoSearchComponent` | yes (`SearchFailureTests`); stream and UI by hand |
-| R13 | A search stopped by the user is not a search failure | `OsService.RunUnixCommandStreamingAsync` (a cancel by the caller is thrown, not a timeout) | no |
+| R13 | A search stopped by the user is not a search failure | `OsService.RunUnixCommandStreamingAsync` (a cancel by the caller is thrown, not a timeout) | by hand |
