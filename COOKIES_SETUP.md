@@ -18,11 +18,24 @@ Example format:
 
 ## How to export cookies from your browser
 
+### Why cookies stop working after minutes
+
+YouTube rotates the session cookies of an account while you keep using it in the browser. If you export cookies from a browser window you keep using, the exported copy becomes invalid quickly (seen here: about 30 minutes) and yt-dlp fails with "Sign in to confirm you're not a bot". In the app this shows only as an empty search result list.
+
+Export from a session that the browser never touches again (procedure from the yt-dlp wiki, "Exporting YouTube cookies"):
+
+1. Open a **new private / incognito window** and log in to YouTube there.
+2. In the same window, go to `https://www.youtube.com/robots.txt`, so no YouTube page stays open.
+3. Export the cookies of `youtube.com` (extension below) to `cookies\youtube.txt`.
+4. **Close the private window** and never use that session in the browser again.
+
+yt-dlp rewrites `cookies\youtube.txt` on every run with the refreshed cookies, so the folder must stay mounted read-write.
+
 ### Option 1: Browser Extension (Recommended)
 
-1. **Chrome/Edge**: Install "Get cookies.txt LOCALLY" extension
-2. **Firefox**: Install "cookies.txt" extension
-3. Navigate to YouTube and make sure you're logged in
+1. **Chrome/Edge**: Install "Get cookies.txt LOCALLY" extension (allow it in incognito mode)
+2. **Firefox**: Install "cookies.txt" extension (allow it in private windows)
+3. Follow the private-window steps above
 4. Click the extension icon and export cookies
 5. Save the file as `youtube.txt`
 
@@ -73,17 +86,10 @@ The following files have been updated to support cookies:
 #### `docker-compose.override.yml`
 ```yaml
 volumes:
-  - ./cookies:/app/cookies:ro
+  - ./cookies:/home/app/cookies:rw
 ```
 
-This mounts your local `cookies` folder to `/app/cookies` in the container (read-only).
-
-#### `Dockerfile`
-```dockerfile
-RUN mkdir -p /app/cookies && chown -R $APP_UID:$APP_UID /app/cookies
-```
-
-This creates the cookies directory with proper permissions.
+This mounts your local `cookies` folder to `/home/app/cookies` in the container. It must be **read-write**: yt-dlp saves refreshed cookies back and fails on a read-only mount.
 
 ### Step 4: Configuration
 
@@ -91,7 +97,7 @@ The application is configured in `appsettings.json`:
 
 ```json
 "YtDlp": {
-  "CookiesFilePath": "/app/cookies/youtube.txt",
+  "CookiesFilePath": "/home/app/cookies/youtube.txt",
   "UseCookies": true
 }
 ```
@@ -115,7 +121,7 @@ docker-compose up
 ### Verify cookies are working
 
 1. Check the container logs for any cookie-related warnings
-2. The application will log: `Warning: Cookies file not found at /app/cookies/youtube.txt` if the file is missing
+2. The application will log: `Warning: Cookies file not found at /home/app/cookies/youtube.txt` if the file is missing
 3. Test with a video URL that requires authentication
 
 ## Troubleshooting
@@ -128,15 +134,14 @@ docker-compose up
 
 ### yt-dlp still fails to download
 
-- Ensure cookies are up-to-date (they expire!)
-- Re-export cookies from your browser
-- Make sure you're logged into YouTube when exporting
+- "Sign in to confirm you're not a bot": the cookies expired or were rotated. Re-export them with the private-window steps above.
+- Search returns an empty list: the backend doesn't log yt-dlp's error for searches yet. Run the search by hand in the container to see it:
+  `docker exec <container> yt-dlp --js-runtime node --cookies /home/app/cookies/youtube.txt --dump-json "ytsearch1:test"`
 - Verify the cookie file format is correct
 
 ### Permission issues in container
 
-- The Dockerfile creates the directory with proper permissions
-- The volume is mounted as read-only (`:ro`) for security
+- The `cookies` folder is mounted read-write (`:rw`); yt-dlp fails if it can't write the file back
 - If issues persist, check the container logs: `docker-compose logs`
 
 ## Security Notes
@@ -169,7 +174,7 @@ Change the path in configuration:
 ```json
 {
   "YtDlp": {
-    "CookiesFilePath": "/app/cookies/my-cookies.txt"
+    "CookiesFilePath": "/home/app/cookies/my-cookies.txt"
   }
 }
 ```
@@ -177,7 +182,7 @@ Change the path in configuration:
 ## How it works
 
 1. The `YtService` class reads configuration from `appsettings.json`
-2. When calling yt-dlp, it automatically adds `--cookies /app/cookies/youtube.txt`
+2. When calling yt-dlp, it automatically adds `--cookies /home/app/cookies/youtube.txt`
 3. yt-dlp uses these cookies to authenticate with YouTube
 4. This allows downloading age-restricted, private, or region-locked content
 
@@ -190,5 +195,5 @@ yt-dlp https://www.youtube.com/watch?v=VIDEO_ID --dump-json
 
 With cookies (automatic):
 ```bash
-yt-dlp https://www.youtube.com/watch?v=VIDEO_ID --cookies /app/cookies/youtube.txt --dump-json
+yt-dlp https://www.youtube.com/watch?v=VIDEO_ID --cookies /home/app/cookies/youtube.txt --dump-json
 ```
