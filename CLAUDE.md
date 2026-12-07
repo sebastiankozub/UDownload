@@ -60,10 +60,10 @@ Export cookies from a browser logged into YouTube, in Netscape cookies.txt forma
 
 ### Product flow (used by the frontend)
 
-- `GET /api/Search?q=...&count=...`: flat `yt-dlp` search, returns videos (`id`, `title`, channel, duration, views, thumbnail, approximate `uploadDate`, `liveStatus`, description; see `ViewModel/SearchResult.cs`), at most 10000; a `yt-dlp` command is killed after 10 minutes.
-- `GET /api/Search/stream?q=...&count=...`: same search as Server-Sent Events (one `data:` per result, then `event: done`).
-  Both take optional local filters `minDuration`, `maxDuration` (seconds), `minViews`, `title` (text, or `/regex/`); an invalid one gives 400 (`Service/SearchFilter.cs`).
-  Both also take source filters applied by YouTube: `uploaded` (`hour|today|week|month|year`), `length` (`short|medium|long`), `features` (comma list of `live,hd,subtitles,4k`) and `order` (`relevance|views`); an unknown value, or `live` with a length, `minDuration` or `maxDuration`, gives 400 (`Service/SourceFilter.cs`).
+- `GET /api/Search?q=...&count=...`: flat `yt-dlp` search, returns videos (`id`, `title`, channel, duration, views, thumbnail, approximate `uploadDate`, `liveStatus`, description; see `ViewModel/SearchResult.cs`), at most 10000.
+- `GET /api/Search/stream?q=...&count=...`: same search as Server-Sent Events (one `data:` per result, then `event: done`). A search that ends early sends `event: failed` with `{ kind, message }` instead of `done` (kinds `cookies`, `outdated`, `timeout`, `failed`, and `rejected` for a bad query or filter, which the stream sends instead of 400 because `EventSource` can't read an error body; `Service/SearchFailure.cs`). Plain `GET /api/Search` answers 502 with the message instead. A search runs at most `YtDlp:SearchTimeoutSeconds` (default 600).
+  Both take optional local filters `minDuration`, `maxDuration` (seconds), `minViews`, `title` (text, or `/regex/`); an invalid one gives 400 (a `rejected` failure on the stream; `Service/SearchFilter.cs`).
+  Both also take source filters applied by YouTube: `uploaded` (`hour|today|week|month|year`), `length` (`short|medium|long`), `features` (comma list of `live,hd,subtitles,4k`) and `order` (`relevance|views`); an unknown value, or `live` with a length, `minDuration` or `maxDuration`, is rejected the same way (`Service/SourceFilter.cs`).
 - `GET /api/Search/fetchmanifest/{videoId}`: `yt-dlp` format manifest (only downloadable audio/video streams).
 - `POST /api/StreamStorage/Import`: body `{ videoId, audioFormatIds[], videoFormatIds[] }` (max one of each). Queues the job (`StreamDownloadQueue`), returns `202` with `jobId`; `StreamDownloadBackgroundService` runs `YtService.DownloadSelectedStreamsAsync` (merge when both are selected).
 - `GET /api/StreamStorage/files`: recursive list of files in the download volume.

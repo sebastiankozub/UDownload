@@ -5,6 +5,9 @@ namespace UtubeRest.Service
 {
     public sealed record CommandExecutionResult(int ExitCode, string Output, string Error);
 
+    /// <summary>How a streamed command ended; its output went to the caller line by line.</summary>
+    public sealed record CommandOutcome(int ExitCode, string Error, bool TimedOut);
+
     public class OsService
     {
         private static readonly TimeSpan CommandTimeout = TimeSpan.FromMinutes(10);
@@ -44,13 +47,21 @@ namespace UtubeRest.Service
                 line => errorStreamWriter.WriteLineAsync(line));
         }
 
-        public async static Task RunUnixCommandStreamingAsync(
+        /// <summary>
+        /// Runs a command, passing each output line on as it comes. Returns how it ended: exit code,
+        /// all of stderr, and whether the time limit (default 10 minutes) killed it.
+        /// A cancel by the caller kills the command and is thrown again.
+        /// </summary>
+        public async static Task<CommandOutcome> RunUnixCommandStreamingAsync(
             string command,
             Func<string, Task> onOutput,
             Func<string, Task>? onError = null,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            TimeSpan? timeout = null)
         {
             Console.WriteLine("Launch command");
+
+            var errorBuilder = new StringBuilder();
 
             using var process = new Process();
             process.StartInfo.FileName = "/bin/bash";
@@ -60,17 +71,27 @@ namespace UtubeRest.Service
             process.StartInfo.RedirectStandardOutput = true;
             process.StartInfo.RedirectStandardError = true;
 
-            using var timeoutSignal = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeoutSignal.CancelAfter(CommandTimeout);
+            using var timeoutSignal = new CancellationTokenSource(timeout ?? CommandTimeout);
+            using var stopSignal = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutSignal.Token);
 
             process.Start();
 
             try
             {
                 await Task.WhenAll(
-                    process.WaitForExitAsync(timeoutSignal.Token),
-                    PumpReaderAsync(process.StandardOutput, onOutput, timeoutSignal.Token),
-                    PumpReaderAsync(process.StandardError, onError, timeoutSignal.Token));
+                    process.WaitForExitAsync(stopSignal.Token),
+                    PumpReaderAsync(process.StandardOutput, onOutput, stopSignal.Token),
+                    PumpReaderAsync(
+                        process.StandardError,
+                        async line =>
+                        {
+                            errorBuilder.AppendLine(line);
+                            if (onError is not null)
+                            {
+                                await onError(line);
+                            }
+                        },
+                        stopSignal.Token));
             }
             catch (OperationCanceledException)
             {
@@ -78,7 +99,12 @@ namespace UtubeRest.Service
                 {
                     process.Kill(entireProcessTree: true);
                 }
+
+                cancellationToken.ThrowIfCancellationRequested();
+                return new CommandOutcome(-1, errorBuilder.ToString(), TimedOut: true);
             }
+
+            return new CommandOutcome(process.ExitCode, errorBuilder.ToString(), TimedOut: false);
         }
 
         public async static Task<CommandExecutionResult> RunUnixCommandWithResultAsync(

@@ -25,6 +25,12 @@ export interface SearchFilter {
   title?: string;
 }
 
+/** Why a search ended early, as the `failed` event of `Search/stream` sends it. */
+export interface SearchFailure {
+  kind: 'cookies' | 'outdated' | 'timeout' | 'rejected' | 'failed';
+  message: string;
+}
+
 /** One video of a search, as `Search/stream` sends it. */
 export interface VideoResult {
   id: string;

@@ -83,11 +83,13 @@ namespace UtubeRest.Service
             }
         }
 
-        public async Task<IEnumerable<SearchResult>> SearchAsync(string query, int count, SearchFilter filter, SourceFilter source)
+        /// <summary>All results of a search, or the search failure that ended it (results so far are dropped).</summary>
+        public async Task<(IEnumerable<SearchResult> Results, SearchFailure? Failure)> SearchAsync(
+            string query, int count, SearchFilter filter, SourceFilter source, CancellationToken cancellationToken = default)
         {
             var results = new List<SearchResult>();
 
-            await SearchStreamAsync(
+            var failure = await SearchStreamAsync(
                 query,
                 count,
                 filter,
@@ -96,12 +98,17 @@ namespace UtubeRest.Service
                 {
                     results.Add(result);
                     return Task.CompletedTask;
-                });
+                },
+                cancellationToken);
 
-            return results;
+            return (results, failure);
         }
 
-        public async Task SearchStreamAsync(
+        /// <summary>
+        /// Passes each search result on as it arrives. Returns the search failure, or null when
+        /// <c>yt-dlp</c> ended normally. A cancel by the caller is thrown, never a failure.
+        /// </summary>
+        public async Task<SearchFailure?> SearchStreamAsync(
             string query,
             int count,
             SearchFilter filter,
@@ -112,7 +119,7 @@ namespace UtubeRest.Service
             var cmd = SearchCommand.Build(query, count, BuildCommonArgsSimple(), source);
             var results = new SearchResults(filter, source);
 
-            await RunUnixCommandStreamingAsync(
+            var outcome = await RunUnixCommandStreamingAsync(
                 cmd,
                 async line =>
                 {
@@ -122,7 +129,18 @@ namespace UtubeRest.Service
                         await onResult(result);
                     }
                 },
-                cancellationToken: cancellationToken);
+                cancellationToken: cancellationToken,
+                timeout: TimeSpan.FromSeconds(_ytDlpOptions.SearchTimeoutSeconds));
+
+            var failure = SearchFailure.From(outcome.ExitCode, outcome.Error, outcome.TimedOut);
+            if (failure is not null)
+            {
+                _logger.LogWarning(
+                    "Search {Query} failed ({Kind}), exit code {ExitCode}, timed out {TimedOut}. yt-dlp stderr:\n{Stderr}",
+                    query, failure.Kind, outcome.ExitCode, outcome.TimedOut, outcome.Error);
+            }
+
+            return failure;
         }
 
         public async Task<AvManifest> FetchManifestAsync(string videoIdOrUrl)

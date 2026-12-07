@@ -47,7 +47,12 @@ public class SearchController : ControllerBase
             return BadRequest(ex.Message);
         }
 
-        var results = await _ytService.SearchAsync(q, count, filter, source);
+        var (results, failure) = await _ytService.SearchAsync(q, count, filter, source);
+        if (failure is not null)
+        {
+            return Problem(title: failure.Kind, detail: failure.Message, statusCode: StatusCodes.Status502BadGateway);
+        }
+
         return Ok(results);
     }
 
@@ -65,38 +70,30 @@ public class SearchController : ControllerBase
         [FromQuery] string? order = null,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(q))
-        {
-            Response.StatusCode = StatusCodes.Status400BadRequest;
-            await Response.WriteAsync("Missing q", cancellationToken);
-            return;
-        }
+        // EventSource cannot read the body of an error answer, so every failure,
+        // a rejected search too, is a `failed` event in an event stream.
+        await BeginEventStreamAsync(cancellationToken);
 
         SearchFilter filter;
         SourceFilter source;
         try
         {
+            if (string.IsNullOrWhiteSpace(q))
+                throw new ArgumentException("Missing q");
+
             filter = SearchFilter.Create(minDuration, maxDuration, minViews, title);
             source = SourceFilter.Create(uploaded, length, features, order);
             source.CheckAgainst(filter);
         }
         catch (ArgumentException ex)
         {
-            Response.StatusCode = StatusCodes.Status400BadRequest;
-            await Response.WriteAsync(ex.Message, cancellationToken);
+            await WriteFailedAsync(new SearchFailure(SearchFailure.Rejected, ex.Message), cancellationToken);
             return;
         }
 
-        Response.ContentType = "text/event-stream";
-        Response.Headers.Append("Cache-Control", "no-cache");
-        Response.Headers.Append("X-Accel-Buffering", "no");
-
-        await Response.WriteAsync(": search stream\n\n", cancellationToken);
-        await Response.Body.FlushAsync(cancellationToken);
-
         try
         {
-            await _ytService.SearchStreamAsync(
+            var failure = await _ytService.SearchStreamAsync(
                 q,
                 count,
                 filter,
@@ -107,6 +104,12 @@ public class SearchController : ControllerBase
                     await WriteSseMessageAsync(payload, cancellationToken);
                 },
                 cancellationToken);
+
+            if (failure is not null)
+            {
+                await WriteFailedAsync(failure, cancellationToken);
+                return;
+            }
 
             await WriteSseMessageAsync("complete", cancellationToken, "done");
         }
@@ -133,6 +136,19 @@ public class SearchController : ControllerBase
             return Problem(detail: ex.Message, statusCode: StatusCodes.Status502BadGateway);
         }
     }
+
+    private async Task BeginEventStreamAsync(CancellationToken cancellationToken)
+    {
+        Response.ContentType = "text/event-stream";
+        Response.Headers.Append("Cache-Control", "no-cache");
+        Response.Headers.Append("X-Accel-Buffering", "no");
+
+        await Response.WriteAsync(": search stream\n\n", cancellationToken);
+        await Response.Body.FlushAsync(cancellationToken);
+    }
+
+    private Task WriteFailedAsync(SearchFailure failure, CancellationToken cancellationToken) =>
+        WriteSseMessageAsync(JsonSerializer.Serialize(failure, SseJsonOptions), cancellationToken, "failed");
 
     private async Task WriteSseMessageAsync(string data, CancellationToken cancellationToken, string? eventName = null)
     {

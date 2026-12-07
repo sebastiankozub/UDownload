@@ -10,9 +10,6 @@ What is missing today and what could come next. Move an item out of this file on
 - **No authentication**: anyone on the network can search, download and play. Keep it on the LAN / VPN.
 - **Unused storage setup**: `TableStorage` (Azurite, `UseDevelopmentStorage=true`) is configured in Development but not used by the product flow; the Azure Functions projects are leftovers of an earlier queue-based design.
 - **Search results dropped silently**: `SearchResultParser` returns nothing for a line it can't read and nothing is logged.
-- **Search errors look like "no results"**: when `yt-dlp` fails (expired cookies, old version) the search endpoints return an empty list, and yt-dlp's stderr isn't logged. Log stderr and report the error to the UI.
-- **Timeout looks like success**: `OsService.RunUnixCommandStreamingAsync` kills `yt-dlp` after 10 minutes and swallows the exception, so `Search/stream` still sends `event: done` and the UI shows "Done" for a cut-off search. Report the timeout instead.
-- **Rejected search filter is not explained**: a bad title regex or number gives 400, but `/video-search` only shows "Search stream failed." A fractional "Min views" is rejected too; round it before sending. A result count outside 1-10000 is sent as typed (only an empty one becomes 20); clamp it first.
 - **One scaffold spec fails** (`FileQualityPickerComponent` without `HttpClient`), so `npm test` is never green.
 - **Manifest request isn't cancelled**: `GET /api/Search/fetchmanifest/{id}` (and the plain `GET /api/Search`) don't pass the request's cancellation token, so leaving `/manifest/...` while it loads leaves `yt-dlp` running until it ends or hits 10 minutes. The streaming search does cancel: checked 2026-12-07, the process is killed within seconds of the client disconnecting.
 - **Hardcoded container paths**: `/home/app/downloads` is repeated in `YtService`, `StreamStorageController` and `ValuesController` instead of coming from configuration.

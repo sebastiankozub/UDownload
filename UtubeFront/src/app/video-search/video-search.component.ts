@@ -1,7 +1,7 @@
 import { Component, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CdkPortal } from '@angular/cdk/portal';
 import { BottomBar } from '../bottom-bar';
-import { UtubeApiService, VideoResult } from '../service/utube.service';
+import { SearchFailure, UtubeApiService, VideoResult } from '../service/utube.service';
 import { VideoListComponent } from '../video-list/video-list.component';
 import { summarizeFilters } from './filter-summary';
 
@@ -55,15 +55,18 @@ export class VideoSearchComponent implements OnInit, OnDestroy {
     }
 
     const features = this.selectedFeatures();
-    // The server rejects this too, but the stream can only say that it failed.
+    // The server rejects this too; checking here spares a request.
     const hasDuration = this.length !== '' || this.minMinutes !== null || this.maxMinutes !== null;
     if (hasDuration && features.includes('live')) {
       this.statusMessage = 'Live cannot be combined with a length or duration.';
       return;
     }
 
-    // An emptied number input gives null.
-    this.count ||= 20;
+    // Show what is sent: an emptied number input gives null, the server takes 1-10000 whole results.
+    this.count = this.count ? Math.min(10000, Math.max(1, Math.round(this.count))) : 20;
+    if (this.minViews !== null) {
+      this.minViews = Math.max(0, Math.round(this.minViews));
+    }
 
     this.stopSearch(false);
     this.received = 0;
@@ -96,6 +99,19 @@ export class VideoSearchComponent implements OnInit, OnDestroy {
       this.ngZone.run(() => {
         this.isSearching = false;
         this.statusMessage = `Done. Received ${this.received} result(s).`;
+        this.closeStream();
+      });
+    });
+
+    eventSource.addEventListener('failed', (event) => {
+      this.ngZone.run(() => {
+        const failure = JSON.parse((event as MessageEvent).data) as SearchFailure;
+        this.isSearching = false;
+        this.statusMessage = failure.kind === 'rejected'
+          ? `Search rejected: ${failure.message}`
+          : this.received > 0
+            ? `Failed after ${this.received} result(s): ${failure.message}`
+            : `Search failed: ${failure.message}`;
         this.closeStream();
       });
     });

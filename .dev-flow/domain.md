@@ -25,6 +25,7 @@
 | Filter summary | short words for each source and local filter that is set, shown on the folded filters panel (`filter-summary.ts`) | the query string |
 | Approximate date | upload date derived from "2 years ago" | an exact upload date |
 | Live status | live now, upcoming, was live, or none | |
+| Search failure | why a search ended before `yt-dlp` finished normally: kind (`cookies`, `outdated`, `timeout`, `rejected`, `failed`) and a message for the user | a search with no results; a search the user stopped |
 | Manifest | all details and formats of one video | |
 | Format | one downloadable audio or video stream | |
 | Selection | at most one video and one audio format of one video | |
@@ -46,3 +47,5 @@
 | R9 | A source filter or order always asks for videos only | `SourceFilter.Create` | yes (`SourceFilterTests`) |
 | R10 | A length filter never lists a result with unknown duration | `SearchResults.Accept` | yes (`SearchResultsTests`) |
 | R11 | Live is not combined with a length or a local duration filter | `SourceFilter.Create`, `SourceFilter.CheckAgainst`, `VideoSearchComponent` | server only (`SourceFilterTests`) |
+| R12 | A search that did not end normally never ends as done: it ends with a search failure; results received before it stay | `SearchFailure.From`, `SearchController.Stream`, `VideoSearchComponent` | yes (`SearchFailureTests`); stream and UI by hand |
+| R13 | A search stopped by the user is not a search failure | `OsService.RunUnixCommandStreamingAsync` (a cancel by the caller is thrown, not a timeout) | no |
