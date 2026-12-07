@@ -33,6 +33,7 @@ YouTube changes often: re-check when something stops working.
 | Capability | How | Notes |
 |---|---|---|
 | Fast result list | `--flat-playlist` | about 1.5 s for 5-20 results; no cookies needed in the test (full extraction was refused without them) |
+| Results as they arrive | `--flat-playlist --lazy-playlist` | 200 results: first after 1.4 s, all after 7.4 s, in batches of 20-40 (one YouTube page each). Without `--lazy-playlist` all 200 came at once after 6.2 s. Measured 2026-12-07. |
 | Fields in flat mode | `--dump-json` | id, title, duration, view_count, channel, channel_url, channel_is_verified, description, live_status, thumbnails |
 | Approximate upload date | `--extractor-args youtubetab:approximate_date` | rounded ("2 years ago"); missing for some entries |
 | Filter by duration, views, title | `--match-filters` | regex with `~=` |
@@ -66,6 +67,7 @@ YouTube changes often: re-check when something stops working.
 | id | Requirement |
 |---|---|
 | S1 | Search uses flat mode; full extraction happens only when a video is opened (F2 already does that). |
+| S12 | Results keep appearing while the search runs (SSE stream, `--lazy-playlist`), up to 200 per search. Today's full extraction needs about 3 s per result, so 200 results never finish within the 240 s limit. |
 | S2 | Results show thumbnail, title, channel (with verified mark), duration, views, approximate date, live badge, short description. |
 | S3 | Filters: upload period, duration range, minimum views, title contains / regex. |
 | S4 | Sorting: relevance (YouTube order), views, date, duration, title. Column sorting happens in the browser on received results. |
@@ -114,6 +116,7 @@ GET /api/Search/stream?q=&count=&offset=
 - Accept only known enum values; quote everything else with `YtService.ShellQuote`.
 - Pasted URLs: allow only `youtube.com` / `music.youtube.com` over https, otherwise yt-dlp becomes a fetch-anything proxy.
 - Cap `count` (today 10000) at a sane value such as 200 per page.
+- Keep the streaming endpoint (`Search/stream`) as the main one, and run `yt-dlp` with `--flat-playlist --lazy-playlist` so lines reach the stream as YouTube pages arrive.
 
 ## 5. Delivery
 
@@ -121,7 +124,7 @@ Slices and their order: [roadmap.md](../roadmap.md). How we work: [dev-flow](../
 
 ### Done when
 
-- 20 results arrive in a few seconds.
+- 20 results arrive in a few seconds; with 200 requested, the first ones show up within about 2 s and the rest keep coming.
 - Each filter visibly changes the result set and combinations work.
 - Unit tests cover the `sp=` builder, result parsing from saved flat-mode JSON, and local filters (the repo has no backend tests yet: slice `test-harness` adds the test project).
 
