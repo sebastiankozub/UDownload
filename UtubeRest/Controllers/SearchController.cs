@@ -18,9 +18,12 @@ public class SearchController : ControllerBase
     }
 
     // GET api/search?q=some query&count=4&minDuration=60&maxDuration=600&minViews=1000&title=/live|remix/&uploaded=week&length=long&features=hd,4k&order=views
+    // GET api/search?q=lofi&count=20&type=playlist&title=rain
+    // Swagger keeps one type per status code: with type=playlist the answer is PlaylistResult[] instead.
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<SearchResult>>> Get(
-        [FromQuery] string q,
+    [ProducesResponseType<IEnumerable<SearchResult>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult> Get(
+        [FromQuery] string? q,
         [FromQuery] int count = 4,
         [FromQuery] int? minDuration = null,
         [FromQuery] int? maxDuration = null,
@@ -29,25 +32,43 @@ public class SearchController : ControllerBase
         [FromQuery] string? uploaded = null,
         [FromQuery] string? length = null,
         [FromQuery] string? features = null,
-        [FromQuery] string? order = null)
+        [FromQuery] string? order = null,
+        [FromQuery] string? type = null,
+        CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(q))
             return BadRequest("Missing q");
 
+        SearchKind kind;
         SearchFilter filter;
         SourceFilter source;
         try
         {
-            filter = SearchFilter.Create(minDuration, maxDuration, minViews, title);
-            source = SourceFilter.Create(uploaded, length, features, order);
-            source.CheckAgainst(filter);
+            (kind, filter, source) = CreateSearch(minDuration, maxDuration, minViews, title, uploaded, length, features, order, type);
         }
         catch (ArgumentException ex)
         {
             return BadRequest(ex.Message);
         }
 
-        var (results, failure) = await _ytService.SearchAsync(q, count, filter, source);
+        SearchFailure? failure;
+        object results;
+        if (kind.IsPlaylist)
+        {
+            var playlists = new List<PlaylistResult>();
+            failure = await _ytService.SearchPlaylistsStreamAsync(q, count, filter, playlist =>
+            {
+                playlists.Add(playlist);
+                return Task.CompletedTask;
+            }, cancellationToken);
+            results = playlists;
+        }
+        else
+        {
+            (var videos, failure) = await _ytService.SearchAsync(q, count, filter, source, cancellationToken);
+            results = videos;
+        }
+
         if (failure is not null)
         {
             return Problem(title: failure.Kind, detail: failure.Message, statusCode: StatusCodes.Status502BadGateway);
@@ -58,7 +79,8 @@ public class SearchController : ControllerBase
 
     [HttpGet("stream")]
     public async Task Stream(
-        [FromQuery] string q,
+        // Nullable: a required q would get MVC's 400, which EventSource cannot read; it is rejected below.
+        [FromQuery] string? q,
         [FromQuery] int count = 4,
         [FromQuery] int? minDuration = null,
         [FromQuery] int? maxDuration = null,
@@ -68,12 +90,14 @@ public class SearchController : ControllerBase
         [FromQuery] string? length = null,
         [FromQuery] string? features = null,
         [FromQuery] string? order = null,
+        [FromQuery] string? type = null,
         CancellationToken cancellationToken = default)
     {
         // EventSource cannot read the body of an error answer, so every failure,
         // a rejected search too, is a `failed` event in an event stream.
         await BeginEventStreamAsync(cancellationToken);
 
+        SearchKind kind;
         SearchFilter filter;
         SourceFilter source;
         try
@@ -81,9 +105,7 @@ public class SearchController : ControllerBase
             if (string.IsNullOrWhiteSpace(q))
                 throw new ArgumentException("Missing q");
 
-            filter = SearchFilter.Create(minDuration, maxDuration, minViews, title);
-            source = SourceFilter.Create(uploaded, length, features, order);
-            source.CheckAgainst(filter);
+            (kind, filter, source) = CreateSearch(minDuration, maxDuration, minViews, title, uploaded, length, features, order, type);
         }
         catch (ArgumentException ex)
         {
@@ -91,32 +113,78 @@ public class SearchController : ControllerBase
             return;
         }
 
+        await RunStreamAsync(async () =>
+        {
+            var failure = kind.IsPlaylist
+                ? await _ytService.SearchPlaylistsStreamAsync(q!, count, filter, result => WriteResultAsync(result, cancellationToken), cancellationToken)
+                : await _ytService.SearchStreamAsync(q!, count, filter, source, result => WriteResultAsync(result, cancellationToken), cancellationToken);
+
+            return (failure, "complete");
+        }, cancellationToken);
+    }
+
+    // GET api/search/playlist/stream?id=PLOzDu-MXXLlgKMA3S2FXY_XVyDrukc0si&count=20
+    /// <summary>The videos of one playlist as Server-Sent Events; <c>done</c> carries the playlist's video count.</summary>
+    [HttpGet("playlist/stream")]
+    public async Task PlaylistStream(
+        [FromQuery] string? id,
+        [FromQuery] int count = 20,
+        CancellationToken cancellationToken = default)
+    {
+        await BeginEventStreamAsync(cancellationToken);
+
         try
         {
-            var failure = await _ytService.SearchStreamAsync(
-                q,
-                count,
-                filter,
-                source,
-                async result =>
-                {
-                    var payload = JsonSerializer.Serialize(result, SseJsonOptions);
-                    await WriteSseMessageAsync(payload, cancellationToken);
-                },
-                cancellationToken);
+            PlaylistCommand.CheckId(id);
+        }
+        catch (ArgumentException ex)
+        {
+            await WriteFailedAsync(new SearchFailure(SearchFailure.Rejected, ex.Message), cancellationToken);
+            return;
+        }
 
+        await RunStreamAsync(async () =>
+        {
+            var (failure, playlistCount) = await _ytService.PlaylistVideosStreamAsync(
+                id!, count, video => WriteResultAsync(video, cancellationToken), cancellationToken);
+
+            return (failure, JsonSerializer.Serialize(new { playlistCount }, SseJsonOptions));
+        }, cancellationToken);
+    }
+
+    private static (SearchKind, SearchFilter, SourceFilter) CreateSearch(
+        int? minDuration, int? maxDuration, long? minViews, string? title,
+        string? uploaded, string? length, string? features, string? order, string? type)
+    {
+        var kind = SearchKind.Create(type);
+        var filter = SearchFilter.Create(minDuration, maxDuration, minViews, title);
+        var source = SourceFilter.Create(uploaded, length, features, order);
+        source.CheckAgainst(filter);
+        kind.CheckAgainst(filter, source);
+        return (kind, filter, source);
+    }
+
+    /// <summary>Ends the stream with <c>failed</c>, or with <c>done</c> and the given data.</summary>
+    private async Task RunStreamAsync(Func<Task<(SearchFailure? Failure, string DoneData)>> run, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var (failure, doneData) = await run();
             if (failure is not null)
             {
                 await WriteFailedAsync(failure, cancellationToken);
                 return;
             }
 
-            await WriteSseMessageAsync("complete", cancellationToken, "done");
+            await WriteSseMessageAsync(doneData, cancellationToken, "done");
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
         }
     }
+
+    private Task WriteResultAsync<T>(T result, CancellationToken cancellationToken) =>
+        WriteSseMessageAsync(JsonSerializer.Serialize(result, SseJsonOptions), cancellationToken);
 
     [HttpGet("fetchmanifest/{videoId}")]
     public async Task<ActionResult<AvManifest>> FetchManifest(string videoId)

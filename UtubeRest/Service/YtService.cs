@@ -119,16 +119,66 @@ namespace UtubeRest.Service
             var cmd = SearchCommand.Build(query, count, BuildCommonArgsSimple(), source);
             var results = new SearchResults(filter, source);
 
+            return await StreamListingAsync(cmd, $"Search {query}", async line =>
+            {
+                if (results.Accept(line) is { } result)
+                {
+                    await onResult(result);
+                }
+            }, cancellationToken);
+        }
+
+        /// <summary>Passes each playlist of a playlist search on as it arrives (R16); failures as in <see cref="SearchStreamAsync"/>.</summary>
+        public async Task<SearchFailure?> SearchPlaylistsStreamAsync(
+            string query,
+            int count,
+            SearchFilter filter,
+            Func<PlaylistResult, Task> onResult,
+            CancellationToken cancellationToken = default)
+        {
+            var cmd = SearchCommand.BuildPlaylistSearch(query, count, BuildCommonArgsSimple());
+            var results = new PlaylistResults(filter);
+
+            return await StreamListingAsync(cmd, $"Playlist search {query}", async line =>
+            {
+                if (results.Accept(line) is { } result)
+                {
+                    await onResult(result);
+                }
+            }, cancellationToken);
+        }
+
+        /// <summary>
+        /// Passes each video of one playlist on as it arrives. Returns the failure and the playlist's
+        /// video count when yt-dlp told it. The id must pass <see cref="PlaylistCommand.CheckId"/> (R15).
+        /// </summary>
+        public async Task<(SearchFailure? Failure, int? PlaylistCount)> PlaylistVideosStreamAsync(
+            string playlistId,
+            int count,
+            Func<SearchResult, Task> onVideo,
+            CancellationToken cancellationToken = default)
+        {
+            var cmd = PlaylistCommand.Build(playlistId, count, BuildCommonArgsSimple());
+            var videos = new SearchResults();
+
+            var failure = await StreamListingAsync(cmd, $"Playlist {playlistId}", async line =>
+            {
+                if (videos.Accept(line) is { } video)
+                {
+                    await onVideo(video);
+                }
+            }, cancellationToken);
+
+            return (failure, videos.PlaylistCount);
+        }
+
+        /// <summary>Runs a flat listing, line by line; returns the failure that ended it, or null.</summary>
+        private async Task<SearchFailure?> StreamListingAsync(
+            string cmd, string what, Func<string, Task> onLine, CancellationToken cancellationToken)
+        {
             var outcome = await RunUnixCommandStreamingAsync(
                 cmd,
-                async line =>
-                {
-                    var result = results.Accept(line);
-                    if (result is not null)
-                    {
-                        await onResult(result);
-                    }
-                },
+                onLine,
                 cancellationToken: cancellationToken,
                 timeout: SearchTimeout());
 
@@ -136,8 +186,8 @@ namespace UtubeRest.Service
             if (failure is not null)
             {
                 _logger.LogWarning(
-                    "Search {Query} failed ({Kind}), exit code {ExitCode}, timed out {TimedOut}. Last yt-dlp stderr lines:\n{Stderr}",
-                    query, failure.Kind, outcome.ExitCode, outcome.TimedOut, LastLines(outcome.Error, 50));
+                    "{What} failed ({Kind}), exit code {ExitCode}, timed out {TimedOut}. Last yt-dlp stderr lines:\n{Stderr}",
+                    what, failure.Kind, outcome.ExitCode, outcome.TimedOut, LastLines(outcome.Error, 50));
             }
 
             return failure;

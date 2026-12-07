@@ -46,4 +46,21 @@ public class SearchCommandTests
         Assert.Contains("--playlist-end 10000", command);
         Assert.EndsWith("'https://www.youtube.com/results?search_query=can%27t%20%26%20%231&sp=EgQIAxAB'", command);
     }
+
+    [Fact]
+    public void Playlist_search_asks_for_playlists()
+    {
+        var command = SearchCommand.BuildPlaylistSearch("lofi", 25, "");
+
+        Assert.Contains("--flat-playlist --lazy-playlist", command);
+        Assert.EndsWith("--dump-json --playlist-end 25 'https://www.youtube.com/results?search_query=lofi&sp=EgIQAw%3D%3D'", command);
+    }
+
+    [Fact]
+    public void Playlist_search_phrase_stays_quoted()
+    {
+        var command = SearchCommand.BuildPlaylistSearch("can't; rm -rf", 0, "");
+
+        Assert.EndsWith("--playlist-end 10000 'https://www.youtube.com/results?search_query=can%27t%3B%20rm%20-rf&sp=EgIQAw%3D%3D'", command);
+    }
 }

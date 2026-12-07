@@ -13,6 +13,8 @@ namespace UtubeRest.Service
 
         public bool HasDuration => _minDuration is not null || _maxDuration is not null;
 
+        public bool HasViews => _minViews is not null;
+
         public static SearchFilter Create(int? minDuration = null, int? maxDuration = null, long? minViews = null, string? title = null)
         {
             if (minDuration < 0 || maxDuration < 0 || minViews < 0)
@@ -33,7 +35,10 @@ namespace UtubeRest.Service
             (_minDuration is null || result.Duration >= _minDuration)
             && (_maxDuration is null || result.Duration <= _maxDuration)
             && (_minViews is null || result.ViewCount >= _minViews)
-            && (_title is null || _title.IsMatch(result.Title));
+            && MatchesTitle(result.Title);
+
+        /// <summary>The title filter alone; a playlist search has no other local filter.</summary>
+        public bool MatchesTitle(string title) => _title is null || _title.IsMatch(title);
 
         /// <summary><c>/.../</c> is a regex, anything else is text the title contains.</summary>
         private static Regex? ToTitlePattern(string? title)

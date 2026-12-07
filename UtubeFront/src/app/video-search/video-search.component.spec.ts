@@ -13,7 +13,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { BottomBar } from '../bottom-bar';
-import { SearchFailure, VideoResult } from '../service/utube.service';
+import { VideoResult } from '../service/utube.service';
+import { FakeStream } from '../testing/fake-stream';
 import { VideoListComponent } from '../video-list/video-list.component';
 import { VideoSearchComponent } from './video-search.component';
 import { EVENT_SOURCE } from './video-search-session';
@@ -28,36 +29,6 @@ import { EVENT_SOURCE } from './video-search-session';
 class HostComponent {
   open = true;
   constructor(readonly bottomBar: BottomBar) {}
-}
-
-/** Stands in for the search stream; the spec plays the server. */
-class FakeStream {
-  onmessage: ((event: MessageEvent) => void) | null = null;
-  onerror: (() => void) | null = null;
-  closed = false;
-  private listeners: Record<string, (event: MessageEvent) => void> = {};
-
-  constructor(readonly url: string) {}
-
-  addEventListener(type: string, listener: (event: MessageEvent) => void) {
-    this.listeners[type] = listener;
-  }
-
-  close() {
-    this.closed = true;
-  }
-
-  send(video: VideoResult) {
-    this.onmessage!(new MessageEvent('message', { data: JSON.stringify(video) }));
-  }
-
-  done() {
-    this.listeners['done'](new MessageEvent('done'));
-  }
-
-  fail(failure: SearchFailure) {
-    this.listeners['failed'](new MessageEvent('failed', { data: JSON.stringify(failure) }));
-  }
 }
 
 describe('VideoSearchComponent', () => {

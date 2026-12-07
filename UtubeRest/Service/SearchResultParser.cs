@@ -56,6 +56,20 @@ namespace UtubeRest.Service
             }
         }
 
+        /// <summary>How many videos the listed playlist has, or null when the line does not say.
+        /// On a search line it is only the count that was asked for.</summary>
+        public static int? ReadPlaylistCount(string line)
+        {
+            try
+            {
+                return string.IsNullOrWhiteSpace(line) ? null : (int?)JsonSerializer.Deserialize<Entry>(line)?.PlaylistCount;
+            }
+            catch (JsonException)
+            {
+                return null;
+            }
+        }
+
         private static string? ToLiveStatus(string? value) => value switch
         {
             "is_live" => "live",
@@ -83,7 +97,8 @@ namespace UtubeRest.Service
             [property: JsonPropertyName("upload_date")] string? UploadDate,
             [property: JsonPropertyName("live_status")] string? LiveStatus,
             [property: JsonPropertyName("description")] string? Description,
-            [property: JsonPropertyName("thumbnails")] IReadOnlyList<Thumbnail>? Thumbnails);
+            [property: JsonPropertyName("thumbnails")] IReadOnlyList<Thumbnail>? Thumbnails,
+            [property: JsonPropertyName("playlist_count")] double? PlaylistCount = null);
 
         private sealed record Thumbnail(
             [property: JsonPropertyName("url")] string? Url,

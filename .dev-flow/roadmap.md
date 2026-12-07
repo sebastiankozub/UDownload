@@ -17,7 +17,7 @@ See `mvp/mvp.md`, section 3.
 | 4 | video-search-page | use today's search as the "Video search" page (see `decisions/001-search-pages.md`) | - | done |
 | 4a | search-errors | see when a search failed, timed out or was rejected, instead of an empty or "Done" list (gaps in `docs/IDEAS.md`) | - | done |
 | 4b | keep-results | switch pages or open a video and come back without losing results; moves the video list into a plain class the playlist and channel panels reuse | - | done |
-| 5 | playlist-search | search playlists and see a playlist's videos beside the results | S7 | next |
+| 5 | playlist-search | search playlists and see a playlist's videos beside the results | S7 | in progress |
 | 6 | channel-search | search channels and see a channel's videos beside the results | S7 | todo |
 | 7 | search-in-channel | search inside the opened channel | S8 | todo |
 | 8 | paste-and-bookmark | paste a YouTube URL; bookmark a search | S10, S11 | todo |

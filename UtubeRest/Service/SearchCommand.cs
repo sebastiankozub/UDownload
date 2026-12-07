@@ -5,20 +5,34 @@ namespace UtubeRest.Service
     {
         public const int MaxCount = 10000;
 
+        /// <summary>YouTube's <c>sp</c> value for "type: playlist".</summary>
+        private const string PlaylistsOnly = "EgIQAw%3D%3D";
+
         /// <summary>A count outside 1..<see cref="MaxCount"/> asks for the maximum.</summary>
         public static string Build(string query, int count, string commonArgs, SourceFilter? source = null)
         {
-            if (count <= 0 || count > MaxCount)
-            {
-                count = MaxCount;
-            }
+            count = Cap(count);
 
             // ytsearch cannot carry source filters, the results page can.
             var searchArg = source?.Sp is { } sp
-                ? $"--playlist-end {count} {YtService.ShellQuote($"https://www.youtube.com/results?search_query={Uri.EscapeDataString(query)}&sp={sp}")}"
+                ? ResultsPage(query, count, sp)
                 : YtService.ShellQuote($"ytsearch{count}:{query}");
 
-            return $"yt-dlp --js-runtime node {commonArgs} --flat-playlist --lazy-playlist --extractor-args youtubetab:approximate_date --dump-json {searchArg}";
+            return Flat(commonArgs, searchArg);
         }
+
+        /// <summary>A search for playlists only (R16).</summary>
+        public static string BuildPlaylistSearch(string query, int count, string commonArgs) =>
+            Flat(commonArgs, ResultsPage(query, Cap(count), PlaylistsOnly));
+
+        /// <summary>The flat, lazy listing every search and playlist uses.</summary>
+        internal static string Flat(string commonArgs, string target) =>
+            $"yt-dlp --js-runtime node {commonArgs} --flat-playlist --lazy-playlist --extractor-args youtubetab:approximate_date --dump-json {target}";
+
+        /// <summary>A count outside 1..<see cref="MaxCount"/> asks for the maximum.</summary>
+        internal static int Cap(int count) => count <= 0 || count > MaxCount ? MaxCount : count;
+
+        private static string ResultsPage(string query, int count, string sp) =>
+            $"--playlist-end {count} {YtService.ShellQuote($"https://www.youtube.com/results?search_query={Uri.EscapeDataString(query)}&sp={sp}")}";
     }
 }

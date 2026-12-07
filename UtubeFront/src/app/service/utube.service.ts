@@ -49,6 +49,21 @@ export interface VideoResult {
   description?: string;
 }
 
+/** One playlist of a playlist search, as `Search/stream?type=playlist` sends it. */
+export interface PlaylistResult {
+  id: string;
+  title: string;
+  channel?: string;
+  channelUrl?: string;
+  thumbnail?: string;
+  webpageUrl?: string;
+}
+
+/** Data of the `done` event of `Search/playlist/stream`. */
+export interface PlaylistDone {
+  playlistCount?: number | null;
+}
+
 export interface DownloadedFileItem {
   name: string;
   path: string;
@@ -87,7 +102,7 @@ export class UtubeApiService {
     return `${this.baseUrl}/StreamStorage/stream?path=${encodeURIComponent(path)}`;
   }
 
-  getSearchStreamUrl(query: string, count: number, filter: SearchFilter & SourceFilter = {}): string {
+  getSearchStreamUrl(query: string, count: number, filter: SearchFilter & SourceFilter & { type?: 'video' | 'playlist' } = {}): string {
     const params = new URLSearchParams({
       q: query,
       count: count.toString(),
@@ -100,6 +115,17 @@ export class UtubeApiService {
     }
 
     return `${this.baseUrl}/Search/stream?${params.toString()}`;
+  }
+
+  /** A search for playlists only; it takes a title filter and nothing else (R16). */
+  getPlaylistSearchStreamUrl(query: string, count: number, title = ''): string {
+    return this.getSearchStreamUrl(query, count, { type: 'playlist', title });
+  }
+
+  /** The videos of one playlist; only the id is sent, never a URL (R15). */
+  getPlaylistVideosStreamUrl(playlistId: string, count: number): string {
+    const params = new URLSearchParams({ id: playlistId, count: count.toString() });
+    return `${this.baseUrl}/Search/playlist/stream?${params.toString()}`;
   }
 }
 

@@ -16,9 +16,11 @@
 |---|---|---|
 | Search query | phrase plus filters and order that we ask for | the `yt-dlp` command line |
 | Search result | one hit: video, playlist or channel | a manifest |
-| Search page | a page that searches one kind of search result: video search (`/video-search`), later playlist and channel search ([decision 001](decisions/001-search-pages.md)) | |
+| Search page | a page that searches one kind of search result: video search (`/video-search`), playlist search (`/playlist-search`), later channel search ([decision 001](decisions/001-search-pages.md)) | |
+| Playlist | a YouTube list of videos, known by its id (letters, digits, `-`, `_`; `RD...` ids are YouTube Music mixes); a playlist search result shows title, channel (may be missing) and thumbnail, no video count | |
+| Playlist panel | the right side box of the playlist search page: the videos of the opened playlist in a video list, with its own count and status; opening another playlist replaces it | |
 | Video list | the sortable list of videos (`VideoList`, drawn by `VideoListComponent`), shared by video search and the playlist and channel panel; owns the sort order, results are added one by one | the results of one search |
-| Search session | the state of the last search on one search page: search query, video list, received count, status, running or not; kept while the app is open, replaced by a new search, dropped by a reload | search history |
+| Search session | the state of the last search on one search page (one per page; the playlist one includes its panel): search query, video list, received count, status, running or not; kept while the app is open, replaced by a new search, dropped by a reload | search history |
 | Source filter | filter YouTube applies (`sp=`): upload period, length (short, medium, long), feature, type | |
 | Source order | order YouTube applies: relevance or view count (rough) | Sort order |
 | Local filter | filter we apply to received results: duration range, minimum views, title (text, or `/regex/`) | |
@@ -50,4 +52,6 @@
 | R11 | Live is not combined with a length or a local duration filter | `SourceFilter.Create`, `SourceFilter.CheckAgainst`, `VideoSearchComponent` | server only (`SourceFilterTests`) |
 | R12 | A search that did not end normally never ends as done: it ends with a search failure; results received before it stay | `SearchFailure.From`, `SearchController.Stream`, `VideoSearchComponent` | yes (`SearchFailureTests`); stream and UI by hand |
 | R13 | A search stopped by the user is not a search failure | `OsService.RunUnixCommandStreamingAsync` (a cancel by the caller is thrown, not a timeout) | by hand |
-| R14 | Leaving a search page neither stops nor clears its search session; only Stop, a new search or a reload ends it | `VideoSearchSession` (root service; `VideoSearchComponent` no longer closes the stream) | yes (`video-search.component.spec.ts`) |
+| R14 | Leaving a search page neither stops nor clears its search session; only Stop, a new search or a reload ends it | `VideoSearchSession`, `PlaylistSearchSession` (root services; the pages never close their streams) | yes (`video-search.component.spec.ts`, `playlist-search.component.spec.ts`) |
+| R15 | The browser sends a playlist id, never a URL; an id that is not letters, digits, `-` or `_` is rejected before `yt-dlp` runs | `PlaylistCommand.CheckId` (controller and command); the browser sends only `id` | yes (`PlaylistCommandTests`) |
+| R16 | A playlist search asks YouTube for playlists only and takes no source filter, duration or views filter | `SearchKind.CheckAgainst`, `SearchCommand.BuildPlaylistSearch`; the playlist page has no such fields | yes (`SearchKindTests`, `SearchCommandTests`) |

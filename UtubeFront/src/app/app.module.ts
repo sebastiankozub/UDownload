@@ -25,6 +25,7 @@ import { VideoSearchComponent } from './video-search/video-search.component';
 import { VideoDisplayComponent } from './video-display/video-display.component';
 import { DownloadsListComponent } from './downloads-list/downloads-list.component';
 import { VideoListComponent } from './video-list/video-list.component';
+import { PlaylistSearchComponent } from './playlist-search/playlist-search.component';
 
 
 
@@ -36,7 +37,8 @@ import { VideoListComponent } from './video-list/video-list.component';
     VideoSearchComponent,
     VideoDisplayComponent,
     DownloadsListComponent,
-    VideoListComponent
+    VideoListComponent,
+    PlaylistSearchComponent
   ],
   imports: [
     BrowserModule,

@@ -51,4 +51,18 @@ public class SearchResultsTests
 
         Assert.Equal(["short"], listed.Select(r => r.Title));
     }
+
+    [Fact]
+    public void Playlist_videos_are_videos()
+    {
+        var lines = Fixture.ReadLines("playlist-videos.jsonl");
+        var results = new SearchResults();
+
+        var listed = lines.Concat(lines).Select(results.Accept).OfType<ViewModel.SearchResult>().ToList();
+
+        Assert.Equal(["YOJsKatW-Ts", "Xyj0Mq-YdUY", "XKDGZ-VWLMg", "A7Wo0MnC4z8"], listed.Select(v => v.Id));
+        Assert.Equal(1151, listed[0].Duration);
+        Assert.True(listed[0].DateIsApproximate);
+        Assert.Equal(29, results.PlaylistCount);
+    }
 }

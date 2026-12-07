@@ -1,13 +1,10 @@
-import { Inject, Injectable, InjectionToken, NgZone } from '@angular/core';
-import { SearchFailure, UtubeApiService, VideoResult } from '../service/utube.service';
+import { Inject, Injectable, NgZone } from '@angular/core';
+import { EVENT_SOURCE, SearchStream } from '../search-stream';
+import { UtubeApiService, VideoResult } from '../service/utube.service';
 import { VideoList } from '../video-list/video-list';
 import { summarizeFilters } from './filter-summary';
 
-/** Opens a search stream; specs replace it with a fake. */
-export const EVENT_SOURCE = new InjectionToken<(url: string) => EventSource>('EVENT_SOURCE', {
-  providedIn: 'root',
-  factory: () => (url: string) => new EventSource(url),
-});
+export { EVENT_SOURCE } from '../search-stream';
 
 /**
  * The last search of the video search page: query, video list and status.
@@ -33,17 +30,21 @@ export class VideoSearchSession {
   ];
 
   readonly videoList = new VideoList();
-  /** Videos received by the current search. */
-  received = 0;
-  statusMessage = 'Ready to search.';
-  isSearching = false;
-
-  private eventSource?: EventSource;
+  private readonly stream: SearchStream<VideoResult>;
 
   constructor(
     private utubeService: UtubeApiService,
-    private ngZone: NgZone,
-    @Inject(EVENT_SOURCE) private openStream: (url: string) => EventSource) {}
+    ngZone: NgZone,
+    @Inject(EVENT_SOURCE) openStream: (url: string) => EventSource) {
+    this.stream = new SearchStream<VideoResult>(
+      { running: 'Searching...', name: 'Search', items: 'result(s)' }, ngZone, openStream, 'Ready to search.');
+  }
+
+  /** Videos received by the current search. */
+  get received(): number { return this.stream.received; }
+  get statusMessage(): string { return this.stream.statusMessage; }
+  set statusMessage(message: string) { this.stream.statusMessage = message; }
+  get isSearching(): boolean { return this.stream.isRunning; }
 
   start() {
     const trimmedQuery = this.query.trim();
@@ -66,12 +67,9 @@ export class VideoSearchSession {
       this.minViews = Math.max(0, Math.round(this.minViews));
     }
 
-    this.stop(false);
-    this.received = 0;
+    this.stream.stop(false);
     this.videoList.clear();
     this.videoList.scrollOffset = 0;
-    this.isSearching = true;
-    this.statusMessage = 'Searching...';
 
     const streamUrl = this.utubeService.getSearchStreamUrl(trimmedQuery, this.count, {
       minDuration: this.toSeconds(this.minMinutes),
@@ -83,60 +81,11 @@ export class VideoSearchSession {
       features: features.join(','),
       order: this.order,
     });
-    const eventSource = this.openStream(streamUrl);
-    this.eventSource = eventSource;
-
-    eventSource.onmessage = (event) => {
-      this.ngZone.run(() => {
-        this.videoList.add(JSON.parse(event.data) as VideoResult);
-        this.received++;
-        this.statusMessage = `Received ${this.received} result(s)...`;
-      });
-    };
-
-    eventSource.addEventListener('done', () => {
-      this.ngZone.run(() => {
-        this.isSearching = false;
-        this.statusMessage = `Done. Received ${this.received} result(s).`;
-        this.closeStream();
-      });
-    });
-
-    eventSource.addEventListener('failed', (event) => {
-      this.ngZone.run(() => {
-        const failure = JSON.parse((event as MessageEvent).data) as SearchFailure;
-        this.isSearching = false;
-        this.statusMessage = failure.kind === 'rejected'
-          ? `Search rejected: ${failure.message}`
-          : this.received > 0
-            ? `Failed after ${this.received} result(s): ${failure.message}`
-            : `Search failed: ${failure.message}`;
-        this.closeStream();
-      });
-    });
-
-    eventSource.onerror = () => {
-      this.ngZone.run(() => {
-        if (!this.isSearching) {
-          return;
-        }
-
-        this.isSearching = false;
-        this.statusMessage = this.received > 0
-          ? `Stream closed after ${this.received} result(s).`
-          : 'Search stream failed.';
-        this.closeStream();
-      });
-    };
+    this.stream.start(streamUrl, (video) => this.videoList.add(video));
   }
 
   stop(updateStatus = true) {
-    if (updateStatus && this.isSearching) {
-      this.statusMessage = `Stopped after ${this.received} result(s).`;
-    }
-
-    this.isSearching = false;
-    this.closeStream();
+    this.stream.stop(updateStatus);
   }
 
   /** What the folded filters panel shows. */
@@ -161,10 +110,5 @@ export class VideoSearchSession {
 
   private toSeconds(minutes: number | null): number | undefined {
     return minutes === null ? undefined : Math.round(minutes * 60);
-  }
-
-  private closeStream() {
-    this.eventSource?.close();
-    this.eventSource = undefined;
   }
 }

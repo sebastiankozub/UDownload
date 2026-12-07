@@ -1,0 +1,65 @@
+<form class="search-row" (ngSubmit)="session.start()">
+  <mat-form-field class="phrase" appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Search YouTube playlists</mat-label>
+    <input matInput name="query" [(ngModel)]="session.query" />
+  </mat-form-field>
+
+  <mat-form-field class="count" appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Results</mat-label>
+    <input matInput type="number" name="count" [(ngModel)]="session.count" min="1" max="10000" />
+  </mat-form-field>
+
+  <mat-form-field class="title-filter" appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Title</mat-label>
+    <input matInput name="titleFilter" [(ngModel)]="session.titleFilter" placeholder="text or /regex/" />
+  </mat-form-field>
+
+  <button mat-flat-button type="submit" [disabled]="session.search.isRunning">Search</button>
+</form>
+
+<div class="columns">
+  <section class="playlists" *ngIf="session.playlists.length > 0">
+    <!-- Only the visible rows are drawn; itemSize must match the row height in the CSS. -->
+    <cdk-virtual-scroll-viewport class="list" [itemSize]="rowHeight" minBufferPx="400" maxBufferPx="800">
+      <div
+        class="row"
+        role="button"
+        tabindex="0"
+        *cdkVirtualFor="let playlist of session.playlists; trackBy: trackById"
+        [class.opened]="playlist.id === session.opened?.id"
+        [title]="playlist.title"
+        (click)="session.open(playlist)"
+        (keydown.enter)="session.open(playlist)">
+        <span class="thumb">
+          <img *ngIf="playlist.thumbnail" [src]="playlist.thumbnail" alt="" width="80" height="45" loading="lazy" />
+        </span>
+        <span class="text">
+          <span class="playlist-title">{{ playlist.title }}</span>
+          <small class="channel">{{ playlist.channel || '-' }}</small>
+        </span>
+      </div>
+    </cdk-virtual-scroll-viewport>
+  </section>
+
+  <section class="panel" *ngIf="session.opened as opened">
+    <div class="panel-head">
+      <h2 [title]="opened.title">{{ opened.title }}</h2>
+      <form class="panel-row" (ngSubmit)="session.reload()">
+        <mat-form-field class="count" appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Videos</mat-label>
+          <input matInput type="number" name="panelCount" [(ngModel)]="session.panelCount" min="1" max="10000" />
+        </mat-form-field>
+        <button mat-stroked-button type="submit">Load</button>
+        <button mat-stroked-button type="button" (click)="session.panel.stop()" [disabled]="!session.panel.isRunning">Stop</button>
+        <span class="panel-status">{{ session.panel.statusMessage }}</span>
+      </form>
+    </div>
+
+    <app-video-list [list]="session.videoList" />
+  </section>
+</div>
+
+<ng-template cdkPortal>
+  <span class="status">{{ session.search.statusMessage }}</span>
+  <button mat-stroked-button type="button" (click)="session.search.stop()" [disabled]="!session.search.isRunning">Stop</button>
+</ng-template>

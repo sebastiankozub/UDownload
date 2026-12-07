@@ -5,11 +5,13 @@ import { FileQualityPickerComponent } from './file-quality-picker/file-quality-p
 import { VideoSearchComponent } from './video-search/video-search.component';
 import { VideoDisplayComponent } from './video-display/video-display.component';
 import { DownloadsListComponent } from './downloads-list/downloads-list.component';
+import { PlaylistSearchComponent } from './playlist-search/playlist-search.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
   { path: 'video-search', component: VideoSearchComponent },
   { path: 'search', redirectTo: 'video-search', pathMatch: 'full' },
+  { path: 'playlist-search', component: PlaylistSearchComponent },
   { path: 'manifest/:videoId', component: FileQualityPickerComponent },
   { path: 'file-quality-picker', component: FileQualityPickerComponent },
   { path: 'downloads', component: DownloadsListComponent },

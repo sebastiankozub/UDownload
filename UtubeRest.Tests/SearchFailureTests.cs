@@ -68,4 +68,16 @@ public class SearchFailureTests
             new SearchFailure(SearchFailure.Timeout, "The search took longer than the time limit and was stopped."),
             failure);
     }
+
+    [Fact]
+    public void Unknown_playlist_fails()
+    {
+        var stderr = string.Join("\n", Fixture.ReadLines("stderr-unknown-playlist.txt"));
+
+        var failure = SearchFailure.From(exitCode: 1, stderr, timedOut: false);
+
+        Assert.NotNull(failure);
+        Assert.Equal(SearchFailure.Failed, failure.Kind);
+        Assert.StartsWith("[youtube:tab] PLdoesnotexist000: Unable to download API page: HTTP Error 400: Bad Request", failure.Message);
+    }
 }
