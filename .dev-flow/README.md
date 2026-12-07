@@ -18,7 +18,7 @@ A small, file-based workflow. The files carry the context between sessions, not 
 
 Start a fresh chat session for each slice.
 
-Claude Code skills in `.claude/skills/` drive it: `/slice-new` (steps 1-2), `/slice-tdd` (step 3), `/slice-close` (steps 4-6).
+Claude Code skills in `.claude/skills/` drive it: `/slice-new` (steps 1-2), `/slice-implement` (step 3), `/slice-close` (steps 4-6).
 
 1. **Pick** the next slice in `roadmap.md`, copy `templates/slice.md` to `slices/<id>/slice.md`.
 2. **Shape**: goal, out of scope, domain words and rules (add new ones to `domain.md`), list of examples. Agree on it before any code.

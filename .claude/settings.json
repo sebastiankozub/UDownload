@@ -30,7 +30,33 @@
       "PowerShell(docker compose logs:*)",
       "PowerShell(git status:*)",
       "PowerShell(git diff:*)",
-      "PowerShell(git log:*)"
+      "PowerShell(git log:*)",
+      "Bash(dotnet new:*)",
+      "Bash(dotnet add:*)",
+      "Bash(dotnet test:*)",
+      "Bash(dotnet sln:*)",
+      "Bash(dotnet --list-sdks)",
+      "Bash(dotnet --list-runtimes)",
+      "Bash(mkdir:*)",
+      "Bash(cp:*)",
+      "Bash(cat:*)",
+      "Bash(ls:*)",
+      "Bash(rm:*)",
+      "Bash(python:*)",
+      "Bash(git branch:*)",
+      "Bash(git ls-files:*)",
+      "Bash(git check-ignore:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(docker exec:*)",
+      "Bash(docker images:*)",
+      "PowerShell(dotnet new:*)",
+      "PowerShell(dotnet add:*)",
+      "PowerShell(dotnet test:*)",
+      "PowerShell(dotnet sln:*)",
+      "PowerShell(git show:*)",
+      "PowerShell(git branch:*)",
+      "PowerShell(docker ps:*)",
+      "PowerShell(docker exec:*)"
     ],
     "deny": [
       "Read(./cookies/**)",
@@ -39,11 +65,13 @@
     ],
     "ask": [
       "Bash(docker compose down:*)",
-      "Bash(rm:*)",
       "Bash(git push:*)",
       "PowerShell(docker compose down:*)",
       "PowerShell(Remove-Item:*)",
-      "PowerShell(git push:*)"
+      "PowerShell(git push:*)",
+      "Bash(rm -r:*)",
+      "Bash(rm -rf:*)",
+      "Bash(rm -fr:*)"
     ]
   }
 }
