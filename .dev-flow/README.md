@@ -11,11 +11,14 @@ A small, file-based workflow. The files carry the context between sessions, not 
 | `domain.md` | What do the words mean, which rules must always hold | we learn something about the domain |
 | `lessons.md` | What bit us and must not happen again | a mistake costs real time |
 | `slices/<id>/slice.md` | What this one change does, which tests prove it | while working on it |
+| `decisions/NNN-title.md` | Why the architecture is the way it is | a big change is decided |
 | `archive/<date>-<id>/` | What was done | never (read-only) |
 
 ## Loop for one slice
 
 Start a fresh chat session for each slice.
+
+Claude Code skills in `.claude/skills/` drive it: `/slice-new` (steps 1-2), `/slice-tdd` (step 3), `/slice-close` (steps 4-6).
 
 1. **Pick** the next slice in `roadmap.md`, copy `templates/slice.md` to `slices/<id>/slice.md`.
 2. **Shape**: goal, out of scope, domain words and rules (add new ones to `domain.md`), list of examples. Agree on it before any code.
@@ -27,6 +30,23 @@ Start a fresh chat session for each slice.
 4. **Check by hand** in the running app (the "Manual check" list).
 5. **Review** the diff (`/code-review`).
 6. **Close**: tick the slice in `roadmap.md`, record lessons, move the folder to `archive/`.
+
+## Big architecture change
+
+Use this path instead of a single slice if any answer is yes:
+
+- Is it hard to undo?
+- Does it touch more than one context in `domain.md`?
+- Does it change an API contract, the layout of files on disk, or how the app is run?
+- Is it unclear what the test examples would be?
+
+1. **Research** (read only): how it works now, what depends on it, what we don't know. Keep it in `decisions/NNN-title.research.md` if it doesn't fit in the decision.
+2. **Decide**: copy `templates/decision.md` to `decisions/NNN-title.md`; agree on it before code.
+3. **Spike** the biggest unknown. Throw the spike code away, keep the result in the decision.
+4. **Protect**: write tests for the *current* behaviour before changing it.
+5. **Slice**: add the slices to `roadmap.md`. New next to old, switch over, remove old. No long-lived branch that doesn't build.
+6. **Deliver** each slice with the loop above.
+7. **Clean up**: the last slice removes the old path; update `domain.md` and the project instructions.
 
 ## TDD: what gets a test
 
@@ -44,6 +64,4 @@ Start a fresh chat session for each slice.
 ## Later, only when it hurts
 
 - `slices/<id>/research.md` for slices that need investigation first.
-- `decisions/NNN-title.md` for choices we keep re-discussing.
-- Claude Code commands (`/slice-new`, `/slice-close`) once the loop has been run by hand a few times.
 - CI that runs the tests on push.
