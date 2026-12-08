@@ -1,6 +1,6 @@
 # delete-files: delete a downloaded file
 
-Status: in progress
+Status: done
 Roadmap: FILE-1
 
 ## Goal
@@ -54,3 +54,4 @@ Library item, R2 (a library path never leaves the download root; tightened here)
 - Cleaning up empty folders is its own feature on the roadmap, not part of this slice.
 
 - 2026-12-08: checked in a throwaway production stack with temporary folders: dialog in both themes, Escape, delete through the proxy, 400 and 404 answers. Folders stayed. The user then confirmed it works on their setup.
+- Review (ultrareview): fixed paths under a filesystem root, NUL in a path and a double delete (`8adfe04`); the locked or read-only file case went to `docs/IDEAS.md`. These fixes were checked by tests only, not by hand.

@@ -4,6 +4,8 @@ What is missing today and what could come next. Remove an item once it is done o
 
 ## Known gaps
 
+- **Delete is open to everyone**: limit it to the admin once roles exist (AUTH-1). Deleting whole folders or several files at once is not built either.
+- **Locked or read-only file on delete**: `DELETE StreamStorage/files` answers `500` and the page only says "Could not delete". Answer with a reason instead.
 - **Download job status**: `POST /api/StreamStorage/Import` only queues a job and returns `202` with a `jobId`. There's no endpoint or UI for queued / running / done / failed; failures show up only in the container logs.
 - **Leftover projects**: the Azure Functions projects are leftovers of an earlier queue-based design.
 - **Search results dropped silently**: `SearchResultParser` returns nothing for a line it can't read and nothing is logged.
