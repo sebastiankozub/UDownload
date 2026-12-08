@@ -16,7 +16,7 @@ A small, file-based workflow. The files carry the context between sessions, not 
 
 ## Loop for one slice
 
-Start a fresh chat session for each slice.
+Start a fresh chat session for each slice. Read lazily: the open `slice.md` and `lessons.md`; from the other files only the parts the slice touches (search by keyword).
 
 Claude Code skills in `.claude/skills/` drive it: `/slice-new` (steps 1-2), `/slice-implement` (step 3), `/slice-close` (steps 4-6).
 
@@ -46,7 +46,7 @@ Use this path instead of a single slice if any answer is yes:
 4. **Protect**: write tests for the *current* behaviour before changing it.
 5. **Slice**: add the slices to `roadmap.md`. New next to old, switch over, remove old. No long-lived branch that doesn't build.
 6. **Deliver** each slice with the loop above.
-7. **Clean up**: the last slice removes the old path; update `domain.md` and the project instructions.
+7. **Clean up**: the last slice removes the old path; update `domain.md`, `docs/reference.md` and, for new rules, `CLAUDE.md`.
 
 ## TDD: what gets a test
 

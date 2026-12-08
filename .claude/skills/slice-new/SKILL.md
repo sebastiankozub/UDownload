@@ -10,7 +10,9 @@ Slice id from the arguments: `$ARGUMENTS`. If empty, take the first row of `.dev
 
 ## Read first
 
-`.dev-flow/roadmap.md`, `domain.md`, `lessons.md`, the matching requirements in `mvp/mvp.md`, and the code the slice touches.
+- the slice's row in `.dev-flow/roadmap.md`, and `lessons.md`,
+- in `domain.md` and `mvp/mvp.md`, only the sections for this slice's area: search by keyword, don't read them whole,
+- the code the slice touches.
 
 ## Checks
 
