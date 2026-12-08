@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CdkPortal } from '@angular/cdk/portal';
 import { MatDialog } from '@angular/material/dialog';
+import { finalize } from 'rxjs';
 import { BottomBar } from '../bottom-bar';
 import { formatFileSize } from '../formatting';
 import { DownloadedFileItem, UtubeApiService } from '../service/utube.service';
@@ -25,6 +26,8 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
   error: string | null = null;
   /** Why the last delete failed; the list stays visible. */
   deleteError: string | null = null;
+  /** Paths with a delete request in flight. */
+  readonly deleting = new Set<string>();
 
   constructor(
     private utubeService: UtubeApiService,
@@ -70,8 +73,11 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
 
   private deleteFile(file: DownloadedFileItem): void {
     this.deleteError = null;
+    this.deleting.add(file.path);
 
-    this.utubeService.deleteDownloadedFile(file.path).subscribe({
+    this.utubeService.deleteDownloadedFile(file.path).pipe(
+      finalize(() => this.deleting.delete(file.path))
+    ).subscribe({
       next: () => this.removeFile(file),
       error: error => {
         console.error('Failed to delete a file:', error);

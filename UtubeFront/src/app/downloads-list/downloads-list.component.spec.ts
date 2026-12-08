@@ -113,4 +113,17 @@ describe('DownloadsListComponent', () => {
     expect(fixture.nativeElement.querySelector('.error')?.textContent).toContain('a #1.mp4 was already gone.');
     expect(names()).toEqual(['b.part']);
   });
+
+  it('disables Delete on a row while that file is being deleted', async () => {
+    const buttons = () => rows().map(row => row.querySelector<HTMLButtonElement>('button.delete')!.disabled);
+    await askToDelete(0);
+    await press('Delete');
+
+    expect(buttons()).toEqual([true, false]);
+
+    expectDelete().flush(null, { status: 500, statusText: 'Error' });
+    await settle();
+    expect(buttons()).toEqual([false, false]);
+  });
 });
+

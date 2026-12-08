@@ -35,7 +35,7 @@
         mat-stroked-button
         [routerLink]="['/video-display']"
         [queryParams]="{ path: file.path }">Play</a>
-      <button mat-button type="button" class="delete" (click)="confirmDelete(file)">Delete</button>
+      <button mat-button type="button" class="delete" (click)="confirmDelete(file)" [disabled]="deleting.has(file.path)">Delete</button>
     </td>
   </ng-container>
 
