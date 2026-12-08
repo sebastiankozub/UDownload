@@ -53,7 +53,7 @@ No download progress/status, the frontend isn't containerized (API address hardc
 
 ## Running it
 
-Requirements: Docker, Node.js 20+ (for the frontend), and for HTTPS the ASP.NET dev certificate exported to `%APPDATA%\ASP.NET\Https\UtubeRest.pfx` (Visual Studio does this, or see [CLAUDE.md](CLAUDE.md)).
+Requirements: Docker, Node.js 20+ (for the frontend), and for HTTPS the ASP.NET dev certificate exported to `%APPDATA%\ASP.NET\Https\UtubeRest.pfx` (Visual Studio does this, or see [docs/reference.md](docs/reference.md#running-details)).
 
 1. Optional: export YouTube cookies to `cookies/youtube.txt` (see [docs/COOKIES_SETUP.md](docs/COOKIES_SETUP.md)).
 2. Start the backend:
@@ -79,4 +79,4 @@ In Visual Studio, use the `Docker Compose` launch profile or the `Container (Doc
 
 ## Working with AI agents
 
-Project context, conventions and build/run notes for Claude Code live in [CLAUDE.md](CLAUDE.md); dev-flow skills are in `.claude/skills/`.
+Project context, conventions and build/run notes for Claude Code live in [CLAUDE.md](CLAUDE.md), endpoints and screens in [docs/reference.md](docs/reference.md); dev-flow skills are in `.claude/skills/`.

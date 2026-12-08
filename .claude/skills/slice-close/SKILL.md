@@ -20,7 +20,8 @@ Anything failing or unconfirmed: list it and stop. Close anyway only if the user
 3. `domain.md`: new words and rules; update the "Enforced in" and "Tested" columns.
 4. `lessons.md`: add an entry only for something that cost real time and can happen again.
 5. `docs/IDEAS.md`: add follow-ups that were left out of scope and are still wanted.
-6. Endpoints or screens changed: update `CLAUDE.md` and `README.md`.
-7. `git mv` the folder to `.dev-flow/archive/<yyyy-mm-dd>-<id>/` (plain `mv` if untracked).
+6. Endpoints or screens changed: update `docs/reference.md` and `README.md`. `CLAUDE.md` changes only for new rules or commands; keep it short.
+7. `lessons.md` over ~3 KB: merge or drop entries that no longer bite.
+8. `git mv` the folder to `.dev-flow/archive/<yyyy-mm-dd>-<id>/` (plain `mv` if untracked).
 
 Then offer one commit for the close.

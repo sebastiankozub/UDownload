@@ -10,7 +10,7 @@ Work on the slice in `.dev-flow/slices/*/slice.md`. None open: say so and sugges
 
 Arguments `$ARGUMENTS`: an example number does that one; `all` does every open one and then the rest of the slice; empty does the next open one and stops.
 
-Read `.dev-flow/lessons.md` and the rules named in the slice before starting.
+Read `.dev-flow/lessons.md` and the rules named in the slice before starting. Look up other `domain.md` entries by keyword when needed; don't read it whole.
 
 ## For each open example
 
