@@ -19,6 +19,19 @@ Date: 2026-12-07 (page renamed to "Library" and milestone renamed to M7 media li
 
 A (chosen by the user). The page is renamed to "Library" and is open to every user ("Files" is now the admin view of the whole volume, roadmap M5). Uses the database of `003-accounts.md`.
 
+## From the homelab discussion (2026-12-08)
+
+- Everyone sees all files and all downloads. Only the admin deletes files.
+- Everyone can create their own library. Entries are links to files, not folders or copies on disk, so one file can be in many users' libraries and takes disk space once.
+- Removing an entry never deletes the file. When the admin deletes a file, entries pointing to it are removed or marked as missing.
+- Two pages: **Downloaded files** (as now, the whole common storage) and **Libraries** (users' names, folders and playlists).
+
+Open questions, to settle before `library-page`:
+
+- Does everyone see all libraries, with only the owner changing theirs? "Not doing" below rules out sharing folders.
+- May a file be in several folders or playlists of one user? Answer 2 below says one folder at most.
+- The two pages differ from the Decision above, which renames "Downloaded Files" to "Library".
+
 ## Not doing
 
 - Creating, moving or renaming anything on disk.

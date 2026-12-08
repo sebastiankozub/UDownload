@@ -1,6 +1,23 @@
-# Known bugs
+# Known gaps & bugs
 
-Defects found in code and not fixed yet. Remove an entry once it is fixed. Missing features and ideas are in [IDEAS.md](IDEAS.md).
+What is missing today and defects found in code and not fixed yet. Remove an entry once it is done, fixed, or has a slice in [the roadmap](../.dev-flow/roadmap.md). Ideas for new features are in [IDEAS.md](IDEAS.md).
+
+## Known gaps
+
+- **Delete is open to everyone**: limit it to the admin once roles exist (AUTH-1). Deleting whole folders or several files at once is not built either.
+- **Locked or read-only file on delete**: `DELETE StreamStorage/files` answers `500` and the page only says "Could not delete". Answer with a reason instead.
+- **Download job status**: `POST /api/StreamStorage/Import` only queues a job and returns `202` with a `jobId`. There's no endpoint or UI for queued / running / done / failed; failures show up only in the container logs.
+- **Leftover projects**: the Azure Functions projects are leftovers of an earlier queue-based design.
+- **Search results dropped silently**: `SearchResultParser` returns nothing for a line it can't read and nothing is logged.
+- **A short search doesn't say why**: asking for 2000 or more lists about 400-500 and ends as "Done". YouTube stops paging one search at about 500-600 entries (`ytsearch1000:lofi hip hop` ended at 586 rows, slice `flat-search`), and `SearchResults.Accept` then drops non-videos, duplicates and filtered results without counting them. Idea: count every `yt-dlp` line and each reason for dropping one, send the counts with `done`, and show e.g. "Done: 482 of 2000. YouTube had no more after 586 (95 duplicates, 9 not videos)". Testable on saved output like `SearchResultParserTests`.
+- **yt-dlp left running after a write error**: `OsService.RunUnixCommandStreamingAsync` kills the command only on a cancel. If the output callback throws anything else (e.g. an `IOException` writing to a client that went away), `yt-dlp` runs on until it ends or hits the time limit. Kill it in a `finally` when it hasn't exited.
+- **Manifest request isn't cancelled**: `GET /api/Search/fetchmanifest/{id}` doesn't pass the request's cancellation token, so leaving `/manifest/...` while it loads leaves `yt-dlp` running until it ends or hits 10 minutes. The streaming search does cancel: checked 2026-12-07, the process is killed within seconds of the client disconnecting.
+- **Player guesses audio from the file extension**: only `.mp3`, `.wav` and `.m4a` count as audio, so an audio-only `.webm` (opus) opens in a video element. `StreamStorage/files` already returns a content type the player could use.
+- **"Formats" menu entry not marked active on `/manifest/<id>`**: it links to `/file-quality-picker`, the same page under another route.
+- **Pasted Live + length search link**: our own filters refuse the pair, a pasted `sp` keeps it and may page until the time limit listing nothing. Check in the container.
+- **Old `Values` downloads report success on failure**: no `--js-runtime node`, exit code ignored. Fix or remove them.
+
+## Bugs
 
 From the code review of 2026-12-08 (`feat/paste-channel-forms`). Line numbers are as of that day.
 

@@ -34,14 +34,24 @@ The rules below apply to `local` and `oidc`:
 - **Every endpoint requires a signed-in user** (fallback authorization policy); a request without the cookie gets 401, and the frontend sends the user to `/api/Account/signin`.
 - **User identity** is the token's `sub` claim (stable), with `preferred_username` / `name` shown in the top bar. Our data (search history, folders) is keyed by `sub`.
 - **User identity** in `local` mode is the Identity user id, put in the same `sub` claim so the rest of the code does not care about the mode.
-- **Roles**: `admin`. In `oidc` it comes from a provider role/group mapped into a claim, and users are managed in the provider. In `local` it is an Identity role, and the admin screen lives in this app.
+- **Roles**: `admin` (manages YouTube cookies, deletes files) and `user` (searches, downloads, plays). In `oidc` they come from provider roles or groups mapped into a claim, and users are managed in the provider; an account with neither role can sign in but is refused ("waiting for access"). In `local` they are Identity roles (every member the admin creates is a `user`), and the admin screen lives in this app.
 - **Configuration** in an `Auth` section of `appsettings.json` (`Mode`, and an `Oidc` subsection: authority, client id, client secret, scopes, role claim name), all overridable from `.env`. Nothing provider-specific in code.
 - **Storage**: SQLite file in the mounted data folder (deployment D2): our own data (history, folders) in every mode, plus user and password tables in `local` mode.
+
+## Homelab Keycloak setup (example for `oidc`)
+
+The homelab shares one Keycloak between services. Provider configuration only; nothing here goes into the code.
+
+- One realm for the home (for example `home`), not `master`; self-registration on, reachable only from the LAN or VPN. The homelab admin then assigns roles.
+- One client per service; for this app `udownload`, confidential, used by the backend.
+- Client roles `user` and `admin` on `udownload`. Groups such as `family` can grant roles of several services at once.
+- A mapper puts the roles in a `roles` claim of the ID token; by default they sit nested under `resource_access`, which ASP.NET Core does not read.
+- Services without OIDC support can sit behind `oauth2-proxy`.
 
 ## Not doing
 
 - Self-registration, e-mailed password reset, social sign-in, MFA in this app. In `oidc` the provider does them; in `local` the admin resets passwords.
-- Separate YouTube cookies per user: every search and download keeps using the one `cookies/youtube.txt`.
+- Separate YouTube cookies per user: every search and download keeps using the one `cookies/youtube.txt`. (Several cookies switched by the admin for everyone is a different thing, still an idea in `docs/IDEAS.md`.)
 - Switching modes with data migration: changing the mode keeps the files but not the per-user history and folders.
 - Bearer tokens from the browser.
 

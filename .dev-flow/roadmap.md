@@ -74,6 +74,8 @@ Logs first to the container console, later to a monitoring container beside the 
 
 See `decisions/004-personal-folders.md`. Every user sees all downloaded files and sorts and collects them in their own way. Personal folders need accounts (M3).
 
+Later discussion asks for two pages (Downloaded files, and Libraries with users' folders and playlists). Settle the open questions in decision 004 before LIB-1; the rows below are unchanged until then.
+
 | Id | Slice id | The user can ... | Status |
 |---|---|---|---|
 | LIB-1 | library-page | find "Downloaded Files" under the name "Library", open to every user | todo |

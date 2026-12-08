@@ -5,6 +5,7 @@ Rules and pointers for UDownload. Details live elsewhere; open them only when th
 - endpoints, frontend routes and screens, HTTPS/Visual Studio setup: `docs/reference.md` (read the section you need),
 - the open slice: `.dev-flow/slices/*/slice.md`; workflow: `.dev-flow/README.md` (see "Dev flow" below),
 - `yt-dlp` notes: `docs/yt-dlp-search.md` (what search can and cannot do), `docs/yt-dlp-commands.md`, `docs/yt-dlp-help.txt`; `docs/yt-dlp-README.md` is large, search it, don't read it whole,
+- known gaps and defects: `docs/known gaps & bugs.md`,
 - cookies: `docs/COOKIES_SETUP.md`; Docker volumes: `docs/DOCKER_VOLUME_PATHS.md`.
 
 ## Project
