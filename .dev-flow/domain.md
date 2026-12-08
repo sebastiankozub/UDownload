@@ -23,7 +23,7 @@
 | Channel search phrase | the phrase typed in the channel panel; YouTube's own channel search answers it (`/channel/<id>/search?query=`); empty means the videos tab | a search query on the channel search page |
 | Playlist panel | the right side box of the playlist search page: the videos of the opened playlist in a video list, with its own count and status; opening another playlist replaces it | |
 | Video list | the sortable list of videos (`VideoList`, drawn by `VideoListComponent`), shared by video search and the playlist and channel panel; owns the sort order, results are added one by one | the results of one search |
-| Pasted link | a YouTube address pasted on the Paste URL page; the backend takes it apart into a search phrase (with YouTube's `sp=` filters), a playlist id, or a channel id (with a channel search phrase) and lists the videos it points to | a URL sent to `yt-dlp` |
+| Pasted link | a YouTube address pasted on the Paste URL page; the backend takes it apart into a search phrase (with YouTube's `sp=` filters), a playlist id, or a channel id (with a channel search phrase) and lists the videos it points to, or into a video id (11 letters, digits, `-`, `_`) and opens that video | a URL sent to `yt-dlp` |
 | Search session | the state of the last search on one search page (one per page; the playlist one includes its panel): search query, video list, received count, status, running or not; kept while the app is open, replaced by a new search, dropped by a reload | search history |
 | Source filter | filter YouTube applies (`sp=`): upload period, length (short, medium, long), feature, type | |
 | Source order | order YouTube applies: relevance or view count (rough) | Sort order |
