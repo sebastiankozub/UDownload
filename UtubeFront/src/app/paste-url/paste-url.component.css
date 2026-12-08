@@ -26,6 +26,10 @@
   font: var(--mat-sys-body-small);
 }
 
+.status {
+  flex: 1;
+}
+
 .link:not(:empty) {
   font-weight: 500;
 }

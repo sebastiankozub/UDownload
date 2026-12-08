@@ -145,6 +145,20 @@ describe('PasteUrlComponent', () => {
     expect(text('footer .status')).toBe('Link rejected: This is not a YouTube link.');
   });
 
+  it('runs on while the page is away', async () => {
+    const stream = await load(playlistLink);
+    fixture.componentInstance.open = false;
+    await draw();
+    expect(stream.closed).toBeFalse();
+
+    stream.send(first);
+    fixture.componentInstance.open = true;
+    await draw();
+
+    expect(titles()).toEqual(['First video']);
+    expect(text('footer .status')).toBe('Received 1 video(s)...');
+  });
+
   it('keeps the link and its results when the page is left and opened again', async () => {
     const stream = await load(playlistLink);
     stream.event('link', { kind: 'search', query: 'lofi girl' });

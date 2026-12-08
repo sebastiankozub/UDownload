@@ -15,6 +15,13 @@ namespace UtubeRest.Service
 
         private const int MaxSpLength = 100;
 
+        // YouTube's codes of the type filter.
+        private const ulong ChannelType = 2;
+        private const ulong PlaylistType = 3;
+
+        /// <summary>True when the search link's <c>sp</c> filters by length.</summary>
+        internal bool HasLength { get; private init; }
+
         private static readonly HashSet<string> YouTubeHosts = new(StringComparer.OrdinalIgnoreCase)
         {
             "youtube.com", "www.youtube.com", "m.youtube.com",
@@ -30,7 +37,7 @@ namespace UtubeRest.Service
         public static PastedUrl Parse(string? url)
         {
             var text = url?.Trim() ?? "";
-            if (!text.Contains("://", StringComparison.Ordinal))
+            if (!Scheme().IsMatch(text))
             {
                 text = "https://" + text;
             }
@@ -69,6 +76,12 @@ namespace UtubeRest.Service
             };
         }
 
+        /// <summary>
+        /// Collects the videos of this link's listing, at most <paramref name="count"/>. With a length filter,
+        /// videos without a duration are not listed (R10).
+        /// </summary>
+        internal SearchResults Results(int count) => new(limit: SearchCommand.Cap(count), needsDuration: HasLength);
+
         /// <summary>The <c>yt-dlp</c> command that lists the videos this link points to.</summary>
         internal string Build(int count, string commonArgs) => Kind switch
         {
@@ -86,7 +99,21 @@ namespace UtubeRest.Service
                 throw new ArgumentException("A search link needs a search phrase (search_query).");
             }
 
-            return new(Search, Query: query.Trim(), Sp: sp is null ? null : CheckSp(sp));
+            if (sp is null)
+            {
+                return new(Search, Query: query.Trim());
+            }
+
+            sp = CheckSp(sp);
+            var (type, hasLength) = ReadFilters(sp);
+
+            // Playlist and channel hits are all dropped, so such a listing would page on without ever filling.
+            if (type is ChannelType or PlaylistType)
+            {
+                throw NotYet();
+            }
+
+            return new(Search, Query: query.Trim(), Sp: sp) { HasLength = hasLength };
         }
 
         /// <summary>Removes YouTube's double URL encoding; accepts base64 characters only (R19).</summary>
@@ -99,10 +126,98 @@ namespace UtubeRest.Service
 
             if (sp.Length > MaxSpLength || !SpValue().IsMatch(sp))
             {
-                throw new ArgumentException("The search link's filters (sp) are not YouTube's.");
+                throw BadSp();
             }
 
             return sp;
+        }
+
+        /// <summary>
+        /// The result type and whether there is a length filter. <c>sp</c> is a base64 protobuf message
+        /// (see <see cref="SourceFilter"/>): field 2 holds the filters, in which 2 is the type and 3 the length.
+        /// </summary>
+        private static (ulong? Type, bool HasLength) ReadFilters(string sp)
+        {
+            var base64 = sp.TrimEnd('=').Replace('-', '+').Replace('_', '/');
+            byte[] message;
+            try
+            {
+                message = Convert.FromBase64String(base64.PadRight((base64.Length + 3) / 4 * 4, '='));
+            }
+            catch (FormatException)
+            {
+                throw BadSp();
+            }
+
+            ulong? type = null;
+            var hasLength = false;
+            foreach (var field in Fields(message))
+            {
+                if (field.Number != 2)
+                {
+                    continue;
+                }
+
+                foreach (var filter in Fields(field.Bytes))
+                {
+                    if (filter.Number == 2)
+                    {
+                        type = filter.Value;
+                    }
+
+                    hasLength |= filter.Number == 3;
+                }
+            }
+
+            return (type, hasLength);
+        }
+
+        /// <summary>The fields of a protobuf message: numbers (wire type 0) and byte blocks (wire type 2).</summary>
+        private static List<(ulong Number, ulong Value, byte[] Bytes)> Fields(byte[] message)
+        {
+            var fields = new List<(ulong, ulong, byte[])>();
+            var position = 0;
+
+            ulong ReadVarint()
+            {
+                ulong value = 0;
+                for (var shift = 0; shift < 64 && position < message.Length; shift += 7)
+                {
+                    var next = message[position++];
+                    value |= (ulong)(next & 0x7F) << shift;
+                    if (next < 0x80)
+                    {
+                        return value;
+                    }
+                }
+
+                throw BadSp();
+            }
+
+            while (position < message.Length)
+            {
+                var tag = ReadVarint();
+                switch (tag & 7)
+                {
+                    case 0:
+                        fields.Add((tag >> 3, ReadVarint(), []));
+                        break;
+                    case 2:
+                        var length = ReadVarint();
+                        if (length > (ulong)(message.Length - position))
+                        {
+                            throw BadSp();
+                        }
+
+                        fields.Add((tag >> 3, 0, message[position..(position + (int)length)]));
+                        position += (int)length;
+                        break;
+                    default:
+                        throw BadSp();
+                }
+            }
+
+            return fields;
         }
 
         private static PastedUrl ParsePlaylist(string? id)
@@ -110,6 +225,11 @@ namespace UtubeRest.Service
             if (id?.StartsWith("RD", StringComparison.Ordinal) == true)
             {
                 throw NotYet();
+            }
+
+            if (string.IsNullOrEmpty(id))
+            {
+                throw new ArgumentException("A playlist link needs a playlist id (list=).");
             }
 
             PlaylistCommand.CheckId(id);
@@ -126,11 +246,17 @@ namespace UtubeRest.Service
         private static string? Value(Dictionary<string, Microsoft.Extensions.Primitives.StringValues> query, string name) =>
             query.TryGetValue(name, out var values) ? values[0] : null;
 
+        private static ArgumentException BadSp() =>
+            new("The search link's filters (sp) are not YouTube's.");
+
         private static ArgumentException NotYouTube() =>
             new("This is not a YouTube link (https://www.youtube.com/...).");
 
         private static ArgumentException NotYet() =>
             new("This kind of YouTube link is not supported yet: paste a search, playlist or /channel/UC... link.");
+
+        [GeneratedRegex(@"^[A-Za-z][A-Za-z0-9+.-]*://", RegexOptions.CultureInvariant)]
+        private static partial Regex Scheme();
 
         [GeneratedRegex(@"^[A-Za-z0-9+/_-]+=*\z", RegexOptions.CultureInvariant)]
         private static partial Regex SpValue();

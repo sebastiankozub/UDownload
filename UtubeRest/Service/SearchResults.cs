@@ -13,10 +13,10 @@ namespace UtubeRest.Service
         private readonly int? _limit;
 
         /// <param name="limit">How many results to list at most; lines after that give none.</param>
-        public SearchResults(SearchFilter? filter = null, SourceFilter? source = null, int? limit = null)
+        public SearchResults(SearchFilter? filter = null, SourceFilter? source = null, int? limit = null, bool needsDuration = false)
         {
             _filter = filter ?? SearchFilter.Create();
-            _needsDuration = source?.HasLength ?? false;
+            _needsDuration = needsDuration || (source?.HasLength ?? false);
             _limit = limit;
         }
 

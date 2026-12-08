@@ -74,7 +74,6 @@ export interface ChannelResult {
   webpageUrl?: string;
 }
 
-/** Data of the `done` event of `Search/playlist/stream`. */
 /** Data of the `link` event of `Search/url/stream`: what a pasted link points to. */
 export interface PastedLink {
   kind: 'search' | 'playlist' | 'channel';
@@ -84,6 +83,7 @@ export interface PastedLink {
   phrase?: string | null;
 }
 
+/** Data of the `done` event of `Search/playlist/stream`. */
 export interface PlaylistDone {
   playlistCount?: number | null;
 }

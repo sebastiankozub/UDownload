@@ -12,7 +12,7 @@ On a page of its own ("Paste URL" in the menu), the user can paste a YouTube sea
 - Video links of any form (`watch?v=`, also with `&list=`; `youtu.be/`, `/shorts/`, `/live/`): slice `paste-video`. They are rejected here with "not supported yet".
 - Channels as `@handle`, `/c/`, `/user/`, and channel tabs other than videos (`/shorts`, `/streams`, `/playlists`, ...): slice `paste-channel-forms`. Rejected here.
 - Mixes (`list=RD...`) and `music.youtube.com`: slice `paste-mix-music`. Rejected here.
-- A pasted search link whose `sp=` asks YouTube for playlists or channels: it is not decoded, so it simply lists no videos (playlist and channel hits are dropped like any non-video line, see Notes).
+- A pasted search link whose `sp=` asks YouTube for playlists or channels: rejected as "not supported yet" (see Notes).
 - Private lists (`list=WL`, `list=LL`): they pass the id check and end as a `failed` search, as any playlist YouTube refuses.
 - Local filters, source filter fields, sort by anything else than the video list already offers; history of pasted links.
 
@@ -63,10 +63,12 @@ On a page of its own ("Paste URL" in the menu), the user can paste a YouTube sea
 ## Notes
 
 - Decisions (2026-12-08, with the user): the link is parsed on the server (one checked place, needed by the later paste slices anyway); a search link keeps its `sp=` filters; watch links with `&list=` wait for `paste-video`.
-- Checked in the container (2026-12-08, `utuberest:dev`, without cookies): `results?search_query=lofi&sp=EgIIAw%253D%253D` (double-encoded, as YouTube's address bar has it) and `sp=EgIIAw%3D%3D` give the same flat video lines (this week). `sp=EgIQAw%253D%253D` (type playlist) gives only `YoutubeTab` playlist lines, which the video parser drops: such a link lists nothing (out of scope).
+- Checked in the container (2026-12-08, `utuberest:dev`, without cookies): `results?search_query=lofi&sp=EgIIAw%253D%253D` (double-encoded, as YouTube's address bar has it) and `sp=EgIIAw%3D%3D` give the same flat video lines (this week). `sp=EgIQAw%253D%253D` (type playlist) gives only `YoutubeTab` playlist lines, which the video parser drops.
 - A pasted `sp` is not checked to ask for videos only (R9 is for our own filters): YouTube may mix in playlists, channels or shelves, which `--playlist-end` would count. So the pasted search runs without `--playlist-end` and stops once `count` videos are listed (`SearchResults(limit:)`), as the channel search does.
 - Playlist and channel links reuse `PlaylistCommand.Build` and `ChannelCommand.Build`: no new `yt-dlp` behaviour there.
 - Load stays enabled while a link loads (as the panels' Load): pasting another link stops the old one (example 9). The spec found it disabled at first.
 - The `link` event is sent before any result, so the bottom bar names what the link is while videos arrive; `SearchStream.start` takes named events (`onEvent`) for it.
-- `ChannelVideosStreamAsync` and the pasted search share `YtService.StreamVideosUntilFullAsync` (stop at count as a normal end).
+- Review fixes: the type and length filters are read from `sp` (protobuf field 2, subfields 2 and 3). Playlist and channel searches are rejected: without `--playlist-end` they would page on with nothing to list (the check above used `--playlist-end 3`, so it did not show this). A length filter drops videos without a duration (R10).
+- Every pasted link runs `PastedUrl.Build` and `PastedUrl.Results`; there is no second switch in `YtService`.
+- `ChannelVideosStreamAsync` and the pasted link share `YtService.StreamVideosUntilFullAsync` (stop at count as a normal end).
 - `FileQualityPickerComponent should create` still fails on master (no `HttpClient` provider in the scaffold spec), not this slice.

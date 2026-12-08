@@ -52,7 +52,7 @@
 | R7 | One search lists a video once; a playlist search a playlist once, a channel search a channel once, a playlist or channel panel a video once | `SearchResults.Accept`, `TabResults.Accept` (playlist and channel results) | yes (`SearchResultsTests`, `PlaylistResultsTests`, `ChannelResultsTests`) |
 | R8 | An unknown duration or view count never passes a local filter on that value | `SearchFilter.Matches` | yes (`SearchFilterTests`) |
 | R9 | A source filter or order always asks for videos only | `SourceFilter.Create` | yes (`SourceFilterTests`) |
-| R10 | A length filter never lists a result with unknown duration | `SearchResults.Accept` | yes (`SearchResultsTests`) |
+| R10 | A length filter never lists a result with unknown duration | `SearchResults.Accept` (for a pasted link, `PastedUrl.Results`) | yes (`SearchResultsTests`, `PastedUrlTests`) |
 | R11 | Live is not combined with a length or a local duration filter | `SourceFilter.Create`, `SourceFilter.CheckAgainst`, `VideoSearchComponent` | server only (`SourceFilterTests`) |
 | R12 | A search that did not end normally never ends as done: it ends with a search failure; results received before it stay | `SearchFailure.From`, `SearchController.Stream`, `VideoSearchComponent` | yes (`SearchFailureTests`); stream and UI by hand |
 | R13 | A search stopped by the user is not a search failure | `OsService.RunUnixCommandStreamingAsync` (a cancel by the caller is thrown, not a timeout) | by hand |

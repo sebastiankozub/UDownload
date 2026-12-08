@@ -141,4 +141,52 @@ public class PastedUrlTests
 
         Assert.Contains("not a YouTube link", error.Message);
     }
+
+    [Theory]
+    [InlineData("EgIQAw%253D%253D")] // type: playlist
+    [InlineData("EgIQAg%253D%253D")] // type: channel
+    [InlineData("CAMSBAgFEAM%253D")] // by views, this year, type: playlist
+    public void Search_link_for_playlists_or_channels_is_rejected(string sp)
+    {
+        var error = Assert.Throws<ArgumentException>(
+            () => PastedUrl.Parse($"https://www.youtube.com/results?search_query=x&sp={sp}"));
+
+        Assert.Contains("not supported yet", error.Message);
+    }
+
+    [Theory]
+    [InlineData("A")]
+    [InlineData("EgIQ")] // cut off inside the filters
+    public void Sp_that_cannot_be_read_is_rejected(string sp)
+    {
+        Assert.Throws<ArgumentException>(() => PastedUrl.Parse($"https://www.youtube.com/results?search_query=x&sp={sp}"));
+    }
+
+    [Theory]
+    [InlineData("EgIYAg%253D%253D", false)] // over 20 minutes
+    [InlineData("EgIIAw%253D%253D", true)] // this week
+    public void Length_filter_lists_no_video_without_duration(string sp, bool listed)
+    {
+        var link = PastedUrl.Parse($"https://www.youtube.com/results?search_query=x&sp={sp}");
+
+        var video = link.Results(20).Accept("""{"ie_key": "Youtube", "id": "a1", "title": "Live now"}""");
+
+        Assert.Equal(listed, video is not null);
+    }
+
+    [Fact]
+    public void Playlist_link_without_list_says_what_is_missing()
+    {
+        var error = Assert.Throws<ArgumentException>(() => PastedUrl.Parse("https://www.youtube.com/playlist"));
+
+        Assert.Contains("list=", error.Message);
+    }
+
+    [Fact]
+    public void Link_without_scheme_may_have_one_in_its_query()
+    {
+        var link = PastedUrl.Parse("youtube.com/results?search_query=rtmp://");
+
+        Assert.Equal("rtmp://", link.Query);
+    }
 }
