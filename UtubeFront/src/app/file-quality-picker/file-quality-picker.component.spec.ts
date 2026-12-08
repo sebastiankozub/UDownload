@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { AppModule } from '../app.module';
 import { FileQualityPickerComponent } from './file-quality-picker.component';
 
 describe('FileQualityPickerComponent', () => {
@@ -7,10 +8,7 @@ describe('FileQualityPickerComponent', () => {
   let fixture: ComponentFixture<FileQualityPickerComponent>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [FileQualityPickerComponent]
-    })
-    .compileComponents();
+    await TestBed.configureTestingModule({ imports: [AppModule] }).compileComponents();
 
     fixture = TestBed.createComponent(FileQualityPickerComponent);
     component = fixture.componentInstance;
