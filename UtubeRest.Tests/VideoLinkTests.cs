@@ -40,6 +40,8 @@ public class VideoLinkTests
     [InlineData("https://www.youtube.com/watch?v=$(reboot)")]
     [InlineData("https://www.youtube.com/playlist?list=PLabc")]
     [InlineData("https://youtu.be/")]
+    [InlineData("https://www.youtube.com/embed/videoseries?list=PLabc")]
+    [InlineData("https://www.youtube.com/embed/live_stream?channel=UCSJ4gkVC6NrvII8umztf0Ow")]
     public void Anything_else_is_rejected(string? text)
     {
         Assert.Throws<ArgumentException>(() => VideoLink.WatchUrl(text));
