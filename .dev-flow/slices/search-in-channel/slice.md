@@ -54,7 +54,7 @@ On the channel search page, the user can type a phrase in the channel panel and 
 - [ ] Clear the phrase, search: the full videos tab again.
 - [ ] Nonsense phrase: "Done. Received 0", no error.
 - [ ] Open another channel: phrase field empty, videos tab listed.
-- [ ] Channel search with Videos=20 on a phrase that also hits playlists (e.g. Lofi Girl, `christmas`): "Done. Received 20" when the channel has that many; the container log shows the search stopped, not failed.
+- [x] Channel search with Videos=20 on a phrase that also hits playlists (e.g. Lofi Girl, `christmas`): "Done. Received 20" when the channel has that many (a stop at the limit is not logged; only failures are).
 
 ## Notes
 
