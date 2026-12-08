@@ -26,7 +26,7 @@ See `mvp/mvp.md`, sections 3 and 3a.
 | D1 | front-container | open the frontend from its own container (nginx serving the Angular build), with the API address taken from configuration instead of hardcoded | D1 | done |
 | D2 | config-folder | keep every setting in a `.env` file (ports, host folders for downloads, cookies, config and data, `yt-dlp` options); missing folders and default config files are created on first start | D2 | done |
 | D3 | one-command-deploy | start the whole app on a homelab server or a local machine with one `docker compose up -d`, frontend and API under one origin behind a small reverse proxy, HTTP or HTTPS | D3 | done |
-| D4 | deploy-docs | follow step-by-step instructions: copy `.env.example`, what each setting does, where to put cookies, how to update `yt-dlp` | D4 | in progress |
+| D4 | deploy-docs | follow step-by-step instructions: change `.env`, what each setting does, where to put cookies, how to update `yt-dlp` | D4 | done |
 
 ## M2: better look
 
@@ -37,7 +37,7 @@ Angular Material with switchable dark and light themes, then more themes managed
 | U1 | ui-foundation | use the app with a top bar (menu, dark/light switch), a bottom bar and a right side box, in Material style | done |
 | U2 | ui-video-search | read video search easily: tidy filters, nicer results | done |
 | U3 | ui-other-pages | get the same look on format picker, downloads, player, and the playlist and channel pages where needed | done |
-| U4 | ui-responsive | use every page comfortably in a tablet and a phone browser | todo |
+| U4 | ui-responsive | use every page comfortably in a tablet and a phone browser | next |
 | U5 | more-themes | pick one of several colour themes (each with a dark and a light variant) from the top bar | todo |
 | U6 | theme-admin | as admin, enable and disable themes, set the default theme for everyone, and add an own theme from a few colours | todo |
 | U7 | user-theme | choose their own theme among the enabled ones, remembered in their account (per browser in `none` mode) | todo |

@@ -1,6 +1,6 @@
 # D4: deploy-docs
 
-Status: in progress
+Status: done
 Roadmap: D4   MVP refs: D4
 
 ## Goal
@@ -35,8 +35,8 @@ New rule:
 | 6 | search says "YouTube asks to sign in" or finds nothing | look it up in the guide's troubleshooting | it names the log command and the fix (re-export cookies, or rebuild) | by hand | [ ] |
 | 7 | an installed app, newer `yt-dlp` released | follow "Update" | `yt-dlp --version` in the container shows the new release; `.env`, downloads, cookies and config are kept | by hand | [ ] |
 | 8 | `.env` with the production defaults (committed) | `docker compose up -d --build` | production starts as without a file | by hand | [ ] |
-| 9 | `.env.dev` (committed) with the development defaults, and a `.env` with other values | `docker compose --env-file .env.dev up --build utuberest` | development starts (Swagger on 7101); the API gets the settings of `.env.dev`, none from `.env` | by hand | [ ] |
-| 10 | Docker without Compose | run the guide's `docker` commands for production, then for development | the same two setups work, and the commands to stop and remove them are given | by hand | [ ] |
+| 9 | `.env.dev` (committed) with the development defaults, and a `.env` with other values | `docker compose --env-file .env.dev up --build utuberest` | development starts (Swagger on 7101); the API gets the settings of `.env.dev`, none from `.env` | by hand | [x] |
+| 10 | Docker without Compose | run the guide's `docker` commands for production, then for development | the same two setups work, and the commands to stop and remove them are given | by hand | [x] |
 
 ## Approach
 
@@ -65,3 +65,6 @@ New rule:
 - `README.md` today gives no `git pull` before `docker compose up -d --build`, so its update step gets a new `yt-dlp` but not a new app.
 - Checked 2026-12-08: a rebuilt image had `yt-dlp` 2026.12.06, the newest on PyPI; the change from an older to a newer release was not observed (example 7).
 - To verify before relying on "Update": `docker compose up -d --build` picks up a newer `yt-dlp` (the `ADD` of the PyPI release data in `UtubeRest/Dockerfile`).
+- Closed on 2026-12-08 at the user's request with checks unconfirmed: examples 3-8 and all three items under Manual check. Nothing was run on Linux.
+- Examples 9 and 10 were run on Windows in a throwaway copy, on other ports (the plain `docker` development container in the background).
+- The diff was reviewed in the session, without `/code-review`.

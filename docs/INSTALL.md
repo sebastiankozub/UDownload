@@ -82,6 +82,8 @@ docker compose up -d --build
 
 Downloads, cookies and config are kept, and so are your changes in `.env`. If `git pull` stops because `.env` changed in the update, run `git stash`, `git pull`, `git stash pop`, and resolve a conflict if git reports one.
 
+An install made before `.env` was part of the code has its own untracked `.env`, and the first `git pull` refuses to overwrite it. Rename it (`mv .env .env.mine`), pull, then copy your settings into the new `.env`.
+
 Check the `yt-dlp` version:
 
 ```powershell
