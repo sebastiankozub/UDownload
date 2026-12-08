@@ -19,3 +19,9 @@ From the code review of 2026-12-08 (`feat/config-folder`, slice D2).
 |---|---|---|---|---|
 | 7 | A shorter `Cors:AllowedOrigins` list in `config/appsettings.json` does not replace the shipped one: .NET merges arrays by index, so the shipped entries past its length stay allowed. The template's "uncomment to change" suggests a replacement. | `UtubeRest/Service/ConfigFolder.cs:18` (template), `UtubeRest/appsettings.json` | Uncomment the two-entry list in `config/appsettings.json`, restart, call the API with `Origin: http://localhost:4200`: still allowed | Say in the template (and `docs/reference.md`) that the list overrides by position, or list all shipped entries there. |
 | 8 | `Storage:DownloadsPath` set to `/` trims to an empty string: the file list throws and the download template becomes relative. | `UtubeRest/Options/StorageOptions.cs:12` | Set `"Storage": { "DownloadsPath": "/" }` in `config/appsettings.json`, `GET /api/StreamStorage/files`: 500 | Fall back to the default (or keep `/`) when trimming leaves nothing. |
+
+From the code review of 2026-12-08 (`feat/one-command-deploy`, slice D3).
+
+| # | Problem | Where | How to reproduce | Fix |
+|---|---|---|---|---|
+| 9 | `BASE_PATH` accepts `.` and `..` segments: the site is copied outside the web root and every page fails. | `UtubeFront/docker/40-udownload.sh:9` | `BASE_PATH=..` in `.env`, `docker compose up -d` | Reject segments equal to `.` or `..`. |

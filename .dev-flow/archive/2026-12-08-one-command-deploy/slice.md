@@ -1,6 +1,6 @@
 # D3: one-command-deploy
 
-Status: in progress
+Status: done
 Roadmap: D3   MVP refs: D3
 
 ## Goal
@@ -34,15 +34,15 @@ New rules:
 | # | Given | When | Then | Test | Done |
 |---|---|---|---|---|---|
 | 1 | no `TableStorage` settings | the API starts in Production | it starts and `GET /api/StreamStorage/files` answers 200 | `ProductionStartupTests`: "starts without development settings" | [x] |
-| 2 | no `.env`, Linux-like shell (no `APPDATA`) | `docker compose up -d --build` | no warnings; API in Production; only 64200 and 64243 published | by hand | [ ] |
-| 3 | app as in 2 | open `http://<server-ip>:64200` on another device, search, download, play with seeking | all work; every call goes to the same address under `/api` | by hand | [ ] |
-| 4 | a search with many results | it streams through the proxy | results appear while it runs, not all at the end; Stop ends `yt-dlp` | by hand | [ ] |
-| 5 | no `config/tls` | first start, open `https://<server-ip>:64243` | certificate files appear; after accepting the browser warning, 3 works | by hand | [ ] |
-| 6 | own `server.crt` / `server.key` in `config/tls` | restart | files unchanged, that certificate is served (R27); only one of the two present: the front stops and names the missing file | by hand (`curl`) | [ ] |
-| 7 | `CERT_HOSTS=192.168.1.10,nas.local`, no certificate | start | the generated certificate names them, plus `localhost` and `127.0.0.1` | by hand (`curl`) | [ ] |
-| 8 | `BASE_PATH=udownload/` | open `/udownload/`, reload `/udownload/video-search`, search | page, deep link and API work under `/udownload` (R28); `/udownload` without slash redirects | by hand | [ ] |
-| 9 | dev compose file added | `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build utuberest`, then `npm start` | as before: swagger on 7101, dev server on 64100 works | by hand | [ ] |
-| 10 | Visual Studio | start the `Docker Compose` profile | it uses the dev file; API debugs on 7101 | by hand | [ ] |
+| 2 | no `.env`, Linux-like shell (no `APPDATA`) | `docker compose up -d --build` | no warnings; API in Production; only 64200 and 64243 published | by hand | [x] |
+| 3 | app as in 2 | open `http://<server-ip>:64200` on another device, search, download, play with seeking | all work; every call goes to the same address under `/api` | by hand | [x] |
+| 4 | a search with many results | it streams through the proxy | results appear while it runs, not all at the end; Stop ends `yt-dlp` | by hand | [x] |
+| 5 | no `config/tls` | first start, open `https://<server-ip>:64243` | certificate files appear; after accepting the browser warning, 3 works | by hand | [x] |
+| 6 | own `server.crt` / `server.key` in `config/tls` | restart | files unchanged, that certificate is served (R27); only one of the two present: the front stops and names the missing file | by hand (`curl`) | [x] |
+| 7 | `CERT_HOSTS=192.168.1.10,nas.local`, no certificate | start | the generated certificate names them, plus `localhost` and `127.0.0.1` | by hand (`curl`) | [x] |
+| 8 | `BASE_PATH=udownload/` | open `/udownload/`, reload `/udownload/video-search`, search | page, deep link and API work under `/udownload` (R28); `/udownload` without slash redirects | by hand | [x] |
+| 9 | dev compose file added | `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build utuberest`, then `npm start` | as before: swagger on 7101, dev server on 64100 works | by hand | [x] |
+| 10 | Visual Studio | start the `Docker Compose` profile | it uses the dev file; API debugs on 7101 | by hand | [x] |
 
 ## Approach
 
@@ -54,10 +54,10 @@ New rules:
 
 ## Manual check
 
-- [ ] `docker compose -f docker-compose.yml build`.
-- [ ] Examples 2-5 and 8 from a phone or second computer.
-- [ ] Examples 6, 7 with `curl -kv`.
-- [ ] Examples 9, 10.
+- [x] `docker compose -f docker-compose.yml build`.
+- [x] Examples 2-5 and 8 from a phone or second computer.
+- [x] Examples 6, 7 with `curl -kv`.
+- [x] Examples 9, 10.
 
 ## Notes
 
@@ -71,3 +71,4 @@ New rules:
 - BusyBox `sed` rejects `/` inside brackets when `/` is the delimiter (found by the smoke test).
 - Smoke test 2026-12-08 (ports 64300/64343, Linux paths, no YouTube calls): API in Production with no published port; list, range request, empty POST (400) through the proxy; certificate with the `CERT_HOSTS` names, unchanged after recreate; one certificate file missing stops the front with its name; under `BASE_PATH=udownload/` redirect, deep link, `config.json`, API and JS work.
 - Review: `UseHttpsRedirection` redirected the proxy's plain-HTTP calls in development (HTTPS port configured); removed, test `ProductionStartupTests.PlainHttpRequestIsNotRedirected`, dev stack checked through the proxy and on the API ports. Open nit: `BASE_PATH=..` is accepted.
+- Closed 2026-12-08: all examples and manual checks confirmed by the user. Follow-ups: `docs/IDEAS.md` (trusted certificate), `docs/BUGS.md` #9.

@@ -44,6 +44,11 @@ Current priority, planned in [.dev-flow/mvp/mvp.md](../.dev-flow/mvp/mvp.md).
 
 Moved into the MVP on 2026-12-08 (roadmap M1, slices D1-D4; auth modes in M3). Kept here as background.
 
+Left out of D3 (one-command-deploy):
+
+- A certificate the household devices trust without a warning (own certificate authority, or Let's Encrypt with a public name).
+- Redirecting HTTP to HTTPS, wanted once there is sign-in (M3).
+
 Left out of D2 (config-folder):
 
 - The `Container (Dockerfile)` launch profile of `UtubeRest` has its own mounts and ignores `.env` (no config or data folder, runs as `app`).
