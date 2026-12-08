@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace UtubeRest.Service
@@ -11,6 +12,9 @@ namespace UtubeRest.Service
     public class OsService
     {
         private static readonly TimeSpan CommandTimeout = TimeSpan.FromMinutes(10);
+
+        /// <summary>How long an interrupted command may take to finish before it is killed.</summary>
+        private static readonly TimeSpan InterruptGrace = TimeSpan.FromSeconds(5);
 
         public static string RunUnixCommand(string command)
         {
@@ -50,7 +54,7 @@ namespace UtubeRest.Service
         /// <summary>
         /// Runs a command, passing each output line on as it comes. Returns how it ended: exit code,
         /// all of stderr, and whether the time limit (default 10 minutes) killed it.
-        /// A cancel by the caller kills the command and is thrown again.
+        /// A cancel by the caller stops the command (interrupt first, then kill) and is thrown again.
         /// </summary>
         public async static Task<CommandOutcome> RunUnixCommandStreamingAsync(
             string command,
@@ -95,10 +99,7 @@ namespace UtubeRest.Service
             }
             catch (OperationCanceledException)
             {
-                if (!process.HasExited)
-                {
-                    process.Kill(entireProcessTree: true);
-                }
+                await StopAsync(process);
 
                 cancellationToken.ThrowIfCancellationRequested();
                 if (!timeoutSignal.IsCancellationRequested)
@@ -165,6 +166,43 @@ namespace UtubeRest.Service
 
             return new CommandExecutionResult(process.ExitCode, outputBuilder.ToString(), errorBuilder.ToString());
         }
+
+        /// <summary>
+        /// Interrupts the command, as Ctrl+C does, so yt-dlp can save its cookies, and kills it if it does not end.
+        /// bash replaces itself with a single command, so the signal reaches yt-dlp.
+        /// </summary>
+        private static async Task StopAsync(Process process)
+        {
+            if (process.HasExited)
+            {
+                return;
+            }
+
+            if (!OperatingSystem.IsWindows())
+            {
+                _ = SendSignal(process.Id, InterruptSignal);
+                using var grace = new CancellationTokenSource(InterruptGrace);
+                try
+                {
+                    // Keep reading: a command blocked on a full pipe cannot end.
+                    await Task.WhenAll(
+                        PumpReaderAsync(process.StandardOutput, null, grace.Token),
+                        PumpReaderAsync(process.StandardError, null, grace.Token),
+                        process.WaitForExitAsync(grace.Token));
+                    return;
+                }
+                catch (OperationCanceledException)
+                {
+                }
+            }
+
+            process.Kill(entireProcessTree: true);
+        }
+
+        private const int InterruptSignal = 2;
+
+        [DllImport("libc", EntryPoint = "kill")]
+        private static extern int SendSignal(int processId, int signal);
 
         private static async Task PumpReaderAsync(
             StreamReader reader,

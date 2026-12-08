@@ -251,6 +251,44 @@ public class PastedUrlTests
     }
 
     [Theory]
+    [InlineData($"https://www.youtube.com/playlist?list={PlaylistId}", false)]
+    [InlineData("https://www.youtube.com/results?search_query=x", false)]
+    [InlineData("https://www.youtube.com/@lofigirl", false)]
+    [InlineData("https://www.youtube.com/@lofigirl/shorts", false)]
+    [InlineData("https://www.youtube.com/results?search_query=x&sp=EgIIAw%3D%3D", true)]
+    [InlineData("https://www.youtube.com/@lofigirl/search?query=x", true)]
+    public void Only_a_listing_without_its_own_end_is_stopped_at_the_count(string url, bool stopped)
+    {
+        var results = PastedUrl.Parse(url).Results(1);
+
+        results.Accept("""{"ie_key": "Youtube", "id": "a1", "title": "One", "duration": 60}""");
+
+        Assert.Equal(stopped, results.IsFull);
+    }
+
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData(" ", false)]
+    [InlineData("christmas", true)]
+    public void Channel_panel_is_stopped_at_the_count_only_when_searching(string? phrase, bool stopped)
+    {
+        var results = ChannelCommand.Results(1, phrase);
+
+        results.Accept("""{"ie_key": "Youtube", "id": "a1", "title": "One"}""");
+
+        Assert.Equal(stopped, results.IsFull);
+    }
+
+    [Fact]
+    public void Search_link_for_shorts_is_rejected()
+    {
+        var error = Assert.Throws<ArgumentException>(
+            () => PastedUrl.Parse("https://www.youtube.com/results?search_query=x&sp=EgIQCQ%253D%253D"));
+
+        Assert.Contains("not supported yet", error.Message);
+    }
+
+    [Theory]
     [InlineData("https://www.youtube.com/playlist?list=RDdQw4w9WgXcQ")]
     [InlineData("https://www.youtube.com/@lofigirl/playlists")]
     [InlineData("https://www.youtube.com/@lofigirl/releases")]

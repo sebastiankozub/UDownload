@@ -33,6 +33,13 @@ namespace UtubeRest.Service
             return SearchCommand.Flat(commonArgs, search);
         }
 
+        /// <summary>
+        /// Collects the videos of the listing <see cref="BuildTab"/> builds. Only a channel search is stopped at the count:
+        /// a tab ends by itself, and stopping it then can damage the cookie file it is saving.
+        /// </summary>
+        public static SearchResults Results(int count, string? phrase) =>
+            new(limit: string.IsNullOrWhiteSpace(phrase) ? null : SearchCommand.Cap(count));
+
         /// <summary>Each part encoded; a handle's @ and the slash after <c>c</c> or <c>user</c> stay.</summary>
         private static string UrlPath(string channel) =>
             channel.StartsWith("UC", StringComparison.Ordinal)

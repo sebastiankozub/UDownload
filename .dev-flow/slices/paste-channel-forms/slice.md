@@ -67,3 +67,4 @@ The user can paste a channel link as `@handle`, `/c/`, `/user/` or `/channel/UC.
 - Example 7 passed without new code: unknown tabs already fell through to "not supported yet".
 - Examples 3 and 4 went green in one step.
 - Checked at the API on 2026-12-08 (built image on port 5199, no cookies): handle, Shorts, live, handle search, `/c/`, `/user/` and a Japanese handle list videos; an unknown handle (404) and a missing tab ("does not have a streams tab") end as `failed`; `/playlists` is rejected. The page itself is still to be checked by hand.
+- Review (2026-12-08, max): fixed here, though older than this slice: listings that end by themselves are no longer stopped at the count (it could damage the cookie file), a stop interrupts `yt-dlp` before killing it, and Shorts-filtered search links are rejected. The other findings are in `docs/BUGS.md`.

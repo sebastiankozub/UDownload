@@ -19,6 +19,7 @@ namespace UtubeRest.Service
         // YouTube's codes of the type filter.
         private const ulong ChannelType = 2;
         private const ulong PlaylistType = 3;
+        private const ulong ShortsType = 9;
 
         /// <summary>The channel tab to list when it is not the videos tab: <c>shorts</c> or <c>streams</c>.</summary>
         public string? Tab { get; private init; }
@@ -105,10 +106,12 @@ namespace UtubeRest.Service
         internal static bool IsYouTubeHost(string host) => YouTubeHosts.Contains(host);
 
         /// <summary>
-        /// Collects the videos of this link's listing, at most <paramref name="count"/>. With a length filter,
-        /// videos without a duration are not listed (R10).
+        /// Collects the videos of this link's listing. A search with <c>sp</c> and a channel search are stopped once
+        /// <paramref name="count"/> are listed; the other commands end by themselves, and stopping one then can damage
+        /// the cookie file it is saving. With a length filter, videos without a duration are not listed (R10).
         /// </summary>
-        internal SearchResults Results(int count) => new(limit: SearchCommand.Cap(count), needsDuration: HasLength);
+        internal SearchResults Results(int count) =>
+            new(limit: Sp is not null || Phrase is not null ? SearchCommand.Cap(count) : null, needsDuration: HasLength);
 
         /// <summary>The <c>yt-dlp</c> command that lists the videos this link points to.</summary>
         internal string Build(int count, string commonArgs) => Kind switch
@@ -135,8 +138,8 @@ namespace UtubeRest.Service
             sp = CheckSp(sp);
             var (type, hasLength) = ReadFilters(sp);
 
-            // Playlist and channel hits are all dropped, so such a listing would page on without ever filling.
-            if (type is ChannelType or PlaylistType)
+            // Playlist and channel hits are all dropped, and yt-dlp reads no Shorts hits: such a listing stays empty.
+            if (type is ChannelType or PlaylistType or ShortsType)
             {
                 throw NotYet();
             }

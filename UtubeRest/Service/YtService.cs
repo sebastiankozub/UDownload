@@ -206,8 +206,7 @@ namespace UtubeRest.Service
             var cmd = ChannelCommand.Build(channelId, count, BuildCommonArgsSimple(), phrase);
             var what = string.IsNullOrWhiteSpace(phrase) ? $"Channel {channelId}" : $"Channel {channelId} search {phrase}";
 
-            // A channel search has no --playlist-end (playlist hits would eat the count).
-            var videos = new SearchResults(limit: SearchCommand.Cap(count));
+            var videos = ChannelCommand.Results(count, phrase);
             return await StreamVideosUntilFullAsync(cmd, what, videos, onVideo, cancellationToken);
         }
 
