@@ -1,6 +1,6 @@
 # paste-url: list the videos of a pasted YouTube link
 
-Status: in progress
+Status: done
 Roadmap: M1 #8   MVP refs: S10
 
 ## Goal
@@ -34,7 +34,7 @@ On a page of its own ("Paste URL" in the menu), the user can paste a YouTube sea
 | 5 | `https://m.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow`, also with `/`, `/videos`, `/featured`; and `.../channel/UC.../search?query=christmas` | parse, build | channel id; videos tab, or channel search with phrase `christmas` (R18) | `PastedUrlTests.Channel_link_gives_its_id`, `Channel_search_link_gives_its_id_and_phrase` | [x] |
 | 6 | `watch?v=...`, `watch?v=...&list=PL...`, `youtu.be/...`, `/shorts/...`, `/live/...`, `/@lofigirl`, `/c/x`, `/user/x`, `/channel/UC.../shorts`, `playlist?list=RD...`, `music.youtube.com/...` | parse | rejected with a message that this kind of link is not supported yet | `PastedUrlTests.Later_forms_are_rejected_as_not_yet` | [x] |
 | 7 | `https://evil.net/results?search_query=x`, `https://youtube.com.evil.net/...`, `https://youtube.com@evil.net/...`, `https://youtube.com:8080/...`, `ftp://youtube.com/...`, `not a url`, empty | parse | rejected as not a YouTube link (R19); `yt-dlp` never runs | `PastedUrlTests.Foreign_links_are_rejected` | [x] |
-| 8 | the backend runs | `GET Search/url/stream?url=<bad>`; then a good playlist link | a `failed` event of kind `rejected`; for the good one, a `link` event (`kind`, phrase or id), result lines, `done` | by hand | [ ] |
+| 8 | the backend runs | `GET Search/url/stream?url=<bad>`; then a good playlist link | a `failed` event of kind `rejected`; for the good one, a `link` event (`kind`, phrase or id), result lines, `done` | by hand | [x] |
 | 9 | Paste URL page | paste a link and press Load | old stream stops; stream URL carries `url` (encoded) and `count`; list cleared; status names what the link is ("Playlist PL...: received N") | `paste-url.component.spec.ts` "loads the pasted link and says what it is", "shows why a link was rejected" | [x] |
 | 10 | search running on the Paste URL page | leave the page and come back | link, list and status kept (R14) | `paste-url.component.spec.ts` "keeps the link and its results ..." | [x] |
 
@@ -52,13 +52,13 @@ On a page of its own ("Paste URL" in the menu), the user can paste a YouTube sea
 
 ## Manual check
 
-- [ ] Restart the backend; `/swagger` shows `Search/url/stream`.
-- [ ] Paste a YouTube search link copied from the browser with a filter set (e.g. "This week"): videos arrive, status "Search lofi: received N", recent dates.
-- [ ] Paste a playlist link copied from YouTube's share button (`&si=...`): the playlist's videos, done shows the count.
-- [ ] Paste `https://www.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow`: the channel's videos tab.
-- [ ] Paste a `watch?v=` link and an `@handle` link: "not supported yet", no request reaches `yt-dlp` (container log quiet).
-- [ ] Paste `https://example.com/results?search_query=x`: "not a YouTube link".
-- [ ] Start a long search, go to Downloaded files and back: still running, list kept.
+- [x] Restart the backend; `/swagger` shows `Search/url/stream`.
+- [x] Paste a YouTube search link copied from the browser with a filter set (e.g. "This week"): videos arrive, status "Search lofi: received N", recent dates.
+- [x] Paste a playlist link copied from YouTube's share button (`&si=...`): the playlist's videos, done shows the count.
+- [x] Paste `https://www.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow`: the channel's videos tab.
+- [x] Paste a `watch?v=` link and an `@handle` link: "not supported yet", no request reaches `yt-dlp` (container log quiet).
+- [x] Paste `https://example.com/results?search_query=x`: "not a YouTube link".
+- [x] Start a long search, go to Downloaded files and back: still running, list kept.
 
 ## Notes
 
@@ -72,3 +72,4 @@ On a page of its own ("Paste URL" in the menu), the user can paste a YouTube sea
 - Every pasted link runs `PastedUrl.Build` and `PastedUrl.Results`; there is no second switch in `YtService`.
 - `ChannelVideosStreamAsync` and the pasted link share `YtService.StreamVideosUntilFullAsync` (stop at count as a normal end).
 - `FileQualityPickerComponent should create` still fails on master (no `HttpClient` provider in the scaffold spec), not this slice.
+- Closed 2026-12-08: the user ran the manual checks and all passed. Code review (xhigh) found 8 things, all fixed in `c447b88`. 226 backend tests pass; 65 of 66 frontend specs (the known `FileQualityPickerComponent` scaffold spec).
