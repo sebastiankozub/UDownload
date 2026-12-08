@@ -20,7 +20,7 @@ See `mvp/mvp.md`, section 3.
 | 5 | playlist-search | search playlists and see a playlist's videos beside the results | S7 | done |
 | 6 | channel-search | search channels and see a channel's videos beside the results | S7 | done |
 | 7 | search-in-channel | search inside the opened channel | S8 | done |
-| 8 | paste-url | on a page of its own, paste a YouTube search, playlist or channel URL and list its videos | S10 | next |
+| 8 | paste-url | on a page of its own, paste any YouTube link (search, playlist, mix, channel, video, Short, live, `youtu.be`, Music) and list what it points to | S10 | next |
 
 ## M2: better look
 

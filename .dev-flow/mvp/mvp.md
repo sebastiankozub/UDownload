@@ -81,7 +81,7 @@ YouTube changes often: re-check when something stops working.
 | S7 | Separate search pages for videos, playlists and channels; clicking a playlist or channel lists its videos on the right side of the screen ([decision 001](../decisions/001-search-pages.md)). |
 | S8 | Search inside a channel. |
 | S9 | Features: live, 4K (HD, subtitles after verification). |
-| S10 | A page of its own ("Paste URL" in the menu): paste a YouTube search, playlist or channel URL and list its videos. |
+| S10 | A page of its own ("Paste URL" in the menu): paste any YouTube link and list what it points to: search results, playlist, mix, channel (`/channel/`, `@handle`, `/c/`, `/user/`, any tab), single video, Short, live, `youtu.be`, YouTube Music. |
 
 ### Later
 
