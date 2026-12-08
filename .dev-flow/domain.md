@@ -81,3 +81,4 @@
 | R26 | The browser reaches the API only through the proxy at `<base path>/api`; a plain `docker compose up` publishes no API port | `docker-compose.yml`, `docker/nginx.conf.template` | by hand |
 | R27 | A server certificate is generated only when both files are missing; existing files are never changed | `docker/40-udownload.sh` | by hand |
 | R28 | The base path is written with one leading and no trailing `/`, whatever form was typed | `docker/40-udownload.sh` | by hand |
+| R29 | Every setting a user can change in `.env` (compose variables and `YtDlp__*`) has an explained line in `.env.example` | `.env.example` | `EnvExampleTests` |

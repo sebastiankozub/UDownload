@@ -33,7 +33,8 @@ services:
     # API settings (YtDlp__RateLimit=..., see .env.example) reach the API only when set in .env,
     # so the config folder's appsettings.json still applies to the others.
     env_file:
-      - path: .env
+      # .env.dev names itself here, because --env-file alone would leave the API reading .env.
+      - path: ${ENV_FILE:-.env}
         required: false
     environment:
       - HOME=/home/app
