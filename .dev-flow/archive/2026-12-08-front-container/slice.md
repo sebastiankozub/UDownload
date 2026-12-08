@@ -1,6 +1,6 @@
 # D1: front-container
 
-Status: in progress
+Status: done
 Roadmap: D1   MVP refs: D1
 
 ## Goal
@@ -35,11 +35,11 @@ New rule:
 | 3 | config as in 1 | a video search stream URL is built | it starts with `http://nas:7101/api/Search/stream?` (streams use the same address) | `utube.service.spec.ts`: "builds stream URLs on the API address" | [x] |
 | 4 | `config.json` answers 404 or is not JSON | the app starts | it starts anyway and uses `/api` | `app-config.spec.ts`: "falls back to /api when the config cannot be read" | [x] |
 | 5 | `config.json` is `{}` or `apiUrl` is blank | the app starts | it uses `/api` | `app-config.spec.ts`: "falls back to /api without an address" | [x] |
-| 6 | `ng serve` with the shipped `public/config.json` (`https://localhost:7101/api`) | search and download | works as before | by hand | [ ] |
-| 7 | front container started with `API_URL=http://nas:7101/api` | open `http://localhost:<front port>/config.json` | it shows `{"apiUrl":"http://nas:7101/api"}`; without `API_URL` it shows the shipped default | by hand | [ ] |
-| 8 | front container running | reload `http://localhost:<front port>/video-search` (a deep link) | the page loads, not an nginx 404 | by hand | [ ] |
-| 9 | API's `Cors:AllowedOrigins` lists the front container origin | search from the container's page | results arrive; from an origin not listed the browser blocks the call | by hand | [ ] |
-| 10 | `API_URL` changed and the front container restarted | reload the page (no hard refresh) | the new address is used (`config.json` is sent with `Cache-Control: no-store`) | by hand | [ ] |
+| 6 | `ng serve` with the shipped `public/config.json` (`https://localhost:7101/api`) | search and download | works as before | by hand | [x] |
+| 7 | front container started with `API_URL=http://nas:7101/api` | open `http://localhost:<front port>/config.json` | it shows `{"apiUrl":"http://nas:7101/api"}`; without `API_URL` it shows the shipped default | by hand | [x] |
+| 8 | front container running | reload `http://localhost:<front port>/video-search` (a deep link) | the page loads, not an nginx 404 | by hand | [x] |
+| 9 | API's `Cors:AllowedOrigins` lists the front container origin | search from the container's page | results arrive; from an origin not listed the browser blocks the call | by hand | [x] |
+| 10 | `API_URL` changed and the front container restarted | reload the page (no hard refresh) | the new address is used (`config.json` is sent with `Cache-Control: no-store`) | by hand | [x] |
 
 ## Approach
 
@@ -53,12 +53,12 @@ New rule:
 
 ## Manual check
 
-- [ ] `docker compose -f docker-compose.yml build` builds both images (lesson: VS Docker mode never runs the Dockerfile).
-- [ ] `docker compose up --build`, open `http://localhost:64200`: run one video search (results arrive), open a video's formats, start a download, see it under downloads and play it.
-- [ ] Reload `http://localhost:64200/video-search`: page loads (example 8).
-- [ ] `http://localhost:64200/config.json` shows the address; change `API_URL` in compose to a wrong host, `docker compose up -d utubefront`, reload: calls go to the wrong host (DevTools Network), then set it back (examples 7, 10).
-- [ ] Remove `http://localhost:64200` from `Cors:AllowedOrigins`, restart the API: the search is blocked by CORS in the console; put it back (example 9).
-- [ ] `npm start` on `http://localhost:64100` still works (example 6).
+- [x] `docker compose -f docker-compose.yml build` builds both images (lesson: VS Docker mode never runs the Dockerfile).
+- [x] `docker compose up --build`, open `http://localhost:64200`: run one video search (results arrive), open a video's formats, start a download, see it under downloads and play it.
+- [x] Reload `http://localhost:64200/video-search`: page loads (example 8).
+- [x] `http://localhost:64200/config.json` shows the address; change `API_URL` in compose to a wrong host, `docker compose up -d utubefront`, reload: calls go to the wrong host (DevTools Network), then set it back (examples 7, 10).
+- [x] Remove `http://localhost:64200` from `Cors:AllowedOrigins`, restart the API: the search is blocked by CORS in the console; put it back (example 9).
+- [x] `npm start` on `http://localhost:64100` still works (example 6).
 
 ## Notes
 
@@ -72,3 +72,4 @@ New rule:
 - An unknown path (also a missing `.js`) gets `index.html` with 200: the usual SPA fallback.
 - `src/environments/environment.ts` removed: nothing imported it.
 - Front port 64200 is next to the dev server's 64100; D2 moves it to `.env`.
+- Closed 2026-12-08: all examples and manual checks confirmed by the user. Review found no bugs; noted: an `API_URL` with `"` or `\` would write invalid JSON (the app then uses `/api`), and Visual Studio's Docker Compose profile now also builds and starts `utubefront`.
