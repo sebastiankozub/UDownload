@@ -35,7 +35,7 @@ Current priority, planned in [.dev-flow/mvp/mvp.md](../.dev-flow/mvp/mvp.md).
 
 ### Library management
 
-- Delete and rename downloaded files from the UI.
+- Delete downloaded files from the UI: planned as admin-only (roadmap M4, `delete-files`). Renaming is per user in the media library (M6, `sort-files`).
 - Group files by video (the `<title> [<videoId>]/merge|video|audio/<quality>/` folders already allow it).
 - Suggest merging an audio and a video file of the same video that were downloaded separately.
 
@@ -44,6 +44,8 @@ Current priority, planned in [.dev-flow/mvp/mvp.md](../.dev-flow/mvp/mvp.md).
 - Audio-first view: a music-player-style list of audio-only downloads with continuous playback.
 
 ### Homelab deployment
+
+Moved into the MVP on 2026-12-08 (roadmap M1, slices D1-D4; auth modes in M3). Kept here as background.
 
 - Frontend in its own container (nginx serving the Angular build).
 - Reverse proxy (nginx / Caddy / Traefik) under one hostname, so frontend and API share an origin.

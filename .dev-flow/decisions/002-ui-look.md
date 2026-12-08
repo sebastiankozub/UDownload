@@ -1,7 +1,7 @@
 # 002: Angular Material with dark and light themes
 
 Status: accepted
-Date: 2026-12-07
+Date: 2026-12-07 (more themes, admin-managed and chosen per user, added 2026-12-08)
 
 ## Problem
 
@@ -27,10 +27,16 @@ Minimum for the better look:
 - Bottom bar: status and buttons of the current page, e.g. search status, result count, Stop.
 - Side box on the right: the videos of a clicked playlist or channel. Built in `playlist-search`, where it is first used.
 
+After the minimum (added 2026-12-08):
+
+- Several colour themes, each with a dark and a light variant, built on Material's theming (`--mat-sys-*` system variables), still no ready-made template.
+- The admin enables and disables themes, sets the default for everyone and can add an own theme from a few colours; stored in the app's database (M3), with the default also settable in `.env`.
+- Each user picks a theme among the enabled ones; it is kept in their account, or in the browser in `none` mode. The dark/light switch stays as it is.
+
 ## Not doing
 
 - A ready-made template.
-- Own colour palettes beyond the two themes.
+- Fonts, layout or density per theme: a theme only changes colours.
 - Changing what any page does.
 
 ## Risks and how we check them
@@ -39,9 +45,15 @@ Minimum for the better look:
 |---|---|---|
 | Material version must match Angular 19, in NgModule style | install and build in `ui-foundation` | open |
 | A table with thousands of rows gets slow | try a large search in `ui-video-search` | open |
+| An admin-made theme needs palettes generated at build time | spike in `theme-admin`: set the `--mat-sys-*` variables at runtime from a few colours | open |
+| A user's theme flashes the default before it loads | test in `user-theme`: apply the stored theme before the first render | open |
 
 ## Slices
 
 1. `ui-foundation`
 2. `ui-video-search`
 3. `ui-other-pages`
+4. `ui-responsive`
+5. `more-themes`
+6. `theme-admin` (needs M3)
+7. `user-theme` (needs M3)
