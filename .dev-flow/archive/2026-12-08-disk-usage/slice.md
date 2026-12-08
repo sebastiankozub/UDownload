@@ -1,6 +1,6 @@
 # disk-usage: free space in the top bar
 
-Status: in progress
+Status: done
 Roadmap: FILE-2 (M5)
 
 ## Goal
@@ -50,7 +50,7 @@ Added after review:
 
 - [x] Restart the backend, open the app: the space is on the right side of the top bar, in both themes.
 - [x] It matches the properties of the drive holding `download\`.
-- [ ] Download something, change page: free space goes down.
+- [x] Download something, change page: free space goes down. Run with a 2 GB test file instead of a download: `391 GB free` became `389 GB free`, `freeBytes` fell by exactly 2147483648.
 
 ## Notes
 
@@ -58,4 +58,5 @@ Added after review:
 - When merging with `delete-files`: its delete success handler must call `DiskSpaceRefresh.request()`, because it removes the row without reloading the list.
 - The figures are for the whole drive, not only for what UDownload downloaded.
 - Built in the worktree `E:\repos\udownload-disk-usage` (branch `feat/disk-usage`, from `master`), in parallel with `delete-files`. Expect small merge conflicts in `roadmap.md`, `domain.md`, `StreamStorageController.cs`, `utube.service.ts` and `docs/reference.md`. `delete-files` takes R30.
-- The running containers mount the main checkout. For the manual check, stop them and start compose from this worktree (ports are shared).
+- Manual checks were run by Claude in throwaway containers on port 64299; no real YouTube download was made.
+- Left from the review: a downloads path of `/` gives `500` (bug 8 in `docs/BUGS.md`); `used` includes blocks a Linux filesystem reserves for root; FILE ids were renumbered although the roadmap says numbers are never reused.
