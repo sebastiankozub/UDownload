@@ -1,5 +1,7 @@
 # UDownload MVP
 
+> Archived: the MVP is delivered. Kept as it was for the requirement ids (`S1`, `D1`, ...); "today" below means before delivery.
+
 Self-hosted YouTube helper for a homelab: search, pick formats, download, browse and play from your own server.
 Experimental / educational use only.
 
@@ -26,40 +28,7 @@ Experimental / educational use only.
 
 ## 2. What yt-dlp search can really do
 
-Verified on 2026-12-07 in the backend image, `yt-dlp 2026.12.06`, without cookies.
-YouTube changes often: re-check when something stops working.
-
-### Works
-
-| Capability | How | Notes |
-|---|---|---|
-| Fast result list | `--flat-playlist` | about 1.5 s for 5-20 results; no cookies needed in the test (full extraction was refused without them) |
-| Results as they arrive | `--flat-playlist --lazy-playlist` | 200 results: first after 1.4 s, all after 7.4 s, in batches of 20-40 (one YouTube page each). Without `--lazy-playlist` all 200 came at once after 6.2 s. Measured 2026-12-07. |
-| Fields in flat mode | `--dump-json` | id, title, duration, view_count, channel, channel_url, channel_is_verified, description, live_status, thumbnails |
-| Approximate upload date | `--extractor-args youtubetab:approximate_date` | rounded ("2 years ago"); missing for some entries |
-| Filter by duration, views, title | `--match-filters` | regex with `~=` |
-| Paging / slicing | `ytsearch{N}:` with `-I from:to` | |
-| Uploaded this week / this year | search URL with `sp=` | YouTube-side filter |
-| Duration under 4 min / over 20 min | `sp=` | |
-| Live now, 4K | `sp=` | live entries have no duration or views |
-| Result type: channel, playlist | `sp=` | entries have `ie_key=YoutubeTab` |
-| Sort by view count | `sp=CAM%3D` | roughly sorted, not strict |
-| Sort and filter combined | `sp=CAMSAggF` (views + this year) | |
-| Search inside a channel | `https://www.youtube.com/@name/search?query=...` | may include playlists |
-| YouTube Music search | `https://music.youtube.com/search?q=...` | mixed videos, artists, playlists; the latter two came back without titles |
-
-### Does not work
-
-| Capability | Result of the test | Consequence |
-|---|---|---|
-| `ytsearchdate:` | `Unsupported url scheme` | do not use |
-| `--dateafter`, `--datebefore`, `--match-filters upload_date` in flat mode | old videos still pass | filter dates in our backend, or use the `sp=` upload filter |
-| Sort by upload date (`sp=CAI%3D`) | results not in date order | sort in our app on the approximate date |
-| Sort by rating (`sp=CAE%3D`) | no visible rating order, no rating field in flat mode | drop |
-
-### Not verified yet
-
-`sp=` value of the movie type; `like_count` filters (needs full extraction); search with cookies in flat mode.
+Moved to [docs/yt-dlp-search.md](../../docs/yt-dlp-search.md), which is kept up to date.
 
 ## 3. Search MVP: requirements
 
@@ -81,7 +50,7 @@ YouTube changes often: re-check when something stops working.
 | S7 | Separate search pages for videos, playlists and channels; clicking a playlist or channel lists its videos on the right side of the screen ([decision 001](../decisions/001-search-pages.md)). |
 | S8 | Search inside a channel. |
 | S9 | Features: live, 4K (HD, subtitles after verification). |
-| S10 | A page of its own ("Paste URL" in the menu): paste any YouTube link and list what it points to: search results, playlist, mix, channel (`/channel/`, `@handle`, `/c/`, `/user/`, any tab), single video, Short, live, `youtu.be`, YouTube Music. Mixes and YouTube Music moved out of the MVP (roadmap M7, `paste-mix-music`). |
+| S10 | A page of its own ("Paste URL" in the menu): paste any YouTube link and list what it points to: search results, playlist, mix, channel (`/channel/`, `@handle`, `/c/`, `/user/`, any tab), single video, Short, live, `youtu.be`, YouTube Music. Mixes and YouTube Music moved out of the MVP (roadmap M8, `paste-mix-music`). |
 
 ### Later
 
@@ -130,7 +99,7 @@ GET /api/Search/stream?q=&count=
 
 ## 5. Delivery
 
-Slices and their order: [roadmap.md](../roadmap.md). How we work: [dev-flow](../README.md).
+Delivered: [roadmap-done.md](roadmap-done.md). What comes next: [roadmap.md](../roadmap.md). How we work: [dev-flow](../README.md).
 
 ### Done when
 
@@ -141,4 +110,4 @@ Slices and their order: [roadmap.md](../roadmap.md). How we work: [dev-flow](../
 
 ## 6. Out of scope for this MVP
 
-Authentication (roadmap M3), download job status, file administration and media library (M4, M6): see [roadmap.md](../roadmap.md) and [IDEAS.md](../../docs/IDEAS.md). Homelab deployment moved into the MVP (section 3a).
+Authentication (roadmap M3), download job status, file administration and media library (M5, M7): see [roadmap.md](../roadmap.md) and [IDEAS.md](../../docs/IDEAS.md). Homelab deployment moved into the MVP (section 3a).

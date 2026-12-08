@@ -5,7 +5,7 @@ Date: 2026-12-08
 
 ## Problem
 
-There is no authentication (`UtubeRest/Program.cs`: `UseAuthorization` is commented out): anyone on the network can search, download and play. Search history (A3) and personal folders (decision 004) need to know who the user is.
+There is no authentication (`UtubeRest/Program.cs`: `UseAuthorization` is commented out): anyone on the network can search, download and play. Search history (USER-2) and personal folders (decision 004) need to know who the user is.
 
 The homelab may run more self-hosted apps; a sign-in per app means a password store per app. Other installs are one person on a laptop, or a family on one home server with no identity provider.
 
@@ -60,7 +60,7 @@ The rules below apply to `local` and `oidc`:
 
 ## Slices
 
-Replace the M3 rows in `roadmap.md`:
+In `roadmap.md`, sign-in slices are in M3 (authentication), `family-admin` and `search-history` in M4 (users):
 
 1. `auth-mode`: `Auth:Mode` from `.env`; `none` keeps everything open with an implicit admin.
 2. `local-sign-in`: Identity on SQLite, cookie sign-in, first admin from `.env`, every endpoint requires sign-in, user name and Sign out in the top bar.

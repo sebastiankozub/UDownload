@@ -4,7 +4,7 @@ Rules and pointers for UDownload. Details live elsewhere; open them only when th
 
 - endpoints, frontend routes and screens, HTTPS/Visual Studio setup: `docs/reference.md` (read the section you need),
 - the open slice: `.dev-flow/slices/*/slice.md`; workflow: `.dev-flow/README.md` (see "Dev flow" below),
-- `yt-dlp` notes: `docs/yt-dlp-commands.md`, `docs/yt-dlp-help.txt`; `docs/yt-dlp-README.md` is large, search it, don't read it whole,
+- `yt-dlp` notes: `docs/yt-dlp-search.md` (what search can and cannot do), `docs/yt-dlp-commands.md`, `docs/yt-dlp-help.txt`; `docs/yt-dlp-README.md` is large, search it, don't read it whole,
 - cookies: `docs/COOKIES_SETUP.md`; Docker volumes: `docs/DOCKER_VOLUME_PATHS.md`.
 
 ## Project
@@ -30,7 +30,7 @@ Work follows `.dev-flow/README.md` (slices, TDD, light DDD), driven by the `slic
 
 - always: the open `slice.md`;
 - `lessons.md` before writing code (short);
-- `domain.md`, `mvp/mvp.md`, `roadmap.md`, `docs/IDEAS.md`: only the parts the task touches; search them by keyword instead of reading them whole. Read `IDEAS.md` and `mvp.md` before proposing new features.
+- `domain.md`, `roadmap.md`, `docs/IDEAS.md`: only the parts the task touches; search them by keyword instead of reading them whole. Read `IDEAS.md` and `roadmap.md` before proposing new features.
 
 ## Paths (container vs host)
 

@@ -51,7 +51,7 @@ download/<title> [<videoId>]/<merge|video|audio>/<quality>/<title>.[<videoId>].<
 
 ## Not there yet
 
-No download progress/status, no authentication (anyone who reaches the address can use the app), no publicly trusted certificate. Details and plans: [docs/IDEAS.md](docs/IDEAS.md).
+No download progress/status, no authentication (anyone who reaches the address can use the app), no publicly trusted certificate. Plans: [.dev-flow/roadmap.md](.dev-flow/roadmap.md); other gaps and ideas: [docs/IDEAS.md](docs/IDEAS.md).
 
 ## Running it
 
