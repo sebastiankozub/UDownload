@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CdkPortal } from '@angular/cdk/portal';
 import { BottomBar } from '../bottom-bar';
+import { DiskSpaceRefresh } from '../disk-space-refresh';
 import { formatFileSize } from '../formatting';
 import { DownloadedFileItem, UtubeApiService } from '../service/utube.service';
 
@@ -24,7 +25,8 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
 
   constructor(
     private utubeService: UtubeApiService,
-    private bottomBar: BottomBar) { }
+    private bottomBar: BottomBar,
+    private diskSpace: DiskSpaceRefresh) { }
 
   ngOnInit(): void {
     this.bottomBar.show(this.bottomBarContent);
@@ -33,6 +35,12 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.bottomBar.clear(this.bottomBarContent);
+  }
+
+  /** The Refresh button: the list and the disk space in the top bar. */
+  refresh(): void {
+    this.loadFiles();
+    this.diskSpace.request();
   }
 
   loadFiles(): void {

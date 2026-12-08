@@ -29,6 +29,18 @@ nav a.active {
   flex: 1;
 }
 
+.disk-space {
+  font: var(--mat-sys-body-medium);
+  white-space: nowrap;
+}
+
+/* The menu fits on one line from about 1024 px; the disk space needs about 145 px more. */
+@media (max-width: 1199px) {
+  .disk-space {
+    display: none;
+  }
+}
+
 .page {
   flex: 1;
   overflow: auto;

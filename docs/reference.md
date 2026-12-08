@@ -17,6 +17,7 @@ What the backend serves and what the frontend shows. Read the section you need, 
 - `GET /api/Search/fetchmanifest/{videoId}`: `yt-dlp` format manifest (only downloadable audio/video streams). `fetchmanifest`, `Import` and the `Values` downloads take only a video id or a YouTube video link (`watch?v=`, `youtu.be/`, `/shorts/`, `/live/`, `/embed/`); anything else gives 400 (`Service/VideoLink.cs`).
 - `POST /api/StreamStorage/Import`: body `{ videoId, audioFormatIds[], videoFormatIds[] }` (max one of each). Queues the job (`StreamDownloadQueue`), returns `202` with `jobId`; `StreamDownloadBackgroundService` runs `YtService.DownloadSelectedStreamsAsync` (merge when both are selected).
 - `GET /api/StreamStorage/files`: recursive list of files in the download volume.
+- `GET /api/StreamStorage/space`: `{ totalBytes, freeBytes }` of the filesystem holding the download volume (R31); `404` when the folder is missing.
 - `GET /api/StreamStorage/stream?path=...`: streams a file from the download volume with HTTP range support (relative path, path traversal guarded).
 
 ### Diagnostic / older
@@ -32,7 +33,7 @@ API address: read once at start from `config.json` next to the app (`AppConfig`,
 
 Frontend container (`utubefront`, `UtubeFront/Dockerfile`): nginx serves the production build and is the proxy to the API, on `http://<host>:64200` and `https://<host>:64243`. `<base path>/api/` is forwarded to `utuberest:8080` (`docker/nginx.conf.template`; no buffering, 660 s timeout). At start `docker/40-udownload.sh` applies `BASE_PATH` (R28: copies the site under it and sets `<base href>`), writes `config.json` (`API_URL`, else `<base path>/api`; sent with `Cache-Control: no-store`) and, when both files are missing, a self-signed certificate in `config/tls/` for `localhost`, `127.0.0.1` and `CERT_HOSTS` (R27). One certificate file without the other stops the container. Deep links reload.
 
-Look: Angular Material 19 (decision `.dev-flow/decisions/002-ui-look.md`). `AppComponent` is the frame: top bar (menu, dark/light switch), the page, bottom bar. The theme is one `mat.theme` in `styles.scss`, switched by `color-scheme` on `<html>`; the choice is kept in `localStorage` (`theme.ts`). A page puts its status and buttons in the bottom bar with an `<ng-template cdkPortal>` handed to `BottomBar` (see `VideoSearchComponent`). Shared plain formatters (duration, views, file size) are in `formatting.ts`. Restart `ng serve` after adding packages or changing `angular.json`.
+Look: Angular Material 19 (decision `.dev-flow/decisions/002-ui-look.md`). `AppComponent` is the frame: top bar (menu, free disk space from `StreamStorage/space`, asked on every page chosen and when a page calls `DiskSpaceRefresh.request()` (Refresh on Downloaded files), hidden when the call fails or the window is under 1200 px wide; dark/light switch), the page, bottom bar. The theme is one `mat.theme` in `styles.scss`, switched by `color-scheme` on `<html>`; the choice is kept in `localStorage` (`theme.ts`). A page puts its status and buttons in the bottom bar with an `<ng-template cdkPortal>` handed to `BottomBar` (see `VideoSearchComponent`). Shared plain formatters (duration, views, file size) are in `formatting.ts`. Restart `ng serve` after adding packages or changing `angular.json`.
 
 Routes:
 

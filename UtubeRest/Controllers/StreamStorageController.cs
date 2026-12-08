@@ -50,6 +50,19 @@ public class StreamStorageController : ControllerBase
         return Ok(files);
     }
 
+    [HttpGet("space")]
+    public ActionResult<DiskSpace> GetSpace()
+    {
+        var baseDir = Path.GetFullPath(_mediaRoot);
+        if (!Directory.Exists(baseDir))
+        {
+            return NotFound();
+        }
+
+        var drive = new DriveInfo(baseDir);
+        return Ok(new DiskSpace(drive.TotalSize, drive.AvailableFreeSpace));
+    }
+
     [HttpGet("stream")]
     public async Task<IActionResult> Stream([FromQuery] string path)
     {
@@ -264,6 +277,9 @@ public sealed class StreamImportRequest
     public List<string> AudioFormatIds { get; set; } = [];
     public List<string> VideoFormatIds { get; set; } = [];
 }
+
+/// <summary>The filesystem holding the downloads folder (R31).</summary>
+public sealed record DiskSpace(long TotalBytes, long FreeBytes);
 
 public sealed class DownloadedFileItem
 {
