@@ -12,15 +12,10 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="cookies\youtube.txt.template" />
-    <None Include="docs\1.md" />
     <None Include="docker-compose.dev.yml">
       <DependentUpon>docker-compose.yml</DependentUpon>
     </None>
     <None Include="docker-compose.yml" />
     <None Include=".dockerignore" />
-    <None Include="docs\1.md" />
-    <None Include="docs\1.md" />
-    <None Include="verify-docker-volume.ps1" />
-    <None Include="docs\1.md" />
   </ItemGroup>
 </Project>

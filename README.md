@@ -21,6 +21,22 @@ The Angular frontend talks to the backend API, and every device in the house use
 
 The app has **no authentication** and uses your personal YouTube cookies. Keep it on the LAN or behind a VPN (WireGuard, Tailscale). Don't expose it to the internet.
 
+### What it is good for
+
+One instance and one common storage for the household, used from several devices.
+
+- Less effort to find a specific video or piece of music: a plain list you can sort and filter.
+- No adverts, feed or recommendations on the search pages, so it is easier to stay focused.
+- Easier to find valuable channels and playlists than in YouTube's own apps.
+
+Uses at home:
+
+- Research before watching: repair guides, recipes, courses.
+- Music: find a specific version and take only the audio.
+- Videos downloaded ahead for weak internet, or for the kitchen, workshop or gym.
+- An adult picks and downloads for the children (the app does not restrict what they can open).
+- One person collects, others play.
+
 ## Components
 
 | Folder | What | Status |
@@ -52,7 +68,7 @@ download/<title> [<videoId>]/<merge|video|audio>/<quality>/<title>.[<videoId>].<
 
 ## Not there yet
 
-No download progress/status, no authentication (anyone who reaches the address can use the app), no publicly trusted certificate. Plans: [.dev-flow/roadmap.md](.dev-flow/roadmap.md); other gaps and ideas: [docs/IDEAS.md](docs/IDEAS.md).
+No download progress/status, no authentication (anyone who reaches the address can use the app), no publicly trusted certificate. Plans: [.dev-flow/roadmap.md](.dev-flow/roadmap.md); known gaps and bugs: [docs/known gaps & bugs.md](docs/known%20gaps%20%26%20bugs.md); ideas: [docs/IDEAS.md](docs/IDEAS.md).
 
 ## Running it
 
@@ -179,7 +195,8 @@ In Visual Studio, use the `Docker Compose` launch profile (same compose files; i
 ## Documentation
 
 - [docs/INSTALL.md](docs/INSTALL.md): install, configure, update and troubleshoot.
-- [docs/IDEAS.md](docs/IDEAS.md): known gaps and ideas (advanced search, library management, audio player, homelab deployment).
+- [docs/known gaps & bugs.md](docs/known%20gaps%20%26%20bugs.md): what is missing and known defects.
+- [docs/IDEAS.md](docs/IDEAS.md): ideas (advanced search, library management, audio player, homelab deployment).
 - [docs/yt-dlp-commands.md](docs/yt-dlp-commands.md): tried-out `yt-dlp` commands for search, filtering, formats and downloads.
 - [docs/yt-dlp-help.txt](docs/yt-dlp-help.txt), [docs/yt-dlp-README.md](docs/yt-dlp-README.md): `yt-dlp` reference.
 - [docs/VISUAL_STUDIO_DOCKER_SETUP.md](docs/VISUAL_STUDIO_DOCKER_SETUP.md): running the backend from Visual Studio with cookies.

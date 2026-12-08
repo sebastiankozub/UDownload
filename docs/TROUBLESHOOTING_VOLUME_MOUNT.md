@@ -84,13 +84,7 @@ Copy-Item youtube.txt.template youtube.txt
 5. Go to **Bind mounts** tab
 6. Should see: `D:\repos\udownload\cookies ? /app/cookies`
 
-#### Option B: PowerShell Script
-```powershell
-# Run the verification script
-.\verify-docker-volume.ps1
-```
-
-#### Option C: Manual Docker Command
+#### Option B: Manual Docker Command
 ```powershell
 # Find container ID
 $containerId = docker ps --filter "name=utuberest" --format "{{.ID}}"
@@ -292,10 +286,9 @@ If this works but VS doesn't, the issue is with Visual Studio configuration.
 
 ## ?? Still Not Working?
 
-1. Run: `.\verify-docker-volume.ps1` and share output
-2. Check: Visual Studio Output window (Container Tools pane)
-3. Check: Docker Desktop containers ? UtubeRest ? Logs
-4. Verify: Docker Desktop Settings ? Resources ? File Sharing includes D:\
+1. Check: Visual Studio Output window (Container Tools pane)
+2. Check: Docker Desktop containers ? UtubeRest ? Logs
+3. Verify: Docker Desktop Settings ? Resources ? File Sharing includes D:\
 
 ## ? Success Indicators
 

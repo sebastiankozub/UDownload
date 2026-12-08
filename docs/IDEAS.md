@@ -1,21 +1,6 @@
-# Ideas and known gaps
+# Ideas
 
-What is missing today and what could come next. Remove an item once it is done or has a slice in [the roadmap](../.dev-flow/roadmap.md). Defects found in code are in [BUGS.md](BUGS.md).
-
-## Known gaps
-
-- **Delete is open to everyone**: limit it to the admin once roles exist (AUTH-1). Deleting whole folders or several files at once is not built either.
-- **Locked or read-only file on delete**: `DELETE StreamStorage/files` answers `500` and the page only says "Could not delete". Answer with a reason instead.
-- **Download job status**: `POST /api/StreamStorage/Import` only queues a job and returns `202` with a `jobId`. There's no endpoint or UI for queued / running / done / failed; failures show up only in the container logs.
-- **Leftover projects**: the Azure Functions projects are leftovers of an earlier queue-based design.
-- **Search results dropped silently**: `SearchResultParser` returns nothing for a line it can't read and nothing is logged.
-- **A short search doesn't say why**: asking for 2000 or more lists about 400-500 and ends as "Done". YouTube stops paging one search at about 500-600 entries (`ytsearch1000:lofi hip hop` ended at 586 rows, slice `flat-search`), and `SearchResults.Accept` then drops non-videos, duplicates and filtered results without counting them. Idea: count every `yt-dlp` line and each reason for dropping one, send the counts with `done`, and show e.g. "Done: 482 of 2000. YouTube had no more after 586 (95 duplicates, 9 not videos)". Testable on saved output like `SearchResultParserTests`.
-- **yt-dlp left running after a write error**: `OsService.RunUnixCommandStreamingAsync` kills the command only on a cancel. If the output callback throws anything else (e.g. an `IOException` writing to a client that went away), `yt-dlp` runs on until it ends or hits the time limit. Kill it in a `finally` when it hasn't exited.
-- **Manifest request isn't cancelled**: `GET /api/Search/fetchmanifest/{id}` doesn't pass the request's cancellation token, so leaving `/manifest/...` while it loads leaves `yt-dlp` running until it ends or hits 10 minutes. The streaming search does cancel: checked 2026-12-07, the process is killed within seconds of the client disconnecting.
-- **Player guesses audio from the file extension**: only `.mp3`, `.wav` and `.m4a` count as audio, so an audio-only `.webm` (opus) opens in a video element. `StreamStorage/files` already returns a content type the player could use.
-- **"Formats" menu entry not marked active on `/manifest/<id>`**: it links to `/file-quality-picker`, the same page under another route.
-- **Pasted Live + length search link**: our own filters refuse the pair, a pasted `sp` keeps it and may page until the time limit listing nothing. Check in the container.
-- **Old `Values` downloads report success on failure**: no `--js-runtime node`, exit code ignored. Fix or remove them.
+What could come next. Remove an item once it is done or has a slice in [the roadmap](../.dev-flow/roadmap.md). Known gaps and defects are in [known gaps & bugs](known%20gaps%20%26%20bugs.md).
 
 ## Ideas
 
@@ -33,10 +18,48 @@ What is missing today and what could come next. Remove an item once it is done o
 
 - Group files by video (the `<title> [<videoId>]/merge|video|audio/<quality>/` folders already allow it).
 - Suggest merging an audio and a video file of the same video that were downloaded separately.
+- Tags on files.
+- Playlists in a user's library, and seeing who downloaded a file.
+- Keep title, channel, date, description and thumbnail with each file, so they survive if the video is taken down. Worth doing early: files downloaded before it will not have them.
+- Upload own files (family, club videos) from a phone or computer.
+- Save a file to this device from the file list, for travel.
+- "New since your last visit", and a request list for those who only play.
+- Serve the download folder through Jellyfin or a NAS share (the nested quality folders may look untidy there).
 
-### Listening
+### Research and following
+
+- Save a video, channel or playlist for later without downloading it.
+- Preview before downloading (play it or open it on YouTube); today a result title opens only the formats page.
+- Hide or mark videos already seen, rejected or downloaded.
+- Follow a channel or playlist and list what is new.
+
+### Downloading
+
+- Download a whole playlist or several selected videos with an audio or video preset (needs download status). Suggested first.
+- One-click "audio only", as m4a or mp3 with title, artist and cover.
+- Subtitles and chapters.
+
+### Playing and listening
 
 - Audio-first view: a music-player-style list of audio-only downloads with continuous playback.
+- Resume where you stopped, and play the next one in order (a course, a playlist); mark watched. Suggested early.
+- Loop, playback speed, large skip buttons, for busy hands (kitchen, gym).
+
+### Users
+
+- Play-only role limited to chosen libraries, for children.
+
+### Several YouTube cookies
+
+Several cookie files, managed and switched by the admin (decision 003 currently rules out cookies per user).
+
+- Experiment first: does another account's cookie add videos? Run the same search, channel and playlist with cookie A, cookie B and none, several times each (results vary anyway), and compare the video ids.
+- A cookie file is a login: admin only, never shown or downloadable, only with its owner's consent. Prefer spare accounts, which can get limited or banned.
+- `yt-dlp` writes refreshed cookies back, so each file must be writable and parallel jobs on one file need care.
+
+### Access from outside
+
+- Reach the app from work or a cafe through a VPN (Tailscale, WireGuard), not by opening it to the internet. A work computer may not allow a VPN client; a phone usually works. Download status makes a job started away checkable.
 
 ### Homelab deployment
 
