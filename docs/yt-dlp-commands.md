@@ -42,8 +42,6 @@ $YT --list-formats "https://www.youtube.com/watch?v=e4Pto7KN604"
 $YT --dump-json jpFMVzCmMTw          # full manifest as JSON, as used by /api/Search/fetchmanifest
 ```
 
-Sample manifests are saved in `jsons/`.
-
 ## Download
 
 ```bash

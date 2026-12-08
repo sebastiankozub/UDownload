@@ -20,7 +20,6 @@
     <None Include=".dockerignore" />
     <None Include="docs\1.md" />
     <None Include="docs\1.md" />
-    <None Include="verify-docker-volume.ps1" />
     <None Include="docs\1.md" />
   </ItemGroup>
 </Project>

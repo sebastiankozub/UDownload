@@ -25,8 +25,7 @@ What the backend serves and what the frontend shows. Read the section you need, 
 
 - `GET /api/Values`: smoke test (checks `ffmpeg`, `yt-dlp`, sample manifest).
 - `POST /api/Values/download`, `POST /api/Values/download/video`: download by URL/ID into the volume root.
-- `/api/AvManifestEndpoint`: minimal API placeholder with dummy data.
-- Template leftovers (`WeatherForecast`, generic `Values` CRUD): not part of the product.
+- Template leftovers (generic `Values` CRUD): not part of the product.
 
 ## Frontend (`UtubeFront`)
 
