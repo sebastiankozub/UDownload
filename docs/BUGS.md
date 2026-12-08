@@ -12,3 +12,10 @@ From the code review of 2026-12-08 (`feat/paste-channel-forms`). Line numbers ar
 | 4 | A handle link written with `%40` instead of `@` is rejected as not supported. Only tools that re-encode links write it so. | `UtubeRest/Service/PastedUrl.cs`, the switch in `Parse` | Paste `youtube.com/%40lofigirl` | Turn a leading `%40` of the first segment into `@`; do not decode whole segments. |
 | 5 | Possible: handles with letters outside the Basic Multilingual Plane, or with `〇`, are refused although R19 says any script. No live channel with such a handle was confirmed. | `UtubeRest/Service/PastedUrl.cs`, `ChannelName` | Paste `youtube.com/@𠮷野家` | Confirm a real handle first, then check the name rune by rune. |
 | 6 | The `Values` download commands quote the URL by hand instead of `YtService.ShellQuote` (rule in `CLAUDE.md`). Safe today, because the URL is rebuilt from a checked id. | `UtubeRest/Controllers/ValuesController.cs:83-107` | Read the code | Use `YtService.ShellQuote(url)`. |
+
+From the code review of 2026-12-08 (`feat/config-folder`, slice D2).
+
+| # | Problem | Where | How to reproduce | Fix |
+|---|---|---|---|---|
+| 7 | A shorter `Cors:AllowedOrigins` list in `config/appsettings.json` does not replace the shipped one: .NET merges arrays by index, so the shipped entries past its length stay allowed. The template's "uncomment to change" suggests a replacement. | `UtubeRest/Service/ConfigFolder.cs:18` (template), `UtubeRest/appsettings.json` | Uncomment the two-entry list in `config/appsettings.json`, restart, call the API with `Origin: http://localhost:4200`: still allowed | Say in the template (and `docs/reference.md`) that the list overrides by position, or list all shipped entries there. |
+| 8 | `Storage:DownloadsPath` set to `/` trims to an empty string: the file list throws and the download template becomes relative. | `UtubeRest/Options/StorageOptions.cs:12` | Set `"Storage": { "DownloadsPath": "/" }` in `config/appsettings.json`, `GET /api/StreamStorage/files`: 500 | Fall back to the default (or keep `/`) when trimming leaves nothing. |

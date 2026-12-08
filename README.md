@@ -7,12 +7,14 @@ A self-hosted YouTube helper for a **homelab**: search YouTube, pick the audio/v
 
 ## Homelab idea
 
-One Docker host on your local network (a mini PC, NAS or home server) runs the backend container. The container already includes `yt-dlp`, `ffmpeg` and Node.js (needed by `yt-dlp` for YouTube's JS challenge). Two folders on the host are mounted into it:
+One Docker host on your local network (a mini PC, NAS or home server) runs the backend and frontend containers. The backend container already includes `yt-dlp`, `ffmpeg` and Node.js (needed by `yt-dlp` for YouTube's JS challenge). Four folders on the host are mounted into it, each movable in `.env`:
 
 ```
 host                         container
 ./download   ── rw ──►  /home/app/downloads     downloaded media library
 ./cookies    ── rw ──►  /home/app/cookies       youtube.txt (your browser cookies; yt-dlp writes refreshed cookies back)
+./config     ── rw ──►  /home/app/config        appsettings.json for this install
+./data       ── rw ──►  /home/app/data          app data (today the yt-dlp cache)
 ```
 
 The Angular frontend talks to the backend API, and every device in the house uses it through a browser. Media is streamed from the backend with HTTP range requests, so you can seek in long videos without downloading them again.
@@ -53,23 +55,59 @@ No download progress/status, frontend and API on separate origins (no single-com
 
 ## Running it
 
-Requirements: Docker, Node.js 20+ (for the frontend), and for HTTPS the ASP.NET dev certificate exported to `%APPDATA%\ASP.NET\Https\UtubeRest.pfx` (Visual Studio does this, or see [docs/reference.md](docs/reference.md#running-details)).
+Two ways: **as a user** (everything in containers, started once and left running) or **for development** (backend in a container, frontend from the Angular dev server with live reload).
+
+Both need Docker and, for HTTPS on the API, the ASP.NET dev certificate exported to `%APPDATA%\ASP.NET\Https\UtubeRest.pfx` with its password in user secrets (Visual Studio does this, or see [docs/reference.md](docs/reference.md#running-details)). The API still runs in Development mode; a production setup behind one address with a real certificate comes with roadmap slice D3.
+
+### As a user
 
 1. Optional: export YouTube cookies to `cookies/youtube.txt` (see [docs/COOKIES_SETUP.md](docs/COOKIES_SETUP.md)).
-2. Start the backend and the frontend container:
+2. Optional: copy `.env.example` to `.env` and change what you need: ports, host folders (downloads, cookies, config, data), their owner on Linux (`PUID`, `PGID`: your own `id -u` / `id -g`), `yt-dlp` options (`YtDlp__RateLimit=...`). Without `.env` the defaults below apply.
+3. Build and start everything in the background:
    ```powershell
-   docker compose up --build
+   docker compose up -d --build
    ```
-   API: `https://localhost:7101` (and `http://localhost:5101`). Smoke test: `https://localhost:7101/api/Values`.
-   UI: `http://localhost:64200/video-search`. The API address the browser uses is `API_URL` of the `utubefront` service in `docker-compose.yml`.
-3. Or, while working on the frontend, run the dev server instead:
+   - UI: `http://localhost:64200/video-search` (`FRONT_PORT`).
+   - API: `https://localhost:7101` (`API_HTTPS_PORT`) and `http://localhost:5101`. Smoke test: `https://localhost:7101/api/Values`.
+   - Missing folders and `config/appsettings.json` (every setting commented out) are created on first start. Downloaded files appear in `./download` (`DOWNLOADS_DIR`).
+4. Day to day:
+   ```powershell
+   docker compose logs -f utuberest
+   ```
+   ```powershell
+   docker compose down
+   ```
+   After changing `.env`: `docker compose up -d`. After editing `config/appsettings.json`: `docker compose restart utuberest`. To update the app or `yt-dlp` (searches empty, "Signature solving failed"): `docker compose up -d --build`, which rebuilds the images and picks up the newest `yt-dlp`.
+
+### For development
+
+Backend in Docker, frontend from `ng serve` (requires Node.js 20+):
+
+1. Backend only (also runs the one-shot `init` service that prepares the folders):
+   ```powershell
+   docker compose up --build utuberest
+   ```
+   The terminal shows the API log; Ctrl+C stops it. Swagger: `https://localhost:7101/swagger`. Use `--build` after every backend change: the container runs the built image, not your source.
+2. Frontend dev server, in a second terminal:
    ```powershell
    cd UtubeFront; npm install; npm start
    ```
-   UI: `http://localhost:64100/video-search` (API address in `UtubeFront/public/config.json`).
-4. Downloaded files appear in `./download` on the host.
+   UI: `http://localhost:64100/video-search`, reloads on every change. Its API address is `UtubeFront/public/config.json` (`https://localhost:7101/api`), not `API_URL`: change it if you move the API port in `.env`. Restart `npm start` after adding packages or changing `angular.json`.
+3. Checks:
+   ```powershell
+   dotnet test UtubeRest.Tests
+   ```
+   ```powershell
+   cd UtubeFront; npm test
+   ```
+   ```powershell
+   docker compose -f docker-compose.yml build
+   ```
+   The last one proves the images still build, which Visual Studio's Docker mode never does.
 
-In Visual Studio, use the `Docker Compose` launch profile or the `Container (Dockerfile)` profile of `UtubeRest`. Troubleshooting volumes: [docs/TROUBLESHOOTING_VOLUME_MOUNT.md](docs/TROUBLESHOOTING_VOLUME_MOUNT.md), [docs/DOCKER_VOLUME_PATHS.md](docs/DOCKER_VOLUME_PATHS.md).
+Never run the backend with `dotnet run`: `yt-dlp`, `ffmpeg` and Node.js live only in the container. Run one backend at a time: all of them use ports 7101/5101.
+
+In Visual Studio, use the `Docker Compose` launch profile (same compose files, so `.env` applies) or the `Container (Dockerfile)` profile of `UtubeRest` (its own mounts, ignores `.env`). Troubleshooting volumes: [docs/TROUBLESHOOTING_VOLUME_MOUNT.md](docs/TROUBLESHOOTING_VOLUME_MOUNT.md), [docs/DOCKER_VOLUME_PATHS.md](docs/DOCKER_VOLUME_PATHS.md).
 
 ## Documentation
 

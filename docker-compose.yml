@@ -1,9 +1,50 @@
+# Every value below can be set in .env (copy .env.example); without .env the defaults apply.
 services:
+  # One-shot: creates the host folders and gives them to the folder owner (PUID:PGID),
+  # because Docker creates a missing host folder as root on Linux and the API could not write there.
+  init:
+    image: alpine:3
+    user: root
+    environment:
+      - PUID=${PUID:-1654}
+      - PGID=${PGID:-1654}
+    volumes:
+      - ${DOWNLOADS_DIR:-./download}:/mnt/downloads
+      - ${COOKIES_DIR:-./cookies}:/mnt/cookies
+      - ${CONFIG_DIR:-./config}:/mnt/config
+      - ${DATA_DIR:-./data}:/mnt/data
+    # Downloads only at the top: a big library is not walked on every start (new files belong to the API user anyway).
+    command: >-
+      sh -c 'mkdir -p /mnt/data/cache
+      && chown "$$PUID:$$PGID" /mnt/downloads /mnt/data
+      && chown -R "$$PUID:$$PGID" /mnt/cookies /mnt/config /mnt/data/cache'
+
   utuberest:
     image: ${DOCKER_REGISTRY-}utuberest
     build:
       context: .
       dockerfile: UtubeRest/Dockerfile
+    user: "${PUID:-1654}:${PGID:-1654}"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    # API settings (YtDlp__RateLimit=..., see .env.example) reach the API only when set in .env,
+    # so the config folder's appsettings.json still applies to the others.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - HOME=/home/app
+      - XDG_CACHE_HOME=/home/app/data/cache
+      - Cors__FrontOrigin=${FRONT_ORIGIN:-http://localhost:${FRONT_PORT:-64200}}
+    ports:
+      - "${API_HTTP_PORT:-5101}:8080"
+      - "${API_HTTPS_PORT:-7101}:8081"
+    volumes:
+      - ${DOWNLOADS_DIR:-./download}:/home/app/downloads:rw
+      - ${COOKIES_DIR:-./cookies}:/home/app/cookies:rw
+      - ${CONFIG_DIR:-./config}:/home/app/config:rw
+      - ${DATA_DIR:-./data}:/home/app/data:rw
 
   utubefront:
     image: ${DOCKER_REGISTRY-}utubefront
@@ -12,6 +53,6 @@ services:
       dockerfile: Dockerfile
     environment:
       # The address the browser uses to reach the API (not the compose service name).
-      - API_URL=https://localhost:7101/api
+      - API_URL=${API_URL:-https://localhost:${API_HTTPS_PORT:-7101}/api}
     ports:
-      - "64200:80"
+      - "${FRONT_PORT:-64200}:80"

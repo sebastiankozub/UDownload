@@ -16,7 +16,6 @@ What is missing today and what could come next. Move an item out of this file on
 - **"Formats" menu entry not marked active on `/manifest/<id>`**: it links to `/file-quality-picker`, the same page under another route.
 - **Pasted Live + length search link**: our own filters refuse the pair, a pasted `sp` keeps it and may page until the time limit listing nothing. Check in the container.
 - **Old `Values` downloads report success on failure**: no `--js-runtime node`, exit code ignored. Fix or remove them.
-- **Hardcoded container paths**: `/home/app/downloads` is repeated in `YtService`, `StreamStorageController` and `ValuesController` instead of coming from configuration.
 
 ## Ideas
 
@@ -45,6 +44,12 @@ Current priority, planned in [.dev-flow/mvp/mvp.md](../.dev-flow/mvp/mvp.md).
 ### Homelab deployment
 
 Moved into the MVP on 2026-12-08 (roadmap M1, slices D1-D4; auth modes in M3). Kept here as background.
+
+Left out of D2 (config-folder):
+
+- The `Container (Dockerfile)` launch profile of `UtubeRest` has its own mounts and ignores `.env` (no config or data folder, runs as `app`).
+- ASP.NET data protection keys stay in memory (warning at start); persist them in the data folder once something uses them (auth, M3).
+- The API does not log the `yt-dlp` command it runs, so a setting such as `YtDlp__RateLimit` can only be checked by its effect.
 
 - Frontend in its own container (nginx serving the Angular build).
 - Reverse proxy (nginx / Caddy / Traefik) under one hostname, so frontend and API share an origin.

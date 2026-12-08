@@ -1,6 +1,8 @@
 ﻿using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
+using UtubeRest.Options;
 using UtubeRest.Service;
 
 // https://go.microsoft.com/fwlink/?LinkID=397860
@@ -11,18 +13,19 @@ namespace UtubeRest.Controllers;
 [ApiController]
 public class StreamStorageController : ControllerBase
 {
-    private static readonly string MediaRoot = "/home/app/downloads";
+    private readonly string _mediaRoot;
     private readonly IStreamDownloadQueue _streamDownloadQueue;
 
-    public StreamStorageController(IStreamDownloadQueue streamDownloadQueue)
+    public StreamStorageController(IStreamDownloadQueue streamDownloadQueue, IOptions<StorageOptions> storageOptions)
     {
         _streamDownloadQueue = streamDownloadQueue;
+        _mediaRoot = storageOptions.Value.DownloadsRoot;
     }
 
     [HttpGet("files")]
     public ActionResult<IEnumerable<DownloadedFileItem>> GetFiles()
     {
-        var baseDir = Path.GetFullPath(MediaRoot);
+        var baseDir = Path.GetFullPath(_mediaRoot);
         if (!Directory.Exists(baseDir))
         {
             return Ok(Array.Empty<DownloadedFileItem>());
@@ -53,7 +56,7 @@ public class StreamStorageController : ControllerBase
         if (string.IsNullOrWhiteSpace(path))
             return BadRequest("Missing path");
 
-        var baseDir = Path.GetFullPath(MediaRoot);
+        var baseDir = Path.GetFullPath(_mediaRoot);
         var fullPath = Path.GetFullPath(Path.Combine(baseDir, path));
         if (!fullPath.StartsWith(baseDir, StringComparison.OrdinalIgnoreCase))
             return BadRequest("Invalid path");

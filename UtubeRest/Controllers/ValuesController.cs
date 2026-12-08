@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using System.Text;
 using System.Text.Json;
+using Microsoft.Extensions.Options;
+using UtubeRest.Options;
 using UtubeRest.Service;
 
 namespace UtubeRest.Controllers
@@ -10,10 +12,12 @@ namespace UtubeRest.Controllers
     public class ValuesController : ControllerBase
     {
         private readonly YtService _ytService;
+        private readonly string _downloadsRoot;
 
-        public ValuesController(YtService ytService)
+        public ValuesController(YtService ytService, IOptions<StorageOptions> storageOptions)
         {
             _ytService = ytService;
+            _downloadsRoot = storageOptions.Value.DownloadsRoot;
         }
 
         // GET: api/<ValuesController>
@@ -69,7 +73,7 @@ namespace UtubeRest.Controllers
             }
 
             var cookiesParam = _ytService.GetCookiesParameterPublic();
-            var downloadsDir = "/home/app/downloads";
+            var downloadsDir = _downloadsRoot;
 
             // var common = $"{cookiesParam} --rate-limit 2M --sleep-requests 1 --max-sleep-interval 3 --retries 6 --fragment-retries 6";
             var common = $"{cookiesParam} --rate-limit 2M --sleep-requests 1 --min-sleep-interval 1 --max-sleep-interval 3 --retries 6 --fragment-retries 6";
@@ -97,12 +101,12 @@ namespace UtubeRest.Controllers
             }
             else
             {
-                var mergedOut = "/home/app/downloads/%(title)s.%(id)s.%(ext)s";
+                var mergedOut = $"{downloadsDir}/%(title)s.%(id)s.%(ext)s";
                 var cmd = $"yt-dlp {common}  -f \"bestvideo[ext=mp4]+bestaudio[ext=m4a]/best\" -o '{mergedOut}' \"{url}\"";
                 var outLog = await YtService.RunUnixCommandAsync(cmd);
 
-                var videoOut = "/home/app/downloads/%(title)s.%(id)s.video.%(ext)s";
-                var audioOut = "/home/app/downloads/%(title)s.%(id)s.audio.%(ext)s";
+                var videoOut = $"{downloadsDir}/%(title)s.%(id)s.video.%(ext)s";
+                var audioOut = $"{downloadsDir}/%(title)s.%(id)s.audio.%(ext)s";
                 var videoCmd = $"yt-dlp {common} -f bv -o '{videoOut}' \"{url}\"";
                 var audioCmd = $"yt-dlp {common} -f ba -o '{audioOut}' \"{url}\"";
 
@@ -128,7 +132,7 @@ namespace UtubeRest.Controllers
                 return BadRequest("UrlOrId is required.");
 
             var cookiesParam = _ytService.GetCookiesParameterPublic();
-            var downloadsDir = "/home/app/downloads";
+            var downloadsDir = _downloadsRoot;
             var outputTemplate = $"{downloadsDir}/%(title)s.%(id)s.video.%(ext)s";
 
             string url;
