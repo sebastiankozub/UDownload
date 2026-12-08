@@ -1,0 +1,35 @@
+/* The page fills the frame; the video list takes the height that is left and scrolls on its own. */
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.search-row .phrase {
+  flex: 1;
+}
+
+.search-row .count {
+  width: 120px;
+}
+
+.hint {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+.status {
+  flex: 1;
+}
+
+.link:not(:empty) {
+  font-weight: 500;
+}

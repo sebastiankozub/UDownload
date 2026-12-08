@@ -19,6 +19,11 @@ export class FakeStream {
     this.onmessage!(new MessageEvent('message', { data: JSON.stringify(item) }));
   }
 
+  /** A named event other than done or failed, e.g. the `link` event of a pasted link. */
+  event(type: string, item: unknown) {
+    this.listeners[type](new MessageEvent(type, { data: JSON.stringify(item) }));
+  }
+
   done(data = 'complete') {
     this.listeners['done'](new MessageEvent('done', { data }));
   }

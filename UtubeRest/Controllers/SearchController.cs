@@ -198,6 +198,41 @@ public class SearchController : ControllerBase
         }, cancellationToken);
     }
 
+    // GET api/search/url/stream?url=https%3A%2F%2Fwww.youtube.com%2Fplaylist%3Flist%3DPL...&count=20
+    /// <summary>
+    /// The videos a pasted search, playlist or channel link points to, as Server-Sent Events (R19):
+    /// first a <c>link</c> event with what the link is, then the videos; <c>done</c> carries the playlist's video count, if any.
+    /// </summary>
+    [HttpGet("url/stream")]
+    public async Task UrlStream(
+        [FromQuery] string? url,
+        [FromQuery] int count = 20,
+        CancellationToken cancellationToken = default)
+    {
+        await BeginEventStreamAsync(cancellationToken);
+
+        PastedUrl link;
+        try
+        {
+            link = PastedUrl.Parse(url);
+        }
+        catch (ArgumentException ex)
+        {
+            await WriteFailedAsync(new SearchFailure(SearchFailure.Rejected, ex.Message), cancellationToken);
+            return;
+        }
+
+        await WriteSseMessageAsync(JsonSerializer.Serialize(link, SseJsonOptions), cancellationToken, "link");
+
+        await RunStreamAsync(async () =>
+        {
+            var (failure, playlistCount) = await _ytService.PastedUrlStreamAsync(
+                link, count, video => WriteResultAsync(video, cancellationToken), cancellationToken);
+
+            return (failure, JsonSerializer.Serialize(new { playlistCount }, SseJsonOptions));
+        }, cancellationToken);
+    }
+
     private static (SearchKind, SearchFilter, SourceFilter) CreateSearch(
         int? minDuration, int? maxDuration, long? minViews, string? title,
         string? uploaded, string? length, string? features, string? order, string? type)

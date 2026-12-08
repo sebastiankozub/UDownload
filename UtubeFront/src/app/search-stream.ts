@@ -36,9 +36,14 @@ export class SearchStream<T> {
 
   /**
    * Stops any current run and opens `url`. `doneMessage` gets the data of the `done` event
-   * and may give its own status; otherwise "Done. Received N ...".
+   * and may give its own status; otherwise "Done. Received N ...". `onEvent` takes other named events
+   * by name, e.g. the `link` event of a pasted link, with their data.
    */
-  start(url: string, onItem: (item: T) => void, doneMessage?: (data: string, received: number) => string | undefined) {
+  start(
+    url: string,
+    onItem: (item: T) => void,
+    doneMessage?: (data: string, received: number) => string | undefined,
+    onEvent: Record<string, (data: string) => void> = {}) {
     this.stop(false);
     this.received = 0;
     this.isRunning = true;
@@ -54,6 +59,12 @@ export class SearchStream<T> {
         this.statusMessage = `Received ${this.received} ${this.words.items}...`;
       });
     };
+
+    for (const [name, handle] of Object.entries(onEvent)) {
+      eventSource.addEventListener(name, (event) => {
+        this.ngZone.run(() => handle((event as MessageEvent).data));
+      });
+    }
 
     eventSource.addEventListener('done', (event) => {
       this.ngZone.run(() => {

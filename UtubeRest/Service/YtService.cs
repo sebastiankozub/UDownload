@@ -204,10 +204,37 @@ namespace UtubeRest.Service
             CancellationToken cancellationToken = default)
         {
             var cmd = ChannelCommand.Build(channelId, count, BuildCommonArgsSimple(), phrase);
-            var videos = new SearchResults(limit: SearchCommand.Cap(count));
             var what = string.IsNullOrWhiteSpace(phrase) ? $"Channel {channelId}" : $"Channel {channelId} search {phrase}";
 
-            // A channel search has no --playlist-end (playlist hits would eat the count): stop it here once full.
+            // A channel search has no --playlist-end (playlist hits would eat the count).
+            var videos = new SearchResults(limit: SearchCommand.Cap(count));
+            return await StreamVideosUntilFullAsync(cmd, what, videos, onVideo, cancellationToken);
+        }
+
+        /// <summary>
+        /// Passes each video a pasted link points to on as it arrives (R19). Returns the failure and,
+        /// for a playlist, its video count when yt-dlp told it.
+        /// </summary>
+        public async Task<(SearchFailure? Failure, int? PlaylistCount)> PastedUrlStreamAsync(
+            PastedUrl link,
+            int count,
+            Func<SearchResult, Task> onVideo,
+            CancellationToken cancellationToken = default)
+        {
+            var cmd = link.Build(count, BuildCommonArgsSimple());
+            var videos = link.Results(count);
+
+            var failure = await StreamVideosUntilFullAsync(
+                cmd, $"Pasted {link.Kind} {link.Id} {link.Query ?? link.Phrase}", videos, onVideo, cancellationToken);
+
+            // On a search line the count is only what was asked for.
+            return (failure, link.Kind == PastedUrl.Playlist ? videos.PlaylistCount : null);
+        }
+
+        /// <summary>Runs a listing and stops it once the video results are full, as a normal end.</summary>
+        private async Task<SearchFailure?> StreamVideosUntilFullAsync(
+            string cmd, string what, SearchResults videos, Func<SearchResult, Task> onVideo, CancellationToken cancellationToken)
+        {
             using var full = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             try
             {

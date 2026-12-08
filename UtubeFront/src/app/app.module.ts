@@ -27,6 +27,7 @@ import { DownloadsListComponent } from './downloads-list/downloads-list.componen
 import { VideoListComponent } from './video-list/video-list.component';
 import { PlaylistSearchComponent } from './playlist-search/playlist-search.component';
 import { ChannelSearchComponent } from './channel-search/channel-search.component';
+import { PasteUrlComponent } from './paste-url/paste-url.component';
 
 
 
@@ -40,7 +41,8 @@ import { ChannelSearchComponent } from './channel-search/channel-search.componen
     DownloadsListComponent,
     VideoListComponent,
     PlaylistSearchComponent,
-    ChannelSearchComponent
+    ChannelSearchComponent,
+    PasteUrlComponent
   ],
   imports: [
     BrowserModule,

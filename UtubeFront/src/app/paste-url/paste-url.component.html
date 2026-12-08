@@ -1,0 +1,24 @@
+<form class="search-row" (ngSubmit)="session.start()">
+  <mat-form-field class="phrase" appearance="outline" subscriptSizing="dynamic">
+    <mat-label>YouTube link</mat-label>
+    <input matInput name="url" [(ngModel)]="session.url"
+           placeholder="https://www.youtube.com/playlist?list=..." autocomplete="off" />
+  </mat-form-field>
+
+  <mat-form-field class="count" appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Videos</mat-label>
+    <input matInput type="number" name="count" [(ngModel)]="session.count" min="1" max="10000" />
+  </mat-form-field>
+
+  <button mat-flat-button type="submit">Load</button>
+</form>
+
+<p class="hint">A search, playlist or /channel/UC... link. Videos, &#64;handles and mixes come later.</p>
+
+<ng-template cdkPortal>
+  <span class="link">{{ session.linkLabel }}</span>
+  <span class="status">{{ session.stream.statusMessage }}</span>
+  <button mat-stroked-button type="button" (click)="session.stop()" [disabled]="!session.stream.isRunning">Stop</button>
+</ng-template>
+
+<app-video-list [list]="session.videoList" />
