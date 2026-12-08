@@ -1,6 +1,6 @@
 # search-in-channel: search inside the opened channel
 
-Status: in progress
+Status: done
 Roadmap: M1 #7   MVP refs: S8
 
 ## Goal
@@ -33,7 +33,7 @@ On the channel search page, the user can type a phrase in the channel panel and 
 | 7 | channel open in the panel | type `live` in Search in channel and press Load | old stream stops; stream URL carries `id`, `count` and `q=live`; list cleared | `channel-search.component.spec.ts` "searches inside the opened channel with the panel phrase" | [x] |
 | 8 | channel search running | clear the phrase and search again, or open another channel | the old stream stops; the other channel opens with an empty phrase (videos tab) | `channel-search.component.spec.ts` "a blank phrase lists the videos tab again; ..." | [x] |
 | 9a | channel search with count 2 and a playlist among the hits | accept lines | two videos listed, the playlist not counted; the list says it is full so `yt-dlp` is stopped | `SearchResultsTests.Limit_counts_listed_videos_only_and_says_when_full` | [x] |
-| 9 | phrase with no hits | search | ends "Done. Received 0" (yt-dlp exits 0 with no lines), not a failure | by hand | [ ] |
+| 9 | phrase with no hits | search | ends "Done. Received 0" (yt-dlp exits 0 with no lines), not a failure | by hand | [x] |
 | 10 | leave page during a channel search and come back | — | phrase, list and status kept (R14) | `channel-search.component.spec.ts` "keeps the panel phrase and its results ..." | [x] |
 
 ## Approach
@@ -49,11 +49,11 @@ On the channel search page, the user can type a phrase in the channel panel and 
 
 ## Manual check
 
-- [ ] Restart the backend; `/swagger` shows `q` on `channel/stream`.
-- [ ] Search channels "lofi girl", open Lofi Girl, type `christmas` in Search in channel, press Load: only matching videos, status "Done. Received N".
-- [ ] Clear the phrase, search: the full videos tab again.
-- [ ] Nonsense phrase: "Done. Received 0", no error.
-- [ ] Open another channel: phrase field empty, videos tab listed.
+- [x] Restart the backend; `/swagger` shows `q` on `channel/stream`.
+- [x] Search channels "lofi girl", open Lofi Girl, type `christmas` in Search in channel, press Load: only matching videos, status "Done. Received N".
+- [x] Clear the phrase, search: the full videos tab again.
+- [x] Nonsense phrase: "Done. Received 0", no error.
+- [x] Open another channel: phrase field empty, videos tab listed.
 - [x] Channel search with Videos=20 on a phrase that also hits playlists (e.g. Lofi Girl, `christmas`): "Done. Received 20" when the channel has that many (a stop at the limit is not logged; only failures are).
 
 ## Notes
