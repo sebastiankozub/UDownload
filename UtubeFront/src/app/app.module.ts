@@ -8,6 +8,7 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatDialogModule } from '@angular/material/dialog';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -25,6 +26,7 @@ import { HomeComponent } from './home/home.component';
 import { VideoSearchComponent } from './video-search/video-search.component';
 import { VideoDisplayComponent } from './video-display/video-display.component';
 import { DownloadsListComponent } from './downloads-list/downloads-list.component';
+import { ConfirmDeleteDialogComponent } from './downloads-list/confirm-delete-dialog.component';
 import { VideoListComponent } from './video-list/video-list.component';
 import { PlaylistSearchComponent } from './playlist-search/playlist-search.component';
 import { ChannelSearchComponent } from './channel-search/channel-search.component';
@@ -40,6 +42,7 @@ import { PasteUrlComponent } from './paste-url/paste-url.component';
     VideoSearchComponent,
     VideoDisplayComponent,
     DownloadsListComponent,
+    ConfirmDeleteDialogComponent,
     VideoListComponent,
     PlaylistSearchComponent,
     ChannelSearchComponent,
@@ -54,6 +57,7 @@ import { PasteUrlComponent } from './paste-url/paste-url.component';
     MatButtonModule,
     MatCardModule,
     MatCheckboxModule,
+    MatDialogModule,
     MatExpansionModule,
     MatFormFieldModule,
     MatInputModule,

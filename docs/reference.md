@@ -17,6 +17,7 @@ What the backend serves and what the frontend shows. Read the section you need, 
 - `GET /api/Search/fetchmanifest/{videoId}`: `yt-dlp` format manifest (only downloadable audio/video streams). `fetchmanifest`, `Import` and the `Values` downloads take only a video id or a YouTube video link (`watch?v=`, `youtu.be/`, `/shorts/`, `/live/`, `/embed/`); anything else gives 400 (`Service/VideoLink.cs`).
 - `POST /api/StreamStorage/Import`: body `{ videoId, audioFormatIds[], videoFormatIds[] }` (max one of each). Queues the job (`StreamDownloadQueue`), returns `202` with `jobId`; `StreamDownloadBackgroundService` runs `YtService.DownloadSelectedStreamsAsync` (merge when both are selected).
 - `GET /api/StreamStorage/files`: recursive list of files in the download volume.
+- `DELETE /api/StreamStorage/files?path=...`: deletes one file from the download volume, never a folder; `204`, `400` for a path outside the volume, `404` when there is no such file. Open to everyone until roles exist.
 - `GET /api/StreamStorage/stream?path=...`: streams a file from the download volume with HTTP range support (relative path, path traversal guarded).
 
 ### Diagnostic / older
@@ -43,7 +44,7 @@ Routes:
 - The search sessions run their streams through `SearchStream` (`search-stream.ts`: status line, received count, done / failed / stopped, other named events such as `link`; also `clampCount`); specs use `testing/fake-stream.ts` in place of `EventSource`.
 - `VideoListComponent` (`video-list/`, no route): draws a `VideoList` (`video-list.ts`, plain class, input `[list]`) as a sortable table, meant to be reused by the playlist and channel pages. The owner of the search calls `add(video)` per arriving result and `clear()` before a search; the `VideoList` holds the sort order and the scroll offset. CDK virtual scroll list (only visible rows are drawn, fixed row height `rowHeight` matching the CSS) under a header with sortable columns (`search-sort.ts`). An arriving result is placed with `insertSorted`, not by sorting the whole list again.
 - `/manifest/:videoId` (menu "Formats" opens `/file-quality-picker`, the same page with an id field): `FileQualityPickerComponent`, shows formats from `fetchmanifest` in two Material tables; clicking a row selects it, clicking again clears it (`format-selection.ts`, at most one audio and one video). Selection and Queue download sit in the bottom bar; posts to `StreamStorage/Import`.
-- `/downloads` (menu "Downloaded files"): `DownloadsListComponent`, Material table of `StreamStorage/files` with Play buttons; file count and Refresh in the bottom bar.
+- `/downloads` (menu "Downloaded files"): `DownloadsListComponent`, Material table of `StreamStorage/files` with Play and Delete buttons (Delete asks first, `ConfirmDeleteDialogComponent`); file count and Refresh in the bottom bar.
 - `/video-display?path=...` (menu "Player"): `VideoDisplayComponent`, plays video or audio via `StreamStorage/stream`; without a path it points to Downloaded files.
 - `/`: `HomeComponent`, one card per page.
 
