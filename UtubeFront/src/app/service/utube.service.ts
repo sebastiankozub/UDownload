@@ -75,6 +75,15 @@ export interface ChannelResult {
 }
 
 /** Data of the `done` event of `Search/playlist/stream`. */
+/** Data of the `link` event of `Search/url/stream`: what a pasted link points to. */
+export interface PastedLink {
+  kind: 'search' | 'playlist' | 'channel';
+  query?: string | null;
+  sp?: string | null;
+  id?: string | null;
+  phrase?: string | null;
+}
+
 export interface PlaylistDone {
   playlistCount?: number | null;
 }
@@ -158,6 +167,12 @@ export class UtubeApiService {
       params.set('q', phrase.trim());
     }
     return `${this.baseUrl}/Search/channel/stream?${params.toString()}`;
+  }
+
+  /** The videos a pasted link points to; the server takes the link apart and checks it (R19). */
+  getPastedUrlStreamUrl(link: string, count: number): string {
+    const params = new URLSearchParams({ url: link, count: count.toString() });
+    return `${this.baseUrl}/Search/url/stream?${params.toString()}`;
   }
 }
 

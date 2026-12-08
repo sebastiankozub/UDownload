@@ -32,6 +32,14 @@ namespace UtubeRest.Service
         public static string BuildChannelSearch(string query, int count, string commonArgs) =>
             Flat(commonArgs, ResultsPage(query, Cap(count), ChannelsOnly));
 
+        /// <summary>
+        /// A pasted search link with YouTube's own <c>sp</c> (raw base64, checked by <see cref="PastedUrl"/>, R19).
+        /// No <c>--playlist-end</c>: the <c>sp</c> may mix in playlists or channels it would count, so the caller stops at count.
+        /// </summary>
+        public static string BuildPasted(string query, string sp, string commonArgs) =>
+            Flat(commonArgs, YtService.ShellQuote(
+                $"https://www.youtube.com/results?search_query={Uri.EscapeDataString(query)}&sp={Uri.EscapeDataString(sp)}"));
+
         /// <summary>The flat, lazy listing every search and playlist uses.</summary>
         internal static string Flat(string commonArgs, string target) =>
             $"yt-dlp --js-runtime node {commonArgs} --flat-playlist --lazy-playlist --extractor-args youtubetab:approximate_date --dump-json {target}";

@@ -204,10 +204,45 @@ namespace UtubeRest.Service
             CancellationToken cancellationToken = default)
         {
             var cmd = ChannelCommand.Build(channelId, count, BuildCommonArgsSimple(), phrase);
-            var videos = new SearchResults(limit: SearchCommand.Cap(count));
             var what = string.IsNullOrWhiteSpace(phrase) ? $"Channel {channelId}" : $"Channel {channelId} search {phrase}";
 
-            // A channel search has no --playlist-end (playlist hits would eat the count): stop it here once full.
+            // A channel search has no --playlist-end (playlist hits would eat the count).
+            return await StreamVideosUntilFullAsync(cmd, what, count, onVideo, cancellationToken);
+        }
+
+        /// <summary>
+        /// Passes each video a pasted link points to on as it arrives (R19). Returns the failure and,
+        /// for a playlist, its video count when yt-dlp told it.
+        /// </summary>
+        public async Task<(SearchFailure? Failure, int? PlaylistCount)> PastedUrlStreamAsync(
+            PastedUrl link,
+            int count,
+            Func<SearchResult, Task> onVideo,
+            CancellationToken cancellationToken = default)
+        {
+            switch (link.Kind)
+            {
+                case PastedUrl.Playlist:
+                    return await PlaylistVideosStreamAsync(link.Id!, count, onVideo, cancellationToken);
+                case PastedUrl.Channel:
+                    return (await ChannelVideosStreamAsync(link.Id!, count, link.Phrase, onVideo, cancellationToken), null);
+                default:
+                    if (link.Sp is null)
+                    {
+                        return (await SearchStreamAsync(link.Query!, count, SearchFilter.Create(), SourceFilter.Create(), onVideo, cancellationToken), null);
+                    }
+
+                    // A pasted sp may mix in playlists or channels: no --playlist-end, stopped once full.
+                    var cmd = link.Build(count, BuildCommonArgsSimple());
+                    return (await StreamVideosUntilFullAsync(cmd, $"Pasted search {link.Query}", count, onVideo, cancellationToken), null);
+            }
+        }
+
+        /// <summary>Runs a listing without --playlist-end and stops it once count videos are listed, as a normal end.</summary>
+        private async Task<SearchFailure?> StreamVideosUntilFullAsync(
+            string cmd, string what, int count, Func<SearchResult, Task> onVideo, CancellationToken cancellationToken)
+        {
+            var videos = new SearchResults(limit: SearchCommand.Cap(count));
             using var full = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             try
             {

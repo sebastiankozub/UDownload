@@ -29,6 +29,17 @@ public class SearchCommandTests
     }
 
     [Fact]
+    public void Pasted_filters_go_to_the_results_page()
+    {
+        var command = SearchCommand.BuildPasted("it's lofi", "EgIIAw==", "");
+
+        // A pasted sp may bring playlists or channels that --playlist-end would count: the caller stops at count instead.
+        Assert.Contains("--flat-playlist --lazy-playlist", command);
+        Assert.DoesNotContain("--playlist-end", command);
+        Assert.EndsWith("--dump-json 'https://www.youtube.com/results?search_query=it%27s%20lofi&sp=EgIIAw%3D%3D'", command);
+    }
+
+    [Fact]
     public void Without_source_filters_the_search_is_unchanged()
     {
         var command = SearchCommand.Build("x", 20, "", SourceFilter.Create());
