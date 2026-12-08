@@ -1,6 +1,15 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, NavigationSkipped, Router } from '@angular/router';
+import { catchError, filter, map, merge, of, switchMap } from 'rxjs';
 import { BottomBar } from './bottom-bar';
+import { DiskSpaceRefresh } from './disk-space-refresh';
+import { formatFileSize } from './formatting';
+import { UtubeApiService } from './service/utube.service';
 import { Theme, startTheme, switchTheme, themeStorageKey } from './theme';
+
+/** Zero bytes is a real figure here, not an unknown one. */
+const size = (bytes: number) => bytes > 0 ? formatFileSize(bytes) : '0 B';
 
 @Component({
   selector: 'app-root',
@@ -12,6 +21,21 @@ export class AppComponent {
   theme: Theme = startTheme(
     localStorage.getItem(themeStorageKey),
     window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+  private readonly api = inject(UtubeApiService);
+
+  /** Asked on every page chosen and when a page requests it; null when the API cannot tell. */
+  readonly diskSpace = toSignal(merge(
+    inject(Router).events.pipe(
+      filter(event => event instanceof NavigationEnd || event instanceof NavigationSkipped)),
+    inject(DiskSpaceRefresh).requested,
+  ).pipe(
+    switchMap(() => this.api.getDiskSpace().pipe(
+      map(({ totalBytes, freeBytes }) => ({
+        text: `${size(freeBytes)} free of ${size(totalBytes)}`,
+        used: `${size(totalBytes - freeBytes)} used`,
+      })),
+      catchError(() => of(null))))));
 
   constructor(readonly bottomBar: BottomBar) {
     this.applyTheme();

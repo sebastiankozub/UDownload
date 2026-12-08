@@ -90,6 +90,12 @@ export interface PlaylistDone {
   playlistCount?: number | null;
 }
 
+/** The filesystem holding the downloads folder. */
+export interface DiskSpace {
+  totalBytes: number;
+  freeBytes: number;
+}
+
 export interface DownloadedFileItem {
   name: string;
   path: string;
@@ -121,6 +127,10 @@ export class UtubeApiService {
 
   getDownloadedFiles(): Observable<DownloadedFileItem[]> {
     return this.http.get<DownloadedFileItem[]>(`${this.baseUrl}/StreamStorage/files`);
+  }
+
+  getDiskSpace(): Observable<DiskSpace> {
+    return this.http.get<DiskSpace>(`${this.baseUrl}/StreamStorage/space`);
   }
 
   deleteDownloadedFile(path: string): Observable<void> {

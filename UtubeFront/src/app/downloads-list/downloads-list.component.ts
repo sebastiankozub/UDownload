@@ -3,6 +3,7 @@ import { CdkPortal } from '@angular/cdk/portal';
 import { MatDialog } from '@angular/material/dialog';
 import { finalize } from 'rxjs';
 import { BottomBar } from '../bottom-bar';
+import { DiskSpaceRefresh } from '../disk-space-refresh';
 import { formatFileSize } from '../formatting';
 import { DownloadedFileItem, UtubeApiService } from '../service/utube.service';
 import { ConfirmDeleteDialogComponent } from './confirm-delete-dialog.component';
@@ -32,6 +33,7 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
   constructor(
     private utubeService: UtubeApiService,
     private bottomBar: BottomBar,
+    private diskSpace: DiskSpaceRefresh,
     private dialog: MatDialog) { }
 
   ngOnInit(): void {
@@ -41,6 +43,12 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.bottomBar.clear(this.bottomBarContent);
+  }
+
+  /** The Refresh button: the list and the disk space in the top bar. */
+  refresh(): void {
+    this.loadFiles();
+    this.diskSpace.request();
   }
 
   loadFiles(): void {
@@ -93,6 +101,7 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
 
   private removeFile(file: DownloadedFileItem): void {
     this.files = this.files.filter(item => item.path !== file.path);
+    this.diskSpace.request();
   }
 
   statusMessage(): string {

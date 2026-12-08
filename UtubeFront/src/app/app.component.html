@@ -13,6 +13,9 @@
         <a mat-button routerLink="/video-display" routerLinkActive="active">Player</a>
       </nav>
       <span class="spacer"></span>
+      @if (diskSpace(); as space) {
+        <span class="disk-space" [title]="space.used">{{ space.text }}</span>
+      }
       <button
         mat-icon-button
         type="button"

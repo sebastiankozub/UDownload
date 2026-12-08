@@ -39,6 +39,7 @@ The app has **no authentication** and uses your personal YouTube cookies. Keep i
 - **Download**: pick one video stream, one audio stream, or both (merged with `ffmpeg`). The request is queued and downloaded in the background.
 - **Downloaded files** (`/downloads`): lists every file in the download folder, newest first, with a Play button and a Delete button that asks before removing the file.
 - **Player** (`/video-display`, opened from Downloaded files): plays video or audio from the server in the browser, with seeking.
+- **Disk space**: the top bar shows the free space on the drive holding the download folder (used space in its tooltip), in windows at least 1200 px wide.
 - **Look**: Angular Material with a dark and a light theme (switch in the top bar); each page keeps its status and buttons in the bottom bar.
 - **Cookies**: if `cookies/youtube.txt` exists, `yt-dlp` uses it (restricted / rate-limited content).
 - **Diagnostics**: `GET /api/Values` checks that `ffmpeg` and `yt-dlp` work in the container. Swagger UI is at `/swagger`.

@@ -55,7 +55,7 @@ Admin-only access to everything in the download volume. Needs the admin role (M3
 | Id | Slice id | The user can ... | Status |
 |---|---|---|---|
 | FILE-1 | delete-files | as admin, delete files and folders from disk (huge or unwanted ones), after a confirmation (for now files only, open to everyone) | done |
-| FILE-2 | disk-usage | as admin, see used and free space of the download volume | todo |
+| FILE-2 | disk-usage | as admin, see used and free space of the download volume (for now in the top bar, open to everyone) | done |
 | FILE-3 | volume-browser | as admin, browse the whole download volume as a tree, with sizes, sorted by size | todo |
 | FILE-4 | files-sort-filter | sorting, filtering by time, size, type | todo |
 | FILE-5 | clean-empty-folders | as admin, remove the folders left empty in the download volume | todo |
