@@ -136,6 +136,18 @@ describe('PasteUrlComponent', () => {
     expect(text('footer .link')).toBe('Channel UCSJ4gkVC6NrvII8umztf0Ow, search "christmas"');
   });
 
+  it('names the channel tab of the link', async () => {
+    const stream = await load('https://www.youtube.com/@lofigirl/shorts');
+
+    stream.event('link', { kind: 'channel', id: '@lofigirl', tab: 'shorts' });
+    await draw();
+    expect(text('footer .link')).toBe('Channel @lofigirl, Shorts');
+
+    stream.event('link', { kind: 'channel', id: '@lofigirl', tab: 'streams' });
+    await draw();
+    expect(text('footer .link')).toBe('Channel @lofigirl, Live');
+  });
+
   it('shows why a link was rejected', async () => {
     const stream = await load('https://example.com/x');
 

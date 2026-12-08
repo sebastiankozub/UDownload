@@ -22,7 +22,7 @@ See `mvp/mvp.md`, section 3.
 | 7 | search-in-channel | search inside the opened channel | S8 | done |
 | 8 | paste-url | on a page of its own ("Paste URL"), paste a YouTube search, playlist or `/channel/UC...` link and list its videos | S10 | done |
 | 8a | paste-video | paste a video, Short, live or `youtu.be` link and open that video (details, formats) | S10 | done |
-| 8b | paste-channel-forms | paste a channel as `@handle`, `/c/` or `/user/` (resolved safely to a channel id, R17), or any channel tab | S10 | next |
+| 8b | paste-channel-forms | paste a channel as `@handle`, `/c/` or `/user/` (resolved safely to a channel id, R17), or any channel tab | S10 | in progress |
 | 8c | paste-mix-music | paste a mix (`RD...`) or a YouTube Music link and list it (check in the container first) | S10 | todo |
 
 ## M2: better look

@@ -9,20 +9,35 @@ namespace UtubeRest.Service
         public static string Build(string channelId, int count, string commonArgs, string? phrase = null)
         {
             CheckId(channelId);
+            return BuildTab(channelId, null, count, commonArgs, phrase);
+        }
 
-            // A blank phrase lists the videos tab, never an empty channel search (R18).
+        /// <summary>
+        /// One tab (videos when null) or the channel search of a channel known by its id, handle,
+        /// <c>c/</c> or <c>user/</c> name. The caller has checked it (R17, R19).
+        /// </summary>
+        public static string BuildTab(string channel, string? tab, int count, string commonArgs, string? phrase = null)
+        {
+            var home = $"https://www.youtube.com/{UrlPath(channel)}";
+
+            // A blank phrase lists a tab, never an empty channel search (R18).
             if (string.IsNullOrWhiteSpace(phrase))
             {
-                var videosTab = YtService.ShellQuote($"https://www.youtube.com/channel/{channelId}/videos");
-                return SearchCommand.Flat(commonArgs, $"--playlist-end {SearchCommand.Cap(count)} {videosTab}");
+                var listed = YtService.ShellQuote($"{home}/{tab ?? "videos"}");
+                return SearchCommand.Flat(commonArgs, $"--playlist-end {SearchCommand.Cap(count)} {listed}");
             }
 
             // A channel search mixes in playlists that --playlist-end would count but the parser drops,
             // so the caller stops yt-dlp once count videos are listed (SearchResults.IsFull).
-            var search = YtService.ShellQuote(
-                $"https://www.youtube.com/channel/{channelId}/search?query={Uri.EscapeDataString(phrase.Trim())}");
+            var search = YtService.ShellQuote($"{home}/search?query={Uri.EscapeDataString(phrase.Trim())}");
             return SearchCommand.Flat(commonArgs, search);
         }
+
+        /// <summary>Each part encoded; a handle's @ and the slash after <c>c</c> or <c>user</c> stay.</summary>
+        private static string UrlPath(string channel) =>
+            channel.StartsWith("UC", StringComparison.Ordinal)
+                ? $"channel/{channel}"
+                : string.Join('/', channel.Split('/').Select(part => Uri.EscapeDataString(part).Replace("%40", "@")));
 
         /// <summary>Throws for anything but <c>UC</c> and 22 letters, digits, - or _ (R17).</summary>
         public static void CheckId(string? channelId)

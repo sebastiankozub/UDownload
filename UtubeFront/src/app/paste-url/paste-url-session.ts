@@ -78,6 +78,9 @@ export class PasteUrlSession {
   }
 }
 
+/** What YouTube calls the channel tabs a link may name besides videos. */
+const TAB_NAMES = { shorts: 'Shorts', streams: 'Live' } as const;
+
 /** Short words for what a pasted link points to. */
 export function describeLink(link: PastedLink): string {
   switch (link.kind) {
@@ -85,8 +88,14 @@ export function describeLink(link: PastedLink): string {
       return `Video ${link.id}`;
     case 'playlist':
       return `Playlist ${link.id}`;
-    case 'channel':
-      return link.phrase ? `Channel ${link.id}, search "${link.phrase}"` : `Channel ${link.id}`;
+    case 'channel': {
+      if (link.phrase) {
+        return `Channel ${link.id}, search "${link.phrase}"`;
+      }
+
+      const tab = link.tab ? `, ${TAB_NAMES[link.tab]}` : '';
+      return `Channel ${link.id}${tab}`;
+    }
     default:
       return link.sp ? `Search "${link.query}" with YouTube filters` : `Search "${link.query}"`;
   }

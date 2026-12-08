@@ -156,11 +156,107 @@ public class PastedUrlTests
     }
 
     [Theory]
-    [InlineData("https://www.youtube.com/@lofigirl")]
-    [InlineData("https://www.youtube.com/c/x")]
-    [InlineData("https://www.youtube.com/user/x")]
-    [InlineData($"https://www.youtube.com/channel/{ChannelId}/shorts")]
+    [InlineData("youtube.com/@lofigirl")]
+    [InlineData("https://www.youtube.com/@lofigirl/")]
+    [InlineData("https://www.youtube.com/@lofigirl/videos")]
+    [InlineData("https://m.youtube.com/@lofigirl/featured")]
+    [InlineData("https://www.youtube.com/@lofigirl?si=abc")]
+    public void Handle_link_lists_the_videos_tab(string url)
+    {
+        var link = PastedUrl.Parse(url);
+
+        Assert.Equal(PastedUrl.Channel, link.Kind);
+        Assert.Equal("@lofigirl", link.Id);
+        Assert.EndsWith("--playlist-end 20 'https://www.youtube.com/@lofigirl/videos'", link.Build(20, ""));
+    }
+
+    [Theory]
+    [InlineData("https://www.youtube.com/c/LofiGirl", "c/LofiGirl")]
+    [InlineData("https://www.youtube.com/user/GoogleDevelopers/videos", "user/GoogleDevelopers")]
+    public void Custom_and_user_links_list_the_videos_tab(string url, string channel)
+    {
+        var link = PastedUrl.Parse(url);
+
+        Assert.Equal(PastedUrl.Channel, link.Kind);
+        Assert.Equal(channel, link.Id);
+        Assert.EndsWith($"'https://www.youtube.com/{channel}/videos'", link.Build(20, ""));
+    }
+
+    [Theory]
+    [InlineData("https://www.youtube.com/@ハイサイ")]
+    [InlineData("https://www.youtube.com/@%E3%83%8F%E3%82%A4%E3%82%B5%E3%82%A4")]
+    public void Handle_in_any_script_is_encoded(string url)
+    {
+        var link = PastedUrl.Parse(url);
+
+        Assert.Equal("@ハイサイ", link.Id);
+        Assert.EndsWith("'https://www.youtube.com/@%E3%83%8F%E3%82%A4%E3%82%B5%E3%82%A4/videos'", link.Build(20, ""));
+    }
+
+    [Theory]
+    [InlineData("https://www.youtube.com/@lofigirl/shorts", "shorts", "https://www.youtube.com/@lofigirl/shorts")]
+    [InlineData($"https://www.youtube.com/channel/{ChannelId}/streams", "streams", $"https://www.youtube.com/channel/{ChannelId}/streams")]
+    public void Shorts_and_live_tabs_are_listed(string url, string tab, string listed)
+    {
+        var link = PastedUrl.Parse(url);
+
+        Assert.Equal(tab, link.Tab);
+        Assert.EndsWith($"--playlist-end 20 '{listed}'", link.Build(20, ""));
+    }
+
+    [Theory]
+    [InlineData("https://www.youtube.com/@lofigirl/search?query=christmas", "christmas")]
+    [InlineData("https://www.youtube.com/@lofigirl/search?query=+", null)]
+    public void Handle_search_link_gives_its_phrase(string url, string? phrase)
+    {
+        var link = PastedUrl.Parse(url);
+
+        Assert.Equal("@lofigirl", link.Id);
+        Assert.Equal(phrase, link.Phrase);
+        var command = link.Build(20, "");
+        if (phrase is null)
+        {
+            Assert.EndsWith("'https://www.youtube.com/@lofigirl/videos'", command);
+        }
+        else
+        {
+            Assert.DoesNotContain("--playlist-end", command);
+            Assert.EndsWith("'https://www.youtube.com/@lofigirl/search?query=christmas'", command);
+        }
+    }
+
+    [Theory]
+    [InlineData("https://www.youtube.com/@")]
+    [InlineData("https://www.youtube.com/@...")]
+    [InlineData("https://www.youtube.com/@x%2Fy")]
+    [InlineData("https://www.youtube.com/@x%27%3Brm")]
+    [InlineData("https://www.youtube.com/@x@y")]
+    [InlineData("https://www.youtube.com/c")]
+    [InlineData("https://www.youtube.com/user/")]
+    [InlineData("https://www.youtube.com/c/%20")]
+    public void Bad_channel_name_is_rejected(string url)
+    {
+        var error = Assert.Throws<ArgumentException>(() => PastedUrl.Parse(url));
+
+        Assert.Contains("channel name", error.Message);
+    }
+
+    [Fact]
+    public void Too_long_channel_name_is_rejected()
+    {
+        var url = $"https://www.youtube.com/@{new string('a', 101)}";
+
+        Assert.Throws<ArgumentException>(() => PastedUrl.Parse(url));
+        Assert.Equal(PastedUrl.Channel, PastedUrl.Parse(url[..^1]).Kind);
+    }
+
+    [Theory]
     [InlineData("https://www.youtube.com/playlist?list=RDdQw4w9WgXcQ")]
+    [InlineData("https://www.youtube.com/@lofigirl/playlists")]
+    [InlineData("https://www.youtube.com/@lofigirl/releases")]
+    [InlineData("https://www.youtube.com/@lofigirl/community")]
+    [InlineData($"https://www.youtube.com/channel/{ChannelId}/playlists")]
+    [InlineData("https://www.youtube.com/lofigirl")]
     [InlineData("https://music.youtube.com/playlist?list=OLAK5uy_x")]
     public void Later_forms_are_rejected_as_not_yet(string url)
     {

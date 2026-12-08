@@ -5,7 +5,7 @@ namespace UtubeRest.Service
 {
     /// <summary>
     /// A pasted link, taken apart into a search phrase (with YouTube's <c>sp</c>), a playlist id,
-    /// a channel id (with a channel search phrase), or a video id, which lists nothing. <c>yt-dlp</c> only ever gets a URL rebuilt from these parts (R19).
+    /// a channel (id, handle or name, with a tab or a channel search phrase), or a video id, which lists nothing. <c>yt-dlp</c> only ever gets a URL rebuilt from these parts (R19).
     /// </summary>
     public sealed partial record PastedUrl(string Kind, string? Query = null, string? Sp = null, string? Id = null, string? Phrase = null)
     {
@@ -19,6 +19,9 @@ namespace UtubeRest.Service
         // YouTube's codes of the type filter.
         private const ulong ChannelType = 2;
         private const ulong PlaylistType = 3;
+
+        /// <summary>The channel tab to list when it is not the videos tab: <c>shorts</c> or <c>streams</c>.</summary>
+        public string? Tab { get; private init; }
 
         /// <summary>True when the search link's <c>sp</c> filters by length.</summary>
         internal bool HasLength { get; private init; }
@@ -65,10 +68,15 @@ namespace UtubeRest.Service
                 ["watch"] or ["shorts" or "live", _] => ParseVideo(url),
                 ["results"] => ParseSearch(Value(query, "search_query"), Value(query, "sp")),
                 ["playlist"] => ParsePlaylist(Value(query, "list")),
-                ["channel", var id] => ParseChannel(id, null),
-                ["channel", var id, var tab] when tab is "videos" or "featured" => ParseChannel(id, null),
                 ["channel", var id, "search"] => ParseChannel(id, Value(query, "query")),
+                ["channel", var id, .. var rest] => ParseChannel(id, null) with { Tab = ReadTab(rest) },
                 ["channel"] => throw new ArgumentException("A channel link needs a channel id."),
+                ["c" or "user"] => throw BadName(),
+                [['@', ..] handle, "search"] => Named(handle) with { Phrase = Trimmed(Value(query, "query")) },
+                ["c" or "user", var name, "search"] =>
+                    Named($"{segments[0]}/{name}") with { Phrase = Trimmed(Value(query, "query")) },
+                [['@', ..] handle, .. var rest] => Named(handle) with { Tab = ReadTab(rest) },
+                ["c" or "user", var name, .. var rest] => Named($"{segments[0]}/{name}") with { Tab = ReadTab(rest) },
                 _ => throw NotYet(),
             };
         }
@@ -106,7 +114,7 @@ namespace UtubeRest.Service
         internal string Build(int count, string commonArgs) => Kind switch
         {
             Playlist => PlaylistCommand.Build(Id!, count, commonArgs),
-            Channel => ChannelCommand.Build(Id!, count, commonArgs, Phrase),
+            Channel => ChannelCommand.BuildTab(Id!, Tab, count, commonArgs, Phrase),
             _ => Sp is null
                 ? SearchCommand.Build(Query!, count, commonArgs)
                 : SearchCommand.BuildPasted(Query!, Sp, commonArgs),
@@ -271,8 +279,27 @@ namespace UtubeRest.Service
         private static PastedUrl ParseChannel(string id, string? phrase)
         {
             ChannelCommand.CheckId(id);
-            return new(Channel, Id: id, Phrase: string.IsNullOrWhiteSpace(phrase) ? null : phrase.Trim());
+            return new(Channel, Id: id, Phrase: Trimmed(phrase));
         }
+
+        private static string? Trimmed(string? phrase) => string.IsNullOrWhiteSpace(phrase) ? null : phrase.Trim();
+
+        /// <summary>A channel known by <c>@handle</c>, <c>c/name</c> or <c>user/name</c>, decoded and checked (R19).</summary>
+        private static PastedUrl Named(string path)
+        {
+            var id = Uri.UnescapeDataString(path);
+            var name = id.StartsWith('@') ? id[1..] : id[(id.IndexOf('/') + 1)..];
+
+            return ChannelName().IsMatch(name) ? new(Channel, Id: id) : throw BadName();
+        }
+
+        /// <summary>Null for the videos tab, which a bare or <c>featured</c> link means too.</summary>
+        private static string? ReadTab(string[] rest) => rest switch
+        {
+            [] or ["videos" or "featured"] => null,
+            ["shorts" or "streams"] => rest[0],
+            _ => throw NotYet(),
+        };
 
         /// <summary>The first value of a query parameter, or null when it is missing.</summary>
         private static string? Value(Dictionary<string, Microsoft.Extensions.Primitives.StringValues> query, string name) =>
@@ -281,16 +308,23 @@ namespace UtubeRest.Service
         private static ArgumentException BadSp() =>
             new("The search link's filters (sp) are not YouTube's.");
 
+        private static ArgumentException BadName() =>
+            new("A channel link needs a channel name of letters, digits, _, - or . (at most 100).");
+
         private static ArgumentException NotYouTube() =>
             new("This is not a YouTube link (https://www.youtube.com/...).");
 
         private static ArgumentException NotYet() =>
-            new("This kind of YouTube link is not supported yet: paste a video, search, playlist or /channel/UC... link.");
+            new("This kind of YouTube link is not supported yet: paste a video, search, playlist or channel link.");
 
         [GeneratedRegex(@"^[A-Za-z][A-Za-z0-9+.-]*://", RegexOptions.CultureInvariant)]
         private static partial Regex Scheme();
 
         [GeneratedRegex(@"^[A-Za-z0-9+/_-]+=*\z", RegexOptions.CultureInvariant)]
         private static partial Regex SpValue();
+
+        // Handles may be in any script; at least one letter or digit, so a name is never "." or "..".
+        [GeneratedRegex(@"^(?=.*[\p{L}\p{Nd}])[\p{L}\p{M}\p{Nd}_.\-·]{1,100}\z", RegexOptions.CultureInvariant)]
+        private static partial Regex ChannelName();
     }
 }

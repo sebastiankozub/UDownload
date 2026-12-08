@@ -81,6 +81,7 @@ export interface PastedLink {
   sp?: string | null;
   id?: string | null;
   phrase?: string | null;
+  tab?: 'shorts' | 'streams' | null;
 }
 
 /** Data of the `done` event of `Search/playlist/stream`. */
