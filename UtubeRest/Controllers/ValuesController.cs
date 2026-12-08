@@ -58,6 +58,16 @@ namespace UtubeRest.Controllers
             if (string.IsNullOrWhiteSpace(request.Url))
                 return BadRequest("Url is required.");
 
+            string url;
+            try
+            {
+                url = VideoLink.WatchUrl(request.Url);
+            }
+            catch (ArgumentException ex)
+            {
+                return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
+            }
+
             var cookiesParam = _ytService.GetCookiesParameterPublic();
             var downloadsDir = "/home/app/downloads";
 
@@ -70,8 +80,8 @@ namespace UtubeRest.Controllers
                 var videoOut = $"{downloadsDir}/%(title)s.%(id)s.video.%(ext)s";
                 var audioOut = $"{downloadsDir}/%(title)s.%(id)s.audio.%(ext)s";
 
-                var videoCmd = $"yt-dlp {common} -f bestvideo -o \"{videoOut}\" \"{request.Url}\"";
-                var audioCmd = $"yt-dlp {common} -f bestaudio -o \"{audioOut}\" \"{request.Url}\"";
+                var videoCmd = $"yt-dlp {common} -f bestvideo -o \"{videoOut}\" \"{url}\"";
+                var audioCmd = $"yt-dlp {common} -f bestaudio -o \"{audioOut}\" \"{url}\"";
 
                 var videoOutLog = await YtService.RunUnixCommandAsync(videoCmd);
                 var audioOutLog = await YtService.RunUnixCommandAsync(audioCmd);
@@ -88,13 +98,13 @@ namespace UtubeRest.Controllers
             else
             {
                 var mergedOut = "/home/app/downloads/%(title)s.%(id)s.%(ext)s";
-                var cmd = $"yt-dlp {common}  -f \"bestvideo[ext=mp4]+bestaudio[ext=m4a]/best\" -o '{mergedOut}' \"{request.Url}\"";
+                var cmd = $"yt-dlp {common}  -f \"bestvideo[ext=mp4]+bestaudio[ext=m4a]/best\" -o '{mergedOut}' \"{url}\"";
                 var outLog = await YtService.RunUnixCommandAsync(cmd);
 
                 var videoOut = "/home/app/downloads/%(title)s.%(id)s.video.%(ext)s";
                 var audioOut = "/home/app/downloads/%(title)s.%(id)s.audio.%(ext)s";
-                var videoCmd = $"yt-dlp {common} -f bv -o '{videoOut}' \"{request.Url}\"";
-                var audioCmd = $"yt-dlp {common} -f ba -o '{audioOut}' \"{request.Url}\"";
+                var videoCmd = $"yt-dlp {common} -f bv -o '{videoOut}' \"{url}\"";
+                var audioCmd = $"yt-dlp {common} -f ba -o '{audioOut}' \"{url}\"";
 
                 var videoOutLog = await YtService.RunUnixCommandAsync(videoCmd);
                 var audioOutLog = await YtService.RunUnixCommandAsync(audioCmd);
@@ -121,10 +131,14 @@ namespace UtubeRest.Controllers
             var downloadsDir = "/home/app/downloads";
             var outputTemplate = $"{downloadsDir}/%(title)s.%(id)s.video.%(ext)s";
 
-            var url = request.UrlOrId;
-            if (!url.Contains("youtube.com") && !url.Contains("youtu.be"))
+            string url;
+            try
             {
-                url = $"https://www.youtube.com/watch?v={request.UrlOrId}";
+                url = VideoLink.WatchUrl(request.UrlOrId);
+            }
+            catch (ArgumentException ex)
+            {
+                return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
             }
 
             var cmd = $"yt-dlp {cookiesParam} -f \"bestvideo[ext=mp4]+bestaudio[ext=m4a]/best\" -o '{outputTemplate}' '{url}'";
