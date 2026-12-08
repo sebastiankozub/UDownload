@@ -25,7 +25,7 @@ See `mvp/mvp.md`, sections 3 and 3a.
 | 8b | paste-channel-forms | paste a channel as `@handle`, `/c/` or `/user/` (resolved safely to a channel id, R17), or any channel tab | S10 | done |
 | D1 | front-container | open the frontend from its own container (nginx serving the Angular build), with the API address taken from configuration instead of hardcoded | D1 | done |
 | D2 | config-folder | keep every setting in a `.env` file (ports, host folders for downloads, cookies, config and data, `yt-dlp` options); missing folders and default config files are created on first start | D2 | done |
-| D3 | one-command-deploy | start the whole app on a homelab server or a local machine with one `docker compose up -d`, frontend and API under one origin behind a small reverse proxy, HTTP or HTTPS | D3 | next |
+| D3 | one-command-deploy | start the whole app on a homelab server or a local machine with one `docker compose up -d`, frontend and API under one origin behind a small reverse proxy, HTTP or HTTPS | D3 | in progress |
 | D4 | deploy-docs | follow step-by-step instructions: copy `.env.example`, what each setting does, where to put cookies, how to update `yt-dlp` | D4 | todo |
 
 ## M2: better look

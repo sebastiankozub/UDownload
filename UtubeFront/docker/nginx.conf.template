@@ -1,0 +1,43 @@
+# The proxy: serves the page and forwards <base path>/api to the API, so the browser sees one origin (R26).
+# docker/40-udownload.sh replaces __BASE__ (the base path, may be empty) and __BASE_REDIRECT__ at container start.
+server {
+    listen 80;
+    listen 443 ssl;
+    server_name _;
+    root /var/www;
+
+    ssl_certificate     /etc/udownload/tls/server.crt;
+    ssl_certificate_key /etc/udownload/tls/server.key;
+
+    # Redirects keep the host and port the browser used.
+    absolute_redirect off;
+__BASE_REDIRECT__
+    location __BASE__/api/ {
+        # Docker's DNS, asked again every 10 s, so a recreated API container is found.
+        resolver 127.0.0.11 valid=10s;
+        set $api http://utuberest:8080;
+        rewrite ^__BASE__(/api/.*)$ $1 break;
+        proxy_pass $api;
+
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # Search results and media pass through as they come; a search may run for 600 s.
+        proxy_buffering off;
+        proxy_read_timeout 660s;
+        proxy_send_timeout 660s;
+    }
+
+    # The frontend config is written at container start: never cache it.
+    location = __BASE__/config.json {
+        add_header Cache-Control "no-store";
+        try_files $uri =404;
+    }
+
+    # Angular routes (/video-search, ...) are served by index.html.
+    location __BASE__/ {
+        try_files $uri $uri/ __BASE__/index.html;
+    }
+}

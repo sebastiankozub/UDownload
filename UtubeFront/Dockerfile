@@ -1,5 +1,5 @@
-# The frontend in its own container: the Angular build served by nginx (slice D1).
-# The API address comes from API_URL at container start (docker/40-api-config.sh).
+# The frontend container: nginx serves the Angular build and is the proxy to the API (slices D1, D3).
+# docker/40-udownload.sh prepares base path, frontend config and certificate at container start.
 
 FROM node:22-alpine AS build
 WORKDIR /src
@@ -9,6 +9,9 @@ COPY . .
 RUN npx ng build --configuration production
 
 FROM nginx:alpine AS final
-COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --chmod=755 docker/40-api-config.sh /docker-entrypoint.d/40-api-config.sh
-COPY --from=build /src/dist/utube-front/browser /usr/share/nginx/html
+# openssl generates the self-signed server certificate on first start.
+RUN apk add --no-cache openssl
+COPY docker/nginx.conf.template /etc/udownload/nginx.conf.template
+COPY --chmod=755 docker/40-udownload.sh /docker-entrypoint.d/40-udownload.sh
+COPY --from=build /src/dist/utube-front/browser /app/site
+EXPOSE 80 443

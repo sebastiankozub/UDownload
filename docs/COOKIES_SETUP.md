@@ -57,7 +57,7 @@ D:\repos\udownload\
 ??? cookies/
 ?   ??? youtube.txt          ? Your cookie file goes here
 ??? docker-compose.yml
-??? docker-compose.override.yml
+??? docker-compose.dev.yml
 ??? UtubeRest/
 ?   ??? Dockerfile
 ?   ??? appsettings.json
@@ -83,7 +83,7 @@ D:\repos\udownload\cookies\youtube.txt
 
 The following files have been updated to support cookies:
 
-#### `docker-compose.override.yml`
+#### `docker-compose.yml`
 ```yaml
 volumes:
   - ./cookies:/home/app/cookies:rw
