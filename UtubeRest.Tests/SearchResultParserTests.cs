@@ -17,6 +17,17 @@ public class SearchResultParserTests
     }
 
     [Fact]
+    public void Channel_search_lines_parse_as_videos_and_drop_playlists()
+    {
+        var results = Fixture.ReadLines("channel-search-videos.jsonl").Select(SearchResultParser.Parse).ToList();
+
+        Assert.Equal(["4t4AQ15yj1M", null, "d3QQHqRmvH4", "suoo5_h3KWU"], results.Select(r => r?.Id));
+        Assert.Equal("live", results[0]!.LiveStatus);
+        Assert.Equal(73, results[2]!.Duration);
+        Assert.Equal("Lofi Girl", results[2]!.Channel);
+    }
+
+    [Fact]
     public void Parses_video_fields()
     {
         var result = SearchResultParser.Parse(FlatSearchLines[1]);

@@ -48,6 +48,10 @@
     <div class="panel-head">
       <h2 [title]="opened.title">{{ opened.title }}</h2>
       <form class="panel-row" (ngSubmit)="session.reload()">
+        <mat-form-field class="panel-phrase" appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Search in channel</mat-label>
+          <input matInput name="panelPhrase" [(ngModel)]="session.panelPhrase" placeholder="empty: all videos" />
+        </mat-form-field>
         <mat-form-field class="count" appearance="outline" subscriptSizing="dynamic">
           <mat-label>Videos</mat-label>
           <input matInput type="number" name="panelCount" [(ngModel)]="session.panelCount" min="1" max="10000" />

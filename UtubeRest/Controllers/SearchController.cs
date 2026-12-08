@@ -165,12 +165,16 @@ public class SearchController : ControllerBase
         }, cancellationToken);
     }
 
-    // GET api/search/channel/stream?id=UCSJ4gkVC6NrvII8umztf0Ow&count=20
-    /// <summary>The videos of one channel's videos tab as Server-Sent Events; <c>done</c> carries <c>complete</c>.</summary>
+    // GET api/search/channel/stream?id=UCSJ4gkVC6NrvII8umztf0Ow&count=20&q=christmas
+    /// <summary>
+    /// The videos of one channel's videos tab, or of its channel search when <paramref name="q"/> is given,
+    /// as Server-Sent Events; <c>done</c> carries <c>complete</c>.
+    /// </summary>
     [HttpGet("channel/stream")]
     public async Task ChannelStream(
         [FromQuery] string? id,
         [FromQuery] int count = 20,
+        [FromQuery] string? q = null,
         CancellationToken cancellationToken = default)
     {
         await BeginEventStreamAsync(cancellationToken);
@@ -188,7 +192,7 @@ public class SearchController : ControllerBase
         await RunStreamAsync(async () =>
         {
             var failure = await _ytService.ChannelVideosStreamAsync(
-                id!, count, video => WriteResultAsync(video, cancellationToken), cancellationToken);
+                id!, count, q, video => WriteResultAsync(video, cancellationToken), cancellationToken);
 
             return (failure, "complete");
         }, cancellationToken);

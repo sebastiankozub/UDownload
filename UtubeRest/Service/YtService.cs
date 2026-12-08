@@ -193,25 +193,42 @@ namespace UtubeRest.Service
         }
 
         /// <summary>
-        /// Passes each video of one channel's videos tab on as it arrives (YouTube gives no total).
+        /// Passes each video of one channel's videos tab, or of its channel search when a phrase is given, on as it arrives (YouTube gives no total).
         /// The id must pass <see cref="ChannelCommand.CheckId"/> (R17).
         /// </summary>
         public async Task<SearchFailure?> ChannelVideosStreamAsync(
             string channelId,
             int count,
+            string? phrase,
             Func<SearchResult, Task> onVideo,
             CancellationToken cancellationToken = default)
         {
-            var cmd = ChannelCommand.Build(channelId, count, BuildCommonArgsSimple());
-            var videos = new SearchResults();
+            var cmd = ChannelCommand.Build(channelId, count, BuildCommonArgsSimple(), phrase);
+            var videos = new SearchResults(limit: SearchCommand.Cap(count));
+            var what = string.IsNullOrWhiteSpace(phrase) ? $"Channel {channelId}" : $"Channel {channelId} search {phrase}";
 
-            return await StreamListingAsync(cmd, $"Channel {channelId}", async line =>
+            // A channel search has no --playlist-end (playlist hits would eat the count): stop it here once full.
+            using var full = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            try
             {
-                if (videos.Accept(line) is { } video)
+                return await StreamListingAsync(cmd, what, async line =>
                 {
-                    await onVideo(video);
-                }
-            }, cancellationToken);
+                    if (videos.Accept(line) is { } video)
+                    {
+                        await onVideo(video);
+                    }
+
+                    if (videos.IsFull)
+                    {
+                        full.Cancel();
+                    }
+                }, full.Token);
+            }
+            catch (OperationCanceledException) when (videos.IsFull && !cancellationToken.IsCancellationRequested)
+            {
+                // Stopped because count videos are listed: a normal end, not a failure (R12, R13).
+                return null;
+            }
         }
 
         /// <summary>Runs a flat listing, line by line; returns the failure that ended it, or null.</summary>

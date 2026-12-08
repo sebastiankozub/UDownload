@@ -148,9 +148,15 @@ export class UtubeApiService {
     return this.getSearchStreamUrl(query, count, { type: 'channel', title });
   }
 
-  /** The videos tab of one channel; only the id is sent, never a URL or handle (R17). */
-  getChannelVideosStreamUrl(channelId: string, count: number): string {
+  /**
+   * The videos tab of one channel, or its channel search when a phrase is given (a blank one is not sent, R18);
+   * only the id is sent, never a URL or handle (R17).
+   */
+  getChannelVideosStreamUrl(channelId: string, count: number, phrase = ''): string {
     const params = new URLSearchParams({ id: channelId, count: count.toString() });
+    if (phrase.trim()) {
+      params.set('q', phrase.trim());
+    }
     return `${this.baseUrl}/Search/channel/stream?${params.toString()}`;
   }
 }

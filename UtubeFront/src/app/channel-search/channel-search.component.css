@@ -26,3 +26,9 @@
   flex: none;
   color: var(--mat-sys-primary);
 }
+
+/* The channel search phrase takes what the row leaves. */
+.panel-phrase {
+  flex: 1 1 160px;
+  min-width: 120px;
+}

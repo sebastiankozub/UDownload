@@ -22,6 +22,34 @@ public class SearchResultsTests
     }
 
     [Fact]
+    public void Limit_counts_listed_videos_only_and_says_when_full()
+    {
+        var results = new SearchResults(limit: 2);
+        string[] lines =
+        [
+            """{"id":"a","title":"first"}""",
+            """{"_type":"url","ie_key":"YoutubeTab","id":"PLx","title":"a playlist","url":"https://www.youtube.com/playlist?list=PLx"}""",
+            """{"id":"a","title":"again"}""",
+            """{"id":"b","title":"second"}""",
+            """{"id":"c","title":"third"}""",
+        ];
+
+        var listed = lines.Select(results.Accept).OfType<UtubeRest.ViewModel.SearchResult>().ToList();
+
+        Assert.Equal(["first", "second"], listed.Select(r => r.Title));
+        Assert.True(results.IsFull);
+    }
+
+    [Fact]
+    public void Without_limit_never_full()
+    {
+        var results = new SearchResults();
+        results.Accept("""{"id":"a","title":"first"}""");
+
+        Assert.False(results.IsFull);
+    }
+
+    [Fact]
     public void Only_matching_results_are_listed()
     {
         var results = new SearchResults(SearchFilter.Create(minDuration: 60));

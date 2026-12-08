@@ -212,6 +212,66 @@ describe('ChannelSearchComponent', () => {
     expect(text('.panel .panel-status')).toBe('Loading channel...');
   });
 
+  it('searches inside the opened channel with the panel phrase', async () => {
+    await searchWithResults();
+    const first = await openChannel('Lofi Girl');
+    first.send(rainy);
+    await draw();
+
+    await type(input('panelPhrase'), ' live ');
+    button('Load').click();
+    await draw();
+    const panel = streams[streams.length - 1];
+
+    const url = new URL(panel.url);
+    expect(first.closed).toBeTrue();
+    expect(url.pathname).toBe('/api/Search/channel/stream');
+    expect(url.searchParams.get('id')).toBe('UCSJ4gkVC6NrvII8umztf0Ow');
+    expect(url.searchParams.get('count')).toBe('20');
+    expect(url.searchParams.get('q')).toBe('live');
+    expect(videoTitles()).toEqual([]);
+  });
+
+  it('a blank phrase lists the videos tab again; another channel opens without a phrase', async () => {
+    await searchWithResults();
+    await openChannel('Lofi Girl');
+    await type(input('panelPhrase'), 'live');
+    button('Load').click();
+    await draw();
+    const searching = streams[streams.length - 1];
+
+    await type(input('panelPhrase'), '  ');
+    button('Load').click();
+    await draw();
+    const videosTab = streams[streams.length - 1];
+
+    expect(searching.closed).toBeTrue();
+    expect(new URL(videosTab.url).searchParams.has('q')).toBeFalse();
+
+    await type(input('panelPhrase'), 'live');
+    const other = await openChannel('Lofi Girl - Topic');
+
+    expect(input('panelPhrase').value).toBe('');
+    expect(new URL(other.url).searchParams.has('q')).toBeFalse();
+  });
+
+  it('keeps the panel phrase and its results when the page is left and opened again (R14)', async () => {
+    await searchWithResults();
+    await openChannel('Lofi Girl');
+    await type(input('panelPhrase'), 'christmas');
+    button('Load').click();
+    await draw();
+    const panel = streams[streams.length - 1];
+    panel.send(christmas);
+    await draw();
+
+    await leaveAndComeBack();
+
+    expect(input('panelPhrase').value).toBe('christmas');
+    expect(panel.closed).toBeFalse();
+    expect(videoTitles()).toEqual(['christmas lofi']);
+  });
+
   it('shows a channel without a videos tab as a panel failure', async () => {
     await searchWithResults();
     const panel = await openChannel('Lofi Girl - Topic');

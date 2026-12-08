@@ -19,8 +19,8 @@ See `mvp/mvp.md`, section 3.
 | 4b | keep-results | switch pages or open a video and come back without losing results; moves the video list into a plain class the playlist and channel panels reuse | - | done |
 | 5 | playlist-search | search playlists and see a playlist's videos beside the results | S7 | done |
 | 6 | channel-search | search channels and see a channel's videos beside the results | S7 | done |
-| 7 | search-in-channel | search inside the opened channel | S8 | next |
-| 8 | paste-and-bookmark | paste a YouTube URL; bookmark a search | S10, S11 | todo |
+| 7 | search-in-channel | search inside the opened channel | S8 | done |
+| 8 | paste-and-bookmark | paste a YouTube URL; bookmark a search | S10, S11 | next |
 
 ## M2: better look
 
