@@ -44,6 +44,8 @@ namespace UtubeRest.Service
             return segments switch
             {
                 ["watch"] => QueryHelpers.ParseQuery(uri.Query).TryGetValue("v", out var values) ? values[0] : null,
+                // YouTube's playlist and channel live embeds: 11 characters long, but not videos.
+                ["embed", "videoseries" or "live_stream"] => null,
                 ["shorts" or "live" or "embed", var id] => id,
                 _ => null,
             };
