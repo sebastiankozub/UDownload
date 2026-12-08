@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { PortalModule } from '@angular/cdk/portal';
 import { ScrollingModule } from '@angular/cdk/scrolling';
@@ -143,6 +143,49 @@ describe('PasteUrlComponent', () => {
     await draw();
 
     expect(text('footer .status')).toBe('Link rejected: This is not a YouTube link.');
+  });
+
+  it('opens the video of a video link', async () => {
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    const stream = await load('https://youtu.be/dQw4w9WgXcQ');
+
+    stream.event('link', { kind: 'video', id: 'dQw4w9WgXcQ' });
+    await draw();
+
+    expect(navigate).toHaveBeenCalledOnceWith(['/manifest', 'dQw4w9WgXcQ']);
+    expect(stream.closed).toBeTrue();
+  });
+
+  it('does not reopen the video on return', async () => {
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    const listing = await load(playlistLink);
+    listing.send(first);
+    const link = 'https://youtu.be/dQw4w9WgXcQ';
+    const stream = await load(link);
+    stream.event('link', { kind: 'video', id: 'dQw4w9WgXcQ' });
+
+    await leaveAndComeBack();
+
+    expect(input('name="url"').value).toBe(link);
+    expect(titles()).toEqual([]);
+    expect(text('footer .status')).toBe('Opened video dQw4w9WgXcQ.');
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(streams.length).toBe(2);
+  });
+
+  it('does not jump to the video when the page was left before the answer', async () => {
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    const stream = await load('https://youtu.be/dQw4w9WgXcQ');
+    fixture.componentInstance.open = false;
+    await draw();
+
+    stream.event('link', { kind: 'video', id: 'dQw4w9WgXcQ' });
+    fixture.componentInstance.open = true;
+    await draw();
+
+    expect(navigate).not.toHaveBeenCalled();
+    expect(stream.closed).toBeTrue();
+    expect(text('footer .status')).toBe('Video dQw4w9WgXcQ not opened: press Load to open it.');
   });
 
   it('runs on while the page is away', async () => {

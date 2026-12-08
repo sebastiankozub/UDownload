@@ -1,4 +1,5 @@
 import { Inject, Injectable, NgZone } from '@angular/core';
+import { Router } from '@angular/router';
 import { clampCount, EVENT_SOURCE, SearchStream } from '../search-stream';
 import { PastedLink, PlaylistDone, UtubeApiService, VideoResult } from '../service/utube.service';
 import { VideoList } from '../video-list/video-list';
@@ -13,18 +14,21 @@ export class PasteUrlSession {
   count = 20;
   /** What the server took the link for, e.g. "Playlist PL..."; empty until it says so. */
   linkLabel = '';
+  /** Whether the Paste URL page is on screen; the page sets it. */
+  pageShown = false;
   readonly videoList = new VideoList();
   readonly stream: SearchStream<VideoResult>;
 
   constructor(
     private utubeService: UtubeApiService,
+    private router: Router,
     ngZone: NgZone,
     @Inject(EVENT_SOURCE) openStream: (url: string) => EventSource) {
     this.stream = new SearchStream<VideoResult>(
       { running: 'Loading link...', name: 'Link', items: 'video(s)' }, ngZone, openStream, 'Paste a YouTube link.');
   }
 
-  /** Stops the last link and lists the videos of the pasted one; the server checks the link (R19). */
+  /** Stops the last link and lists or opens the pasted one; the server checks the link (R19). */
   start() {
     const link = this.url.trim();
     if (!link) {
@@ -46,17 +50,39 @@ export class PasteUrlSession {
         const total = (JSON.parse(data) as PlaylistDone).playlistCount;
         return total ? `Done. ${received} of ${total} video(s).` : undefined;
       },
-      { link: (data) => this.linkLabel = describeLink(JSON.parse(data) as PastedLink) });
+      { link: (data) => this.take(JSON.parse(data) as PastedLink) });
   }
 
   stop() {
     this.stream.stop();
+  }
+
+  /**
+   * Names what the link is; a video is opened on the format page, once, instead of listed.
+   * Not when the user has left the page meanwhile: they are not pulled back from where they went.
+   */
+  private take(link: PastedLink) {
+    this.linkLabel = describeLink(link);
+    if (link.kind !== 'video') {
+      return;
+    }
+
+    this.stream.stop(false);
+    if (!this.pageShown) {
+      this.stream.statusMessage = `Video ${link.id} not opened: press Load to open it.`;
+      return;
+    }
+
+    this.stream.statusMessage = `Opened video ${link.id}.`;
+    this.router.navigate(['/manifest', link.id]);
   }
 }
 
 /** Short words for what a pasted link points to. */
 export function describeLink(link: PastedLink): string {
   switch (link.kind) {
+    case 'video':
+      return `Video ${link.id}`;
     case 'playlist':
       return `Playlist ${link.id}`;
     case 'channel':

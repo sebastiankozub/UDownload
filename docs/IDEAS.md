@@ -16,6 +16,9 @@ What is missing today and what could come next. Move an item out of this file on
 - **Manifest request isn't cancelled**: `GET /api/Search/fetchmanifest/{id}` (and the plain `GET /api/Search`) don't pass the request's cancellation token, so leaving `/manifest/...` while it loads leaves `yt-dlp` running until it ends or hits 10 minutes. The streaming search does cancel: checked 2026-12-07, the process is killed within seconds of the client disconnecting.
 - **Player guesses audio from the file extension**: only `.mp3`, `.wav` and `.m4a` count as audio, so an audio-only `.webm` (opus) opens in a video element. `StreamStorage/files` already returns a content type the player could use.
 - **"Formats" menu entry not marked active on `/manifest/<id>`**: it links to `/file-quality-picker`, the same page under another route.
+- **Pasted listings stop `yt-dlp` early**: a pasted playlist or plain search is killed at the count-th video, perhaps before it saves refreshed cookies. Check whether `youtube.txt` changes after such a listing.
+- **Pasted Live + length search link**: our own filters refuse the pair, a pasted `sp` keeps it and may page until the time limit listing nothing. Check in the container.
+- **Old `Values` downloads report success on failure**: no `--js-runtime node`, exit code ignored. Fix or remove them.
 - **Hardcoded container paths**: `/home/app/downloads` is repeated in `YtService`, `StreamStorageController` and `ValuesController` instead of coming from configuration.
 
 ## Ideas
