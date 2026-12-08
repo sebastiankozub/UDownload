@@ -44,6 +44,12 @@ Current priority, planned in [.dev-flow/mvp/mvp.md](../.dev-flow/mvp/mvp.md).
 
 Moved into the MVP on 2026-12-08 (roadmap M1, slices D1-D4; auth modes in M3). Kept here as background.
 
+Left out of D4 (deploy-docs):
+
+- Prebuilt images in a registry, so an install needs no build.
+- Updating `yt-dlp` without rebuilding the image, or on a schedule.
+- A test that `.env` and `.env.example` list the same settings.
+
 Left out of D3 (one-command-deploy):
 
 - A certificate the household devices trust without a warning (own certificate authority, or Let's Encrypt with a public name).

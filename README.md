@@ -61,23 +61,89 @@ Two ways: **as a user** (everything in containers, started once and left running
 
 ### As a user
 
-1. Optional: export YouTube cookies to `cookies/youtube.txt` (see [docs/COOKIES_SETUP.md](docs/COOKIES_SETUP.md)).
-2. Optional: copy `.env.example` to `.env` and change what you need: ports, a path (`BASE_PATH=/udownload`), the certificate names (`CERT_HOSTS`), host folders (downloads, cookies, config, data), their owner on Linux (`PUID`, `PGID`: your own `id -u` / `id -g`), `yt-dlp` options (`YtDlp__RateLimit=...`). Without `.env` the defaults below apply.
-3. Build and start everything in the background:
-   ```powershell
-   docker compose up -d --build
-   ```
-   - From any device on the network: `http://<server-ip>:64200` (`FRONT_PORT`) or `https://<server-ip>:64243` (`HTTPS_PORT`). The API is behind the same address at `/api` and has no port of its own. Smoke test: `http://<server-ip>:64200/api/Values`.
-   - HTTPS uses a self-signed certificate created in `config/tls/` on first start, so the browser warns. Put your own `server.crt` and `server.key` there to replace it.
-   - Missing folders and `config/appsettings.json` (every setting commented out) are created on first start. Downloaded files appear in `./download` (`DOWNLOADS_DIR`).
-4. Day to day:
-   ```powershell
-   docker compose logs -f utuberest
-   ```
-   ```powershell
-   docker compose down
-   ```
-   After changing `.env`: `docker compose up -d`. After editing `config/appsettings.json`: `docker compose restart utuberest`. To update the app or `yt-dlp` (searches empty, "Signature solving failed"): `docker compose up -d --build`, which rebuilds the images and picks up the newest `yt-dlp`.
+```powershell
+docker compose up -d --build
+```
+
+Then open `http://<server-ip>:64200` (or `https://<server-ip>:64243`, self-signed certificate) from any device on the network.
+
+The step-by-step guide covers settings, cookies, updating (app and `yt-dlp`), backup, troubleshooting and running without Compose: **[docs/INSTALL.md](docs/INSTALL.md)**.
+
+### All run commands
+
+Run them in the repository folder. Production and development use the same ports and containers, so run one at a time.
+
+**Settings:** `.env` is in the repository, every line a commented-out production default. Change it there; don't put secrets in it if you push your copy.
+
+#### Docker Compose
+
+Production (`http://localhost:64200`, `https://localhost:64243`), start and stop:
+
+```powershell
+docker compose up -d --build
+```
+
+```powershell
+docker compose down
+```
+
+Development (Swagger at `https://localhost:7101/swagger`, reads `.env.dev`), start and remove:
+
+```powershell
+docker compose --env-file .env.dev up --build utuberest
+```
+
+```powershell
+docker compose --env-file .env.dev down
+```
+
+#### Plain docker
+
+No single image holds the whole app: production runs two containers (API and frontend), development only the API. Ports, folders and the user are written in the commands, not read from `.env`.
+
+Build and prepare, for both:
+
+```powershell
+docker build -t utuberest -f UtubeRest/Dockerfile .
+```
+
+```powershell
+docker build -t utubefront UtubeFront
+```
+
+```powershell
+docker network create udownload
+```
+
+```powershell
+docker run --rm -v "${PWD}/download:/mnt/downloads" -v "${PWD}/cookies:/mnt/cookies" -v "${PWD}/config:/mnt/config" -v "${PWD}/data:/mnt/data" alpine:3 sh -c "mkdir -p /mnt/data/cache /mnt/config/tls && chown 1654:1654 /mnt/downloads /mnt/data && chown -R 1654:1654 /mnt/cookies /mnt/config /mnt/data/cache"
+```
+
+Production (needs `.env`):
+
+```powershell
+docker run -d --name utuberest --network udownload --restart unless-stopped --user 1654:1654 --env-file .env -e HOME=/home/app -e XDG_CACHE_HOME=/home/app/data/cache -v "${PWD}/download:/home/app/downloads" -v "${PWD}/cookies:/home/app/cookies" -v "${PWD}/config:/home/app/config" -v "${PWD}/data:/home/app/data" utuberest
+```
+
+```powershell
+docker run -d --name utubefront --network udownload --restart unless-stopped -p 64200:80 -p 64243:443 -v "${PWD}/config/tls:/etc/udownload/tls" utubefront
+```
+
+Development (PowerShell on Windows, needs the dev certificate; remove the production containers first, Ctrl+C stops it):
+
+```powershell
+docker run --rm -it --name utuberest --network udownload --user 1654:1654 --env-file .env.dev -e HOME=/home/app -e XDG_CACHE_HOME=/home/app/data/cache -e ASPNETCORE_ENVIRONMENT=Development -e ASPNETCORE_HTTP_PORTS=8080 -e ASPNETCORE_HTTPS_PORTS=8081 -p 127.0.0.1:5101:8080 -p 127.0.0.1:7101:8081 -v "${PWD}/download:/home/app/downloads" -v "${PWD}/cookies:/home/app/cookies" -v "${PWD}/config:/home/app/config" -v "${PWD}/data:/home/app/data" -v "${env:APPDATA}/Microsoft/UserSecrets:/home/app/.microsoft/usersecrets:ro" -v "${env:APPDATA}/ASP.NET/Https:/home/app/.aspnet/https:ro" utuberest
+```
+
+Stop and remove:
+
+```powershell
+docker rm -f utubefront utuberest
+```
+
+```powershell
+docker network rm udownload
+```
 
 ### For development
 
@@ -85,14 +151,14 @@ Backend in Docker, frontend from `ng serve` (requires Node.js 20+):
 
 1. Backend only (also runs the one-shot `init` service that prepares the folders):
    ```powershell
-   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build utuberest
+   docker compose --env-file .env.dev up --build utuberest
    ```
    The terminal shows the API log; Ctrl+C stops it. Swagger: `https://localhost:7101/swagger`. Use `--build` after every backend change: the container runs the built image, not your source.
 2. Frontend dev server, in a second terminal:
    ```powershell
    cd UtubeFront; npm install; npm start
    ```
-   UI: `http://localhost:64100/video-search`, reloads on every change. Its API address is `UtubeFront/public/config.json` (`https://localhost:7101/api`), not `.env`: change it if you move the API port in `.env`. Restart `npm start` after adding packages or changing `angular.json`.
+   UI: `http://localhost:64100/video-search`, reloads on every change. Its API address is `UtubeFront/public/config.json` (`https://localhost:7101/api`), not `.env.dev`: change it if you move the API port there. Restart `npm start` after adding packages or changing `angular.json`.
 3. Checks:
    ```powershell
    dotnet test UtubeRest.Tests
@@ -107,10 +173,11 @@ Backend in Docker, frontend from `ng serve` (requires Node.js 20+):
 
 Never run the backend with `dotnet run`: `yt-dlp`, `ffmpeg` and Node.js live only in the container. Run one backend at a time: all of them use ports 7101/5101.
 
-In Visual Studio, use the `Docker Compose` launch profile (same compose files, so `.env` applies) or the `Container (Dockerfile)` profile of `UtubeRest` (its own mounts, ignores `.env`). Troubleshooting volumes: [docs/TROUBLESHOOTING_VOLUME_MOUNT.md](docs/TROUBLESHOOTING_VOLUME_MOUNT.md), [docs/DOCKER_VOLUME_PATHS.md](docs/DOCKER_VOLUME_PATHS.md).
+In Visual Studio, use the `Docker Compose` launch profile (same compose files; it reads `.env`, not `.env.dev`) or the `Container (Dockerfile)` profile of `UtubeRest` (its own mounts, ignores `.env`). Troubleshooting volumes: [docs/TROUBLESHOOTING_VOLUME_MOUNT.md](docs/TROUBLESHOOTING_VOLUME_MOUNT.md), [docs/DOCKER_VOLUME_PATHS.md](docs/DOCKER_VOLUME_PATHS.md).
 
 ## Documentation
 
+- [docs/INSTALL.md](docs/INSTALL.md): install, configure, update and troubleshoot.
 - [docs/IDEAS.md](docs/IDEAS.md): known gaps and ideas (advanced search, library management, audio player, homelab deployment).
 - [docs/yt-dlp-commands.md](docs/yt-dlp-commands.md): tried-out `yt-dlp` commands for search, filtering, formats and downloads.
 - [docs/yt-dlp-help.txt](docs/yt-dlp-help.txt), [docs/yt-dlp-README.md](docs/yt-dlp-README.md): `yt-dlp` reference.

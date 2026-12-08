@@ -1,5 +1,5 @@
 # `docker compose up -d` runs the whole app; development adds docker-compose.dev.yml.
-# Every value below can be set in .env (copy .env.example); without .env the defaults apply.
+# Every value below can be set in .env (explained in .env.example); without .env the defaults apply.
 services:
   # One-shot: creates the host folders and gives them to the folder owner (PUID:PGID),
   # because Docker creates a missing host folder as root on Linux and the API could not write there.
@@ -33,7 +33,8 @@ services:
     # API settings (YtDlp__RateLimit=..., see .env.example) reach the API only when set in .env,
     # so the config folder's appsettings.json still applies to the others.
     env_file:
-      - path: .env
+      # .env.dev names itself here, because --env-file alone would leave the API reading .env.
+      - path: ${ENV_FILE:-.env}
         required: false
     environment:
       - HOME=/home/app
