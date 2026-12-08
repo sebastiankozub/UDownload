@@ -1,6 +1,6 @@
 # channel-search: search channels, see a channel's videos beside the results
 
-Status: in progress
+Status: done (2026-12-08)
 Roadmap: M1 #6   MVP refs: S7 (also S6: channels only when asked for)
 
 ## Goal
@@ -105,3 +105,5 @@ Implementation, 2026-12-08:
 - Examples 9 and 10 passed as soon as they were written: `SearchResults` reads channel videos and `SearchFailure.From` reads both errors. Kept as guards.
 - Frontend: `clampCount` moved to `search-stream.ts` (video, playlist and channel sessions use it); the panel page layout moved from `playlist-search.component.css` to `search-panel-page.css`; the playlist page keeps its old class names next to the shared ones (`results`, `item-title`, `item-sub`), so its specs are unchanged. `ChannelSearchComponent` repeats the viewport and bottom-bar code of `PlaylistSearchComponent` (about 40 lines); not extracted.
 - The channel row shows "@handle · 15,800,000 subscribers", or "-" when YouTube tells neither; the description is the row's tooltip.
+
+Closed 2026-12-08: manual checks confirmed by the user; backend 164 tests, frontend 58 of 59 specs (the known `FileQualityPickerComponent` scaffold failure); code review (low) found nothing.

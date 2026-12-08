@@ -26,6 +26,7 @@ Current priority, planned in [.dev-flow/mvp/mvp.md](../.dev-flow/mvp/mvp.md).
 
 - Playlist details: flat playlist search gives no video count, description or update date. Show them only if a cheap way turns up (full extraction per playlist is slow).
 - Radio mixes (`RD<videoId>`) and channels in a playlist search are dropped (`PlaylistResultParser`), since `/playlist?list=` cannot open them. Check in the container whether a mix can be listed through `watch?v=<id>&list=<mixId>` before showing them.
+- Channel panel: Shorts, live streams and playlists of a channel (other tabs than Videos), and the channel's total video count, which the Videos tab does not give. "- Topic" channels often have no Videos tab at all.
 - More than ~600 results for one phrase: run several YouTube searches split by source filter (upload period, length) and merge them without duplicates. Try in the container first how many distinct videos the splits really add.
 
 ### Library management
