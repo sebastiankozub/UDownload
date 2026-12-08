@@ -28,6 +28,7 @@ Current priority, planned in [.dev-flow/mvp/mvp.md](../.dev-flow/mvp/mvp.md).
 - Radio mixes (`RD<videoId>`) and channels in a playlist search are dropped (`PlaylistResultParser`), since `/playlist?list=` cannot open them. Check in the container whether a mix can be listed through `watch?v=<id>&list=<mixId>` before showing them.
 - Channel panel: Shorts, live streams and playlists of a channel (other tabs than Videos), and the channel's total video count, which the Videos tab does not give. "- Topic" channels often have no Videos tab at all.
 - More than ~600 results for one phrase: run several YouTube searches split by source filter (upload period, length) and merge them without duplicates. Try in the container first how many distinct videos the splits really add.
+- **Bookmarkable searches** (was MVP S11, moved out 2026-12-08): keep a search page's phrase, filters and count in the page URL, so a search can be bookmarked, shared or reopened after a reload.
 
 ### Library management
 

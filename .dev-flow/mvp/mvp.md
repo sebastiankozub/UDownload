@@ -82,7 +82,6 @@ YouTube changes often: re-check when something stops working.
 | S8 | Search inside a channel. |
 | S9 | Features: live, 4K (HD, subtitles after verification). |
 | S10 | Paste a YouTube search or playlist URL and list it. |
-| S11 | Search settings kept in the page URL, so a search can be bookmarked. |
 
 ### Later
 
