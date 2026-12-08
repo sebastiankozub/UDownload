@@ -14,11 +14,10 @@ YouTube helper, experimental / educational use only. MVP: search YouTube, inspec
 
 - `UtubeRest`: ASP.NET Core 8 API, runs only in its Linux container (`yt-dlp`, `ffmpeg`, Node.js for the JS challenge).
 - `UtubeFront`: Angular 19, NgModule-based (not standalone), Angular Material 19. API address from `config.json` (`AppConfig`; `public/config.json` says `https://localhost:7101/api`), dev server `http://localhost:64100`, container `http://localhost:64200` (`API_URL`).
-- `UtubeFunctionApp`, `NewFunctionAppCsproj`: legacy experiments. Don't touch unless asked.
 
 ## Technical rules
 
-- `yt-dlp` for everything YouTube. `YoutubeExplode` is legacy (only `ViewModel/AvManifest.cs`); no new flows on it. Manifest work uses `AvYtManifest` / `AvYtFormatManifest`.
+- `yt-dlp` for everything YouTube. Don't bring back `YoutubeExplode` (removed). Manifest work uses `AvYtManifest` / `AvYtFormatManifest`.
 - New `yt-dlp` functionality goes in `YtService` (`UtubeRest/Service/YtService.cs`), not in controllers; shell execution goes through `OsService`. Options come from the `YtDlp` section of `appsettings.json` (`YtDlpOptions`).
 - Quote shell arguments built from user input with `YtService.ShellQuote`: commands run through a shell in the container.
 - Parsing of `yt-dlp` output and domain rules live in plain classes without `Process`, files or HTTP (e.g. `Service/SearchResultParser.cs`), tested in `UtubeRest.Tests` against saved output in `UtubeRest.Tests/Fixtures/`. Tests never call YouTube.
@@ -40,7 +39,7 @@ Work follows `.dev-flow/README.md` (slices, TDD, light DDD), driven by the `slic
 | `/home/app/downloads` | `download\` | downloaded media, mounted **read-write** |
 | `/home/app/cookies/youtube.txt` | `cookies\youtube.txt` | Netscape cookies; **read-write** (`yt-dlp` writes refreshed cookies back) |
 
-Hardcoded in `YtService`, `StreamStorageController`, `ValuesController`. `YtService` adds `--cookies` when `YtDlp:UseCookies` is true and the file exists.
+Hardcoded in `YtService` and `StreamStorageController`. `YtService` adds `--cookies` when `YtDlp:UseCookies` is true and the file exists.
 
 ## Troubleshooting `yt-dlp`
 
@@ -56,7 +55,7 @@ cd UtubeFront; npm install; npm start        # frontend: http://localhost:64100
 
 - Run the backend only in Docker, never `dotnet run`. Smoke test: `GET https://localhost:7101/api/Values`. Plain `docker compose up -d` is the user setup: production, app and API at `http://localhost:64200`.
 - Backend build: `dotnet build UtubeRest/UtubeRest.csproj`.
-- Backend tests: `dotnet test UtubeRest.Tests` (always with the path; a bare `dotnet test` builds the Function Apps and the dcproj). Use `--filter` and quiet verbosity when only part matters.
+- Backend tests: `dotnet test UtubeRest.Tests` (with the path; a bare `dotnet test` also builds the dcproj). Use `--filter` and quiet verbosity when only part matters.
 - Frontend build: `cd UtubeFront; npx ng build --configuration development`. Karma specs: `npm test`.
 
 ## Working rules

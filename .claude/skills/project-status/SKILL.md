@@ -11,7 +11,7 @@ Review the current UDownload repository and answer using these rules:
 
 1. Treat `UtubeRest` as the main backend and `UtubeFront` as the main frontend.
 2. Treat `yt-dlp` as the preferred YouTube integration path.
-3. Treat `YoutubeExplode` code as legacy but do not delete it and avoid editing. There will be no need for that
+3. `YoutubeExplode` has been removed; don't suggest bringing it back.
 4. Summarize:
    - implemented endpoints and its usage by frontend,
    - incomplete or placeholder endpoints,

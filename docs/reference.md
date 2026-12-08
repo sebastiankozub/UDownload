@@ -14,18 +14,16 @@ What the backend serves and what the frontend shows. Read the section you need, 
 - `GET /api/Search/playlist/stream?id=...&count=...`: the videos of one playlist as Server-Sent Events, same shape and failures as `Search/stream`; `done` carries `{ playlistCount }`. Only a playlist id is taken (letters, digits, `-`, `_`), never a URL (`Service/PlaylistCommand.cs`).
 - `GET /api/Search/channel/stream?id=...&count=...&q=...`: the videos tab of one channel (no Shorts, live or playlists) as Server-Sent Events, same shape and failures as `Search/stream`; `done` carries `complete` (YouTube gives no total). With a non-blank `q` it lists YouTube's search inside that channel instead (may include live streams; playlist hits are dropped). Only a channel id is taken (`UC` and 22 letters, digits, `-`, `_`), never a URL or `@handle` (`Service/ChannelCommand.cs`). A "- Topic" channel often has no videos tab: that ends as a `failed` event.
 - `GET /api/Search/url/stream?url=...&count=...`: the videos of a pasted YouTube link as Server-Sent Events, same shape and failures as `Search/stream`. First a `link` event says what the link is (`kind` `search|playlist|channel|video`, with `query` and `sp`, `id`, or `id` and `phrase`); `done` carries `{ playlistCount }`. `Service/PastedUrl.cs` takes the link apart and `yt-dlp` only gets a URL rebuilt from the checked parts (R19): hosts `youtube.com`, `www.`, `m.` and, for video links, `youtu.be`; search links (`/results?search_query=`, keeping YouTube's `sp=`), `/playlist?list=`, channel links (`/channel/UC...`, `/@handle`, `/c/`, `/user/`; bare, `/videos`, `/featured`, `/shorts`, `/streams`, `/search?query=`; the `link` event has the channel as pasted in `id` and `tab` `shorts` or `streams`) and video links (`watch?v=`, also with `&list=`, `youtu.be/`, `/shorts/`, `/live/`), which list nothing: `done` follows `link` without running `yt-dlp`. Other channel tabs (`/playlists`, `/releases`, ...), vanity links without a prefix, mixes (`RD...`), search links filtered to playlists, channels or Shorts, and YouTube Music are rejected as not supported yet. A search link with a length filter lists no video without a duration.
-- `GET /api/Search/fetchmanifest/{videoId}`: `yt-dlp` format manifest (only downloadable audio/video streams). `fetchmanifest`, `Import` and the `Values` downloads take only a video id or a YouTube video link (`watch?v=`, `youtu.be/`, `/shorts/`, `/live/`, `/embed/`); anything else gives 400 (`Service/VideoLink.cs`).
+- `GET /api/Search/fetchmanifest/{videoId}`: `yt-dlp` format manifest (only downloadable audio/video streams). `fetchmanifest` and `Import` take only a video id or a YouTube video link (`watch?v=`, `youtu.be/`, `/shorts/`, `/live/`, `/embed/`); anything else gives 400 (`Service/VideoLink.cs`).
 - `POST /api/StreamStorage/Import`: body `{ videoId, audioFormatIds[], videoFormatIds[] }` (max one of each). Queues the job (`StreamDownloadQueue`), returns `202` with `jobId`; `StreamDownloadBackgroundService` runs `YtService.DownloadSelectedStreamsAsync` (merge when both are selected).
 - `GET /api/StreamStorage/files`: recursive list of files in the download volume.
 - `DELETE /api/StreamStorage/files?path=...`: deletes one file from the download volume, never a folder; `204`, `400` for a path outside the volume, `404` when there is no such file. Open to everyone until roles exist.
 - `GET /api/StreamStorage/space`: `{ totalBytes, freeBytes }` of the filesystem holding the download volume (R31); `404` when the folder is missing.
 - `GET /api/StreamStorage/stream?path=...`: streams a file from the download volume with HTTP range support (relative path, path traversal guarded).
 
-### Diagnostic / older
+### Diagnostic
 
 - `GET /api/Values`: smoke test (checks `ffmpeg`, `yt-dlp`, sample manifest).
-- `POST /api/Values/download`, `POST /api/Values/download/video`: download by URL/ID into the volume root.
-- Template leftovers (generic `Values` CRUD): not part of the product.
 
 ## Frontend (`UtubeFront`)
 
@@ -58,6 +56,6 @@ Routes:
 - CORS: the API allows the browser origins listed in `Cors:AllowedOrigins` (`appsettings.json`: the dev server on 64100 and 4200, the frontend on localhost:64200; through the proxy page and API share an origin, so CORS plays no part) plus `Cors:FrontOrigin` (`FRONT_ORIGIN` in `.env`) (`CorsOrigins`). More origins: `Cors:AllowedOrigins` in `config/appsettings.json`.
 - Visual Studio alternatives: the `Docker Compose` launch profile, or the `Container (Dockerfile)` profile of `UtubeRest` (same ports 7101/5101, same volumes).
 - Docker volume notes for Visual Studio: `docs/DOCKER_VOLUME_PATHS.md`, `docs/TROUBLESHOOTING_VOLUME_MOUNT.md`, `docs/VISUAL_STUDIO_DOCKER_SETUP.md`.
-- Downloads through the selected-stream flow land in `download\<title> [<videoId>]\<merge|video|audio>\<quality label>\<title>.[<id>].<ext>`; the older `Values` endpoints write flat files to `download\` directly.
+- Downloads through the selected-stream flow land in `download\<title> [<videoId>]\<merge|video|audio>\<quality label>\<title>.[<id>].<ext>`.
 - `yt-dlp` reference material: `docs/yt-dlp-commands.md` (tried-out commands and notes), `docs/yt-dlp-help.txt` (`--help` output), `docs/yt-dlp-README.md` (upstream README, large: search it, don't read it whole).
 - `UtubeRest/UtubeRest.http` has sample requests.

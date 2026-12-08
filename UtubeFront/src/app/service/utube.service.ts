@@ -117,10 +117,6 @@ export class UtubeApiService {
     return this.config.apiUrl;
   }
 
-  getData(endpoint: string): Observable<any> {
-    return this.http.get(`${this.baseUrl}/${endpoint}`);
-  }
-
   postDownload(request: StreamImportRequest): Observable<any> {
     return this.http.post<any>(`${this.baseUrl}/StreamStorage/Import`, request);
   }

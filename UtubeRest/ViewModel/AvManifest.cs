@@ -1,11 +1,6 @@
-﻿using Humanizer.Bytes;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
-using YoutubeExplode.Common;
-using YoutubeExplode.Videos;
-using YoutubeExplode.Videos.ClosedCaptions;
-using YoutubeExplode.Videos.Streams;
 
 namespace UtubeRest.ViewModel
 {
