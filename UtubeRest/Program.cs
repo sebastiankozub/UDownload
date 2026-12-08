@@ -1,8 +1,4 @@
-﻿using Azure.Data.Tables;
-using Microsoft.Extensions.Azure;
-using Microsoft.Extensions.Options;
-using UtubeRest.Controllers;
-using UtubeRest.Data;
+﻿using UtubeRest.Controllers;
 using UtubeRest.Options;
 using UtubeRest.Service;
 
@@ -33,17 +29,6 @@ namespace UtubeRest
             });
 
 
-            var configuration = builder.Configuration;
-
-            //builder.Services.Configure<TableStorageOptions>(
-            //    builder.Configuration.GetSection(TableStorageOptions.Section));
-            builder.Services.AddOptions<TableStorageOptions>()
-                .Bind(builder.Configuration.GetSection(TableStorageOptions.Section))
-                .ValidateDataAnnotations()
-                .ValidateOnStart();
-            builder.Services.AddSingleton(s => s.GetRequiredService<IOptions<TableStorageOptions>>().Value);
-
-
             builder.Services.AddOptions<YtDlpOptions>()
                 .Bind(builder.Configuration.GetSection("YtDlp"));
             builder.Services.AddOptions<StorageOptions>()
@@ -53,29 +38,7 @@ namespace UtubeRest
             builder.Services.AddSingleton<IStreamDownloadQueue, StreamDownloadQueue>();
             builder.Services.AddHostedService<StreamDownloadBackgroundService>();
 
-            // Add services to the container.
-
-
-            builder.Services.AddTransient<ITableRepository<TriggerDownloadEntity>, TriggerDownloadRepository>();
-
             builder.Services.AddHttpClient();
-
-            builder.Services.AddAzureClients(clientBuilder =>
-            {
-                //var str1 = host.Configuration.GetSection("PayloadStorage:StorageConnectionString");
-                //clientBuilder.AddBlobServiceClient(host.Configuration.GetSection("PayloadStorage:StorageConnectionString"))
-                //    .WithName("ApiFetchAndCache");
-
-                var str2 = builder.Configuration.GetSection("TableStorage:StorageConnectionString");
-                clientBuilder.AddTableServiceClient(builder.Configuration.GetSection("TableStorage:StorageConnectionString")).WithName("UtubeRestClient");
-            });
-
-            //builder.Services.AddScoped<TableServiceClient>(sp =>
-            //{
-            //    var tblStorageOptions = sp.GetRequiredService<TableStorageOptions>();
-            //    return new TableServiceClient(tblStorageOptions.StorageConnectionString);
-            //});
-
 
             //
             builder.Services.AddControllers();
@@ -93,7 +56,7 @@ namespace UtubeRest
                 app.UseSwaggerUI();
             }
 
-            app.UseHttpsRedirection();
+            // No HTTPS redirect: TLS ends at the proxy, which calls the API over plain HTTP (R26).
 
             //
             app.UseCors("AllowSpecificOrigin");

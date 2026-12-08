@@ -5,9 +5,8 @@ What is missing today and what could come next. Move an item out of this file on
 ## Known gaps
 
 - **Download job status**: `POST /api/StreamStorage/Import` only queues a job and returns `202` with a `jobId`. There's no endpoint or UI for queued / running / done / failed; failures show up only in the container logs.
-- **Development mode only**: the backend runs as `Development` with the Visual Studio dev HTTPS certificate.
 - **No authentication**: anyone on the network can search, download and play. Keep it on the LAN / VPN.
-- **Unused storage setup**: `TableStorage` (Azurite, `UseDevelopmentStorage=true`) is configured in Development but not used by the product flow; the Azure Functions projects are leftovers of an earlier queue-based design.
+- **Leftover projects**: the Azure Functions projects are leftovers of an earlier queue-based design.
 - **Search results dropped silently**: `SearchResultParser` returns nothing for a line it can't read and nothing is logged.
 - **A short search doesn't say why**: asking for 2000 or more lists about 400-500 and ends as "Done". YouTube stops paging one search at about 500-600 entries (`ytsearch1000:lofi hip hop` ended at 586 rows, slice `flat-search`), and `SearchResults.Accept` then drops non-videos, duplicates and filtered results without counting them. Idea: count every `yt-dlp` line and each reason for dropping one, send the counts with `done`, and show e.g. "Done: 482 of 2000. YouTube had no more after 586 (95 duplicates, 9 not videos)". Testable on saved output like `SearchResultParserTests`.
 - **yt-dlp left running after a write error**: `OsService.RunUnixCommandStreamingAsync` kills the command only on a cancel. If the output callback throws anything else (e.g. an `IOException` writing to a client that went away), `yt-dlp` runs on until it ends or hits the time limit. Kill it in a `finally` when it hasn't exited.
@@ -44,6 +43,11 @@ Current priority, planned in [.dev-flow/mvp/mvp.md](../.dev-flow/mvp/mvp.md).
 ### Homelab deployment
 
 Moved into the MVP on 2026-12-08 (roadmap M1, slices D1-D4; auth modes in M3). Kept here as background.
+
+Left out of D3 (one-command-deploy):
+
+- A certificate the household devices trust without a warning (own certificate authority, or Let's Encrypt with a public name).
+- Redirecting HTTP to HTTPS, wanted once there is sign-in (M3).
 
 Left out of D2 (config-folder):
 

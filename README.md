@@ -51,24 +51,24 @@ download/<title> [<videoId>]/<merge|video|audio>/<quality>/<title>.[<videoId>].<
 
 ## Not there yet
 
-No download progress/status, frontend and API on separate origins (no single-command deployment yet), Development mode only, no authentication. Details and plans: [docs/IDEAS.md](docs/IDEAS.md).
+No download progress/status, no authentication (anyone who reaches the address can use the app), no publicly trusted certificate. Details and plans: [docs/IDEAS.md](docs/IDEAS.md).
 
 ## Running it
 
 Two ways: **as a user** (everything in containers, started once and left running) or **for development** (backend in a container, frontend from the Angular dev server with live reload).
 
-Both need Docker and, for HTTPS on the API, the ASP.NET dev certificate exported to `%APPDATA%\ASP.NET\Https\UtubeRest.pfx` with its password in user secrets (Visual Studio does this, or see [docs/reference.md](docs/reference.md#running-details)). The API still runs in Development mode; a production setup behind one address with a real certificate comes with roadmap slice D3.
+**As a user** needs only Docker. **For development** also needs Node.js 20+ and the ASP.NET dev certificate exported to `%APPDATA%\ASP.NET\Https\UtubeRest.pfx` with its password in user secrets (Visual Studio does this, or see [docs/reference.md](docs/reference.md#running-details)).
 
 ### As a user
 
 1. Optional: export YouTube cookies to `cookies/youtube.txt` (see [docs/COOKIES_SETUP.md](docs/COOKIES_SETUP.md)).
-2. Optional: copy `.env.example` to `.env` and change what you need: ports, host folders (downloads, cookies, config, data), their owner on Linux (`PUID`, `PGID`: your own `id -u` / `id -g`), `yt-dlp` options (`YtDlp__RateLimit=...`). Without `.env` the defaults below apply.
+2. Optional: copy `.env.example` to `.env` and change what you need: ports, a path (`BASE_PATH=/udownload`), the certificate names (`CERT_HOSTS`), host folders (downloads, cookies, config, data), their owner on Linux (`PUID`, `PGID`: your own `id -u` / `id -g`), `yt-dlp` options (`YtDlp__RateLimit=...`). Without `.env` the defaults below apply.
 3. Build and start everything in the background:
    ```powershell
    docker compose up -d --build
    ```
-   - UI: `http://localhost:64200/video-search` (`FRONT_PORT`).
-   - API: `https://localhost:7101` (`API_HTTPS_PORT`) and `http://localhost:5101`. Smoke test: `https://localhost:7101/api/Values`.
+   - From any device on the network: `http://<server-ip>:64200` (`FRONT_PORT`) or `https://<server-ip>:64243` (`HTTPS_PORT`). The API is behind the same address at `/api` and has no port of its own. Smoke test: `http://<server-ip>:64200/api/Values`.
+   - HTTPS uses a self-signed certificate created in `config/tls/` on first start, so the browser warns. Put your own `server.crt` and `server.key` there to replace it.
    - Missing folders and `config/appsettings.json` (every setting commented out) are created on first start. Downloaded files appear in `./download` (`DOWNLOADS_DIR`).
 4. Day to day:
    ```powershell
@@ -85,14 +85,14 @@ Backend in Docker, frontend from `ng serve` (requires Node.js 20+):
 
 1. Backend only (also runs the one-shot `init` service that prepares the folders):
    ```powershell
-   docker compose up --build utuberest
+   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build utuberest
    ```
    The terminal shows the API log; Ctrl+C stops it. Swagger: `https://localhost:7101/swagger`. Use `--build` after every backend change: the container runs the built image, not your source.
 2. Frontend dev server, in a second terminal:
    ```powershell
    cd UtubeFront; npm install; npm start
    ```
-   UI: `http://localhost:64100/video-search`, reloads on every change. Its API address is `UtubeFront/public/config.json` (`https://localhost:7101/api`), not `API_URL`: change it if you move the API port in `.env`. Restart `npm start` after adding packages or changing `angular.json`.
+   UI: `http://localhost:64100/video-search`, reloads on every change. Its API address is `UtubeFront/public/config.json` (`https://localhost:7101/api`), not `.env`: change it if you move the API port in `.env`. Restart `npm start` after adding packages or changing `angular.json`.
 3. Checks:
    ```powershell
    dotnet test UtubeRest.Tests

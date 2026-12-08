@@ -1,3 +1,4 @@
+# `docker compose up -d` runs the whole app; development adds docker-compose.dev.yml.
 # Every value below can be set in .env (copy .env.example); without .env the defaults apply.
 services:
   # One-shot: creates the host folders and gives them to the folder owner (PUID:PGID),
@@ -15,7 +16,7 @@ services:
       - ${DATA_DIR:-./data}:/mnt/data
     # Downloads only at the top: a big library is not walked on every start (new files belong to the API user anyway).
     command: >-
-      sh -c 'mkdir -p /mnt/data/cache
+      sh -c 'mkdir -p /mnt/data/cache /mnt/config/tls
       && chown "$$PUID:$$PGID" /mnt/downloads /mnt/data
       && chown -R "$$PUID:$$PGID" /mnt/cookies /mnt/config /mnt/data/cache'
 
@@ -25,6 +26,7 @@ services:
       context: .
       dockerfile: UtubeRest/Dockerfile
     user: "${PUID:-1654}:${PGID:-1654}"
+    restart: unless-stopped
     depends_on:
       init:
         condition: service_completed_successfully
@@ -37,9 +39,6 @@ services:
       - HOME=/home/app
       - XDG_CACHE_HOME=/home/app/data/cache
       - Cors__FrontOrigin=${FRONT_ORIGIN:-http://localhost:${FRONT_PORT:-64200}}
-    ports:
-      - "${API_HTTP_PORT:-5101}:8080"
-      - "${API_HTTPS_PORT:-7101}:8081"
     volumes:
       - ${DOWNLOADS_DIR:-./download}:/home/app/downloads:rw
       - ${COOKIES_DIR:-./cookies}:/home/app/cookies:rw
@@ -51,8 +50,17 @@ services:
     build:
       context: UtubeFront
       dockerfile: Dockerfile
+    restart: unless-stopped
+    # The proxy: the browser reaches the API only through it, at <BASE_PATH>/api.
+    depends_on:
+      - utuberest
     environment:
-      # The address the browser uses to reach the API (not the compose service name).
-      - API_URL=${API_URL:-https://localhost:${API_HTTPS_PORT:-7101}/api}
+      - BASE_PATH=${BASE_PATH:-}
+      - CERT_HOSTS=${CERT_HOSTS:-}
+      # Empty means <BASE_PATH>/api on the page's own address.
+      - API_URL=${API_URL:-}
     ports:
       - "${FRONT_PORT:-64200}:80"
+      - "${HTTPS_PORT:-64243}:443"
+    volumes:
+      - ${CONFIG_DIR:-./config}/tls:/etc/udownload/tls

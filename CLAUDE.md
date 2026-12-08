@@ -49,11 +49,11 @@ Hardcoded in `YtService`, `StreamStorageController`, `ValuesController`. `YtServ
 ## Build, run, check
 
 ```powershell
-docker compose up --build                    # backend: https://localhost:7101/swagger
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build utuberest   # backend: https://localhost:7101/swagger
 cd UtubeFront; npm install; npm start        # frontend: http://localhost:64100
 ```
 
-- Run the backend only in Docker, never `dotnet run`. Smoke test: `GET https://localhost:7101/api/Values`.
+- Run the backend only in Docker, never `dotnet run`. Smoke test: `GET https://localhost:7101/api/Values`. Plain `docker compose up -d` is the user setup: production, app and API at `http://localhost:64200`.
 - Backend build: `dotnet build UtubeRest/UtubeRest.csproj`.
 - Backend tests: `dotnet test UtubeRest.Tests` (always with the path; a bare `dotnet test` builds the Function Apps and the dcproj). Use `--filter` and quiet verbosity when only part matters.
 - Frontend build: `cd UtubeFront; npx ng build --configuration development`. Karma specs: `npm test`.

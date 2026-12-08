@@ -45,6 +45,9 @@
 | Host folder | a folder on the Docker host mounted at a fixed container path: downloads (`/home/app/downloads`), cookies (`/home/app/cookies`), config (`/home/app/config`), data (`/home/app/data`); `.env` chooses only the host side | the container path |
 | Config folder | host folder holding `appsettings.json` for API settings without an `.env` line (CORS list, timeouts) | the settings file |
 | Folder owner | user and group (`PUID`, `PGID`) owning the host folders and running the API | the image's `app` user |
+| Proxy | the nginx in the frontend container: serves the page and forwards `<base path>/api` to the API, so the browser sees one origin | a separate gateway service |
+| Base path | the path prefix the app is served under (`BASE_PATH`); empty means the root | the API address |
+| Server certificate | `tls/server.crt` and `tls/server.key` in the config folder; self-signed unless the user puts their own there | the Visual Studio dev certificate |
 
 ## Rules
 
@@ -75,3 +78,6 @@
 | R23 | A default config file is written only when it is missing; an existing one is never changed | `ConfigFolder.EnsureDefaults` | yes (`ConfigFolderTests`) |
 | R24 | A setting is taken from, in this order: environment (`.env`), the config folder's `appsettings.json`, the shipped `appsettings.json` | `AppSettings.AddConfigFolder`; `.env` reaches the API through `env_file` only when set | yes (`AppSettingsTests`); compose by hand |
 | R25 | The API reads and writes downloads only under the downloads folder from `Storage:DownloadsPath`, never from literals | `StorageOptions`, `YtService`, `StreamStorageController`, `ValuesController` | yes (`StorageOptionsTests`) |
+| R26 | The browser reaches the API only through the proxy at `<base path>/api`; a plain `docker compose up` publishes no API port | `docker-compose.yml`, `docker/nginx.conf.template` | by hand |
+| R27 | A server certificate is generated only when both files are missing; existing files are never changed | `docker/40-udownload.sh` | by hand |
+| R28 | The base path is written with one leading and no trailing `/`, whatever form was typed | `docker/40-udownload.sh` | by hand |
