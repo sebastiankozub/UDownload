@@ -43,7 +43,6 @@ Uses at home:
 |---|---|---|
 | `UtubeRest` | ASP.NET Core 8 API, wraps `yt-dlp` / `ffmpeg`, runs in a Linux container | main backend |
 | `UtubeFront` | Angular 19 web UI (Angular Material, dark and light theme) | main frontend |
-| `UtubeFunctionApp`, `NewFunctionAppCsproj` | Azure Functions (queue-triggered download experiments with Azurite) | legacy, not used |
 
 ## What works today
 

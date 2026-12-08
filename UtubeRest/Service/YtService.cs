@@ -43,15 +43,6 @@ namespace UtubeRest.Service
             return string.Empty;
         }
 
-        public string GetYtServiceVersion()
-        {
-            var ytDlpVersionCommand = "yt-dlp --version";
-
-            var ytDlpVersion = RunUnixCommand(ytDlpVersionCommand);
-
-            return ytDlpVersion;
-        }
-
         public async Task<AvYtManifest> GetAvManifestAsync(string url)
         {
             var ytDlpVideoManifestCommand = ManifestCommand.Build(url, BuildManifestArgs());
@@ -69,20 +60,6 @@ namespace UtubeRest.Service
             }
 
             return ytManifestObject;
-        }
-
-        public async Task<IEnumerable<AvYtFormatManifest>> GetAvFormatsAsync(string url)
-        {
-            var avManifest = await GetAvManifestAsync(url);
-
-            if (avManifest.Formats != null && avManifest.Formats.Count() > 0)
-            {
-                return avManifest.Formats;
-            }
-            else
-            {
-                return [];
-            }
         }
 
         /// <summary>All results of a search, or the search failure that ended it (results so far are dropped).</summary>
