@@ -1,7 +1,7 @@
 # Roadmap
 
 Five milestones are open (M2 reopened for U4). One slice at a time, in this order:
-`video-search-page`, `ui-foundation`, `ui-video-search`, `search-errors`, `keep-results`, the rest of M1 top to bottom, then `ui-other-pages`, then M3, then M4 (`files-page` may go any time). `ui-responsive` (M2) and M5 are not ordered yet.
+`video-search-page`, `ui-foundation`, `ui-video-search`, `search-errors`, `keep-results`, the rest of M1 top to bottom, then `ui-other-pages`, then `ui-responsive`, then M5, then M3, then M4 (`files-page` may go any time).
 
 ## M1: advanced search
 
