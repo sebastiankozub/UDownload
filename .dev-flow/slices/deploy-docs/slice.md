@@ -34,7 +34,7 @@ New rule:
 | 5 | no cookies | export them and put `youtube.txt` where the guide says | a search works, no restart needed | by hand | [ ] |
 | 6 | search says "YouTube asks to sign in" or finds nothing | look it up in the guide's troubleshooting | it names the log command and the fix (re-export cookies, or rebuild) | by hand | [ ] |
 | 7 | an installed app, newer `yt-dlp` released | follow "Update" | `yt-dlp --version` in the container shows the new release; `.env`, downloads, cookies and config are kept | by hand | [ ] |
-| 8 | `.env` with the production defaults (local, git-ignored) | `docker compose up -d --build` | production starts as without a file | by hand | [ ] |
+| 8 | `.env` with the production defaults (committed) | `docker compose up -d --build` | production starts as without a file | by hand | [ ] |
 | 9 | `.env.dev` (committed) with the development defaults, and a `.env` with other values | `docker compose --env-file .env.dev up --build utuberest` | development starts (Swagger on 7101); the API gets the settings of `.env.dev`, none from `.env` | by hand | [ ] |
 | 10 | Docker without Compose | run the guide's `docker` commands for production, then for development | the same two setups work, and the commands to stop and remove them are given | by hand | [ ] |
 
@@ -59,7 +59,7 @@ New rule:
 ## Notes
 
 - Verified with Compose v5.7.0: `--env-file .env.dev` honours `COMPOSE_FILE` and `COMPOSE_PATH_SEPARATOR` from that file (ports and the dev file apply), but the container still gets `YtDlp__*` from `.env`, because `env_file` names it. Hence `ENV_FILE`.
-- `.env` stays git-ignored, so a `git pull` never collides with the user's settings.
+- `.env` is committed (user's decision, replaces the plan to keep it git-ignored); a `git pull` can collide with local changes, so the guide's "Update" says what to do.
 
 - `MaxSleepIntervalSeconds` is read from settings but unused: its flag is commented out in `YtService.cs:351`.
 - `README.md` today gives no `git pull` before `docker compose up -d --build`, so its update step gets a new `yt-dlp` but not a new app.

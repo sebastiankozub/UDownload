@@ -24,13 +24,9 @@ cd UDownload
 
 ## 3. Settings
 
-Optional: without `.env` the app starts with the defaults. To change something, copy the example:
+Optional: `.env` comes with the code and holds the defaults.
 
-```powershell
-cp .env.example .env
-```
-
-Every setting is explained in `.env` itself. To change one, remove the `#` before it and edit the value. `.env` is yours: git ignores it, so updates never touch it.
+Every setting is explained in `.env` itself. To change one, remove the `#` before it and edit the value. `.env` is tracked by git: if an update changes it too, see [Update](#update).
 
 Common changes:
 
@@ -84,7 +80,9 @@ git pull
 docker compose up -d --build
 ```
 
-`.env`, downloads, cookies and config are kept. Check the `yt-dlp` version:
+Downloads, cookies and config are kept, and so are your changes in `.env`. If `git pull` stops because `.env` changed in the update, run `git stash`, `git pull`, `git stash pop`, and resolve a conflict if git reports one.
+
+Check the `yt-dlp` version:
 
 ```powershell
 docker compose exec utuberest yt-dlp --version

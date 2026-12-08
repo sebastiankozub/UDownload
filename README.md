@@ -69,6 +69,82 @@ Then open `http://<server-ip>:64200` (or `https://<server-ip>:64243`, self-signe
 
 The step-by-step guide covers settings, cookies, updating (app and `yt-dlp`), backup, troubleshooting and running without Compose: **[docs/INSTALL.md](docs/INSTALL.md)**.
 
+### All run commands
+
+Run them in the repository folder. Production and development use the same ports and containers, so run one at a time.
+
+**Settings:** `.env` is in the repository, every line a commented-out production default. Change it there; don't put secrets in it if you push your copy.
+
+#### Docker Compose
+
+Production (`http://localhost:64200`, `https://localhost:64243`), start and stop:
+
+```powershell
+docker compose up -d --build
+```
+
+```powershell
+docker compose down
+```
+
+Development (Swagger at `https://localhost:7101/swagger`, reads `.env.dev`), start and remove:
+
+```powershell
+docker compose --env-file .env.dev up --build utuberest
+```
+
+```powershell
+docker compose --env-file .env.dev down
+```
+
+#### Plain docker
+
+No single image holds the whole app: production runs two containers (API and frontend), development only the API. Ports, folders and the user are written in the commands, not read from `.env`.
+
+Build and prepare, for both:
+
+```powershell
+docker build -t utuberest -f UtubeRest/Dockerfile .
+```
+
+```powershell
+docker build -t utubefront UtubeFront
+```
+
+```powershell
+docker network create udownload
+```
+
+```powershell
+docker run --rm -v "${PWD}/download:/mnt/downloads" -v "${PWD}/cookies:/mnt/cookies" -v "${PWD}/config:/mnt/config" -v "${PWD}/data:/mnt/data" alpine:3 sh -c "mkdir -p /mnt/data/cache /mnt/config/tls && chown 1654:1654 /mnt/downloads /mnt/data && chown -R 1654:1654 /mnt/cookies /mnt/config /mnt/data/cache"
+```
+
+Production (needs `.env`):
+
+```powershell
+docker run -d --name utuberest --network udownload --restart unless-stopped --user 1654:1654 --env-file .env -e HOME=/home/app -e XDG_CACHE_HOME=/home/app/data/cache -v "${PWD}/download:/home/app/downloads" -v "${PWD}/cookies:/home/app/cookies" -v "${PWD}/config:/home/app/config" -v "${PWD}/data:/home/app/data" utuberest
+```
+
+```powershell
+docker run -d --name utubefront --network udownload --restart unless-stopped -p 64200:80 -p 64243:443 -v "${PWD}/config/tls:/etc/udownload/tls" utubefront
+```
+
+Development (PowerShell on Windows, needs the dev certificate; remove the production containers first, Ctrl+C stops it):
+
+```powershell
+docker run --rm -it --name utuberest --network udownload --user 1654:1654 --env-file .env.dev -e HOME=/home/app -e XDG_CACHE_HOME=/home/app/data/cache -e ASPNETCORE_ENVIRONMENT=Development -e ASPNETCORE_HTTP_PORTS=8080 -e ASPNETCORE_HTTPS_PORTS=8081 -p 127.0.0.1:5101:8080 -p 127.0.0.1:7101:8081 -v "${PWD}/download:/home/app/downloads" -v "${PWD}/cookies:/home/app/cookies" -v "${PWD}/config:/home/app/config" -v "${PWD}/data:/home/app/data" -v "${env:APPDATA}/Microsoft/UserSecrets:/home/app/.microsoft/usersecrets:ro" -v "${env:APPDATA}/ASP.NET/Https:/home/app/.aspnet/https:ro" utuberest
+```
+
+Stop and remove:
+
+```powershell
+docker rm -f utubefront utuberest
+```
+
+```powershell
+docker network rm udownload
+```
+
 ### For development
 
 Backend in Docker, frontend from `ng serve` (requires Node.js 20+):

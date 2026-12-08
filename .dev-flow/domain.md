@@ -41,7 +41,7 @@
 | Library item | a downloaded file in the download volume | |
 | API address | the base URL the browser uses for every API call and stream (`.../api`), e.g. `https://localhost:7101/api`, later `/api` | the compose service name |
 | Frontend config | `config.json` served next to the frontend and read once at start; holds the API address | Angular `environment` files |
-| Settings file | `.env` next to `docker-compose.yml`, git-ignored, copied from `.env.example`; every value has a default, so the app also starts without it | `appsettings.json` |
+| Settings file | `.env` next to `docker-compose.yml`, committed with the defaults of `.env.example`, no secrets; every value has a default, so the app also starts without it | `appsettings.json` |
 | Host folder | a folder on the Docker host mounted at a fixed container path: downloads (`/home/app/downloads`), cookies (`/home/app/cookies`), config (`/home/app/config`), data (`/home/app/data`); `.env` chooses only the host side | the container path |
 | Config folder | host folder holding `appsettings.json` for API settings without an `.env` line (CORS list, timeouts) | the settings file |
 | Folder owner | user and group (`PUID`, `PGID`) owning the host folders and running the API | the image's `app` user |

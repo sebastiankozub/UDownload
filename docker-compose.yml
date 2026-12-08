@@ -1,5 +1,5 @@
 # `docker compose up -d` runs the whole app; development adds docker-compose.dev.yml.
-# Every value below can be set in .env (copy .env.example); without .env the defaults apply.
+# Every value below can be set in .env (explained in .env.example); without .env the defaults apply.
 services:
   # One-shot: creates the host folders and gives them to the folder owner (PUID:PGID),
   # because Docker creates a missing host folder as root on Linux and the API could not write there.
