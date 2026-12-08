@@ -19,7 +19,8 @@ public class SearchController : ControllerBase
 
     // GET api/search?q=some query&count=4&minDuration=60&maxDuration=600&minViews=1000&title=/live|remix/&uploaded=week&length=long&features=hd,4k&order=views
     // GET api/search?q=lofi&count=20&type=playlist&title=rain
-    // Swagger keeps one type per status code: with type=playlist the answer is PlaylistResult[] instead.
+    // GET api/search?q=lofi&count=20&type=channel&title=girl
+    // Swagger keeps one type per status code: with type=playlist the answer is PlaylistResult[], with type=channel ChannelResult[].
     [HttpGet]
     [ProducesResponseType<IEnumerable<SearchResult>>(StatusCodes.Status200OK)]
     public async Task<ActionResult> Get(
@@ -62,6 +63,16 @@ public class SearchController : ControllerBase
                 return Task.CompletedTask;
             }, cancellationToken);
             results = playlists;
+        }
+        else if (kind.IsChannel)
+        {
+            var channels = new List<ChannelResult>();
+            failure = await _ytService.SearchChannelsStreamAsync(q, count, filter, channel =>
+            {
+                channels.Add(channel);
+                return Task.CompletedTask;
+            }, cancellationToken);
+            results = channels;
         }
         else
         {
@@ -117,7 +128,9 @@ public class SearchController : ControllerBase
         {
             var failure = kind.IsPlaylist
                 ? await _ytService.SearchPlaylistsStreamAsync(q!, count, filter, result => WriteResultAsync(result, cancellationToken), cancellationToken)
-                : await _ytService.SearchStreamAsync(q!, count, filter, source, result => WriteResultAsync(result, cancellationToken), cancellationToken);
+                : kind.IsChannel
+                    ? await _ytService.SearchChannelsStreamAsync(q!, count, filter, result => WriteResultAsync(result, cancellationToken), cancellationToken)
+                    : await _ytService.SearchStreamAsync(q!, count, filter, source, result => WriteResultAsync(result, cancellationToken), cancellationToken);
 
             return (failure, "complete");
         }, cancellationToken);
@@ -149,6 +162,35 @@ public class SearchController : ControllerBase
                 id!, count, video => WriteResultAsync(video, cancellationToken), cancellationToken);
 
             return (failure, JsonSerializer.Serialize(new { playlistCount }, SseJsonOptions));
+        }, cancellationToken);
+    }
+
+    // GET api/search/channel/stream?id=UCSJ4gkVC6NrvII8umztf0Ow&count=20
+    /// <summary>The videos of one channel's videos tab as Server-Sent Events; <c>done</c> carries <c>complete</c>.</summary>
+    [HttpGet("channel/stream")]
+    public async Task ChannelStream(
+        [FromQuery] string? id,
+        [FromQuery] int count = 20,
+        CancellationToken cancellationToken = default)
+    {
+        await BeginEventStreamAsync(cancellationToken);
+
+        try
+        {
+            ChannelCommand.CheckId(id);
+        }
+        catch (ArgumentException ex)
+        {
+            await WriteFailedAsync(new SearchFailure(SearchFailure.Rejected, ex.Message), cancellationToken);
+            return;
+        }
+
+        await RunStreamAsync(async () =>
+        {
+            var failure = await _ytService.ChannelVideosStreamAsync(
+                id!, count, video => WriteResultAsync(video, cancellationToken), cancellationToken);
+
+            return (failure, "complete");
         }, cancellationToken);
     }
 

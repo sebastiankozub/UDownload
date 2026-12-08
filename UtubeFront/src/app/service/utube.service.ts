@@ -59,6 +59,21 @@ export interface PlaylistResult {
   webpageUrl?: string;
 }
 
+/** One channel of a channel search, as `Search/stream?type=channel` sends it. */
+export interface ChannelResult {
+  id: string;
+  /** The channel's name. */
+  title: string;
+  /** `@name`; missing for "- Topic" channels. */
+  handle?: string;
+  followers?: number | null;
+  verified?: boolean;
+  description?: string;
+  /** The smallest avatar. */
+  thumbnail?: string;
+  webpageUrl?: string;
+}
+
 /** Data of the `done` event of `Search/playlist/stream`. */
 export interface PlaylistDone {
   playlistCount?: number | null;
@@ -102,7 +117,7 @@ export class UtubeApiService {
     return `${this.baseUrl}/StreamStorage/stream?path=${encodeURIComponent(path)}`;
   }
 
-  getSearchStreamUrl(query: string, count: number, filter: SearchFilter & SourceFilter & { type?: 'video' | 'playlist' } = {}): string {
+  getSearchStreamUrl(query: string, count: number, filter: SearchFilter & SourceFilter & { type?: 'video' | 'playlist' | 'channel' } = {}): string {
     const params = new URLSearchParams({
       q: query,
       count: count.toString(),
@@ -126,6 +141,17 @@ export class UtubeApiService {
   getPlaylistVideosStreamUrl(playlistId: string, count: number): string {
     const params = new URLSearchParams({ id: playlistId, count: count.toString() });
     return `${this.baseUrl}/Search/playlist/stream?${params.toString()}`;
+  }
+
+  /** A search for channels only; it takes a title filter and nothing else (R16). */
+  getChannelSearchStreamUrl(query: string, count: number, title = ''): string {
+    return this.getSearchStreamUrl(query, count, { type: 'channel', title });
+  }
+
+  /** The videos tab of one channel; only the id is sent, never a URL or handle (R17). */
+  getChannelVideosStreamUrl(channelId: string, count: number): string {
+    const params = new URLSearchParams({ id: channelId, count: count.toString() });
+    return `${this.baseUrl}/Search/channel/stream?${params.toString()}`;
   }
 }
 

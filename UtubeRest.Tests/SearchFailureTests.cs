@@ -80,4 +80,28 @@ public class SearchFailureTests
         Assert.Equal(SearchFailure.Failed, failure.Kind);
         Assert.StartsWith("[youtube:tab] PLdoesnotexist000: Unable to download API page: HTTP Error 400: Bad Request", failure.Message);
     }
+
+    [Fact]
+    public void Channel_without_videos_tab_fails()
+    {
+        var stderr = string.Join("\n", Fixture.ReadLines("stderr-channel-no-videos-tab.txt"));
+
+        var failure = SearchFailure.From(exitCode: 1, stderr, timedOut: false);
+
+        Assert.NotNull(failure);
+        Assert.Equal(SearchFailure.Failed, failure.Kind);
+        Assert.Equal("[youtube:tab] UCi5YpRRZmwegT235crEZ2YQ: This channel does not have a videos tab", failure.Message);
+    }
+
+    [Fact]
+    public void Unknown_channel_fails()
+    {
+        var stderr = string.Join("\n", Fixture.ReadLines("stderr-unknown-channel.txt"));
+
+        var failure = SearchFailure.From(exitCode: 1, stderr, timedOut: false);
+
+        Assert.NotNull(failure);
+        Assert.Equal(SearchFailure.Failed, failure.Kind);
+        Assert.Equal("[youtube:tab] UCdoesnotexist0000000000: YouTube said: This channel does not exist.", failure.Message);
+    }
 }

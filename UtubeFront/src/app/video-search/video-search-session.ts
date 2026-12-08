@@ -1,5 +1,5 @@
 import { Inject, Injectable, NgZone } from '@angular/core';
-import { EVENT_SOURCE, SearchStream } from '../search-stream';
+import { clampCount, EVENT_SOURCE, SearchStream } from '../search-stream';
 import { UtubeApiService, VideoResult } from '../service/utube.service';
 import { VideoList } from '../video-list/video-list';
 import { summarizeFilters } from './filter-summary';
@@ -62,7 +62,7 @@ export class VideoSearchSession {
     }
 
     // Show what is sent: an emptied number input gives null, the server takes 1-10000 whole results.
-    this.count = this.count ? Math.min(10000, Math.max(1, Math.round(this.count))) : 20;
+    this.count = clampCount(this.count);
     if (this.minViews !== null) {
       this.minViews = Math.max(0, Math.round(this.minViews));
     }

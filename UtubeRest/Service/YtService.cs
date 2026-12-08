@@ -172,6 +172,48 @@ namespace UtubeRest.Service
             return (failure, videos.PlaylistCount);
         }
 
+        /// <summary>Passes each channel of a channel search on as it arrives (R16); failures as in <see cref="SearchStreamAsync"/>.</summary>
+        public async Task<SearchFailure?> SearchChannelsStreamAsync(
+            string query,
+            int count,
+            SearchFilter filter,
+            Func<ChannelResult, Task> onResult,
+            CancellationToken cancellationToken = default)
+        {
+            var cmd = SearchCommand.BuildChannelSearch(query, count, BuildCommonArgsSimple());
+            var results = new ChannelResults(filter);
+
+            return await StreamListingAsync(cmd, $"Channel search {query}", async line =>
+            {
+                if (results.Accept(line) is { } result)
+                {
+                    await onResult(result);
+                }
+            }, cancellationToken);
+        }
+
+        /// <summary>
+        /// Passes each video of one channel's videos tab on as it arrives (YouTube gives no total).
+        /// The id must pass <see cref="ChannelCommand.CheckId"/> (R17).
+        /// </summary>
+        public async Task<SearchFailure?> ChannelVideosStreamAsync(
+            string channelId,
+            int count,
+            Func<SearchResult, Task> onVideo,
+            CancellationToken cancellationToken = default)
+        {
+            var cmd = ChannelCommand.Build(channelId, count, BuildCommonArgsSimple());
+            var videos = new SearchResults();
+
+            return await StreamListingAsync(cmd, $"Channel {channelId}", async line =>
+            {
+                if (videos.Accept(line) is { } video)
+                {
+                    await onVideo(video);
+                }
+            }, cancellationToken);
+        }
+
         /// <summary>Runs a flat listing, line by line; returns the failure that ended it, or null.</summary>
         private async Task<SearchFailure?> StreamListingAsync(
             string cmd, string what, Func<string, Task> onLine, CancellationToken cancellationToken)

@@ -1,5 +1,5 @@
 import { Inject, Injectable, NgZone } from '@angular/core';
-import { EVENT_SOURCE, SearchStream } from '../search-stream';
+import { clampCount, EVENT_SOURCE, SearchStream } from '../search-stream';
 import { PlaylistDone, PlaylistResult, UtubeApiService, VideoResult } from '../service/utube.service';
 import { VideoList } from '../video-list/video-list';
 
@@ -70,9 +70,4 @@ export class PlaylistSearchSession {
       this.open(this.opened);
     }
   }
-}
-
-/** An emptied number input gives null; the server takes 1-10000 whole results. */
-function clampCount(count: number | null): number {
-  return count ? Math.min(10000, Math.max(1, Math.round(count))) : 20;
 }

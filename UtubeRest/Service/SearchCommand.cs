@@ -8,6 +8,9 @@ namespace UtubeRest.Service
         /// <summary>YouTube's <c>sp</c> value for "type: playlist".</summary>
         private const string PlaylistsOnly = "EgIQAw%3D%3D";
 
+        /// <summary>YouTube's <c>sp</c> value for "type: channel".</summary>
+        private const string ChannelsOnly = "EgIQAg%3D%3D";
+
         /// <summary>A count outside 1..<see cref="MaxCount"/> asks for the maximum.</summary>
         public static string Build(string query, int count, string commonArgs, SourceFilter? source = null)
         {
@@ -24,6 +27,10 @@ namespace UtubeRest.Service
         /// <summary>A search for playlists only (R16).</summary>
         public static string BuildPlaylistSearch(string query, int count, string commonArgs) =>
             Flat(commonArgs, ResultsPage(query, Cap(count), PlaylistsOnly));
+
+        /// <summary>A search for channels only (R16).</summary>
+        public static string BuildChannelSearch(string query, int count, string commonArgs) =>
+            Flat(commonArgs, ResultsPage(query, Cap(count), ChannelsOnly));
 
         /// <summary>The flat, lazy listing every search and playlist uses.</summary>
         internal static string Flat(string commonArgs, string target) =>

@@ -12,6 +12,12 @@ GET {{UtubeRest_HostAddress}}/api/Search?q=lofi&count=5&type=playlist&title=rain
 ### Videos of one playlist (Server-Sent Events; done carries the playlist's video count)
 GET {{UtubeRest_HostAddress}}/api/Search/playlist/stream?id=PLOzDu-MXXLlgKMA3S2FXY_XVyDrukc0si&count=5
 
+### Channel search (phrase, count and name filter only)
+GET {{UtubeRest_HostAddress}}/api/Search?q=lofi&count=5&type=channel&title=girl
+
+### Videos tab of one channel (Server-Sent Events; no total)
+GET {{UtubeRest_HostAddress}}/api/Search/channel/stream?id=UCSJ4gkVC6NrvII8umztf0Ow&count=5
+
 ### Formats of one video
 GET {{UtubeRest_HostAddress}}/api/Search/fetchmanifest/rNYi7gJDX3k
 

@@ -115,3 +115,8 @@ export class SearchStream<T> {
     this.eventSource = undefined;
   }
 }
+
+/** An emptied number input gives null; the server takes 1-10000 whole results. */
+export function clampCount(count: number | null): number {
+  return count ? Math.min(10000, Math.max(1, Math.round(count))) : 20;
+}

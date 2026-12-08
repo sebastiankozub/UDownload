@@ -65,4 +65,20 @@ public class SearchResultsTests
         Assert.True(listed[0].DateIsApproximate);
         Assert.Equal(29, results.PlaylistCount);
     }
+
+    [Fact]
+    public void Channel_videos_are_videos()
+    {
+        var lines = Fixture.ReadLines("channel-videos.jsonl");
+        var results = new SearchResults();
+
+        var listed = lines.Concat(lines).Select(results.Accept).OfType<ViewModel.SearchResult>().ToList();
+
+        Assert.Equal(["1rL3Fj80pCY", "suoo5_h3KWU", "nx32Ue0AAA0", "d3QQHqRmvH4"], listed.Select(v => v.Id));
+        Assert.Equal(874, listed[0].Duration);
+        Assert.Null(listed[0].ViewCount);
+        Assert.Equal(536000, listed[1].ViewCount);
+        Assert.True(listed[0].DateIsApproximate);
+        Assert.Null(results.PlaylistCount);
+    }
 }

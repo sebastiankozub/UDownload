@@ -1,7 +1,7 @@
 namespace UtubeRest.ViewModel;
 
 /// <summary>One playlist found by a playlist search, as the API returns it.</summary>
-public class PlaylistResult
+public class PlaylistResult : ITabResult
 {
     public required string Id { get; set; }
     public required string Title { get; set; }

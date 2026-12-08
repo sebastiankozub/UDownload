@@ -10,7 +10,7 @@ import { PlaylistSearchSession } from './playlist-search-session';
 @Component({
   selector: 'app-playlist-search',
   templateUrl: './playlist-search.component.html',
-  styleUrl: './playlist-search.component.css',
+  styleUrls: ['../search-panel-page.css', './playlist-search.component.css'],
   standalone: false
 })
 export class PlaylistSearchComponent implements OnInit, OnDestroy {

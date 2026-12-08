@@ -1,0 +1,28 @@
+/* Layout shared with playlist search: ../search-panel-page.css */
+.list .row {
+  grid-template-columns: 44px minmax(0, 1fr);
+}
+
+.avatar img {
+  display: block;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--mat-sys-surface-container-high);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.name .item-title {
+  min-width: 0;
+}
+
+/* As in the video list. */
+.verified {
+  flex: none;
+  color: var(--mat-sys-primary);
+}

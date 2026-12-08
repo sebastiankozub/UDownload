@@ -18,7 +18,7 @@
 </form>
 
 <div class="columns">
-  <section class="playlists" *ngIf="session.playlists.length > 0">
+  <section class="results playlists" *ngIf="session.playlists.length > 0">
     <!-- Only the visible rows are drawn; itemSize must match the row height in the CSS. -->
     <cdk-virtual-scroll-viewport class="list" [itemSize]="rowHeight" minBufferPx="400" maxBufferPx="800">
       <div
@@ -34,8 +34,8 @@
           <img *ngIf="playlist.thumbnail" [src]="playlist.thumbnail" alt="" width="80" height="45" loading="lazy" />
         </span>
         <span class="text">
-          <span class="playlist-title">{{ playlist.title }}</span>
-          <small class="channel">{{ playlist.channel || '-' }}</small>
+          <span class="item-title playlist-title">{{ playlist.title }}</span>
+          <small class="item-sub channel">{{ playlist.channel || '-' }}</small>
         </span>
       </div>
     </cdk-virtual-scroll-viewport>

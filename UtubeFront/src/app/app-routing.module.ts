@@ -6,12 +6,14 @@ import { VideoSearchComponent } from './video-search/video-search.component';
 import { VideoDisplayComponent } from './video-display/video-display.component';
 import { DownloadsListComponent } from './downloads-list/downloads-list.component';
 import { PlaylistSearchComponent } from './playlist-search/playlist-search.component';
+import { ChannelSearchComponent } from './channel-search/channel-search.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
   { path: 'video-search', component: VideoSearchComponent },
   { path: 'search', redirectTo: 'video-search', pathMatch: 'full' },
   { path: 'playlist-search', component: PlaylistSearchComponent },
+  { path: 'channel-search', component: ChannelSearchComponent },
   { path: 'manifest/:videoId', component: FileQualityPickerComponent },
   { path: 'file-quality-picker', component: FileQualityPickerComponent },
   { path: 'downloads', component: DownloadsListComponent },

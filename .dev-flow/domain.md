@@ -16,8 +16,10 @@
 |---|---|---|
 | Search query | phrase plus filters and order that we ask for | the `yt-dlp` command line |
 | Search result | one hit: video, playlist or channel | a manifest |
-| Search page | a page that searches one kind of search result: video search (`/video-search`), playlist search (`/playlist-search`), later channel search ([decision 001](decisions/001-search-pages.md)) | |
+| Search page | a page that searches one kind of search result: video search (`/video-search`), playlist search (`/playlist-search`), channel search (`/channel-search`) ([decision 001](decisions/001-search-pages.md)) | |
 | Playlist | a YouTube list of videos, known by its id (letters, digits, `-`, `_`; `RD...` ids are YouTube Music mixes); a playlist search result shows title, channel (may be missing) and thumbnail, no video count | |
+| Channel | a YouTube channel, known by its id (`UC` and 22 letters, digits, `-`, `_`); a channel search result shows avatar, name, handle (`@name`, may be missing), follower count (may be missing), verified mark and short description | a `@handle` or channel URL |
+| Channel panel | the right side box of the channel search page: the videos of the opened channel's videos tab (no Shorts, live or playlists) in a video list, with its own count and status; opening another channel replaces it | |
 | Playlist panel | the right side box of the playlist search page: the videos of the opened playlist in a video list, with its own count and status; opening another playlist replaces it | |
 | Video list | the sortable list of videos (`VideoList`, drawn by `VideoListComponent`), shared by video search and the playlist and channel panel; owns the sort order, results are added one by one | the results of one search |
 | Search session | the state of the last search on one search page (one per page; the playlist one includes its panel): search query, video list, received count, status, running or not; kept while the app is open, replaced by a new search, dropped by a reload | search history |
@@ -44,14 +46,15 @@
 | R3 | Only formats that can really be downloaded are offered | `ManifestCommand.Build` (JS runtime), `ManifestMapper.Map` | yes (`ManifestCommandTests`, `ManifestMapperTests`) |
 | R4 | User text reaches the shell only quoted | `YtService.ShellQuote` | partly (`SearchCommandTests`: search phrase) |
 | R5 | An approximate date is always marked as approximate | `SearchResultParser.Parse`, `~` in `VideoListComponent` | yes (`SearchResultParserTests`) |
-| R6 | A search result always has an id and a title; a `yt-dlp` line without them is dropped | `SearchResultParser.Parse`, `PlaylistResultParser.Parse` | yes (`SearchResultParserTests`, `PlaylistResultParserTests`) |
-| R7 | One search lists a video once; a playlist search a playlist once, a playlist panel a video once | `SearchResults.Accept`, `PlaylistResults.Accept` | yes (`SearchResultsTests`, `PlaylistResultsTests`) |
+| R6 | A search result always has an id and a title; a `yt-dlp` line without them is dropped | `SearchResultParser.Parse`, `PlaylistResultParser.Parse`, `ChannelResultParser.Parse` | yes (`SearchResultParserTests`, `PlaylistResultParserTests`, `ChannelResultParserTests`) |
+| R7 | One search lists a video once; a playlist search a playlist once, a channel search a channel once, a playlist or channel panel a video once | `SearchResults.Accept`, `TabResults.Accept` (playlist and channel results) | yes (`SearchResultsTests`, `PlaylistResultsTests`, `ChannelResultsTests`) |
 | R8 | An unknown duration or view count never passes a local filter on that value | `SearchFilter.Matches` | yes (`SearchFilterTests`) |
 | R9 | A source filter or order always asks for videos only | `SourceFilter.Create` | yes (`SourceFilterTests`) |
 | R10 | A length filter never lists a result with unknown duration | `SearchResults.Accept` | yes (`SearchResultsTests`) |
 | R11 | Live is not combined with a length or a local duration filter | `SourceFilter.Create`, `SourceFilter.CheckAgainst`, `VideoSearchComponent` | server only (`SourceFilterTests`) |
 | R12 | A search that did not end normally never ends as done: it ends with a search failure; results received before it stay | `SearchFailure.From`, `SearchController.Stream`, `VideoSearchComponent` | yes (`SearchFailureTests`); stream and UI by hand |
 | R13 | A search stopped by the user is not a search failure | `OsService.RunUnixCommandStreamingAsync` (a cancel by the caller is thrown, not a timeout) | by hand |
-| R14 | Leaving a search page neither stops nor clears its search session; only Stop, a new search or a reload ends it | `VideoSearchSession`, `PlaylistSearchSession` (root services; the pages never close their streams) | yes (`video-search.component.spec.ts`, `playlist-search.component.spec.ts`) |
+| R14 | Leaving a search page neither stops nor clears its search session; only Stop, a new search or a reload ends it | `VideoSearchSession`, `PlaylistSearchSession`, `ChannelSearchSession` (root services; the pages never close their streams) | yes (`video-search.component.spec.ts`, `playlist-search.component.spec.ts`, `channel-search.component.spec.ts`) |
 | R15 | The browser sends a playlist id, never a URL; an id that is not letters, digits, `-` or `_` is rejected before `yt-dlp` runs | `PlaylistCommand.CheckId` (controller and command); the browser sends only `id` | yes (`PlaylistCommandTests`) |
-| R16 | A playlist search asks YouTube for playlists only and takes no source filter, duration or views filter | `SearchKind.CheckAgainst`, `SearchCommand.BuildPlaylistSearch`; the playlist page has no such fields | yes (`SearchKindTests`, `SearchCommandTests`) |
+| R16 | A playlist search asks YouTube for playlists only, a channel search for channels only; neither takes a source filter, duration or views filter | `SearchKind.CheckAgainst`, `SearchCommand.BuildPlaylistSearch`, `SearchCommand.BuildChannelSearch`; the playlist and channel pages have no such fields | yes (`SearchKindTests`, `SearchCommandTests`) |
+| R17 | The browser sends a channel id, never a URL or handle; an id that is not `UC` plus 22 letters, digits, `-` or `_` is rejected before `yt-dlp` runs | `ChannelCommand.CheckId` (controller and command); the browser sends only `id` | yes (`ChannelCommandTests`) |
