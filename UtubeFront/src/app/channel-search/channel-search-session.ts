@@ -22,6 +22,8 @@ export class ChannelSearchSession {
   /** The channel shown in the panel, if any. */
   opened?: ChannelResult;
   panelCount = 20;
+  /** Channel search phrase; empty lists the videos tab. */
+  panelPhrase = '';
   readonly videoList = new VideoList();
   readonly panel: SearchStream<VideoResult>;
 
@@ -52,20 +54,25 @@ export class ChannelSearchSession {
   /** Shows a channel's videos tab in the panel; a channel that was open there is stopped and cleared. */
   open(channel: ChannelResult) {
     this.opened = channel;
+    this.panelPhrase = '';
+    this.load(channel);
+  }
+
+  /** Loads the opened channel again, with the current count and channel search phrase. */
+  reload() {
+    if (this.opened) {
+      this.load(this.opened);
+    }
+  }
+
+  private load(channel: ChannelResult) {
     this.panelCount = clampCount(this.panelCount);
     this.panel.stop(false);
     this.videoList.clear();
     this.videoList.scrollOffset = 0;
 
     // YouTube gives no total for a channel, so `done` keeps the plain "Done. Received N" status.
-    const url = this.utubeService.getChannelVideosStreamUrl(channel.id, this.panelCount);
+    const url = this.utubeService.getChannelVideosStreamUrl(channel.id, this.panelCount, this.panelPhrase);
     this.panel.start(url, (video) => this.videoList.add(video));
-  }
-
-  /** Loads the opened channel again, e.g. with another count. */
-  reload() {
-    if (this.opened) {
-      this.open(this.opened);
-    }
   }
 }

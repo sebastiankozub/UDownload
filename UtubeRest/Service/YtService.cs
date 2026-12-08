@@ -193,19 +193,20 @@ namespace UtubeRest.Service
         }
 
         /// <summary>
-        /// Passes each video of one channel's videos tab on as it arrives (YouTube gives no total).
+        /// Passes each video of one channel's videos tab, or of its channel search when a phrase is given, on as it arrives (YouTube gives no total).
         /// The id must pass <see cref="ChannelCommand.CheckId"/> (R17).
         /// </summary>
         public async Task<SearchFailure?> ChannelVideosStreamAsync(
             string channelId,
             int count,
+            string? phrase,
             Func<SearchResult, Task> onVideo,
             CancellationToken cancellationToken = default)
         {
-            var cmd = ChannelCommand.Build(channelId, count, BuildCommonArgsSimple());
+            var cmd = ChannelCommand.Build(channelId, count, BuildCommonArgsSimple(), phrase);
             var videos = new SearchResults();
 
-            return await StreamListingAsync(cmd, $"Channel {channelId}", async line =>
+            return await StreamListingAsync(cmd, string.IsNullOrWhiteSpace(phrase) ? $"Channel {channelId}" : $"Channel {channelId} search {phrase}", async line =>
             {
                 if (videos.Accept(line) is { } video)
                 {

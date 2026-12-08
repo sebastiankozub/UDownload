@@ -14,6 +14,50 @@ public class ChannelCommandTests
         Assert.EndsWith("--dump-json --playlist-end 20 'https://www.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow/videos'", command);
     }
 
+    [Fact]
+    public void No_phrase_lists_videos_tab()
+    {
+        var command = ChannelCommand.Build("UCSJ4gkVC6NrvII8umztf0Ow", 20, "", phrase: null);
+
+        Assert.EndsWith("--playlist-end 20 'https://www.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow/videos'", command);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void Blank_phrase_lists_videos_tab(string phrase)
+    {
+        var command = ChannelCommand.Build("UCSJ4gkVC6NrvII8umztf0Ow", 20, "", phrase);
+
+        Assert.EndsWith("'https://www.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow/videos'", command);
+    }
+
+    [Fact]
+    public void Phrase_searches_the_channel()
+    {
+        var command = ChannelCommand.Build("UCSJ4gkVC6NrvII8umztf0Ow", 20, "", "lofi live");
+
+        Assert.Contains("--flat-playlist --lazy-playlist", command);
+        Assert.EndsWith("--playlist-end 20 'https://www.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow/search?query=lofi%20live'", command);
+    }
+
+    [Fact]
+    public void Phrase_is_encoded_and_quoted()
+    {
+        var command = ChannelCommand.Build("UCSJ4gkVC6NrvII8umztf0Ow", 20, "", "it's \"x\" & $(rm)");
+
+        var url = command[command.IndexOf("'https://", StringComparison.Ordinal)..];
+        Assert.Equal("'https://www.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow/search?query=it%27s%20%22x%22%20%26%20%24%28rm%29'", url);
+    }
+
+    [Theory]
+    [InlineData("x")]
+    [InlineData("@LofiGirl")]
+    public void Bad_id_with_phrase_is_rejected(string id)
+    {
+        Assert.Throws<ArgumentException>(() => ChannelCommand.Build(id, 20, "", "lofi"));
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(10001)]
