@@ -45,6 +45,12 @@ Current priority, planned in [.dev-flow/mvp/mvp.md](../.dev-flow/mvp/mvp.md).
 
 Moved into the MVP on 2026-12-08 (roadmap M1, slices D1-D4; auth modes in M3). Kept here as background.
 
+Left out of D2 (config-folder):
+
+- The `Container (Dockerfile)` launch profile of `UtubeRest` has its own mounts and ignores `.env` (no config or data folder, runs as `app`).
+- ASP.NET data protection keys stay in memory (warning at start); persist them in the data folder once something uses them (auth, M3).
+- The API does not log the `yt-dlp` command it runs, so a setting such as `YtDlp__RateLimit` can only be checked by its effect.
+
 - Frontend in its own container (nginx serving the Angular build).
 - Reverse proxy (nginx / Caddy / Traefik) under one hostname, so frontend and API share an origin.
 - API URL and download path from configuration / environment variables.

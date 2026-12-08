@@ -1,6 +1,6 @@
 # D2: config-folder
 
-Status: in progress
+Status: done
 Roadmap: D2   MVP refs: D2
 
 ## Goal
@@ -40,10 +40,10 @@ New rules:
 | 4 | config folder `appsettings.json` is not valid JSON | the API starts | it stops with an error naming `/home/app/config/appsettings.json`, no silent fallback | `AppSettingsTests`: "rejects a broken config file by name" | [x] |
 | 5 | `Cors:AllowedOrigins` as shipped, `Cors:FrontOrigin` = `http://nas:64300/` | the CORS policy is built | allowed: the shipped list plus `http://nas:64300` (trailing `/` dropped, no duplicate when it is already listed) | `CorsOriginsTests`: "adds the front origin from settings" | [x] |
 | 6 | `Storage:DownloadsPath` = `/data/dl` | a download's output template is built | it starts with `/data/dl/`; with the setting unset or blank it is `/home/app/downloads/` (R25) | `StorageOptionsTests` + `YtService` output template test | [x] |
-| 7 | no `.env` | `docker compose up --build` | works as today: API 7101/5101, front 64200, `./download`, `./cookies`; new `./config` (with default `appsettings.json`) and `./data` appear, git-ignored | by hand | [ ] |
-| 8 | `.env` with `API_HTTPS_PORT=7201`, `FRONT_PORT=64300` | `docker compose up --build`, open `http://localhost:64300` | swagger on 7201; the front's `config.json` says `https://localhost:7201/api`; a search works (CORS allows the new origin) | by hand | [ ] |
-| 9 | Linux host path (Docker VM `/tmp/...`) for all four folders, none existing, `PUID=1000` | `docker compose up` | the init service creates them owned by 1000:1000, the API runs as 1000, writes the default config, a download lands there owned by 1000 | by hand | [ ] |
-| 10 | `.env` `YtDlp__RateLimit=500K` | download a format | the command in the API log has `--rate-limit 500K` | by hand | [ ] |
+| 7 | no `.env` | `docker compose up --build` | works as today: API 7101/5101, front 64200, `./download`, `./cookies`; new `./config` (with default `appsettings.json`) and `./data` appear, git-ignored | by hand | [x] |
+| 8 | `.env` with `API_HTTPS_PORT=7201`, `FRONT_PORT=64300` | `docker compose up --build`, open `http://localhost:64300` | swagger on 7201; the front's `config.json` says `https://localhost:7201/api`; a search works (CORS allows the new origin) | by hand | [x] |
+| 9 | Linux host path (Docker VM `/tmp/...`) for all four folders, none existing, `PUID=1000` | `docker compose up` | the init service creates them owned by 1000:1000, the API runs as 1000, writes the default config, a download lands there owned by 1000 | by hand | [x] |
+| 10 | `.env` `YtDlp__RateLimit=500K` | download a format | the command in the API log has `--rate-limit 500K` | by hand | [x] |
 
 ## Approach
 
@@ -57,14 +57,14 @@ New rules:
 
 ## Manual check
 
-- [ ] `docker compose -f docker-compose.yml build` (lesson: VS Docker mode never runs the Dockerfile).
-- [ ] Without `.env`: `docker compose up --build`, one search, one download, it shows under downloads and plays (example 7); `config/appsettings.json` appeared.
-- [ ] Edit `config/appsettings.json` (e.g. `SearchTimeoutSeconds`), restart the API: the file is kept and the value used (examples 2, 3 end to end).
-- [ ] `.env` with other ports (example 8), then delete `.env`.
-- [ ] Linux path check (example 9): `docker run --rm -v /tmp:/h alpine ls -ln /h/...` shows owner 1000.
-- [ ] Rate limit from `.env` in the log (example 10).
-- [ ] Visual Studio `Docker Compose` profile still starts and debugs the API.
-- [ ] `npm start` on 64100 still works against 7101.
+- [x] `docker compose -f docker-compose.yml build` (lesson: VS Docker mode never runs the Dockerfile).
+- [x] Without `.env`: `docker compose up --build`, one search, one download, it shows under downloads and plays (example 7); `config/appsettings.json` appeared.
+- [x] Edit `config/appsettings.json` (e.g. `SearchTimeoutSeconds`), restart the API: the file is kept and the value used (examples 2, 3 end to end).
+- [x] `.env` with other ports (example 8), then delete `.env`.
+- [x] Linux path check (example 9): `docker run --rm -v /tmp:/h alpine ls -ln /h/...` shows owner 1000.
+- [x] Rate limit from `.env` in the log (example 10).
+- [x] Visual Studio `Docker Compose` profile still starts and debugs the API.
+- [x] `npm start` on 64100 still works against 7101.
 
 ## Notes
 
@@ -74,4 +74,5 @@ New rules:
 - The default config file is a template with every line commented out (the .NET JSON provider accepts `//` comments), not a copy of the shipped values: a copy would win over the shipped file (R24) and freeze today's defaults in every install.
 - Defaults `PUID`/`PGID` 1654 keep today's behaviour on Windows.
 - `yt-dlp` options are written in `.env` under the API's own names (`YtDlp__RateLimit`, not `YTDLP_RATE_LIMIT`) and reach the API through `env_file` (`required: false`) only when set. A compose line with a default (`YtDlp__RateLimit=${YTDLP_RATE_LIMIT:-2M}`) would always be set and always beat the config folder file, breaking R24. Verified with compose v5.7: a missing optional `.env` is skipped, nested defaults (`${API_URL:-https://localhost:${API_HTTPS_PORT:-7101}/api}`) resolve; `chown` in the init service works on Windows and Linux host paths.
+- Closed 2026-12-08: all examples and manual checks confirmed by the user. Example 10 cannot be read from the log as written (the API logs no `yt-dlp` command; `OsService` prints only "Launch command"). Review: two minor bugs, `docs/BUGS.md` #7 (shorter `AllowedOrigins` list in the config file merges by index) and #8 (`DownloadsPath` `/`).
 - Arrays in environment variables (`Cors__AllowedOrigins__<n>`) replace by index, which makes adding the front origin from `.env` fragile; hence the single `Cors:FrontOrigin`.
