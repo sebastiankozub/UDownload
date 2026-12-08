@@ -41,6 +41,10 @@
 | Library item | a downloaded file in the download volume | |
 | API address | the base URL the browser uses for every API call and stream (`.../api`), e.g. `https://localhost:7101/api`, later `/api` | the compose service name |
 | Frontend config | `config.json` served next to the frontend and read once at start; holds the API address | Angular `environment` files |
+| Settings file | `.env` next to `docker-compose.yml`, git-ignored, copied from `.env.example`; every value has a default, so the app also starts without it | `appsettings.json` |
+| Host folder | a folder on the Docker host mounted at a fixed container path: downloads (`/home/app/downloads`), cookies (`/home/app/cookies`), config (`/home/app/config`), data (`/home/app/data`); `.env` chooses only the host side | the container path |
+| Config folder | host folder holding `appsettings.json` for API settings without an `.env` line (CORS list, timeouts) | the settings file |
+| Folder owner | user and group (`PUID`, `PGID`) owning the host folders and running the API | the image's `app` user |
 
 ## Rules
 
@@ -68,3 +72,6 @@
 | R20 | A video asked for by id or link reaches `yt-dlp` only as the watch URL rebuilt from its checked id (11 letters, digits, `-`, `_`); a link must be on `youtube.com`, `www.`, `m.`, `music.youtube.com` or `youtu.be` (no user info, no port) | `VideoLink.WatchUrl` (`YtService`, `ValuesController`), `VideoLink.ParseId` (`Import`) | yes (`VideoLinkTests`); controller answers by hand |
 | R21 | `yt-dlp` gets the chance to save its cookies: a listing that ends by itself is never stopped at the count, and a stop interrupts it before killing it | `PastedUrl.Results`, `ChannelCommand.Results`, `OsService.RunUnixCommandStreamingAsync` | which listings are stopped (`PastedUrlTests`); the interrupt by hand |
 | R22 | The frontend takes the API address only from the frontend config; when the file is missing, unreadable or has no address it uses `/api`; a trailing `/` is dropped | `AppConfig` (`app-config.ts`) | yes (`app-config.spec.ts`) |
+| R23 | A default config file is written only when it is missing; an existing one is never changed | `ConfigFolder.EnsureDefaults` | yes (`ConfigFolderTests`) |
+| R24 | A setting is taken from, in this order: environment (`.env`), the config folder's `appsettings.json`, the shipped `appsettings.json` | `AppSettings.AddConfigFolder`; `.env` reaches the API through `env_file` only when set | yes (`AppSettingsTests`); compose by hand |
+| R25 | The API reads and writes downloads only under the downloads folder from `Storage:DownloadsPath`, never from literals | `StorageOptions`, `YtService`, `StreamStorageController`, `ValuesController` | yes (`StorageOptionsTests`) |

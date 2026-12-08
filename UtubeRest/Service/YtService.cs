@@ -17,11 +17,13 @@ namespace UtubeRest.Service
         };
 
         private readonly YtDlpOptions _ytDlpOptions;
+        private readonly StorageOptions _storageOptions;
         private readonly ILogger<YtService> _logger;
 
-        public YtService(IOptions<YtDlpOptions> ytDlpOptions, ILogger<YtService> logger)
+        public YtService(IOptions<YtDlpOptions> ytDlpOptions, IOptions<StorageOptions> storageOptions, ILogger<YtService> logger)
         {
             _ytDlpOptions = ytDlpOptions.Value;
+            _storageOptions = storageOptions.Value;
             _logger = logger;
         }
 
@@ -389,10 +391,9 @@ namespace UtubeRest.Service
             return audioFormatId!;
         }
 
-        private static string BuildOutputTemplate(AvYtManifest manifest, string? videoFormatId, string? audioFormatId)
+        /// <summary>The folder a download goes to and the <c>yt-dlp</c> output template inside it (R25); creates nothing.</summary>
+        internal static (string Directory, string Template) OutputLocation(string downloadsRoot, AvYtManifest manifest, string? videoFormatId, string? audioFormatId)
         {
-            const string downloadsRoot = "/home/app/downloads";
-
             var videoFormat = FindFormat(manifest, videoFormatId);
             var audioFormat = FindFormat(manifest, audioFormatId);
             var folderKind = GetFolderKind(videoFormatId, audioFormatId);
@@ -402,9 +403,15 @@ namespace UtubeRest.Service
             var titleFolder = $"{safeTitle} [{safeVideoId}]";
             var outputDirectory = Path.Combine(downloadsRoot, titleFolder, folderKind, qualityFolder);
 
-            Directory.CreateDirectory(outputDirectory);
+            return (outputDirectory, Path.Combine(outputDirectory, "%(title)s.[%(id)s].%(ext)s").Replace('\\', '/'));
+        }
 
-            return Path.Combine(outputDirectory, "%(title)s.[%(id)s].%(ext)s").Replace('\\', '/');
+        private string BuildOutputTemplate(AvYtManifest manifest, string? videoFormatId, string? audioFormatId)
+        {
+            var location = OutputLocation(_storageOptions.DownloadsRoot, manifest, videoFormatId, audioFormatId);
+            Directory.CreateDirectory(location.Directory);
+
+            return location.Template;
         }
 
         private static AvYtFormatManifest? FindFormat(AvYtManifest manifest, string? formatId)

@@ -14,10 +14,15 @@ namespace UtubeRest
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            ////
+            // Settings: .env (environment) beats the config folder's appsettings.json beats the shipped one (R24).
+            // The config folder is a host folder mounted into the container; outside it (dotnet run) it does not exist.
+            var configFolder = builder.Configuration["ConfigFolder"] ?? "/home/app/config";
+            if (Directory.Exists(configFolder))
+                ConfigFolder.EnsureDefaults(configFolder);
+            AppSettings.AddConfigFolder(builder.Configuration, configFolder);
 
             // The browser origins allowed to call the API (the dev server and the frontend container).
-            var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+            var allowedOrigins = CorsOrigins.From(builder.Configuration);
 
             builder.Services.AddCors(options =>
             {
@@ -41,6 +46,8 @@ namespace UtubeRest
 
             builder.Services.AddOptions<YtDlpOptions>()
                 .Bind(builder.Configuration.GetSection("YtDlp"));
+            builder.Services.AddOptions<StorageOptions>()
+                .Bind(builder.Configuration.GetSection(StorageOptions.Section));
             
             builder.Services.AddTransient<YtService>();
             builder.Services.AddSingleton<IStreamDownloadQueue, StreamDownloadQueue>();

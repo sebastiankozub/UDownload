@@ -372,3 +372,10 @@ cookies/*.txt
 
 # Claude Code: personal settings stay local
 .claude/settings.local.json
+
+# Settings file and the config and data host folders (D2)
+.env
+config/*
+!config/.gitkeep
+data/*
+!data/.gitkeep

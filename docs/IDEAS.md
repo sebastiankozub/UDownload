@@ -16,7 +16,6 @@ What is missing today and what could come next. Move an item out of this file on
 - **"Formats" menu entry not marked active on `/manifest/<id>`**: it links to `/file-quality-picker`, the same page under another route.
 - **Pasted Live + length search link**: our own filters refuse the pair, a pasted `sp` keeps it and may page until the time limit listing nothing. Check in the container.
 - **Old `Values` downloads report success on failure**: no `--js-runtime node`, exit code ignored. Fix or remove them.
-- **Hardcoded container paths**: `/home/app/downloads` is repeated in `YtService`, `StreamStorageController` and `ValuesController` instead of coming from configuration.
 
 ## Ideas
 
