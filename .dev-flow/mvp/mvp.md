@@ -81,11 +81,22 @@ YouTube changes often: re-check when something stops working.
 | S7 | Separate search pages for videos, playlists and channels; clicking a playlist or channel lists its videos on the right side of the screen ([decision 001](../decisions/001-search-pages.md)). |
 | S8 | Search inside a channel. |
 | S9 | Features: live, 4K (HD, subtitles after verification). |
-| S10 | A page of its own ("Paste URL" in the menu): paste any YouTube link and list what it points to: search results, playlist, mix, channel (`/channel/`, `@handle`, `/c/`, `/user/`, any tab), single video, Short, live, `youtu.be`, YouTube Music. |
+| S10 | A page of its own ("Paste URL" in the menu): paste any YouTube link and list what it points to: search results, playlist, mix, channel (`/channel/`, `@handle`, `/c/`, `/user/`, any tab), single video, Short, live, `youtu.be`, YouTube Music. Mixes and YouTube Music moved out of the MVP (roadmap M7, `paste-mix-music`). |
 
 ### Later
 
 YouTube Music search, saved searches, hiding already downloaded videos.
+
+## 3a. Deployment MVP: requirements (added 2026-12-08)
+
+The app is installed on a homelab server or a local machine with one command, without editing code.
+
+| id | Requirement |
+|---|---|
+| D1 | The frontend runs in its own container; the API address comes from configuration, not from code. |
+| D2 | Everything configurable is set in a `.env` file: ports, host folders for downloads, cookies, configuration and data, `yt-dlp` options (and later the auth mode, M3). Missing folders and default configuration files are created on first start. |
+| D3 | `docker compose up -d` starts the whole app; frontend and API share one origin behind a reverse proxy; HTTP or HTTPS. |
+| D4 | Instructions: `.env.example` with every setting explained, where cookies go, how to update `yt-dlp`. |
 
 ## 4. Design
 
@@ -125,8 +136,9 @@ Slices and their order: [roadmap.md](../roadmap.md). How we work: [dev-flow](../
 
 - 20 results arrive in a few seconds; with 10000 requested, the first ones show up within about 2 s and the rest keep coming.
 - Each filter visibly changes the result set and combinations work.
+- A fresh clone plus a filled-in `.env` runs with `docker compose up -d` on a machine with only Docker installed.
 - Unit tests cover the `sp=` builder, result parsing from saved flat-mode JSON, and local filters (the repo has no backend tests yet: slice `test-harness` adds the test project).
 
 ## 6. Out of scope for this MVP
 
-Authentication, download job status, library management, homelab deployment: see [IDEAS.md](../../docs/IDEAS.md).
+Authentication (roadmap M3), download job status, file administration and media library (M4, M6): see [roadmap.md](../roadmap.md) and [IDEAS.md](../../docs/IDEAS.md). Homelab deployment moved into the MVP (section 3a).
