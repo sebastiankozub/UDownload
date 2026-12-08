@@ -1,0 +1,9 @@
+<h2 mat-dialog-title>Delete file?</h2>
+<mat-dialog-content>
+  <p class="name">{{ file.name }}</p>
+  <p class="hint">{{ size }}. It is removed from disk and cannot be restored.</p>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close cdkFocusInitial>Cancel</button>
+  <button mat-flat-button type="button" class="confirm" [mat-dialog-close]="true">Delete</button>
+</mat-dialog-actions>

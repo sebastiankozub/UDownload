@@ -54,7 +54,7 @@
 | id | Rule | Enforced in | Tested |
 |---|---|---|---|
 | R1 | A selection has at least one format, at most one audio and one video | `StreamStorageController.Import`; in the browser `FormatSelection` | client only (`format-selection.spec.ts`) |
-| R2 | A library path never leaves the download root | `StreamStorageController.Stream` (weak: plain prefix check, a sibling like `downloads-x` passes) | no |
+| R2 | A library path never leaves the download root | `LibraryPath.Resolve` (`StreamStorageController` stream and delete) | yes (`LibraryPathTests`) |
 | R3 | Only formats that can really be downloaded are offered | `ManifestCommand.Build` (JS runtime), `ManifestMapper.Map` | yes (`ManifestCommandTests`, `ManifestMapperTests`) |
 | R4 | User text reaches the shell only quoted | `YtService.ShellQuote` | partly (`SearchCommandTests`: search phrase) |
 | R5 | An approximate date is always marked as approximate | `SearchResultParser.Parse`, `~` in `VideoListComponent` | yes (`SearchResultParserTests`) |
@@ -82,3 +82,4 @@
 | R27 | A server certificate is generated only when both files are missing; existing files are never changed | `docker/40-udownload.sh` | by hand |
 | R28 | The base path is written with one leading and no trailing `/`, whatever form was typed | `docker/40-udownload.sh` | by hand |
 | R29 | Every setting a user can change in `.env` (compose variables and `YtDlp__*`) has an explained line in `.env.example` | `.env.example` | `EnvExampleTests` |
+| R30 | Deleting removes exactly one library item, never a folder; the user confirms first | `LibraryDelete`, `DownloadsListComponent` | yes (`LibraryDeleteTests`, `downloads-list.component.spec.ts`) |

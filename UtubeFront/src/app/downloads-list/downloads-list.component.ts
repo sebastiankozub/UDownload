@@ -1,8 +1,11 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CdkPortal } from '@angular/cdk/portal';
+import { MatDialog } from '@angular/material/dialog';
+import { finalize } from 'rxjs';
 import { BottomBar } from '../bottom-bar';
 import { formatFileSize } from '../formatting';
 import { DownloadedFileItem, UtubeApiService } from '../service/utube.service';
+import { ConfirmDeleteDialogComponent } from './confirm-delete-dialog.component';
 
 /** Lists the library items in the download volume. */
 @Component({
@@ -21,10 +24,15 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
   files: DownloadedFileItem[] = [];
   loading = true;
   error: string | null = null;
+  /** Why the last delete failed; the list stays visible. */
+  deleteError: string | null = null;
+  /** Paths with a delete request in flight. */
+  readonly deleting = new Set<string>();
 
   constructor(
     private utubeService: UtubeApiService,
-    private bottomBar: BottomBar) { }
+    private bottomBar: BottomBar,
+    private dialog: MatDialog) { }
 
   ngOnInit(): void {
     this.bottomBar.show(this.bottomBarContent);
@@ -38,6 +46,7 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
   loadFiles(): void {
     this.loading = true;
     this.error = null;
+    this.deleteError = null;
 
     this.utubeService.getDownloadedFiles().subscribe({
       next: files => {
@@ -50,6 +59,40 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
         this.loading = false;
       }
     });
+  }
+
+  confirmDelete(file: DownloadedFileItem): void {
+    this.dialog.open(ConfirmDeleteDialogComponent, { data: file, width: '420px' })
+      .afterClosed()
+      .subscribe(confirmed => {
+        if (confirmed) {
+          this.deleteFile(file);
+        }
+      });
+  }
+
+  private deleteFile(file: DownloadedFileItem): void {
+    this.deleteError = null;
+    this.deleting.add(file.path);
+
+    this.utubeService.deleteDownloadedFile(file.path).pipe(
+      finalize(() => this.deleting.delete(file.path))
+    ).subscribe({
+      next: () => this.removeFile(file),
+      error: error => {
+        console.error('Failed to delete a file:', error);
+        if (error.status === 404) {
+          this.removeFile(file);
+          this.deleteError = `${file.name} was already gone.`;
+        } else {
+          this.deleteError = `Could not delete ${file.name}.`;
+        }
+      }
+    });
+  }
+
+  private removeFile(file: DownloadedFileItem): void {
+    this.files = this.files.filter(item => item.path !== file.path);
   }
 
   statusMessage(): string {

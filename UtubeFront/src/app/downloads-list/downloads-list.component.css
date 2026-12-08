@@ -32,6 +32,16 @@
   text-align: end;
 }
 
+.actions {
+  white-space: nowrap;
+}
+
+.delete {
+  margin-inline-start: 8px;
+  --mdc-text-button-label-text-color: var(--mat-sys-error);
+  --mat-text-button-label-text-color: var(--mat-sys-error);
+}
+
 .status {
   flex: 1;
 }

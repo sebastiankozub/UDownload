@@ -31,12 +31,12 @@ See `decisions/003-accounts.md`. Three auth modes, picked in `.env` when running
 
 | Id | Slice id | The user can ... | Status |
 |---|---|---|---|
-| AUTH-1 | auth-mode | (foundation) choose the auth mode in `.env`; `none` keeps everything open and treats the user as admin | todo |
-| AUTH-2 | local-sign-in | in `local` mode, sign in and out with a user name and password; the first admin comes from `.env` on first start | todo |
+| AUTH-1 | auth-mode | (foundation) choose the auth mode in `.env`; `none` keeps everything open and treats the single user as admin - no login | todo |
+| AUTH-2 | local-sign-in | in `local` mode, sign in and out with a e-mail and password; the first admin comes from `.env` on first start | todo |
 | AUTH-3 | oidc-sign-in | in `oidc` mode, sign in through the provider set in `.env` (authority, client id, secret); `admin` comes from a provider role | todo |
 | AUTH-4 | bundled-keycloak | start a ready Keycloak (realm import, admin user from `.env`) with the app through a compose profile, when the homelab has no provider | todo |
 
-## M4: users
+## M4: user profile
 
 What a signed-in user can do, whatever the mode. Needs M3 (`family-admin` needs `local-sign-in`). Two kinds of user (`decisions/003-accounts.md`):
 
@@ -54,9 +54,11 @@ Admin-only access to everything in the download volume. Needs the admin role (M3
 
 | Id | Slice id | The user can ... | Status |
 |---|---|---|---|
-| FILE-1 | volume-browser | as admin, browse the whole download volume as a tree, with sizes, sorted by size | todo |
-| FILE-2 | delete-files | as admin, delete files and folders from disk (huge or unwanted ones), after a confirmation | todo |
-| FILE-3 | disk-usage | as admin, see used and free space of the download volume | todo |
+| FILE-1 | delete-files | as admin, delete files and folders from disk (huge or unwanted ones), after a confirmation (for now files only, open to everyone) | done |
+| FILE-2 | disk-usage | as admin, see used and free space of the download volume | todo |
+| FILE-3 | volume-browser | as admin, browse the whole download volume as a tree, with sizes, sorted by size | todo |
+| FILE-4 | files-sort-filter | sorting, filtering by time, size, type | todo |
+| FILE-5 | clean-empty-folders | as admin, remove the folders left empty in the download volume | todo |
 
 ## M6: monitoring, telemetry
 
