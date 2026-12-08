@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { AppConfig } from '../app-config';
 
 export interface StreamImportRequest {
   videoId: string;
@@ -103,9 +104,12 @@ export interface DownloadedFileItem {
 })
 export class UtubeApiService {
 
-  private baseUrl: string = 'https://localhost:7101/api';
+  constructor(private http: HttpClient, private config: AppConfig) { }
 
-  constructor(private http: HttpClient) { }
+  /** The API address from the frontend config (R22). */
+  private get baseUrl(): string {
+    return this.config.apiUrl;
+  }
 
   getData(endpoint: string): Observable<any> {
     return this.http.get(`${this.baseUrl}/${endpoint}`);

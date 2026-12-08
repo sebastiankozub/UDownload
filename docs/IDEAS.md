@@ -5,7 +5,6 @@ What is missing today and what could come next. Move an item out of this file on
 ## Known gaps
 
 - **Download job status**: `POST /api/StreamStorage/Import` only queues a job and returns `202` with a `jobId`. There's no endpoint or UI for queued / running / done / failed; failures show up only in the container logs.
-- **Frontend deployment**: the frontend isn't containerized, and the API address is hardcoded (`https://localhost:7101/api` in `UtubeFront/src/app/service/utube.service.ts`), so the browser has to run on the Docker host.
 - **Development mode only**: the backend runs as `Development` with the Visual Studio dev HTTPS certificate.
 - **No authentication**: anyone on the network can search, download and play. Keep it on the LAN / VPN.
 - **Unused storage setup**: `TableStorage` (Azurite, `UseDevelopmentStorage=true`) is configured in Development but not used by the product flow; the Azure Functions projects are leftovers of an earlier queue-based design.

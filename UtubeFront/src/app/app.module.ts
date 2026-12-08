@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { NgModule, inject, provideAppInitializer } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 
 import { FormsModule } from '@angular/forms';
@@ -18,6 +18,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
+import { AppConfig } from './app-config';
 import { FileQualityPickerComponent } from './file-quality-picker/file-quality-picker.component';
 import { HttpClientModule, provideHttpClient } from '@angular/common/http';
 import { HomeComponent } from './home/home.component';
@@ -63,6 +64,7 @@ import { PasteUrlComponent } from './paste-url/paste-url.component';
   ],
   providers: [
   provideHttpClient(),
+  provideAppInitializer(() => inject(AppConfig).load()),
   provideAnimationsAsync()
 
   ],

@@ -12,7 +12,7 @@ Rules and pointers for UDownload. Details live elsewhere; open them only when th
 YouTube helper, experimental / educational use only. MVP: search YouTube, inspect formats, download video/audio (or merge) with `yt-dlp` into the mounted volume, list downloaded files, play them through the frontend.
 
 - `UtubeRest`: ASP.NET Core 8 API, runs only in its Linux container (`yt-dlp`, `ffmpeg`, Node.js for the JS challenge).
-- `UtubeFront`: Angular 19, NgModule-based (not standalone), Angular Material 19. API base `https://localhost:7101/api`, dev server `http://localhost:64100`.
+- `UtubeFront`: Angular 19, NgModule-based (not standalone), Angular Material 19. API address from `config.json` (`AppConfig`; `public/config.json` says `https://localhost:7101/api`), dev server `http://localhost:64100`, container `http://localhost:64200` (`API_URL`).
 - `UtubeFunctionApp`, `NewFunctionAppCsproj`: legacy experiments. Don't touch unless asked.
 
 ## Technical rules
