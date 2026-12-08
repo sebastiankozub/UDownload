@@ -134,12 +134,22 @@ public class StreamStorageController : ControllerBase
             return BadRequest("Select at least one audio or video stream.");
         }
 
+        string videoId;
+        try
+        {
+            videoId = VideoLink.ParseId(request.VideoId);
+        }
+        catch (ArgumentException ex)
+        {
+            return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
+        }
+
         var jobId = Guid.NewGuid().ToString("N");
 
         await _streamDownloadQueue.QueueAsync(
             new QueuedStreamDownloadRequest(
                 jobId,
-                request.VideoId,
+                videoId,
                 request.AudioFormatIds.FirstOrDefault(),
                 request.VideoFormatIds.FirstOrDefault()),
             cancellationToken);
@@ -148,7 +158,7 @@ public class StreamStorageController : ControllerBase
         {
             jobId,
             status = "queued",
-            videoId = request.VideoId,
+            videoId,
             audioFormatId = request.AudioFormatIds.FirstOrDefault(),
             videoFormatId = request.VideoFormatIds.FirstOrDefault(),
         });

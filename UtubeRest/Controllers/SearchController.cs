@@ -277,8 +277,13 @@ public class SearchController : ControllerBase
 
         try
         {
-            var manifest = await _ytService.FetchManifestAsync(videoId);
+            // Routing leaves an encoded slash in a path segment, so a link arrives with %2F in it.
+            var manifest = await _ytService.FetchManifestAsync(videoId.Replace("%2F", "/", StringComparison.OrdinalIgnoreCase));
             return Ok(manifest);
+        }
+        catch (ArgumentException ex)
+        {
+            return Problem(detail: ex.Message, statusCode: StatusCodes.Status400BadRequest);
         }
         catch (InvalidOperationException ex)
         {

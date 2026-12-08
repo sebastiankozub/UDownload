@@ -36,17 +36,7 @@ namespace UtubeRest.Service
         /// <summary>Throws <see cref="ArgumentException"/> for anything that is not a supported YouTube link (R19).</summary>
         public static PastedUrl Parse(string? url)
         {
-            var text = url?.Trim() ?? "";
-            if (!Scheme().IsMatch(text))
-            {
-                text = "https://" + text;
-            }
-
-            if (text.Length == "https://".Length
-                || !Uri.TryCreate(text, UriKind.Absolute, out var uri)
-                || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp)
-                || uri.UserInfo.Length > 0
-                || !uri.IsDefaultPort)
+            if (ReadWebAddress(url) is not { } uri)
             {
                 throw NotYouTube();
             }
@@ -56,7 +46,7 @@ namespace UtubeRest.Service
                 throw NotYet();
             }
 
-            if (!YouTubeHosts.Contains(uri.Host))
+            if (!IsYouTubeHost(uri.Host))
             {
                 throw NotYouTube();
             }
@@ -75,6 +65,29 @@ namespace UtubeRest.Service
                 _ => throw NotYet(),
             };
         }
+
+        /// <summary>
+        /// A typed or pasted web address (<c>https</c>, <c>http</c> or no scheme; no user info, no port),
+        /// or null when it is not one.
+        /// </summary>
+        internal static Uri? ReadWebAddress(string? url)
+        {
+            var text = url?.Trim() ?? "";
+            if (!Scheme().IsMatch(text))
+            {
+                text = "https://" + text;
+            }
+
+            return text.Length > "https://".Length
+                && Uri.TryCreate(text, UriKind.Absolute, out var uri)
+                && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
+                && uri.UserInfo.Length == 0
+                && uri.IsDefaultPort
+                    ? uri
+                    : null;
+        }
+
+        internal static bool IsYouTubeHost(string host) => YouTubeHosts.Contains(host);
 
         /// <summary>
         /// Collects the videos of this link's listing, at most <paramref name="count"/>. With a length filter,

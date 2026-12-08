@@ -288,7 +288,7 @@ namespace UtubeRest.Service
 
         public async Task<AvManifest> FetchManifestAsync(string videoIdOrUrl)
         {
-            var url = NormalizeToYoutubeUrl(videoIdOrUrl);
+            var url = VideoLink.WatchUrl(videoIdOrUrl);
             var manifest = await GetAvManifestAsync(url);
 
             return ManifestMapper.Map(manifest);
@@ -305,7 +305,7 @@ namespace UtubeRest.Service
                 throw new ArgumentException("At least one format ID is required.");
             }
 
-            var url = NormalizeToYoutubeUrl(videoIdOrUrl);
+            var url = VideoLink.WatchUrl(videoIdOrUrl);
             var manifest = await GetAvManifestAsync(url);
             var outputTemplate = BuildOutputTemplate(manifest, videoFormatId, audioFormatId);
             var formatSelector = BuildFormatSelector(videoFormatId, audioFormatId);
@@ -596,17 +596,6 @@ namespace UtubeRest.Service
         {
             var result = await RunUnixCommandWithResultAsync(command, cancellationToken);
             return (result.Output, result.Error);
-        }
-
-        private static string NormalizeToYoutubeUrl(string videoIdOrUrl)
-        {
-            if (videoIdOrUrl.Contains("youtube.com", StringComparison.OrdinalIgnoreCase)
-                || videoIdOrUrl.Contains("youtu.be", StringComparison.OrdinalIgnoreCase))
-            {
-                return videoIdOrUrl;
-            }
-
-            return $"https://www.youtube.com/watch?v={videoIdOrUrl}";
         }
 
         internal static string ShellQuote(string value)
