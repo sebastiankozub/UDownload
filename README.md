@@ -49,23 +49,24 @@ download/<title> [<videoId>]/<merge|video|audio>/<quality>/<title>.[<videoId>].<
 
 ## Not there yet
 
-No download progress/status, the frontend isn't containerized (API address hardcoded to `localhost:7101`), Development mode only, no authentication. Details and plans: [docs/IDEAS.md](docs/IDEAS.md).
+No download progress/status, frontend and API on separate origins (no single-command deployment yet), Development mode only, no authentication. Details and plans: [docs/IDEAS.md](docs/IDEAS.md).
 
 ## Running it
 
 Requirements: Docker, Node.js 20+ (for the frontend), and for HTTPS the ASP.NET dev certificate exported to `%APPDATA%\ASP.NET\Https\UtubeRest.pfx` (Visual Studio does this, or see [docs/reference.md](docs/reference.md#running-details)).
 
 1. Optional: export YouTube cookies to `cookies/youtube.txt` (see [docs/COOKIES_SETUP.md](docs/COOKIES_SETUP.md)).
-2. Start the backend:
+2. Start the backend and the frontend container:
    ```powershell
    docker compose up --build
    ```
    API: `https://localhost:7101` (and `http://localhost:5101`). Smoke test: `https://localhost:7101/api/Values`.
-3. Start the frontend:
+   UI: `http://localhost:64200/video-search`. The API address the browser uses is `API_URL` of the `utubefront` service in `docker-compose.yml`.
+3. Or, while working on the frontend, run the dev server instead:
    ```powershell
    cd UtubeFront; npm install; npm start
    ```
-   UI: `http://localhost:64100/video-search`.
+   UI: `http://localhost:64100/video-search` (API address in `UtubeFront/public/config.json`).
 4. Downloaded files appear in `./download` on the host.
 
 In Visual Studio, use the `Docker Compose` launch profile or the `Container (Dockerfile)` profile of `UtubeRest`. Troubleshooting volumes: [docs/TROUBLESHOOTING_VOLUME_MOUNT.md](docs/TROUBLESHOOTING_VOLUME_MOUNT.md), [docs/DOCKER_VOLUME_PATHS.md](docs/DOCKER_VOLUME_PATHS.md).

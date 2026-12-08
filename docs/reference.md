@@ -28,7 +28,9 @@ What the backend serves and what the frontend shows. Read the section you need, 
 
 ## Frontend (`UtubeFront`)
 
-API base URL is `https://localhost:7101/api` (hardcoded in `service/utube.service.ts`, also in `environments/environment.ts`). Dev server: `http://localhost:64100`.
+API address: read once at start from `config.json` next to the app (`AppConfig`, `app-config.ts`, rule R22); `UtubeApiService` builds every call and stream URL on it. Missing file or no address: `/api`. Dev server: `http://localhost:64100`, which serves `public/config.json` (`https://localhost:7101/api`).
+
+Frontend container (`utubefront` in `docker-compose.yml`, `UtubeFront/Dockerfile`): nginx serves the production build on `http://localhost:64200`. At start `docker/40-api-config.sh` writes `config.json` from `API_URL` (an address the browser can reach, not the compose service name); without `API_URL` the shipped `config.json` stays. `docker/nginx.conf` sends `config.json` with `Cache-Control: no-store` and serves `index.html` for Angular routes, so deep links reload.
 
 Look: Angular Material 19 (decision `.dev-flow/decisions/002-ui-look.md`). `AppComponent` is the frame: top bar (menu, dark/light switch), the page, bottom bar. The theme is one `mat.theme` in `styles.scss`, switched by `color-scheme` on `<html>`; the choice is kept in `localStorage` (`theme.ts`). A page puts its status and buttons in the bottom bar with an `<ng-template cdkPortal>` handed to `BottomBar` (see `VideoSearchComponent`). Shared plain formatters (duration, views, file size) are in `formatting.ts`. Restart `ng serve` after adding packages or changing `angular.json`.
 
@@ -48,6 +50,7 @@ Routes:
 ## Running details
 
 - HTTPS in the container uses the Visual Studio dev certificate (`%APPDATA%\ASP.NET\Https\UtubeRest.pfx` plus its password in user secrets), mounted by `docker-compose.override.yml`. If it's missing: `dotnet dev-certs https -ep "$env:APPDATA\ASP.NET\Https\UtubeRest.pfx" -p <password>` and `dotnet user-secrets set "Kestrel:Certificates:Development:Password" <password> --project UtubeRest`.
+- CORS: the API allows the browser origins listed in `Cors:AllowedOrigins` (`appsettings.json`: the dev server on 64100 and 4200, the frontend container on 64200). A frontend served from another origin needs its origin added there (or `Cors__AllowedOrigins__<n>` as an environment variable).
 - Visual Studio alternatives: the `Docker Compose` launch profile, or the `Container (Dockerfile)` profile of `UtubeRest` (same ports 7101/5101, same volumes).
 - Docker volume notes for Visual Studio: `docs/DOCKER_VOLUME_PATHS.md`, `docs/TROUBLESHOOTING_VOLUME_MOUNT.md`, `docs/VISUAL_STUDIO_DOCKER_SETUP.md`.
 - Downloads through the selected-stream flow land in `download\<title> [<videoId>]\<merge|video|audio>\<quality label>\<title>.[<id>].<ext>`; the older `Values` endpoints write flat files to `download\` directly.

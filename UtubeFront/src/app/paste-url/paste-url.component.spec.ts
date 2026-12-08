@@ -113,7 +113,7 @@ describe('PasteUrlComponent', () => {
     await type(input('name="count"'), '5');
     const stream = await load(playlistLink);
 
-    const sent = new URL(stream.url).searchParams;
+    const sent = new URL(stream.url, location.href).searchParams;
     expect(stream.url).toContain('/Search/url/stream?');
     expect(sent.get('url')).toBe(playlistLink);
     expect(sent.get('count')).toBe('5');

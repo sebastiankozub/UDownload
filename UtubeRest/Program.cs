@@ -16,15 +16,15 @@ namespace UtubeRest
 
             ////
 
+            // The browser origins allowed to call the API (the dev server and the frontend container).
+            var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy("AllowSpecificOrigin",
-                    builder => builder.WithOrigins("http://localhost:64100")
-                                        .WithOrigins("http://127.0.0.1:64100")
-                                        .WithOrigins("http://localhost:4200")
-                                        .WithOrigins("http://127.0.0.1:4200")
-                                      .AllowAnyHeader()
-                                      .AllowAnyMethod());
+                    policy => policy.WithOrigins(allowedOrigins)
+                                    .AllowAnyHeader()
+                                    .AllowAnyMethod());
             });
 
 

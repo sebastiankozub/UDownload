@@ -136,7 +136,7 @@ describe('PlaylistSearchComponent', () => {
 
     const stream = await search();
 
-    const url = new URL(stream.url);
+    const url = new URL(stream.url, location.href);
     expect(url.pathname).toBe('/api/Search/stream');
     expect(url.searchParams.get('q')).toBe('lofi');
     expect(url.searchParams.get('count')).toBe('25');
@@ -161,7 +161,7 @@ describe('PlaylistSearchComponent', () => {
     panel.done(JSON.stringify({ playlistCount: 29 }));
     await draw();
 
-    const url = new URL(panel.url);
+    const url = new URL(panel.url, location.href);
     expect(url.pathname).toBe('/api/Search/playlist/stream');
     expect(url.searchParams.get('id')).toBe('PLrain');
     expect(url.searchParams.get('count')).toBe('20');
@@ -197,7 +197,7 @@ describe('PlaylistSearchComponent', () => {
     const second = await openPlaylist('Lofi Flow State');
 
     expect(first.closed).toBeTrue();
-    expect(new URL(second.url).searchParams.get('id')).toBe('RDflow');
+    expect(new URL(second.url, location.href).searchParams.get('id')).toBe('RDflow');
     expect(text('.panel h2')).toBe('Lofi Flow State');
     expect(videoTitles()).toEqual([]);
     expect(text('.panel .panel-status')).toBe('Loading playlist...');

@@ -4,3 +4,14 @@ services:
     build:
       context: .
       dockerfile: UtubeRest/Dockerfile
+
+  utubefront:
+    image: ${DOCKER_REGISTRY-}utubefront
+    build:
+      context: UtubeFront
+      dockerfile: Dockerfile
+    environment:
+      # The address the browser uses to reach the API (not the compose service name).
+      - API_URL=https://localhost:7101/api
+    ports:
+      - "64200:80"

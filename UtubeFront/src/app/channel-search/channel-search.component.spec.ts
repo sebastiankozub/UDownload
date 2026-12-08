@@ -141,7 +141,7 @@ describe('ChannelSearchComponent', () => {
 
     const stream = await search();
 
-    const url = new URL(stream.url);
+    const url = new URL(stream.url, location.href);
     expect(url.pathname).toBe('/api/Search/stream');
     expect(url.searchParams.get('q')).toBe('lofi');
     expect(url.searchParams.get('count')).toBe('25');
@@ -170,7 +170,7 @@ describe('ChannelSearchComponent', () => {
     panel.done();
     await draw();
 
-    const url = new URL(panel.url);
+    const url = new URL(panel.url, location.href);
     expect(url.pathname).toBe('/api/Search/channel/stream');
     expect(url.searchParams.get('id')).toBe('UCSJ4gkVC6NrvII8umztf0Ow');
     expect(url.searchParams.get('count')).toBe('20');
@@ -206,7 +206,7 @@ describe('ChannelSearchComponent', () => {
     const second = await openChannel('Lofi Girl - Topic');
 
     expect(first.closed).toBeTrue();
-    expect(new URL(second.url).searchParams.get('id')).toBe('UCi5YpRRZmwegT235crEZ2YQ');
+    expect(new URL(second.url, location.href).searchParams.get('id')).toBe('UCi5YpRRZmwegT235crEZ2YQ');
     expect(text('.panel h2')).toBe('Lofi Girl - Topic');
     expect(videoTitles()).toEqual([]);
     expect(text('.panel .panel-status')).toBe('Loading channel...');
@@ -223,7 +223,7 @@ describe('ChannelSearchComponent', () => {
     await draw();
     const panel = streams[streams.length - 1];
 
-    const url = new URL(panel.url);
+    const url = new URL(panel.url, location.href);
     expect(first.closed).toBeTrue();
     expect(url.pathname).toBe('/api/Search/channel/stream');
     expect(url.searchParams.get('id')).toBe('UCSJ4gkVC6NrvII8umztf0Ow');
@@ -246,13 +246,13 @@ describe('ChannelSearchComponent', () => {
     const videosTab = streams[streams.length - 1];
 
     expect(searching.closed).toBeTrue();
-    expect(new URL(videosTab.url).searchParams.has('q')).toBeFalse();
+    expect(new URL(videosTab.url, location.href).searchParams.has('q')).toBeFalse();
 
     await type(input('panelPhrase'), 'live');
     const other = await openChannel('Lofi Girl - Topic');
 
     expect(input('panelPhrase').value).toBe('');
-    expect(new URL(other.url).searchParams.has('q')).toBeFalse();
+    expect(new URL(other.url, location.href).searchParams.has('q')).toBeFalse();
   });
 
   it('keeps the panel phrase and its results when the page is left and opened again (R14)', async () => {
