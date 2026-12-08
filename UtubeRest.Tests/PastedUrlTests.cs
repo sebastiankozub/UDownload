@@ -107,10 +107,55 @@ public class PastedUrlTests
 
     [Theory]
     [InlineData("https://www.youtube.com/watch?v=dQw4w9WgXcQ")]
-    [InlineData($"https://www.youtube.com/watch?v=dQw4w9WgXcQ&list={PlaylistId}")]
+    [InlineData("https://m.youtube.com/watch?v=dQw4w9WgXcQ")]
+    [InlineData("youtube.com/watch?v=dQw4w9WgXcQ")]
+    [InlineData("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s")]
+    public void Watch_link_gives_its_video_id(string url)
+    {
+        var link = PastedUrl.Parse(url);
+
+        Assert.Equal("video", link.Kind);
+        Assert.Equal("dQw4w9WgXcQ", link.Id);
+    }
+
+    [Theory]
+    [InlineData("youtu.be/dQw4w9WgXcQ?si=abc")]
     [InlineData("https://youtu.be/dQw4w9WgXcQ")]
     [InlineData("https://www.youtube.com/shorts/dQw4w9WgXcQ")]
     [InlineData("https://www.youtube.com/live/dQw4w9WgXcQ")]
+    public void Short_forms_give_the_video_id(string url)
+    {
+        var link = PastedUrl.Parse(url);
+
+        Assert.Equal("video", link.Kind);
+        Assert.Equal("dQw4w9WgXcQ", link.Id);
+    }
+
+    [Theory]
+    [InlineData($"https://www.youtube.com/watch?v=dQw4w9WgXcQ&list={PlaylistId}")]
+    [InlineData("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ")]
+    public void Watch_link_with_a_list_opens_the_video(string url)
+    {
+        var link = PastedUrl.Parse(url);
+
+        Assert.Equal("video", link.Kind);
+        Assert.Equal("dQw4w9WgXcQ", link.Id);
+    }
+
+    [Theory]
+    [InlineData("https://www.youtube.com/watch")]
+    [InlineData("https://youtu.be/")]
+    [InlineData("https://youtu.be/tooShort")]
+    [InlineData("https://www.youtube.com/shorts/dQw4w9WgXcQx")]
+    [InlineData("https://www.youtube.com/watch?v=x';rm -rf")]
+    public void Bad_video_link_is_rejected(string url)
+    {
+        var error = Assert.Throws<ArgumentException>(() => PastedUrl.Parse(url));
+
+        Assert.Contains("needs a video id", error.Message);
+    }
+
+    [Theory]
     [InlineData("https://www.youtube.com/@lofigirl")]
     [InlineData("https://www.youtube.com/c/x")]
     [InlineData("https://www.youtube.com/user/x")]
@@ -132,6 +177,9 @@ public class PastedUrlTests
     [InlineData("ftp://youtube.com/results?search_query=x")]
     [InlineData("file:///etc/passwd")]
     [InlineData("not a url")]
+    [InlineData("https://youtu.be.evil.net/dQw4w9WgXcQ")]
+    [InlineData("https://youtu.be@evil.net/dQw4w9WgXcQ")]
+    [InlineData("https://youtu.be:8080/dQw4w9WgXcQ")]
     [InlineData("")]
     [InlineData("   ")]
     [InlineData(null)]

@@ -1,6 +1,6 @@
 # paste-video: open the video of a pasted link
 
-Status: shaping
+Status: in progress
 Roadmap: M1 #8a   MVP refs: S10
 
 ## Goal
@@ -13,7 +13,7 @@ The user can paste a video, Short, live or `youtu.be` link on the Paste URL page
 - A start time (`t=`) and other extra parameters: ignored.
 - Listing the playlist of a `watch?v=...&list=...` link (proposed: the video wins).
 - Special handling of upcoming or running live videos: the format page shows what it shows today.
-- The "Video id or URL" field of the format page: unchanged (see Notes).
+- The "Video id or URL" field of the format page: not part of this slice (see Notes).
 
 ## Domain
 
@@ -24,14 +24,15 @@ The user can paste a video, Short, live or `youtu.be` link on the Paste URL page
 
 | # | Given | When | Then | Test | Done |
 |---|---|---|---|---|---|
-| 1 | `https://www.youtube.com/watch?v=dQw4w9WgXcQ`, also `m.youtube.com`, no scheme, `&t=42s` | parse | kind `video`, id `dQw4w9WgXcQ` | `PastedUrlTests.Watch_link_gives_its_video_id` | [ ] |
-| 2 | `youtu.be/dQw4w9WgXcQ?si=abc`, `/shorts/<id>`, `/live/<id>` | parse | kind `video`, that id | `PastedUrlTests.Short_forms_give_the_video_id` | [ ] |
-| 3 | `watch?v=<id>&list=PL...`, also `&list=RD...` | parse | kind `video`; the list is ignored | `PastedUrlTests.Watch_link_with_a_list_opens_the_video` | [ ] |
-| 4 | `watch` without `v`, `youtu.be/` alone, id too short, too long or `x';rm -rf` | parse | rejected: a video link needs a video id | `PastedUrlTests.Bad_video_link_is_rejected` | [ ] |
-| 5 | `youtu.be.evil.net/<id>`, `youtu.be@evil.net/<id>`, `youtu.be:8080/<id>` | parse | rejected as not a YouTube link | `PastedUrlTests.Foreign_links_are_rejected` | [ ] |
+| 1 | `https://www.youtube.com/watch?v=dQw4w9WgXcQ`, also `m.youtube.com`, no scheme, `&t=42s` | parse | kind `video`, id `dQw4w9WgXcQ` | `PastedUrlTests.Watch_link_gives_its_video_id` | [x] |
+| 2 | `youtu.be/dQw4w9WgXcQ?si=abc`, `/shorts/<id>`, `/live/<id>` | parse | kind `video`, that id | `PastedUrlTests.Short_forms_give_the_video_id` | [x] |
+| 3 | `watch?v=<id>&list=PL...`, also `&list=RD...` | parse | kind `video`; the list is ignored | `PastedUrlTests.Watch_link_with_a_list_opens_the_video` | [x] |
+| 4 | `watch` without `v`, `youtu.be/` alone, id too short, too long or `x';rm -rf` | parse | rejected: a video link needs a video id | `PastedUrlTests.Bad_video_link_is_rejected` | [x] |
+| 5 | `youtu.be.evil.net/<id>`, `youtu.be@evil.net/<id>`, `youtu.be:8080/<id>` | parse | rejected as not a YouTube link | `PastedUrlTests.Foreign_links_are_rejected` | [x] |
 | 6 | a video link | `GET Search/url/stream` | a `link` event (`kind`, `id`), then `done`; `yt-dlp` does not run | by hand | [ ] |
-| 7 | Paste URL page | Load a video link | the app goes to `/manifest/<id>`; the stream is closed | `paste-url.component.spec.ts` "opens the video of a video link" | [ ] |
-| 8 | a listing is on the page | load a video link, then go back | the link field keeps the video link; the old list is cleared; status says "Opened video <id>."; coming back does not open the video again | `paste-url.component.spec.ts` "does not reopen the video on return" | [ ] |
+| 7 | Paste URL page | Load a video link | the app goes to `/manifest/<id>`; the stream is closed | `paste-url.component.spec.ts` "opens the video of a video link" | [x] |
+| 8 | a listing is on the page | load a video link, then go back | the link field keeps the video link; the old list is cleared; status says "Opened video <id>."; coming back does not open the video again | `paste-url.component.spec.ts` "does not reopen the video on return" | [x] |
+| 9 | a video link is loading | leave the page before the answer | no jump to the video; status says it was not opened | `paste-url.component.spec.ts` "does not jump to the video when the page was left before the answer" | [x] |
 
 ## Approach
 
@@ -52,4 +53,4 @@ The user can paste a video, Short, live or `youtu.be` link on the Paste URL page
 ## Notes
 
 - No new `yt-dlp` behaviour: the format page reads the video by id as it does from search results. Checked 2026-12-08 in `utuberest:dev` (`yt-dlp 2026.12.06`): a full extraction without cookies is refused ("Sign in to confirm you're not a bot"), so the manual check needs fresh cookies.
-- Seen while shaping, not this slice: `YtService.NormalizeToYoutubeUrl` hands any text containing `youtube.com` or `youtu.be` to `yt-dlp` as a URL (format page field, `fetchmanifest`, `Import`), so `https://evil.net/?youtube.com` is fetched. It is shell-quoted, but not held to R19's host rule.
+- Seen while shaping: any text containing `youtube.com` or `youtu.be` reached `yt-dlp`. Fixed apart from this slice (`VideoLink`, R20), so the format page field now takes only a video id or video link.

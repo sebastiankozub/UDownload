@@ -5,13 +5,14 @@ namespace UtubeRest.Service
 {
     /// <summary>
     /// A pasted link, taken apart into a search phrase (with YouTube's <c>sp</c>), a playlist id,
-    /// or a channel id (with a channel search phrase). <c>yt-dlp</c> only ever gets a URL rebuilt from these parts (R19).
+    /// a channel id (with a channel search phrase), or a video id, which lists nothing. <c>yt-dlp</c> only ever gets a URL rebuilt from these parts (R19).
     /// </summary>
     public sealed partial record PastedUrl(string Kind, string? Query = null, string? Sp = null, string? Id = null, string? Phrase = null)
     {
         public const string Search = "search";
         public const string Playlist = "playlist";
         public const string Channel = "channel";
+        public const string Video = "video";
 
         private const int MaxSpLength = 100;
 
@@ -27,10 +28,10 @@ namespace UtubeRest.Service
             "youtube.com", "www.youtube.com", "m.youtube.com",
         };
 
-        /// <summary>YouTube hosts whose links come in later slices (paste-video, paste-mix-music).</summary>
+        /// <summary>YouTube hosts whose links come in later slices (paste-mix-music).</summary>
         private static readonly HashSet<string> LaterHosts = new(StringComparer.OrdinalIgnoreCase)
         {
-            "youtu.be", "music.youtube.com",
+            "music.youtube.com",
         };
 
         /// <summary>Throws <see cref="ArgumentException"/> for anything that is not a supported YouTube link (R19).</summary>
@@ -46,16 +47,22 @@ namespace UtubeRest.Service
                 throw NotYet();
             }
 
+            var segments = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+            if (uri.Host.Equals("youtu.be", StringComparison.OrdinalIgnoreCase))
+            {
+                return ParseVideo(url);
+            }
+
             if (!IsYouTubeHost(uri.Host))
             {
                 throw NotYouTube();
             }
 
             var query = QueryHelpers.ParseQuery(uri.Query);
-            var segments = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
 
             return segments switch
             {
+                ["watch"] or ["shorts" or "live", _] => ParseVideo(url),
                 ["results"] => ParseSearch(Value(query, "search_query"), Value(query, "sp")),
                 ["playlist"] => ParsePlaylist(Value(query, "list")),
                 ["channel", var id] => ParseChannel(id, null),
@@ -233,6 +240,18 @@ namespace UtubeRest.Service
             return fields;
         }
 
+        private static PastedUrl ParseVideo(string? url)
+        {
+            try
+            {
+                return new(Video, Id: VideoLink.ParseId(url));
+            }
+            catch (ArgumentException)
+            {
+                throw new ArgumentException("A video link needs a video id (11 characters).");
+            }
+        }
+
         private static PastedUrl ParsePlaylist(string? id)
         {
             if (id?.StartsWith("RD", StringComparison.Ordinal) == true)
@@ -266,7 +285,7 @@ namespace UtubeRest.Service
             new("This is not a YouTube link (https://www.youtube.com/...).");
 
         private static ArgumentException NotYet() =>
-            new("This kind of YouTube link is not supported yet: paste a search, playlist or /channel/UC... link.");
+            new("This kind of YouTube link is not supported yet: paste a video, search, playlist or /channel/UC... link.");
 
         [GeneratedRegex(@"^[A-Za-z][A-Za-z0-9+.-]*://", RegexOptions.CultureInvariant)]
         private static partial Regex Scheme();

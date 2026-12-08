@@ -76,7 +76,7 @@ export interface ChannelResult {
 
 /** Data of the `link` event of `Search/url/stream`: what a pasted link points to. */
 export interface PastedLink {
-  kind: 'search' | 'playlist' | 'channel';
+  kind: 'search' | 'playlist' | 'channel' | 'video';
   query?: string | null;
   sp?: string | null;
   id?: string | null;

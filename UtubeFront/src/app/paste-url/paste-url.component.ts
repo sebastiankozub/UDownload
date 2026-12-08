@@ -3,7 +3,7 @@ import { CdkPortal } from '@angular/cdk/portal';
 import { BottomBar } from '../bottom-bar';
 import { PasteUrlSession } from './paste-url-session';
 
-/** Lists the videos of a pasted YouTube link; leaving the page keeps the listing running (R14). */
+/** Lists the videos of a pasted YouTube link, or opens its video; leaving the page keeps the listing running (R14). */
 @Component({
   selector: 'app-paste-url',
   templateUrl: './paste-url.component.html',
@@ -20,9 +20,11 @@ export class PasteUrlComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.bottomBar.show(this.bottomBarContent);
+    this.session.pageShown = true;
   }
 
   ngOnDestroy(): void {
     this.bottomBar.clear(this.bottomBarContent);
+    this.session.pageShown = false;
   }
 }

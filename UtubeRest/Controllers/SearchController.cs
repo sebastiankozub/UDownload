@@ -200,7 +200,7 @@ public class SearchController : ControllerBase
 
     // GET api/search/url/stream?url=https%3A%2F%2Fwww.youtube.com%2Fplaylist%3Flist%3DPL...&count=20
     /// <summary>
-    /// The videos a pasted search, playlist or channel link points to, as Server-Sent Events (R19):
+    /// The videos a pasted search, playlist or channel link points to, as Server-Sent Events (R19; a video link lists none):
     /// first a <c>link</c> event with what the link is, then the videos; <c>done</c> carries the playlist's video count, if any.
     /// </summary>
     [HttpGet("url/stream")]
@@ -223,6 +223,13 @@ public class SearchController : ControllerBase
         }
 
         await WriteSseMessageAsync(JsonSerializer.Serialize(link, SseJsonOptions), cancellationToken, "link");
+
+        // A video is opened by the page, not listed: nothing to run.
+        if (link.Kind == PastedUrl.Video)
+        {
+            await WriteSseMessageAsync(JsonSerializer.Serialize(new { playlistCount = (int?)null }, SseJsonOptions), cancellationToken, "done");
+            return;
+        }
 
         await RunStreamAsync(async () =>
         {
