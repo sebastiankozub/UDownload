@@ -1,7 +1,7 @@
 # <id>: <title>
 
 Status: shaping | in progress | done
-Roadmap: <row>   MVP refs: <S1, S2, ...>
+Roadmap: <row>
 
 ## Goal
 

@@ -1,7 +1,7 @@
 # 004: personal folders for downloaded files
 
 Status: accepted
-Date: 2026-12-07 (page renamed to "Library" and milestone renamed to M6 media library on 2026-12-08)
+Date: 2026-12-07 (page renamed to "Library" and milestone renamed to M7 media library on 2026-12-08)
 
 ## Problem
 
@@ -17,7 +17,7 @@ Date: 2026-12-07 (page renamed to "Library" and milestone renamed to M6 media li
 
 ## Decision
 
-A (chosen by the user). The page is renamed to "Library" and is open to every user ("Files" is now the admin view of the whole volume, roadmap M4). Uses the database of `003-accounts.md`.
+A (chosen by the user). The page is renamed to "Library" and is open to every user ("Files" is now the admin view of the whole volume, roadmap M5). Uses the database of `003-accounts.md`.
 
 ## Not doing
 
@@ -43,4 +43,4 @@ A (chosen by the user). The page is renamed to "Library" and is open to every us
 2. A file is in one folder at most.
 3. Deleting a folder sends its files back to "Unsorted"; nothing is deleted from disk.
 4. A user can give a file their own name, shown only to them.
-5. Files are not deleted from disk in this milestone; deleting is admin-only, in M4 (`delete-files`).
+5. Files are not deleted from disk in this milestone; deleting is admin-only, in M5 (`delete-files`).

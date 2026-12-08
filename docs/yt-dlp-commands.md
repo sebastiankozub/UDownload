@@ -73,7 +73,7 @@ This is what `/api/Search` does (`ytsearch{count}:{query}` with `--dump-json`).
 
 ### Newest first
 
-`ytsearchdateN:` no longer works (`Unsupported url scheme`, checked 2026-12-07 with yt-dlp 2026.12.06). Sorting by upload date through `sp=CAI%3D` doesn't return date order either: sort the results yourself. Details: [.dev-flow/mvp/mvp.md](../.dev-flow/mvp/mvp.md).
+`ytsearchdateN:` no longer works (`Unsupported url scheme`, checked 2026-12-07 with yt-dlp 2026.12.06). Sorting by upload date through `sp=CAI%3D` doesn't return date order either: sort the results yourself. Details: [yt-dlp-search.md](yt-dlp-search.md).
 
 ### Title phrase: `intitle:"..."`
 
@@ -176,4 +176,4 @@ $YT --dateafter now-30years --match-filters "duration >= 1200" \
 - **Sort search results by rating, views or size**: there is no switch for that. Filter with `--match-filters`, then sort in the app after collecting the JSON.
 - **Sort by upload date**: neither `ytsearchdate` nor `sp=CAI%3D` does it.
 
-See [.dev-flow/mvp/mvp.md](../.dev-flow/mvp/mvp.md) for the advanced search plan.
+See [yt-dlp-search.md](yt-dlp-search.md) for what YouTube search supports.

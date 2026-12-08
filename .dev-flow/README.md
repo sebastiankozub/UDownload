@@ -6,13 +6,14 @@ A small, file-based workflow. The files carry the context between sessions, not 
 
 | File | Answers | Changes when |
 |---|---|---|
-| `mvp/mvp.md` | What are we building and why | scope changes |
+| `archive/mvp.md` | What the delivered MVP required | never (read-only) |
 | `roadmap.md` | In what order, what is next | a slice starts or ends |
 | `domain.md` | What do the words mean, which rules must always hold | we learn something about the domain |
 | `lessons.md` | What bit us and must not happen again | a mistake costs real time |
 | `slices/<id>/slice.md` | What this one change does, which tests prove it | while working on it |
 | `decisions/NNN-title.md` | Why the architecture is the way it is | a big change is decided |
 | `archive/<date>-<id>/` | What was done | never (read-only) |
+| `archive/roadmap-done.md` | Which milestones and slices are finished | a milestone ends: move its rows there |
 
 ## Loop for one slice
 
