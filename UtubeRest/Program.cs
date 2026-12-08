@@ -1,5 +1,4 @@
-﻿using UtubeRest.Controllers;
-using UtubeRest.Options;
+﻿using UtubeRest.Options;
 using UtubeRest.Service;
 
 namespace UtubeRest
@@ -10,16 +9,12 @@ namespace UtubeRest
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Settings: .env (environment) beats the config folder's appsettings.json beats the shipped one (R24).
-            // The config folder is a host folder mounted into the container; outside it (dotnet run) it does not exist.
             var configFolder = builder.Configuration["ConfigFolder"] ?? "/home/app/config";
             if (Directory.Exists(configFolder))
                 ConfigFolder.EnsureDefaults(configFolder);
             AppSettings.AddConfigFolder(builder.Configuration, configFolder);
 
-            // The browser origins allowed to call the API (the dev server and the frontend container).
             var allowedOrigins = CorsOrigins.From(builder.Configuration);
-
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy("AllowSpecificOrigin",
@@ -27,7 +22,6 @@ namespace UtubeRest
                                     .AllowAnyHeader()
                                     .AllowAnyMethod());
             });
-
 
             builder.Services.AddOptions<YtDlpOptions>()
                 .Bind(builder.Configuration.GetSection("YtDlp"));
@@ -40,58 +34,22 @@ namespace UtubeRest
 
             builder.Services.AddHttpClient();
 
-            //
             builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();
 
-            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddSwaggerGen();
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
 
-            // No HTTPS redirect: TLS ends at the proxy, which calls the API over plain HTTP (R26).
-
-            //
             app.UseCors("AllowSpecificOrigin");
-            //
-
-            //app.UseAuthorization();
-
-
-
-
- 
-
-
-
-            //
             app.MapControllers();
-
-            app.MapAudioManifestEndpoints();
-            //
-
-
             app.Run();
-
-
-            //if (env.IsDevelopment())
-            //{
-            //    app.UseDeveloperExceptionPage();
-            //}
-            //ccapp.UseRouting();
-            //app.UseCors("AllowSpecificOrigin");
-            //ccapp.UseAuthorization();
-            //app.UseEndpoints(endpoints =>
-            //{
-            //    endpoints.MapControllers();
-            //});
         }
     }
 }
