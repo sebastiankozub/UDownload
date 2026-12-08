@@ -133,6 +133,10 @@ export class UtubeApiService {
     return this.http.get<DiskSpace>(`${this.baseUrl}/StreamStorage/space`);
   }
 
+  deleteDownloadedFile(path: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/StreamStorage/files?path=${encodeURIComponent(path)}`);
+  }
+
   fetchManifest(videoId: string): Observable<any> {
     return this.http.get(`${this.baseUrl}/Search/fetchmanifest/${encodeURIComponent(videoId)}`);
   }

@@ -4,6 +4,7 @@
 </div>
 
 <p *ngIf="error" class="error">{{ error }}</p>
+<p *ngIf="deleteError" class="error" role="alert">{{ deleteError }}</p>
 
 <p *ngIf="!loading && !error && files.length === 0" class="hint">
   No downloaded files yet. Find a video in <a routerLink="/video-search">Video search</a> and queue a download.
@@ -28,12 +29,13 @@
   </ng-container>
   <ng-container matColumnDef="play">
     <th mat-header-cell *matHeaderCellDef></th>
-    <td mat-cell *matCellDef="let file" class="end">
+    <td mat-cell *matCellDef="let file" class="end actions">
       <a
         *ngIf="file.isPlayable"
         mat-stroked-button
         [routerLink]="['/video-display']"
         [queryParams]="{ path: file.path }">Play</a>
+      <button mat-button type="button" class="delete" (click)="confirmDelete(file)" [disabled]="deleting.has(file.path)">Delete</button>
     </td>
   </ng-container>
 

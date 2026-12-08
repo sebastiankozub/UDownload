@@ -1,0 +1,14 @@
+.name {
+  word-break: break-word;
+}
+
+.hint {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.confirm {
+  --mdc-filled-button-container-color: var(--mat-sys-error);
+  --mdc-filled-button-label-text-color: var(--mat-sys-on-error);
+  --mat-filled-button-container-color: var(--mat-sys-error);
+  --mat-filled-button-label-text-color: var(--mat-sys-on-error);
+}

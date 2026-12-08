@@ -63,15 +63,24 @@ public class StreamStorageController : ControllerBase
         return Ok(new DiskSpace(drive.TotalSize, drive.AvailableFreeSpace));
     }
 
+    [HttpDelete("files")]
+    public IActionResult DeleteFile([FromQuery] string path)
+    {
+        var fullPath = LibraryPath.Resolve(_mediaRoot, path ?? string.Empty);
+        if (fullPath is null)
+            return BadRequest("Invalid path");
+
+        return LibraryDelete.Delete(fullPath) ? NoContent() : NotFound();
+    }
+
     [HttpGet("stream")]
     public async Task<IActionResult> Stream([FromQuery] string path)
     {
         if (string.IsNullOrWhiteSpace(path))
             return BadRequest("Missing path");
 
-        var baseDir = Path.GetFullPath(_mediaRoot);
-        var fullPath = Path.GetFullPath(Path.Combine(baseDir, path));
-        if (!fullPath.StartsWith(baseDir, StringComparison.OrdinalIgnoreCase))
+        var fullPath = LibraryPath.Resolve(_mediaRoot, path);
+        if (fullPath is null)
             return BadRequest("Invalid path");
 
         if (!System.IO.File.Exists(fullPath))
