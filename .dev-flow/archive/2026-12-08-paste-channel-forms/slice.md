@@ -1,6 +1,6 @@
 # paste-channel-forms: paste any form of channel link
 
-Status: in progress
+Status: done
 Roadmap: M1 #8b   MVP refs: S10
 
 ## Goal
@@ -34,7 +34,7 @@ The user can paste a channel link as `@handle`, `/c/`, `/user/` or `/channel/UC.
 | 6 | `/@`, `/@...`, `/@x%2Fy`, `/@x%27%3Brm`, `/c`, `/user/`, 101 characters | parse | rejected, `yt-dlp` never runs (R19) | `PastedUrlTests.Bad_channel_name_is_rejected` | [x] |
 | 7 | `/@lofigirl/playlists`, `/releases`, `/community`, `/channel/UC.../playlists`, `youtube.com/lofigirl` | parse | "not supported yet" | `PastedUrlTests.Later_forms_are_rejected_as_not_yet` | [x] |
 | 8 | a `link` event for a channel with tab `shorts` | page shows it | bottom bar says `Channel @lofigirl, Shorts` | `paste-url.component.spec.ts` | [x] |
-| 9 | running backend | paste a handle that does not exist, or a tab the channel lacks | a `failed` event, not an empty "Done" (R12) | by hand | [ ] |
+| 9 | running backend | paste a handle that does not exist, or a tab the channel lacks | a `failed` event, not an empty "Done" (R12) | by hand | [x] |
 
 ## Approach
 
@@ -46,12 +46,12 @@ The user can paste a channel link as `@handle`, `/c/`, `/user/` or `/channel/UC.
 
 ## Manual check
 
-- [ ] Restart the backend.
-- [ ] Paste `youtube.com/@lofigirl`: videos arrive, status "Channel @lofigirl: received N".
-- [ ] Paste its `/shorts`, `/streams` and `/search?query=christmas` links: the matching videos.
-- [ ] Paste a `/c/` and a `/user/` link.
-- [ ] Paste `@zzqx-no-such-handle-81723`: a failure message.
-- [ ] Paste `/@lofigirl/playlists`: "not supported yet", container log quiet.
+- [x] Restart the backend.
+- [x] Paste `youtube.com/@lofigirl`: videos arrive, status "Channel @lofigirl: received N".
+- [x] Paste its `/shorts`, `/streams` and `/search?query=christmas` links: the matching videos.
+- [x] Paste a `/c/` and a `/user/` link.
+- [x] Paste `@zzqx-no-such-handle-81723`: a failure message.
+- [x] Paste `/@lofigirl/playlists`: "not supported yet", container log quiet.
 
 ## Notes
 
@@ -68,3 +68,4 @@ The user can paste a channel link as `@handle`, `/c/`, `/user/` or `/channel/UC.
 - Examples 3 and 4 went green in one step.
 - Checked at the API on 2026-12-08 (built image on port 5199, no cookies): handle, Shorts, live, handle search, `/c/`, `/user/` and a Japanese handle list videos; an unknown handle (404) and a missing tab ("does not have a streams tab") end as `failed`; `/playlists` is rejected. The page itself is still to be checked by hand.
 - Review (2026-12-08, max): fixed here, though older than this slice: listings that end by themselves are no longer stopped at the count (it could damage the cookie file), a stop interrupts `yt-dlp` before killing it, and Shorts-filtered search links are rejected. The other findings are in `docs/BUGS.md`.
+- Closed 2026-12-08: the user ran the five page checks and all passed. 300 backend tests and 70 frontend specs pass.
