@@ -11,11 +11,17 @@ namespace UtubeRest.Service
             CheckId(channelId);
 
             // A blank phrase lists the videos tab, never an empty channel search (R18).
-            var tab = string.IsNullOrWhiteSpace(phrase)
-                ? "videos"
-                : $"search?query={Uri.EscapeDataString(phrase.Trim())}";
-            var url = YtService.ShellQuote($"https://www.youtube.com/channel/{channelId}/{tab}");
-            return SearchCommand.Flat(commonArgs, $"--playlist-end {SearchCommand.Cap(count)} {url}");
+            if (string.IsNullOrWhiteSpace(phrase))
+            {
+                var videosTab = YtService.ShellQuote($"https://www.youtube.com/channel/{channelId}/videos");
+                return SearchCommand.Flat(commonArgs, $"--playlist-end {SearchCommand.Cap(count)} {videosTab}");
+            }
+
+            // A channel search mixes in playlists that --playlist-end would count but the parser drops,
+            // so the caller stops yt-dlp once count videos are listed (SearchResults.IsFull).
+            var search = YtService.ShellQuote(
+                $"https://www.youtube.com/channel/{channelId}/search?query={Uri.EscapeDataString(phrase.Trim())}");
+            return SearchCommand.Flat(commonArgs, search);
         }
 
         /// <summary>Throws for anything but <c>UC</c> and 22 letters, digits, - or _ (R17).</summary>

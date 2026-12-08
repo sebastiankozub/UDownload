@@ -204,15 +204,31 @@ namespace UtubeRest.Service
             CancellationToken cancellationToken = default)
         {
             var cmd = ChannelCommand.Build(channelId, count, BuildCommonArgsSimple(), phrase);
-            var videos = new SearchResults();
+            var videos = new SearchResults(limit: SearchCommand.Cap(count));
+            var what = string.IsNullOrWhiteSpace(phrase) ? $"Channel {channelId}" : $"Channel {channelId} search {phrase}";
 
-            return await StreamListingAsync(cmd, string.IsNullOrWhiteSpace(phrase) ? $"Channel {channelId}" : $"Channel {channelId} search {phrase}", async line =>
+            // A channel search has no --playlist-end (playlist hits would eat the count): stop it here once full.
+            using var full = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            try
             {
-                if (videos.Accept(line) is { } video)
+                return await StreamListingAsync(cmd, what, async line =>
                 {
-                    await onVideo(video);
-                }
-            }, cancellationToken);
+                    if (videos.Accept(line) is { } video)
+                    {
+                        await onVideo(video);
+                    }
+
+                    if (videos.IsFull)
+                    {
+                        full.Cancel();
+                    }
+                }, full.Token);
+            }
+            catch (OperationCanceledException) when (videos.IsFull && !cancellationToken.IsCancellationRequested)
+            {
+                // Stopped because count videos are listed: a normal end, not a failure (R12, R13).
+                return null;
+            }
         }
 
         /// <summary>Runs a flat listing, line by line; returns the failure that ended it, or null.</summary>

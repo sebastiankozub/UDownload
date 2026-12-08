@@ -10,12 +10,18 @@ namespace UtubeRest.Service
         private readonly SearchFilter _filter;
         private readonly bool _needsDuration;
         private bool _countRead;
+        private readonly int? _limit;
 
-        public SearchResults(SearchFilter? filter = null, SourceFilter? source = null)
+        /// <param name="limit">How many results to list at most; lines after that give none.</param>
+        public SearchResults(SearchFilter? filter = null, SourceFilter? source = null, int? limit = null)
         {
             _filter = filter ?? SearchFilter.Create();
             _needsDuration = source?.HasLength ?? false;
+            _limit = limit;
         }
+
+        /// <summary>True once the limit is listed: the rest of the listing can be stopped.</summary>
+        public bool IsFull => _listedIds.Count >= _limit;
 
         /// <summary>The number of videos of the listed playlist, as the first line says it; meaningless for a search.</summary>
         public int? PlaylistCount { get; private set; }
@@ -28,6 +34,11 @@ namespace UtubeRest.Service
             {
                 PlaylistCount = SearchResultParser.ReadPlaylistCount(line);
                 _countRead = true;
+            }
+
+            if (IsFull)
+            {
+                return null;
             }
 
             var result = SearchResultParser.Parse(line);

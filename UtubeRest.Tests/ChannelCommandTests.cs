@@ -37,8 +37,10 @@ public class ChannelCommandTests
     {
         var command = ChannelCommand.Build("UCSJ4gkVC6NrvII8umztf0Ow", 20, "", "lofi live");
 
+        // Playlist hits count toward --playlist-end but are dropped, so the count is kept by stopping yt-dlp instead.
         Assert.Contains("--flat-playlist --lazy-playlist", command);
-        Assert.EndsWith("--playlist-end 20 'https://www.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow/search?query=lofi%20live'", command);
+        Assert.DoesNotContain("--playlist-end", command);
+        Assert.EndsWith("--dump-json 'https://www.youtube.com/channel/UCSJ4gkVC6NrvII8umztf0Ow/search?query=lofi%20live'", command);
     }
 
     [Fact]
