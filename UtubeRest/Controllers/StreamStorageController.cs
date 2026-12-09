@@ -45,6 +45,7 @@ public class StreamStorageController : ControllerBase
                 ContentType = GetContentType(file.Extension),
                 IsPlayable = IsPlayableExtension(file.Extension),
             })
+            .Where(item => !InfoFiles.IsInfoFile(item.Path))
             .ToList();
 
         return Ok(files);
