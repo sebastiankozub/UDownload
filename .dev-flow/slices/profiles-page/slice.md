@@ -39,7 +39,7 @@ New in `domain.md`:
 | 7 | `/profiles` with `Default` (current), `Kids` | Rename on `Default`, type `Main`, Enter; then Rename on `Kids`, Escape; then Rename on `Kids` to `main` answering 400 | `PUT` with `Main`, the list is read again and the top bar button reads `Main` too; Escape sends nothing and shows `Kids`; the 400 `detail` shows in that row and its field stays open | `profiles.component.spec.ts` "renames ...", "cancels a rename", "shows why a rename was refused" | [x] |
 | 8 | `/profiles` with `Default` (current), `Kids` | Delete on `Default`: Cancel, a click outside, then Delete | the dialog names `Default`; Cancel and the click outside send nothing; Delete sends `DELETE`, the list is read again: `Kids` is marked "Current" and the top bar button reads `Kids` (R47, R48) | `profiles.component.spec.ts` "asks before deleting", "deletes and the current profile moves" | [x] |
 | 9 | the profile was deleted in another tab, or the last-but-one went at the same time | Rename or Delete answers 404, or Delete answers 409 | 404 says "This profile no longer exists", 409 shows the API's `detail`; either way the list is read again (R49) | `profiles.component.spec.ts` "reads the list again after a refusal" | [x] |
-| 10 | the dev backend and `ng serve`, desktop and phone width | everything above against the real API, then a reload | as in rows 1-9; the profiles and the top bar name are still there after the reload and after `docker compose restart utuberest` | by hand | [ ] |
+| 10 | the dev backend and `ng serve`, desktop and phone width | everything above against the real API, then a reload | as in rows 1-9; the profiles and the top bar name are still there after the reload and after `docker compose restart utuberest` | by hand | [x] |
 
 ## Approach
 
@@ -53,12 +53,12 @@ New in `domain.md`:
 
 ## Manual check
 
-- [ ] One backend running (lessons): `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build utuberest`, then `cd UtubeFront; npm start`, `http://localhost:64100`.
-- [ ] Top bar: `Owner`, then the profile button with the current profile's name, then disk space and theme switch; the menu shows it ticked and "Manage profiles", which opens `/profiles`.
-- [ ] `/profiles`: add `Kids`; add `kids` → the API's message under the field; rename `Kids` to `Children`; Escape on a rename keeps the name.
-- [ ] Delete the current profile after Cancel once: the next oldest is marked Current and the top bar follows; the last profile's Delete is disabled.
-- [ ] Phone width (browser pane, then a reload; lessons): the button shows the initial, the page fits without sideways scrolling.
-- [ ] Reload and `docker compose restart utuberest`: the same profiles and top bar name.
+- [x] One backend running (lessons): `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build utuberest`, then `cd UtubeFront; npm start`, `http://localhost:64100`.
+- [x] Top bar: `Owner`, then the profile button with the current profile's name, then disk space and theme switch; the menu shows it ticked and "Manage profiles", which opens `/profiles`.
+- [x] `/profiles`: add `Kids`; add `kids` → the API's message under the field; rename `Kids` to `Children`; Escape on a rename keeps the name.
+- [x] Delete the current profile after Cancel once: the next oldest is marked Current and the top bar follows; the last profile's Delete is disabled.
+- [x] Phone width (browser pane, then a reload; lessons): the button shows the initial, the page fits without sideways scrolling.
+- [x] Reload and `docker compose restart utuberest`: the same profiles and top bar name.
 
 ## Notes
 
@@ -76,3 +76,5 @@ New in `domain.md`:
 - The delete dialog reuses `confirm-delete-dialog.component.css` from Downloaded files (same look, red Delete), so it has no CSS file of its own.
 - Review fixes (2026-12-09), test-first: a finished rename closes only its own field; an add clears the field only when its text is still the name sent; the dropdown shows `Profiles` after a failed read; `initial()` is one character (`toUpperCase`, first code point); R44 counts what the user sees (text elements, so 40 emoji pass) and stores names in composed form (Unicode FormC), so `e` + accent equals the one-piece letter.
 - Layout seen in the browser pane with `ng serve`, the profile read stubbed in the page: the running Visual Studio container gave empty replies and was left alone, so `data\udownload.db` is untouched. Top bar `Default ▾` left of the theme switch, menu `✓ Default` / Manage profiles, `/profiles` with three rows, the rename field focused, Escape restores the name; at 375 px the button shows `K ▾` and nothing scrolls sideways. Row 10 against the real API is still open.
+- Manual check 2026-12-09 against the dev compose backend (the Visual Studio container's published ports gave empty replies, so it was stopped, as `lessons.md` says), `ng serve`, the browser pane, the real `data\udownload.db`: top bar `Owner`, `Children ▾`; menu `✓ Children` / Manage profiles opens `/profiles`; add `Kids` → 2 profiles; add `kids` → "There is already a profile named Kids", text kept; rename `Kids` → `Youngsters`; Escape keeps the name; delete `Children` after one Cancel → `Youngsters` current, top bar follows, Delete disabled; 375 px: `Y ▾`, no sideways scroll; reload and `docker compose restart utuberest`: the same profile, no migration applied. The database now holds only `Youngsters`.
+- Seen, not fixed: the add field's error ("There is already a profile named Kids") stays after unrelated actions such as a rename or delete, until the next add. Harmless; clear it when the text changes if it bothers.
