@@ -1,7 +1,10 @@
 namespace UtubeRest.Profiles
 {
-    /// <summary>One user's profiles, oldest first, and the rules over them (R44, R45, R47).</summary>
-    public sealed class UserProfiles(Guid userId, IEnumerable<Profile> profiles)
+    /// <summary>
+    /// One user's profiles, oldest first, and the rules over them (R44, R45, R47).
+    /// <paramref name="preferredId"/> is the profile the browser's cookie names: a hint, used only when it is one of these profiles.
+    /// </summary>
+    public sealed class UserProfiles(Guid userId, IEnumerable<Profile> profiles, Guid? preferredId = null)
     {
         public const string DefaultName = "Default";
 
@@ -11,8 +14,8 @@ namespace UtubeRest.Profiles
 
         public IReadOnlyList<Profile> All => _profiles;
 
-        /// <summary>The oldest profile, until USER-5 lets the browser pick one (R47).</summary>
-        public Profile Current => _profiles[0];
+        /// <summary>The preferred profile when the user has it, otherwise the oldest (R47).</summary>
+        public Profile Current => _profiles.Find(profile => profile.Id == preferredId) ?? _profiles[0];
 
         /// <summary>Adds a profile after the others: created at <paramref name="now"/>, or just after the newest when the clock has not moved.</summary>
         public Profile Add(ProfileName name, DateTime now)

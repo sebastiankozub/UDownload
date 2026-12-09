@@ -187,4 +187,123 @@ public sealed class ProfilesEndpointTests
             Assert.Single((await List(client))!);
         }
     }
+
+    private const string Cookie = "udownload_profile";
+
+    /// <summary>The attributes of the profile cookie in a response, lower case, e.g. <c>httponly</c>, <c>samesite=lax</c>.</summary>
+    private static string[]? CookieAttributes(HttpResponseMessage response)
+    {
+        var header = response.Headers.TryGetValues("Set-Cookie", out var values)
+            ? values.FirstOrDefault(value => value.StartsWith(Cookie + "=")) : null;
+        return header?.Split("; ").Select(part => part.ToLowerInvariant()).ToArray();
+    }
+
+    private static Task<HttpResponseMessage> Switch(HttpClient client, object body) =>
+        client.PutAsJsonAsync("/api/Profiles/current", body);
+
+    // USER-5 example 2.
+    [Fact]
+    public async Task Switch_SetsTheCookie_AndTheListFollowsIt()
+    {
+        using var app = new TestApp();
+        using var client = app.CreateClient();
+        var kids = await (await client.PostAsJsonAsync("/api/Profiles", new { name = "Kids" })).Content.ReadFromJsonAsync<ProfileView>();
+
+        var answer = await Switch(client, new { id = kids!.Id });
+
+        Assert.Equal(HttpStatusCode.NoContent, answer.StatusCode);
+        var attributes = CookieAttributes(answer)!;
+        Assert.Contains($"{Cookie}={kids.Id}", attributes);
+        Assert.Contains("max-age=31536000", attributes);
+        Assert.Contains("path=/", attributes);
+        Assert.Contains("samesite=lax", attributes);
+        Assert.Contains("httponly", attributes);
+        Assert.DoesNotContain("secure", attributes);
+        Assert.Equal(["Default", "Kids"], (await List(client))!.Select(profile => profile.Name));
+        Assert.Equal(["Kids"], (await List(client))!.Where(profile => profile.Current).Select(profile => profile.Name));
+    }
+
+    // USER-5 example 3.
+    [Fact]
+    public async Task Switch_OverHttps_IsSecureAndCrossSite()
+    {
+        using var app = new TestApp();
+        using var client = app.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
+        var kids = await (await client.PostAsJsonAsync("/api/Profiles", new { name = "Kids" })).Content.ReadFromJsonAsync<ProfileView>();
+
+        var answer = await Switch(client, new { id = kids!.Id });
+
+        var attributes = CookieAttributes(answer)!;
+        Assert.Contains("secure", attributes);
+        Assert.Contains("samesite=none", attributes);
+        Assert.Contains("httponly", attributes);
+    }
+
+    // USER-5 example 4.
+    [Fact]
+    public async Task StaleCookie_FallsBackToTheOldest()
+    {
+        using var app = WithTestUsers();
+        using var owner = app.CreateClient(new() { HandleCookies = false });
+        using var other = app.CreateClient();
+        other.DefaultRequestHeaders.Add(TestUserHandler.Header, Guid.NewGuid().ToString());
+        var oldest = Assert.Single((await List(owner))!);
+        var othersProfile = Assert.Single((await List(other))!);
+        var deleted = Guid.NewGuid();
+
+        foreach (var value in new[] { deleted.ToString(), "abc", "", othersProfile.Id.ToString() })
+        {
+            HttpRequestMessage Request(HttpMethod method, string url, object? body = null) =>
+                new(method, url) { Headers = { { "Cookie", $"{Cookie}={value}" } }, Content = body is null ? null : JsonContent.Create(body) };
+
+            var list = await owner.SendAsync(Request(HttpMethod.Get, "/api/Profiles"));
+            var added = await owner.SendAsync(Request(HttpMethod.Post, "/api/Profiles", new { name = $"P{Guid.NewGuid():N}"[..8] }));
+            var renamed = await owner.SendAsync(Request(HttpMethod.Put, $"/api/Profiles/{oldest.Id}", new { name = "Default" }));
+
+            Assert.All([list, added, renamed], answer => Assert.Null(CookieAttributes(answer)));
+            var marks = (await list.Content.ReadFromJsonAsync<List<ProfileView>>())!;
+            Assert.Equal(oldest.Id, Assert.Single(marks, profile => profile.Current).Id);
+            Assert.False((await added.Content.ReadFromJsonAsync<ProfileView>())!.Current);
+            Assert.True((await renamed.Content.ReadFromJsonAsync<ProfileView>())!.Current);
+        }
+    }
+
+    // USER-5 example 4, deleting the profile the cookie names (R47).
+    [Fact]
+    public async Task DeletingTheCurrentProfile_MakesTheOldestCurrent()
+    {
+        using var app = new TestApp();
+        using var client = app.CreateClient();
+        var kids = await (await client.PostAsJsonAsync("/api/Profiles", new { name = "Kids" })).Content.ReadFromJsonAsync<ProfileView>();
+        await Switch(client, new { id = kids!.Id });
+
+        await client.DeleteAsync($"/api/Profiles/{kids.Id}");
+
+        Assert.Equal(["Default"], (await List(client))!.Where(profile => profile.Current).Select(profile => profile.Name));
+    }
+
+    // USER-5 example 5.
+    [Fact]
+    public async Task Switch_Refusals()
+    {
+        using var app = WithTestUsers();
+        using var owner = app.CreateClient();
+        using var other = app.CreateClient();
+        other.DefaultRequestHeaders.Add(TestUserHandler.Header, Guid.NewGuid().ToString());
+        await List(owner);
+        var othersProfile = Assert.Single((await List(other))!);
+
+        var unknown = await Switch(owner, new { id = Guid.NewGuid() });
+        var anotherUsers = await Switch(owner, new { id = othersProfile.Id });
+        var noBody = await owner.PutAsync("/api/Profiles/current", new StringContent("", System.Text.Encoding.UTF8, "application/json"));
+        var notAnId = await Switch(owner, new { id = "x" });
+        var noId = await Switch(owner, new { });
+
+        Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, anotherUsers.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, noBody.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, notAnId.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, noId.StatusCode);
+        Assert.All([unknown, anotherUsers, noBody, notAnId, noId], answer => Assert.Null(CookieAttributes(answer)));
+    }
 }

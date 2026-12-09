@@ -157,6 +157,11 @@ export class UtubeApiService {
     return this.http.get<Profile[]>(`${this.baseUrl}/Profiles`);
   }
 
+  /** Makes this profile the browser's current one: the API answers with the profile cookie (R47, R50). */
+  switchProfile(id: string): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/Profiles/current`, { id });
+  }
+
   addProfile(name: string): Observable<Profile> {
     return this.http.post<Profile>(`${this.baseUrl}/Profiles`, { name });
   }
