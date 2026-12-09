@@ -7,7 +7,7 @@
 | **Discovery** (current focus) | find videos on YouTube and inspect what can be downloaded | `SearchController`, search and manifest parts of `YtService` |
 | **Acquisition** | turn a chosen format selection into files | `StreamStorageController.Import`, download queue and background service |
 | **Library** | list and play what we have | `StreamStorageController` files / stream |
-| **Accounts** (planned, M3) | users, logins, auth modes, roles | none yet |
+| **Accounts** (M3) | users, logins, auth modes, roles | `Modules/Accounts/`: auth mode, `none` scheme, `ICurrentUser`, `Account/me` |
 | **Profiles** (planned, M4) | profiles and their themes | none yet |
 
 `yt-dlp` and `ffmpeg` are external systems behind the first three. Each context becomes a module of the backend, owns its tables and refers to others by id only ([decision 006](decisions/006-modular-monolith.md)); INFRA-2 adds the context map here.

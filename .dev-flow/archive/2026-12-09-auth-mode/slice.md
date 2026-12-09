@@ -1,6 +1,6 @@
 # auth-mode: run in `none` mode as the Owner
 
-Status: in progress
+Status: done
 Roadmap: AUTH-1
 
 ## Goal
@@ -53,12 +53,12 @@ The user picks the auth mode with `AUTH_MODE` in `.env` (default `none`) and, in
 
 ## Manual check
 
-- [ ] `GET /api/Values` in the dev container answers as before (smoke test).
-- [ ] `docker compose -f docker-compose.yml build`, then plain `docker compose up -d`: the app at `http://localhost:64200` searches, downloads, plays, deletes as before; the top bar shows "Owner".
-- [ ] `AUTH_MODE=local` in `.env`, `docker compose up -d`: `docker compose logs utuberest` shows the "not available yet" message and the API does not serve; back to `none` works again.
-- [ ] Dev compose (`--env-file .env.dev`) with `npm start`: Swagger lists `Account/me`, the frontend at `http://localhost:64100` shows "Owner", the search stream and the player work.
-- [ ] Visual Studio: `Docker Compose` and `Container (Dockerfile)` profiles both start in `none` mode (`GET /api/Account/me` answers the Owner).
-- [ ] Phone width: the Owner label does not push the theme switch off the top bar.
+- [x] `GET /api/Values` in the dev container answers as before (smoke test).
+- [x] `docker compose -f docker-compose.yml build`, then plain `docker compose up -d`: the app at `http://localhost:64200` searches, downloads, plays, deletes as before; the top bar shows "Owner".
+- [x] `AUTH_MODE=local` in `.env`, `docker compose up -d`: `docker compose logs utuberest` shows the "not available yet" message and the API does not serve; back to `none` works again.
+- [x] Dev compose (`--env-file .env.dev`) with `npm start`: Swagger lists `Account/me`, the frontend at `http://localhost:64100` shows "Owner", the search stream and the player work.
+- [x] Visual Studio: `Docker Compose` and `Container (Dockerfile)` profiles both start in `none` mode (`GET /api/Account/me` answers the Owner).
+- [x] Phone width: the Owner label does not push the theme switch off the top bar.
 
 ## Notes
 
@@ -70,3 +70,5 @@ The user picks the auth mode with `AUTH_MODE` in `.env` (default `none`) and, in
 - Plain `docker run --env-file .env` (README, INSTALL "Without Compose") passes `AUTH_MODE` as is, not as `Auth__Mode`, so there it does nothing and the API stays in `none`. Harmless while `none` is the only mode; AUTH-2 must map it (or document `Auth__Mode`) before `local` works there.
 - Example 6 passed at once (behaviour already there); it guards Swagger and the open endpoints under the fallback policy of example 7.
 - The stream case of example 7 uses an invalid playlist id, refused before `yt-dlp` runs (R15), so even the red run never called YouTube.
+- Manual check confirmed by the user on 2026-12-09.
+- Review at close (nits, nothing blocking): the `none` scheme is registered without a mode check (safe only because `local`/`oidc` stop the API; carried to AUTH-2); plain `docker run` ignores `AUTH_MODE` (carried to AUTH-2); `ICurrentUser` throws outside a request (pass the user id into background jobs when they need it); `me` reads the name from `User.Identity` instead of `ICurrentUser`; the unknown-mode message keeps the value's surrounding spaces.
