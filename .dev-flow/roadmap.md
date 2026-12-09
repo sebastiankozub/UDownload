@@ -1,6 +1,6 @@
 # Roadmap
 
-The MVP (M1) is done. One slice at a time: `ui-responsive` and `more-themes`, then M6, then M3 and M4, then `theme-admin` and `user-theme`, then M5, then M7. M8 and M9 slices may go between any two slices.
+The MVP (M1) is done. One slice at a time: `ui-responsive` and `more-themes`, then M6, then INFRA-2 `modules` (before AUTH-5, decision 006), then M3 and M4, then `theme-admin` and `user-theme`, then M5, then M7. M8 and M9 slices may go between any two slices.
 
 Slice ids are the area and a number (`UI-4`, `AUTH-1`); numbers are never reused.
 
@@ -102,10 +102,11 @@ Features beyond the MVP, taken when they are worth it.
 
 ## M9: infrastructure and app setup
 
-How the app is configured, built and run: compose files, `.env`, API settings. No new features for the user, fewer moving parts for whoever runs it.
+How the app is configured, built and run: compose files, `.env`, API settings. No new features for the user, fewer moving parts for whoever runs it. Also the code's structure (decision 006).
 
 | Id | Slice id | The user can ... | Status |
 |---|---|---|---|
 | INFRA-1 | cors-from-env | set the API's allowed browser origins only through `appsettings.Development.json` (dev servers) and numbered `Cors__AllowedOrigins__N` lines in `.env`; production behind the proxy ships none. Drops `CorsOrigins`, `Cors:FrontOrigin` and `FRONT_ORIGIN`, and closes known gap 7 | todo |
+| INFRA-2 | modules | (foundation, no change for the user) find the backend split into modules by context (Discovery, Acquisition, Library) with shared `YtDlp` and `Host` parts, `YtService` and `StreamStorageController` split along them with unchanged routes, and architecture tests guarding the boundaries; `CLAUDE.md` and the context map in `domain.md` updated (decision 006). Before AUTH-5 | todo |
 
 Parked ideas: `../docs/IDEAS.md`.
