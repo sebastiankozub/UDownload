@@ -10,21 +10,63 @@
   No downloaded files yet. Find a video in <a routerLink="/video-search">Video search</a> and queue a download.
 </p>
 
-<table mat-table *ngIf="!loading && !error && files.length > 0" [dataSource]="files" class="files">
+<!-- Stays while Refresh loads, so a field being edited keeps its focus. -->
+<div *ngIf="!error && files.length > 0" class="filters">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Type</mat-label>
+    <mat-select [(ngModel)]="view.type" (ngModelChange)="update()">
+      <mat-option value="">Any type</mat-option>
+      <mat-option *ngFor="let type of types" [value]="type">{{ type }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Size</mat-label>
+    <mat-select [(ngModel)]="view.size" (ngModelChange)="update()">
+      <mat-option *ngFor="let band of sizeBands" [value]="band.value">{{ band.label }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>From</mat-label>
+    <input matInput type="date" [(ngModel)]="view.from" (ngModelChange)="update()">
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>To</mat-label>
+    <input matInput type="date" [(ngModel)]="view.to" (ngModelChange)="update()">
+  </mat-form-field>
+  <button *ngIf="view.hasFilters" mat-stroked-button type="button" (click)="clearFilters()">Clear filters</button>
+  <ng-container *ngIf="hiddenSort() as sort">
+    <span class="sort-note">Sorted by {{ sort }}</span>
+    <button mat-button type="button" (click)="resetSort()">Newest first</button>
+  </ng-container>
+</div>
+
+<p *ngIf="!loading && !error && files.length > 0 && shown.length === 0" class="hint">
+  {{ view.datesReversed ? 'From is after To.' : 'No files match the filters.' }}
+</p>
+
+<table mat-table *ngIf="!loading && !error && shown.length > 0" [dataSource]="shown" class="files">
   <ng-container matColumnDef="name">
-    <th mat-header-cell *matHeaderCellDef>Name</th>
+    <th mat-header-cell *matHeaderCellDef>
+      <button mat-button type="button" (click)="sortBy('name')">Name {{ sortMark('name') }}</button>
+    </th>
     <td mat-cell *matCellDef="let file" class="name" [title]="file.path">{{ file.name }}</td>
   </ng-container>
   <ng-container matColumnDef="contentType">
-    <th mat-header-cell *matHeaderCellDef>Type</th>
-    <td mat-cell *matCellDef="let file">{{ file.contentType || '-' }}</td>
+    <th mat-header-cell *matHeaderCellDef>
+      <button mat-button type="button" (click)="sortBy('type')">Type {{ sortMark('type') }}</button>
+    </th>
+    <td mat-cell *matCellDef="let file">{{ fileType(file) || '-' }}</td>
   </ng-container>
   <ng-container matColumnDef="size">
-    <th mat-header-cell *matHeaderCellDef class="end">Size</th>
+    <th mat-header-cell *matHeaderCellDef class="end">
+      <button mat-button type="button" (click)="sortBy('size')">Size {{ sortMark('size') }}</button>
+    </th>
     <td mat-cell *matCellDef="let file" class="end">{{ formatFileSize(file.sizeBytes) }}</td>
   </ng-container>
   <ng-container matColumnDef="modified">
-    <th mat-header-cell *matHeaderCellDef>Modified</th>
+    <th mat-header-cell *matHeaderCellDef>
+      <button mat-button type="button" (click)="sortBy('modified')">Modified {{ sortMark('modified') }}</button>
+    </th>
     <td mat-cell *matCellDef="let file">{{ formatModifiedAt(file.modifiedAtUtc) }}</td>
   </ng-container>
   <ng-container matColumnDef="play">

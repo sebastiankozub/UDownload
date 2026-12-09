@@ -42,6 +42,9 @@
 | Video folder | `<downloads>/<video id>/`, holding `audio`, `video`, `merge` and the info files | the older `Title-[id]` folders |
 | Info files | `description.md` (title and description) and `manifest.json` (raw `yt-dlp` output) in the video folder | library items |
 | Disk space | total and free bytes of the filesystem holding the downloads folder | the size of the downloaded files |
+| Folder kind | `audio`, `video` or `merge`: the folder two levels above a file in a video folder (`<videoId>/<kind>/<quality>/<file>`), also in the older `Title-[id]` folders; other files have none | the MIME type |
+| File type | the folder kind and the MIME type from the extension, separated by a space (`audio video/webm`); only the MIME type when there is no folder kind | the extension |
+| Library view | the sort and filters (file type, size band, From / To dates) of Downloaded files, kept by a root session service until a reload | the files on disk |
 | API address | the base URL the browser uses for every API call and stream (`.../api`), e.g. `https://localhost:7101/api`, later `/api` | the compose service name |
 | Frontend config | `config.json` served next to the frontend and read once at start; holds the API address | Angular `environment` files |
 | Settings file | `.env` next to `docker-compose.yml`, committed with the defaults of `.env.example`, no secrets; every value has a default, so the app also starts without it | `appsettings.json` |
@@ -97,3 +100,5 @@
 | R34 | Info files are never listed as library items | `InfoFiles.IsInfoFile`, `StreamStorageController` files | yes (`LibraryListingTests`) |
 | R35 | Different formats never share a quality folder: it ends with the format id | `YtService.OutputLocation` | yes (`OutputLocationTests`) |
 | R36 | On a phone the playlist and channel pages show the list or the opened panel, never both; Back returns to the list | `PlaylistSearchComponent`, `ChannelSearchComponent` (`listShown`, `panelShown`) | yes (`playlist-search` / `channel-search` specs) |
+| R37 | The folder kind is read only from the place `<folder>/<kind>/<quality>/<file>`; anywhere else a file has none | `FolderKind.FromPath` | planned (`FolderKindTests`) |
+| R38 | A date filter takes whole days in the browser's local time, both ends included; a From after To lists nothing and says so | `LibraryView` (`library-view.ts`), `DownloadsListComponent` | planned (`library-view.spec.ts`, `downloads-list.component.spec.ts`) |

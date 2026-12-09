@@ -20,8 +20,37 @@
   color: var(--mat-sys-on-surface-variant);
 }
 
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+/* Two fields share a row on a phone; on wider screens all four sit in one. */
+.filters mat-form-field {
+  flex: 1 1 140px;
+  max-width: 200px;
+}
+
+.sort-note {
+  color: var(--mat-sys-on-surface-variant);
+}
+
 .files {
   background: transparent;
+}
+
+/* Sort buttons in the header: the ▲▼ mark shows the order picked. */
+th button {
+  min-width: 0;
+  padding: 0 8px;
+  margin-inline-start: -8px;
+}
+
+th.end button {
+  margin-inline-start: 0;
+  margin-inline-end: -8px;
 }
 
 .name {
