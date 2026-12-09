@@ -36,14 +36,19 @@ public class StreamStorageController : ControllerBase
             .Select(path => new FileInfo(path))
             .Where(file => file.Exists && !file.Name.StartsWith('.'))
             .OrderByDescending(file => file.LastWriteTimeUtc)
-            .Select(file => new DownloadedFileItem
+            .Select(file =>
             {
-                Name = file.Name,
-                Path = Path.GetRelativePath(baseDir, file.FullName).Replace('\\', '/'),
-                SizeBytes = file.Length,
-                ModifiedAtUtc = file.LastWriteTimeUtc,
-                ContentType = GetContentType(file.Extension),
-                IsPlayable = IsPlayableExtension(file.Extension),
+                var path = Path.GetRelativePath(baseDir, file.FullName).Replace('\\', '/');
+                return new DownloadedFileItem
+                {
+                    Name = file.Name,
+                    Path = path,
+                    SizeBytes = file.Length,
+                    ModifiedAtUtc = file.LastWriteTimeUtc,
+                    ContentType = GetContentType(file.Extension),
+                    IsPlayable = IsPlayableExtension(file.Extension),
+                    FolderKind = FolderKind.FromPath(path),
+                };
             })
             .Where(item => !InfoFiles.IsInfoFile(item.Path))
             .ToList();
@@ -299,4 +304,6 @@ public sealed class DownloadedFileItem
     public DateTime ModifiedAtUtc { get; set; }
     public string ContentType { get; set; } = "application/octet-stream";
     public bool IsPlayable { get; set; }
+    /// <summary><c>audio</c>, <c>video</c> or <c>merge</c>; empty outside a kind folder (R37).</summary>
+    public string FolderKind { get; set; } = string.Empty;
 }

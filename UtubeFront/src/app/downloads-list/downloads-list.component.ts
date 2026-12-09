@@ -8,8 +8,11 @@ import { formatFileSize } from '../formatting';
 import { ScreenSize } from '../screen-size';
 import { DownloadedFileItem, UtubeApiService } from '../service/utube.service';
 import { ConfirmDeleteDialogComponent } from './confirm-delete-dialog.component';
+import { DownloadsListSession } from './downloads-list-session';
+import { sortMark } from '../video-list/search-sort';
+import { fileType, LibrarySortKey, SizeBand, typeChoices } from './library-view';
 
-/** Lists the library items in the download volume. */
+/** Lists the library items in the download volume, in the sort and with the filters of the library view. */
 @Component({
   selector: 'app-downloads-list',
   standalone: false,
@@ -26,8 +29,20 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
     ? ['name', 'size', 'play']
     : ['name', 'contentType', 'size', 'modified', 'play']);
   readonly formatFileSize = formatFileSize;
+  readonly fileType = fileType;
+  readonly sizeBands: { value: SizeBand, label: string }[] = [
+    { value: '', label: 'Any size' },
+    { value: 'under-100-mb', label: 'Under 100 MB' },
+    { value: '100-mb-to-1-gb', label: '100 MB - 1 GB' },
+    { value: 'over-1-gb', label: 'Over 1 GB' },
+  ];
 
+  /** Every file the server listed. */
   files: DownloadedFileItem[] = [];
+  /** The files the table shows: filtered and sorted. */
+  shown: DownloadedFileItem[] = [];
+  /** The file types to filter by: those present, and the one picked even when no file has it any more. */
+  types: string[] = [];
   loading = true;
   error: string | null = null;
   /** Why the last delete failed; the list stays visible. */
@@ -39,7 +54,12 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
     private utubeService: UtubeApiService,
     private bottomBar: BottomBar,
     private diskSpace: DiskSpaceRefresh,
-    private dialog: MatDialog) { }
+    private dialog: MatDialog,
+    private session: DownloadsListSession) { }
+
+  get view() {
+    return this.session.view;
+  }
 
   ngOnInit(): void {
     this.bottomBar.show(this.bottomBarContent);
@@ -64,6 +84,7 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
     this.utubeService.getDownloadedFiles().subscribe({
       next: files => {
         this.files = files;
+        this.update();
         this.loading = false;
       },
       error: error => {
@@ -106,7 +127,41 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
 
   private removeFile(file: DownloadedFileItem): void {
     this.files = this.files.filter(item => item.path !== file.path);
+    this.update();
     this.diskSpace.request();
+  }
+
+  /** Draws the list again after the files, the sort or a filter changed. */
+  update(): void {
+    this.shown = this.view.apply(this.files);
+    const types = typeChoices(this.files);
+    this.types = this.view.type && !types.includes(this.view.type) ? [...types, this.view.type] : types;
+  }
+
+  sortBy(key: LibrarySortKey): void {
+    this.view.sortBy(key);
+    this.update();
+  }
+
+  /** The sort when its column is not shown (a phone shows no Type or Modified), e.g. `type ▲`; else empty. */
+  hiddenSort(): string {
+    const key = this.view.sortKey;
+    const column = key === 'type' ? 'contentType' : key;
+    return key && !this.columns().includes(column!) ? `${key} ${this.sortMark(key)}` : '';
+  }
+
+  resetSort(): void {
+    this.view.resetSort();
+    this.update();
+  }
+
+  sortMark(key: LibrarySortKey): string {
+    return sortMark(this.view.sortKey === key, this.view.sortDirection);
+  }
+
+  clearFilters(): void {
+    this.view.clearFilters();
+    this.update();
   }
 
   statusMessage(): string {
@@ -116,7 +171,8 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
     if (this.error) {
       return 'Could not list the files.';
     }
-    return this.files.length === 1 ? '1 file' : `${this.files.length} files`;
+    const count = this.files.length === 1 ? '1 file' : `${this.files.length} files`;
+    return this.view.hasFilters ? `${this.shown.length} of ${count}` : count;
   }
 
   formatModifiedAt(value: string): string {

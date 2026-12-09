@@ -23,6 +23,8 @@ What could come next. Remove an item once it is done or has a slice in [the road
 - Keep title, channel, date, description and thumbnail with each file, so they survive if the video is taken down. Worth doing early: files downloaded before it will not have them.
 - Upload own files (family, club videos) from a phone or computer.
 - Save a file to this device from the file list, for travel.
+- A name filter on Downloaded files, next to the type, size and date filters (left out of `files-sort-filter`).
+- Tell audio-only from video files among the old root files (e.g. `ffprobe`), which show only a MIME type such as `video/webm` today.
 - "New since your last visit", and a request list for those who only play.
 - Serve the download folder through Jellyfin or a NAS share (the nested quality folders may look untidy there).
 

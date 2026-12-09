@@ -103,6 +103,8 @@ export interface DownloadedFileItem {
   modifiedAtUtc: string;
   contentType: string;
   isPlayable: boolean;
+  /** `audio`, `video` or `merge`; empty outside a kind folder (R37). */
+  folderKind: string;
 }
 
 @Injectable({

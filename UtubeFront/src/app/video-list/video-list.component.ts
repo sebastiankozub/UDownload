@@ -3,7 +3,7 @@ import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { Subscription } from 'rxjs';
 import { VideoResult } from '../service/utube.service';
 import { formatDuration, formatViews } from '../formatting';
-import { SortKey } from './search-sort';
+import { SortKey, sortMark } from './search-sort';
 import { VideoList } from './video-list';
 
 /** Draws a `VideoList` as a sortable table; the list holds the videos and the sort order. */
@@ -50,11 +50,7 @@ export class VideoListComponent implements OnDestroy {
   }
 
   sortMark(key: SortKey): string {
-    if (this.list.sortKey !== key) {
-      return '';
-    }
-
-    return this.list.sortDirection === 'asc' ? '▲' : '▼';
+    return sortMark(this.list.sortKey === key, this.list.sortDirection);
   }
 
   trackById(_: number, video: VideoResult): string {

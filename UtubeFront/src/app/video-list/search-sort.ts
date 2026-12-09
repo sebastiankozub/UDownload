@@ -1,6 +1,11 @@
 export type SortKey = 'relevance' | 'views' | 'date' | 'duration' | 'title';
 export type SortDirection = 'asc' | 'desc';
 
+/** The mark a sortable header shows: ▲ or ▼ on the column sorted by, nothing on the others. */
+export function sortMark(sorted: boolean, direction: SortDirection): string {
+  return sorted ? (direction === 'asc' ? '▲' : '▼') : '';
+}
+
 export interface SortableResult {
   title: string;
   duration?: number | null;
