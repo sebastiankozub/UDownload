@@ -8,7 +8,7 @@
 | **Acquisition** | turn a chosen format selection into files | `StreamStorageController.Import`, download queue and background service |
 | **Library** | list and play what we have | `StreamStorageController` files / stream |
 | **Accounts** (M3) | users, logins, auth modes, roles | `Modules/Accounts/`: auth mode, `none` scheme, `ICurrentUser`, `Account/me` |
-| **Profiles** (M4) | profiles and their themes | `Modules/Profiles/`: `ProfileName`, `UserProfiles` (rules), `ProfileStore`, `ProfilesController` (`api/Profiles`), table `profiles_profile` |
+| **Profiles** (M4) | profiles and their themes | `Modules/Profiles/`: `ProfileName`, `UserProfiles` (rules), `ProfileStore`, `ProfilesController` (`api/Profiles`), table `profiles_profile`; frontend `ProfileList` (the shared list), the profile dropdown in `AppComponent`, `ProfilesComponent` (`/profiles`) |
 
 `yt-dlp` and `ffmpeg` are external systems behind the first three. Each context becomes a module of the backend, owns its tables and refers to others by id only ([decision 006](decisions/006-modular-monolith.md)); INFRA-2 adds the context map here.
 
@@ -67,6 +67,7 @@
 | Current user | who a request is as the code sees it: our user id (`app_user_id` claim) and whether they are admin, read by `ICurrentUser` the same way in every mode | the login key, the current profile |
 | Profile | one of a user's sets of settings and data (many per user, one user per profile): name, theme, profile defaults, media library, search history; picked per browser, in every mode | a user, an account |
 | Current profile | the profile a browser is using now, picked in the top-right profile dropdown and kept in a cookie; always one of the current user's profiles, otherwise that user's first profile | the first profile |
+| Profile dropdown | the button in the top bar right of the user's name, showing the current profile's name (on a phone its initial); its menu shows the current profile ticked and "Manage profiles" (`/profiles`) | the page menu on a phone |
 | Profile defaults | what a profile's search pages and format picker start with: download kind, maximum height, container, sort order and source filters; named fields, never `yt-dlp` arguments | the install-wide `yt-dlp` settings (`YtDlp` section, `.env`) |
 
 ## Rules
@@ -116,7 +117,9 @@
 | R41 | Every endpoint requires a signed-in user; a request without one gets 401, never a redirect. In `none` mode every request is the Owner | fallback policy in `AddAccounts`, `NoneAuthHandler` | yes (`FallbackPolicyTests`, `AccountEndpointTests`) |
 | R42 | Every table of the app database starts with the prefix of the module that owns it, its migration history included | `AppDatabase.AddModuleDatabase` (history table), each module's table names | yes (`AppDatabaseTests`) |
 | R43 | The API starts only with an app database it can open and bring up to date; otherwise it stops with a message naming the file | `AppDatabase.Migrate` (`AppDatabaseStartup`) | yes (`AppDatabaseStartupTests`) |
-| R44 | A profile name is 1 to 40 characters after trimming spaces, and unique among the user's profiles ignoring case | `ProfileName`, `UserProfiles` | yes (`ProfileNameTests`, `UserProfilesTests`) |
+| R44 | A profile name is 1 to 40 characters (as the user sees them) after trimming spaces and composing accents (Unicode FormC), and unique among the user's profiles ignoring case | `ProfileName`, `UserProfiles` | yes (`ProfileNameTests`, `UserProfilesTests`) |
 | R45 | A user always has at least one profile: reading a user's profiles when they have none creates "Default", once; the last profile cannot be deleted | `UserProfiles`, `ProfileStore` (each write reads and saves in one transaction; unique index on user and name key) | yes (`UserProfilesTests`, `ProfilesEndpointTests`) |
 | R46 | A user sees and changes only their own profiles; another user's profile answers 404, as if it did not exist | `ProfileStore` (reads only `ICurrentUser.UserId`'s profiles) | yes (`ProfilesEndpointTests`) |
 | R47 | Until USER-5 the current profile is the user's oldest profile; deleting it makes the next oldest current | `UserProfiles.Current` | yes (`UserProfilesTests`, `ProfilesEndpointTests`) |
+| R48 | A profile is deleted only after the user confirms; the user's only profile offers no Delete (R45) | `ProfilesComponent` | yes (`profiles.component.spec.ts`) |
+| R49 | The profiles shown in the top bar and on `/profiles` are the API's: after every change, and every refused one, the list is read again, so the current profile shown follows R47 | `ProfileList` | yes (`profiles.component.spec.ts`, `app.component.spec.ts`) |

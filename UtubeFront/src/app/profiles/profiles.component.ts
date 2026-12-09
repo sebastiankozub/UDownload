@@ -1,0 +1,177 @@
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild, computed, inject } from '@angular/core';
+import { CdkPortal } from '@angular/cdk/portal';
+import { MatDialog } from '@angular/material/dialog';
+import { finalize } from 'rxjs';
+import { BottomBar } from '../bottom-bar';
+import { Profile, UtubeApiService } from '../service/utube.service';
+import { ConfirmDeleteProfileDialogComponent } from './confirm-delete-profile-dialog.component';
+import { ProfileList } from './profile-list';
+
+/** `/profiles`: the current user's profiles, to add, rename and delete; the list is the API's (R49). */
+@Component({
+  selector: 'app-profiles',
+  standalone: false,
+  templateUrl: './profiles.component.html',
+  styleUrl: './profiles.component.css'
+})
+export class ProfilesComponent implements OnInit, OnDestroy {
+  /** The profile count and Retry, shown in the bottom bar. */
+  @ViewChild(CdkPortal, { static: true }) private bottomBarContent!: CdkPortal;
+
+  private readonly bottomBar = inject(BottomBar);
+  private readonly api = inject(UtubeApiService);
+  private readonly dialog = inject(MatDialog);
+  readonly list = inject(ProfileList);
+
+  /** The user's only profile cannot be deleted (R45). */
+  readonly onlyOne = computed(() => (this.list.profiles()?.length ?? 0) <= 1);
+
+  readonly statusMessage = computed(() => {
+    const profiles = this.list.profiles();
+    if (this.list.error()) {
+      return 'Could not load the profiles.';
+    }
+    if (!profiles) {
+      return 'Loading profiles...';
+    }
+    return profiles.length === 1 ? '1 profile' : `${profiles.length} profiles`;
+  });
+
+  /** The name typed for a new profile; kept when the API refuses it. */
+  newName = '';
+  adding = false;
+  /** Why the API refused the last new name (R44). */
+  addError: string | null = null;
+
+  /** Why the last rename or delete of a profile failed outside its field, e.g. it was deleted in another tab. */
+  actionError: string | null = null;
+  /** Ids with a delete in flight. */
+  readonly deleting = new Set<string>();
+
+  /** The profile whose row shows the rename field; one at a time. */
+  renamingId: string | null = null;
+  renameName = '';
+  saving = false;
+  /** Why the API refused the last rename (R44); shown in that row. */
+  renameError: string | null = null;
+
+  /** The rename field takes the focus when it appears, after this render (focus changes the field's look). */
+  @ViewChild('renameField') private set renameField(field: ElementRef<HTMLInputElement> | undefined) {
+    if (field) {
+      setTimeout(() => field.nativeElement.focus());
+    }
+  }
+
+  ngOnInit(): void {
+    this.bottomBar.show(this.bottomBarContent);
+    this.list.reload();
+  }
+
+  ngOnDestroy(): void {
+    this.bottomBar.clear(this.bottomBarContent);
+  }
+
+  /** Sends the trimmed name; the API checks it (R44), the list is read again either way (R49). */
+  add(): void {
+    const name = this.newName.trim();
+    if (!name || this.adding) {
+      return;
+    }
+
+    this.adding = true;
+    this.addError = null;
+    this.api.addProfile(name).pipe(
+      finalize(() => {
+        this.adding = false;
+        this.list.reload();
+      })
+    ).subscribe({
+      next: () => {
+        // Text typed while the request was in flight is the next name, not this one.
+        if (this.newName.trim() === name) {
+          this.newName = '';
+        }
+      },
+      error: error => this.addError = refusal(error, 'Could not add the profile.'),
+    });
+  }
+
+  startRename(profile: Profile): void {
+    this.renamingId = profile.id;
+    this.renameName = profile.name;
+    this.renameError = null;
+  }
+
+  cancelRename(): void {
+    this.renamingId = null;
+    this.renameError = null;
+  }
+
+  /** Closes this profile's field; another row's field, opened while this one saved, stays. */
+  private closeRename(profile: Profile): void {
+    if (this.renamingId === profile.id) {
+      this.renamingId = null;
+    }
+  }
+
+  /** Sends the new name; a refused one keeps the field open with the reason; the list is read again either way (R49). */
+  rename(profile: Profile): void {
+    const name = this.renameName.trim();
+    if (!name || this.saving) {
+      return;
+    }
+
+    this.saving = true;
+    this.renameError = null;
+    this.actionError = null;
+    this.api.renameProfile(profile.id, name).pipe(
+      finalize(() => {
+        this.saving = false;
+        this.list.reload();
+      })
+    ).subscribe({
+      next: () => this.closeRename(profile),
+      error: error => {
+        if (error?.status === 404) {
+          this.closeRename(profile);
+          this.actionError = gone;
+        } else {
+          this.renameError = refusal(error, `Could not rename ${profile.name}.`);
+        }
+      },
+    });
+  }
+
+  /** Deletes after the user confirms (R48); the list is read again either way, so the current mark follows R47 (R49). */
+  confirmDelete(profile: Profile): void {
+    this.dialog.open(ConfirmDeleteProfileDialogComponent, { data: profile, width: '420px' })
+      .afterClosed()
+      .subscribe(confirmed => {
+        if (confirmed) {
+          this.delete(profile);
+        }
+      });
+  }
+
+  private delete(profile: Profile): void {
+    this.actionError = null;
+    this.deleting.add(profile.id);
+    this.api.deleteProfile(profile.id).pipe(
+      finalize(() => {
+        this.deleting.delete(profile.id);
+        this.list.reload();
+      })
+    ).subscribe({
+      error: error => this.actionError = error?.status === 404
+        ? gone
+        : refusal(error, `Could not delete ${profile.name}.`),
+    });
+  }
+}
+
+const gone = 'This profile no longer exists.';
+
+/** The API's reason (problem `detail`), or the fallback. */
+function refusal(error: any, fallback: string): string {
+  return error?.error?.detail ?? fallback;
+}

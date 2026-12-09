@@ -33,6 +33,8 @@ import { VideoListComponent } from './video-list/video-list.component';
 import { PlaylistSearchComponent } from './playlist-search/playlist-search.component';
 import { ChannelSearchComponent } from './channel-search/channel-search.component';
 import { PasteUrlComponent } from './paste-url/paste-url.component';
+import { ProfilesComponent } from './profiles/profiles.component';
+import { ConfirmDeleteProfileDialogComponent } from './profiles/confirm-delete-profile-dialog.component';
 
 
 
@@ -49,7 +51,9 @@ import { PasteUrlComponent } from './paste-url/paste-url.component';
     VideoListComponent,
     PlaylistSearchComponent,
     ChannelSearchComponent,
-    PasteUrlComponent
+    PasteUrlComponent,
+    ProfilesComponent,
+    ConfirmDeleteProfileDialogComponent
   ],
   imports: [
     BrowserModule,

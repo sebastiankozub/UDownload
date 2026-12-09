@@ -1,0 +1,59 @@
+@if (list.error(); as error) {
+  <p class="error" role="alert">{{ error }}</p>
+}
+@if (actionError) {
+  <p class="action-error error" role="alert">{{ actionError }}</p>
+}
+
+<form class="add-form" (ngSubmit)="add()">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>New profile</mat-label>
+    <input matInput class="new-name" name="newName" [(ngModel)]="newName" autocomplete="off">
+    @if (addError) {
+      <mat-hint class="add-error error" role="alert">{{ addError }}</mat-hint>
+    }
+  </mat-form-field>
+  <button mat-flat-button type="submit" class="add" [disabled]="!newName.trim() || adding">Add</button>
+</form>
+
+<ul class="profiles">
+  @for (profile of list.profiles(); track profile.id) {
+    <li class="profile">
+      @if (renamingId === profile.id) {
+        <form class="rename-form" (ngSubmit)="rename(profile)">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Name</mat-label>
+            <input #renameField matInput class="rename-name" name="renameName" [(ngModel)]="renameName"
+              autocomplete="off" (keydown.escape)="cancelRename()">
+            @if (renameError) {
+              <mat-hint class="rename-error error" role="alert">{{ renameError }}</mat-hint>
+            }
+          </mat-form-field>
+          <button mat-flat-button type="submit" class="save" [disabled]="!renameName.trim() || saving">Save</button>
+          <button mat-button type="button" class="cancel" (click)="cancelRename()">Cancel</button>
+        </form>
+      } @else {
+        <span class="name">{{ profile.name }}</span>
+      }
+      @if (profile.current) {
+        <span class="current-mark">Current</span>
+      }
+      <span class="actions">
+        @if (renamingId !== profile.id) {
+          <button mat-stroked-button type="button" class="rename" (click)="startRename(profile)">Rename</button>
+        }
+        <span [title]="onlyOne() ? 'The last profile cannot be deleted' : ''">
+          <button mat-stroked-button type="button" class="delete" (click)="confirmDelete(profile)"
+            [disabled]="onlyOne() || deleting.has(profile.id)">Delete</button>
+        </span>
+      </span>
+    </li>
+  }
+</ul>
+
+<ng-template cdkPortal>
+  <span class="status">{{ statusMessage() }}</span>
+  @if (list.error()) {
+    <button mat-stroked-button type="button" class="retry" (click)="list.reload()" [disabled]="list.loading()">Retry</button>
+  }
+</ng-template>

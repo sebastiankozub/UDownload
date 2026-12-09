@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AppModule } from './app.module';
+import { ProfilesComponent } from './profiles/profiles.component';
 import { VideoSearchComponent } from './video-search/video-search.component';
 
 describe('AppRoutingModule', () => {
@@ -24,5 +25,13 @@ describe('AppRoutingModule', () => {
 
     expect(TestBed.inject(Router).url).toBe('/video-search');
     expect(page).toBeInstanceOf(VideoSearchComponent);
+  });
+
+  it('shows the profiles page at /profiles', async () => {
+    const harness = await RouterTestingHarness.create();
+
+    const page = await harness.navigateByUrl('/profiles');
+
+    expect(page).toBeInstanceOf(ProfilesComponent);
   });
 });

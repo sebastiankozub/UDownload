@@ -23,7 +23,7 @@ describe('AppComponent', () => {
     screen = fakeScreenSize('desktop');
     await TestBed.configureTestingModule({
       imports: [
-        RouterModule.forRoot([{ path: '', children: [] }, { path: 'downloads', children: [] }]),
+        RouterModule.forRoot([{ path: '', children: [] }, { path: 'downloads', children: [] }, { path: 'profiles', children: [] }]),
         PortalModule, MatToolbarModule, MatButtonModule, MatMenuModule,
       ],
       declarations: [AppComponent],
@@ -50,11 +50,17 @@ describe('AppComponent', () => {
         .flush(body, { status, statusText: String(status) });
       fixture.detectChanges();
     };
+    const answerProfiles = (body: object, status = 200) => {
+      http.expectOne(request => request.url.endsWith('/Profiles'))
+        .flush(body, { status, statusText: String(status) });
+      fixture.detectChanges();
+    };
     await goTo('/');
     return {
-      fixture, shell, goTo, answer, answerMe,
+      fixture, shell, goTo, answer, answerMe, answerProfiles,
       space: () => shell.querySelector<HTMLElement>('.top-bar .disk-space'),
       user: () => shell.querySelector<HTMLElement>('.top-bar .current-user'),
+      profile: () => shell.querySelector<HTMLButtonElement>('.top-bar .profile-button'),
     };
   }
 
@@ -150,6 +156,84 @@ describe('AppComponent', () => {
     app.answerMe({}, 500);
 
     expect(app.user()).toBeNull();
+    expect(app.shell.querySelectorAll('.top-bar nav a').length).toBe(8);
+    expect(app.shell.querySelector('.top-bar button.theme-switch')).not.toBeNull();
+  });
+
+  const owner = { id: '00000000-0000-0000-0000-000000000001', name: 'Owner', admin: true, mode: 'none' };
+  const profileMenuItems = () => Array.from(document.querySelectorAll<HTMLElement>('.profile-menu [mat-menu-item]'));
+  const openProfileMenu = async (app: Awaited<ReturnType<typeof openApp>>) => {
+    app.profile()!.click();
+    await app.fixture.whenStable();
+    app.fixture.detectChanges();
+  };
+
+  it('shows the current profile right of the user, left of the disk space and the theme switch', async () => {
+    const app = await openApp();
+
+    app.answerMe(owner);
+    app.answer({ totalBytes: total, freeBytes: free });
+    app.answerProfiles([
+      { id: 'a', name: 'Default', current: true },
+      { id: 'b', name: 'Kids', current: false },
+    ]);
+
+    expect(app.profile()?.textContent?.trim()).toBe('Default');
+    const order = [app.user(), app.profile(), app.space(), app.shell.querySelector('.top-bar .theme-switch')];
+    expect(order.every(element => element !== null)).toBeTrue();
+    expect(app.user()?.nextElementSibling).toBe(app.profile());
+    expect(app.profile()?.nextElementSibling).toBe(app.space());
+    expect(app.space()?.nextElementSibling).toBe(order[3]);
+
+    await openProfileMenu(app);
+
+    expect(profileMenuItems().map(item => item.textContent?.trim())).toEqual(['✓ Default', 'Manage profiles']);
+  });
+
+  it('opens /profiles from Manage profiles and closes the menu', async () => {
+    const app = await openApp();
+    app.answerProfiles([{ id: 'a', name: 'Default', current: true }]);
+    await openProfileMenu(app);
+
+    profileMenuItems()[1].click();
+    await app.fixture.whenStable();
+    app.fixture.detectChanges();
+
+    expect(TestBed.inject(Router).url).toBe('/profiles');
+    expect(profileMenuItems().length).toBe(0);
+  });
+
+  it("on a phone shows the profile's initial, the full name in the title and label", async () => {
+    screen.set('phone');
+    const app = await openApp();
+
+    app.answerProfiles([{ id: 'a', name: 'kids', current: true }]);
+    expect(app.profile()?.textContent?.trim()).toBe('K');
+    expect(app.profile()?.title).toContain('kids');
+    expect(app.profile()?.getAttribute('aria-label')).toContain('kids');
+  });
+
+  it('on a phone shows a first character that is not a letter as it is', async () => {
+    screen.set('phone');
+    const app = await openApp();
+
+    app.answerProfiles([{ id: 'a', name: '2nd room', current: true }]);
+    expect(app.profile()?.textContent?.trim()).toBe('2');
+    expect(app.profile()?.title).toContain('2nd room');
+  });
+
+  it('keeps a Profiles button with Manage profiles when the call fails, and the rest of the top bar still works', async () => {
+    const app = await openApp();
+
+    app.answerMe(owner);
+    app.answerProfiles({}, 500);
+    app.answer({ totalBytes: total, freeBytes: free });
+
+    expect(app.profile()?.textContent?.trim()).toBe('Profiles');
+    await openProfileMenu(app);
+    expect(profileMenuItems().map(item => item.textContent?.trim())).toEqual(['Manage profiles']);
+    expect(app.user()?.textContent?.trim()).toBe('Owner');
+    expect(app.space()).not.toBeNull();
     expect(app.shell.querySelectorAll('.top-bar nav a').length).toBe(8);
     expect(app.shell.querySelector('.top-bar button.theme-switch')).not.toBeNull();
   });

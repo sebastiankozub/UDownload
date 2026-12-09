@@ -34,6 +34,13 @@ export interface Me {
   mode: string;
 }
 
+/** One of the current user's profiles as `api/Profiles` answers; `current` marks the one in use (R47). */
+export interface Profile {
+  id: string;
+  name: string;
+  current: boolean;
+}
+
 /** Why a search ended early, as the `failed` event of `Search/stream` sends it. */
 export interface SearchFailure {
   kind: 'cookies' | 'outdated' | 'timeout' | 'rejected' | 'failed';
@@ -143,6 +150,23 @@ export class UtubeApiService {
   /** Who the API sees: in `none` mode always the Owner. */
   getMe(): Observable<Me> {
     return this.http.get<Me>(`${this.baseUrl}/Account/me`);
+  }
+
+  /** The current user's profiles, oldest first; a user without profiles gets `Default` (R45). */
+  getProfiles(): Observable<Profile[]> {
+    return this.http.get<Profile[]>(`${this.baseUrl}/Profiles`);
+  }
+
+  addProfile(name: string): Observable<Profile> {
+    return this.http.post<Profile>(`${this.baseUrl}/Profiles`, { name });
+  }
+
+  renameProfile(id: string, name: string): Observable<Profile> {
+    return this.http.put<Profile>(`${this.baseUrl}/Profiles/${encodeURIComponent(id)}`, { name });
+  }
+
+  deleteProfile(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/Profiles/${encodeURIComponent(id)}`);
   }
 
   getDiskSpace(): Observable<DiskSpace> {

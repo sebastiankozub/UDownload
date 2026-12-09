@@ -1,4 +1,4 @@
-import { formatDuration, formatFileSize, formatViews } from './formatting';
+import { formatDuration, formatFileSize, initial, formatViews } from './formatting';
 
 describe('formatDuration', () => {
   const cases: [number | null | undefined, string][] = [
@@ -43,4 +43,17 @@ describe('formatFileSize', () => {
       expect(formatFileSize(bytes)).toBe(expected);
     });
   }
+});
+
+describe('initial', () => {
+  it('is the first character, upper-cased', () => {
+    expect(initial('  kids')).toBe('K');
+    expect(initial('2nd room')).toBe('2');
+    expect(initial('')).toBe('');
+  });
+
+  it('is one character even when upper-casing lengthens it, and a whole emoji', () => {
+    expect(initial('ßtest')).toBe('S');
+    expect(initial('\u{1F3B5} music')).toBe('\u{1F3B5}');
+  });
 });
