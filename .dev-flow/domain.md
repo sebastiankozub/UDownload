@@ -41,6 +41,7 @@
 | Library item | a downloaded media file in the download volume | the info files |
 | Video folder | `<downloads>/<video id>/`, holding `audio`, `video`, `merge` and the info files | the older `Title-[id]` folders |
 | Info files | `description.md` (title and description) and `manifest.json` (raw `yt-dlp` output) in the video folder | library items |
+| Empty folder | a folder under the downloads folder with no file anywhere below it (only empty folders or nothing); the downloads folder itself is never one | a video folder holding only its info files |
 | Disk space | total and free bytes of the filesystem holding the downloads folder | the size of the downloaded files |
 | API address | the base URL the browser uses for every API call and stream (`.../api`), e.g. `https://localhost:7101/api`, later `/api` | the compose service name |
 | Frontend config | `config.json` served next to the frontend and read once at start; holds the API address | Angular `environment` files |
@@ -97,3 +98,4 @@
 | R34 | Info files are never listed as library items | `InfoFiles.IsInfoFile`, `StreamStorageController` files | yes (`LibraryListingTests`) |
 | R35 | Different formats never share a quality folder: it ends with the format id | `YtService.OutputLocation` | yes (`OutputLocationTests`) |
 | R36 | On a phone the playlist and channel pages show the list or the opened panel, never both; Back returns to the list | `PlaylistSearchComponent`, `ChannelSearchComponent` (`listShown`, `panelShown`) | yes (`playlist-search` / `channel-search` specs) |
+| R37 | Cleaning removes only empty folders, never a file, never the downloads folder, and never follows a link out of it; the user confirms first | `EmptyFolders`, `DownloadsListComponent` | yes (`EmptyFoldersTests`, `EmptyFoldersEndpointTests`, `remove-empty-folders.spec.ts`) |

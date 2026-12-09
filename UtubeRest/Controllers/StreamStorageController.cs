@@ -74,6 +74,15 @@ public class StreamStorageController : ControllerBase
         return LibraryDelete.Delete(fullPath) ? NoContent() : NotFound();
     }
 
+    [HttpDelete("empty-folders")]
+    public ActionResult<EmptyFoldersRemoved> DeleteEmptyFolders()
+    {
+        var baseDir = Path.GetFullPath(_mediaRoot);
+        var removed = Directory.Exists(baseDir) ? EmptyFolders.Remove(baseDir) : 0;
+
+        return Ok(new EmptyFoldersRemoved(removed));
+    }
+
     [HttpGet("stream")]
     public async Task<IActionResult> Stream([FromQuery] string path)
     {
@@ -290,6 +299,9 @@ public sealed class StreamImportRequest
 
 /// <summary>The filesystem holding the downloads folder (R31).</summary>
 public sealed record DiskSpace(long TotalBytes, long FreeBytes);
+
+/// <summary>How many empty folders a clean removed (R37).</summary>
+public sealed record EmptyFoldersRemoved(int Removed);
 
 public sealed class DownloadedFileItem
 {
