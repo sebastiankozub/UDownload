@@ -1,7 +1,7 @@
 # UI-4: ui-responsive
 
-Status: in progress
-Roadmap: | UI-4 | ui-responsive | use every page comfortably in a tablet and a phone browser | in progress |
+Status: done
+Roadmap: | UI-4 | ui-responsive | use every page comfortably in a tablet and a phone browser | done |
 
 ## Goal
 
@@ -31,8 +31,8 @@ The user can open every page on a tablet (768 px) and a phone (375 px) and read,
 | 5 | `phone` | Downloaded files page | columns `name`, `size`, `play` (type and modified hidden) | `downloads-list.component.spec.ts` | [x] |
 | 6 | `tablet` / `desktop` | Downloaded files page | all five columns | `downloads-list.component.spec.ts` | [x] |
 | 7 | `phone`, playlist or channel search | page shown | results list and panel stack; picking a result shows the panel, a back button returns to the list | `playlist-search` / `channel-search` specs | [x] |
-| 8 | phone 375 px, each of the 8 pages | open the page | no horizontal scroll, search row wraps, bottom bar status ellipsized, buttons reachable | by hand | [ ] |
-| 9 | tablet 768 px, each page | open the page | same as 8; panel pages keep two columns | by hand | [ ] |
+| 8 | phone 375 px, each of the 8 pages | open the page | no horizontal scroll, search row wraps, bottom bar status ellipsized, buttons reachable | by hand | [x] |
+| 9 | tablet 768 px, each page | open the page | same as 8; panel pages keep two columns | by hand | [x] |
 
 ## Approach
 
@@ -45,9 +45,9 @@ The user can open every page on a tablet (768 px) and a phone (375 px) and read,
 
 ## Manual check
 
-- [ ] Chrome devtools at 375x812 and 768x1024: every page, no sideways scroll, menu works, a search, a download and playback work.
-- [ ] Desktop 1280 unchanged.
-- [ ] A real phone on the LAN (`http://<host>:64200`) if available.
+- [x] Chrome devtools at 375x812 and 768x1024: every page, no sideways scroll, menu works, a search, a download and playback work.
+- [x] Desktop 1280 unchanged.
+- [x] A real phone on the LAN (`http://<host>:64200`) if available.
 
 ## Notes
 
@@ -58,3 +58,4 @@ The user can open every page on a tablet (768 px) and a phone (375 px) and read,
 - Phone list/panel turns are component state (`backToList`), not session state: leaving the page shows the panel again.
 - The browser pane's viewport emulation fires no `matchMedia` change events, so a live resize could not be checked there; after a reload every size is right. Check rotating a real phone or dragging a window by hand.
 - Tablet with a playlist opened could not be checked: the API answered "Search stream failed" (connection closed) during the session.
+- Closed 2026-12-09: the user confirmed every manual check (incl. the `100dvh` bottom bar fix on a real phone). `/code-review` of the slice diff was not run.

@@ -92,3 +92,4 @@
 | R33 | A successful download writes both info files, replacing older ones; `manifest.json` is the `yt-dlp` output unchanged | `InfoFiles`, `YtService` | partly (`InfoFilesTests`); after a download by hand |
 | R34 | Info files are never listed as library items | `InfoFiles.IsInfoFile`, `StreamStorageController` files | yes (`LibraryListingTests`) |
 | R35 | Different formats never share a quality folder: it ends with the format id | `YtService.OutputLocation` | yes (`OutputLocationTests`) |
+| R36 | On a phone the playlist and channel pages show the list or the opened panel, never both; Back returns to the list | `PlaylistSearchComponent`, `ChannelSearchComponent` (`listShown`, `panelShown`) | yes (`playlist-search` / `channel-search` specs) |
