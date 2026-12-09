@@ -1,10 +1,35 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using UtubeRest.Host;
 
 namespace UtubeRest.Accounts
 {
-    /// <summary>The auth mode the API runs in, read once at start.</summary>
-    public sealed record AuthSettings(AuthMode Mode);
+    /// <summary>
+    /// The auth mode the API runs in and, in <c>local</c> mode, the owner's e-mail and password from <c>.env</c>; read once at start.
+    /// </summary>
+    public sealed record AuthSettings(AuthMode Mode, string? AdminEmail = null, string? AdminPassword = null)
+    {
+        public const int MinPasswordLength = 8;
+
+        /// <summary>Reads and checks the settings (R40, R51): <c>local</c> needs the owner's e-mail and a password long enough.</summary>
+        public static AuthSettings Read(IConfiguration configuration)
+        {
+            var mode = AuthModeSetting.Read(configuration);
+            if (mode != AuthMode.Local)
+                return new AuthSettings(mode);
+
+            var email = AuthModeSetting.Setting(configuration, "Auth:AdminEmail", "ADMIN_EMAIL")?.Trim();
+            var password = AuthModeSetting.Setting(configuration, "Auth:AdminPassword", "ADMIN_PASSWORD");
+            if (string.IsNullOrEmpty(email))
+                throw new InvalidOperationException("ADMIN_EMAIL is required in local mode");
+            if (string.IsNullOrEmpty(password))
+                throw new InvalidOperationException("ADMIN_PASSWORD is required in local mode");
+            if (password.Length < MinPasswordLength)
+                throw new InvalidOperationException($"ADMIN_PASSWORD needs at least {MinPasswordLength} characters");
+            return new AuthSettings(mode, email, password);
+        }
+    }
 
     /// <summary>
     /// Registers the Accounts module. Only the authentication scheme differs per mode;
@@ -14,11 +39,17 @@ namespace UtubeRest.Accounts
     {
         public static IServiceCollection AddAccounts(this IServiceCollection services, IConfiguration configuration)
         {
-            var mode = AuthModeSetting.Read(configuration[AuthModeSetting.Key]);
-            services.AddSingleton(new AuthSettings(mode));
+            var settings = AuthSettings.Read(configuration);
+            services.AddSingleton(settings);
 
-            services.AddAuthentication(NoneAuthHandler.Scheme)
-                .AddScheme<AuthenticationSchemeOptions, NoneAuthHandler>(NoneAuthHandler.Scheme, null);
+            // In every mode, so the tables are ready when none becomes local; in none they stay empty.
+            services.AddModuleDatabase<AccountsDbContext>(AccountsDbContext.Prefix);
+            // Only the scheme differs per mode (R54): none makes every request the Owner, local reads the session cookie.
+            if (settings.Mode == AuthMode.Local)
+                AddLocalAccounts(services);
+            else
+                services.AddAuthentication(NoneAuthHandler.Scheme)
+                    .AddScheme<AuthenticationSchemeOptions, NoneAuthHandler>(NoneAuthHandler.Scheme, null);
 
             // Every endpoint requires a signed-in user (R41); in none mode every request is the Owner.
             services.AddAuthorizationBuilder()
@@ -30,6 +61,49 @@ namespace UtubeRest.Accounts
                 ?? throw new InvalidOperationException("The current user is read only during a request.")));
 
             return services;
+        }
+
+        /// <summary>
+        /// <c>local</c> mode: Identity accounts in the app database, the owner from <c>.env</c> (R52), and the session cookie:
+        /// 14 days, renewed while used, and 401 / 403 instead of redirects (R41).
+        /// </summary>
+        private static void AddLocalAccounts(IServiceCollection services)
+        {
+            services.AddAuthentication(LocalSignIn.Scheme)
+                .AddCookie(LocalSignIn.Scheme, options =>
+                {
+                    options.Cookie.Name = SessionCookieManager.Name;
+                    options.CookieManager = new SessionCookieManager();
+                    options.ExpireTimeSpan = TimeSpan.FromDays(14);
+                    options.SlidingExpiration = true;
+                    options.Events.OnRedirectToLogin = context => Answer(context.Response, StatusCodes.Status401Unauthorized);
+                    options.Events.OnRedirectToAccessDenied = context => Answer(context.Response, StatusCodes.Status403Forbidden);
+                });
+            services.AddScoped<LocalSignIn>();
+
+            services.AddIdentityCore<IdentityUser<Guid>>(options =>
+                {
+                    options.Lockout.MaxFailedAccessAttempts = 5;
+                    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+                    options.Lockout.AllowedForNewUsers = true;
+                    options.User.RequireUniqueEmail = true;
+                    options.Password.RequiredLength = AuthSettings.MinPasswordLength;
+                    options.Password.RequireDigit = false;
+                    options.Password.RequireLowercase = false;
+                    options.Password.RequireUppercase = false;
+                    options.Password.RequireNonAlphanumeric = false;
+                    options.Password.RequiredUniqueChars = 1;
+                })
+                .AddEntityFrameworkStores<AccountsDbContext>();
+
+            // After AppDatabaseStartup (registered with the database above): hosted services start in order.
+            services.AddHostedService<OwnerSeed>();
+        }
+
+        private static Task Answer(HttpResponse response, int status)
+        {
+            response.StatusCode = status;
+            return Task.CompletedTask;
         }
     }
 }

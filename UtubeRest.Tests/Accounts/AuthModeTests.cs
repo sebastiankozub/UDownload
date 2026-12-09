@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using UtubeRest.Accounts;
 
 namespace UtubeRest.Tests.Accounts;
@@ -18,14 +19,37 @@ public sealed class AuthModeTests
     }
 
     [Theory]
-    [InlineData("local", "Auth mode 'local' is not available yet (AUTH-2); use none")]
-    [InlineData(" OIDC", "Auth mode 'oidc' is not available yet (AUTH-3); use none")]
-    public void LocalAndOidc_AreNotAvailableYet(string value, string message)
+    [InlineData("local")]
+    [InlineData(" Local ")]
+    public void Local_IsKnown(string value)
     {
-        var error = Assert.Throws<InvalidOperationException>(() => AuthModeSetting.Read(value));
-
-        Assert.Equal(message, error.Message);
+        Assert.Equal(AuthMode.Local, AuthModeSetting.Read(value));
     }
+
+    [Fact]
+    public void Oidc_IsNotAvailableYet()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => AuthModeSetting.Read(" OIDC"));
+
+        Assert.Equal("Auth mode 'oidc' is not available yet (AUTH-3); use none or local", error.Message);
+    }
+
+    // R51: plain docker run passes AUTH_MODE as it is; compose and appsettings use Auth:Mode.
+    [Theory]
+    [InlineData(null, "local", AuthMode.Local)]
+    [InlineData("", "local", AuthMode.Local)]
+    [InlineData("none", "local", AuthMode.None)]
+    [InlineData("local", null, AuthMode.Local)]
+    [InlineData(null, null, AuthMode.None)]
+    public void AuthModeVariable_IsReadWhenAuthModeSettingIsUnset(string? setting, string? variable, AuthMode mode)
+    {
+        Assert.Equal(mode, AuthModeSetting.Read(Configuration(("Auth:Mode", setting), ("AUTH_MODE", variable))));
+    }
+
+    internal static IConfiguration Configuration(params (string Key, string? Value)[] values) =>
+        new ConfigurationBuilder()
+            .AddInMemoryCollection(values.Select(v => new KeyValuePair<string, string?>(v.Key, v.Value)))
+            .Build();
 
     [Theory]
     [InlineData("nonee")]

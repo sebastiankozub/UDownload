@@ -1,3 +1,5 @@
+using UtubeRest.Host;
+
 namespace UtubeRest.Profiles
 {
     /// <summary>
@@ -12,18 +14,9 @@ namespace UtubeRest.Profiles
         public static Guid? Read(HttpRequest request) =>
             Guid.TryParse(request.Cookies[Name], out var id) ? id : null;
 
-        /// <summary>
-        /// Remembers <paramref name="id"/> for a year. Over https the cookie may be sent from another origin
-        /// (the dev frontend on its own port); otherwise it is same-site only (the proxied setup).
-        /// </summary>
+        /// <summary>Remembers <paramref name="id"/> for a year, sent as <see cref="BrowserCookie"/> says.</summary>
         public static void Write(HttpResponse response, Guid id) =>
-            response.Cookies.Append(Name, id.ToString(), new CookieOptions
-            {
-                HttpOnly = true,
-                MaxAge = TimeSpan.FromDays(365),
-                Path = "/",
-                Secure = response.HttpContext.Request.IsHttps,
-                SameSite = response.HttpContext.Request.IsHttps ? SameSiteMode.None : SameSiteMode.Lax,
-            });
+            response.Cookies.Append(Name, id.ToString(),
+                BrowserCookie.Apply(new CookieOptions { MaxAge = TimeSpan.FromDays(365) }, response.HttpContext.Request));
     }
 }
