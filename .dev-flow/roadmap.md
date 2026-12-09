@@ -6,7 +6,7 @@ The MVP (M1) is done. One slice at a time. Next, the three auth modes step by st
 
 1. AUTH-1 `auth-mode`: the mode from `.env` and the VS launch profiles, the Owner in code
 2. INFRA-3 `app-database`: SQLite, migrations, a `DbContext` per module
-3. USER-3 `profiles`: the profile dropdown and the Profiles page
+3. USER-3 `profiles`: profiles in the database and their API, then USER-7 `profiles-page`: the profile dropdown and the Profiles page
 4. USER-5 `profile-switch`
 5. UI-5 `more-themes`, then UI-7 `user-theme`
 6. USER-6 `profile-defaults`
@@ -56,7 +56,7 @@ See `decisions/003-accounts.md`. Three auth modes, picked in `.env` when running
 | AUTH-6 | none-to-local | switch from `none` to `local` in `.env` and sign in as the admin from `.env`, who is the former Owner with all their profiles and data | merged into AUTH-2 |
 | AUTH-7 | none-to-oidc | switch from `none` to `oidc`; the first sign-in matching `ADMIN_EMAIL` (or the admin role) becomes the owner: a user with the Owner's fixed id, keeping all the profiles and data of `none` mode | todo |
 | AUTH-8 | local-to-oidc | move from `local` to `oidc` keeping every member, their profiles and data: first copy a SQLite database to PostgreSQL (`oidc` needs it); then a one-time `migrate-to-keycloak` command copies the Identity users (email, enabled, roles, PBKDF2 password hashes) into Keycloak through its admin API and adds an `(oidc, id)` login to each user; a member whose hash cannot be moved sets a new password once. Other providers: link by verified email. Spike first: Keycloak accepts the Identity hashes | todo |
-| AUTH-9 | postgres | pick PostgreSQL instead of SQLite in `.env` (`DB_PROVIDER=postgres`; `COMPOSE_PROFILES=postgres` starts the `postgres` service); one migration set per provider, the repository tests run on both; the API refuses a mismatch between `DB_PROVIDER` and the running services (decision 005). After the `local` slices: `oidc` and AUTH-4 need it | todo |
+| AUTH-9 | postgres | pick PostgreSQL instead of SQLite in `.env` (`DB_PROVIDER=postgres`; `COMPOSE_PROFILES=postgres` starts the `postgres` service); one migration set per provider, the repository tests run on both (also the concurrent profile writes, which SQLite serializes with `BEGIN IMMEDIATE`); the API refuses a mismatch between `DB_PROVIDER` and the running services (decision 005). After the `local` slices: `oidc` and AUTH-4 need it | todo |
 | AUTH-10 | local-sign-up | in `local` mode, sign up with an e-mail and password on the sign-in page as set by `LOCAL_SIGNUP` in `.env`: `off`, `approval` (default: the new user sees "waiting for access" until an admin enables them) or `open`; no e-mail is sent (no confirmation link, no reset by mail) | todo |
 
 ## M4: user profile
@@ -70,7 +70,8 @@ What a user can do, whatever the mode. `profiles` needs `app-database` (INFRA-3)
 |---|---|---|---|
 | USER-1 | family-admin | in `local` mode, as admin, create users and admins, disable and enable them (also approving sign-ups), reset their passwords, and make or unmake admins; the owner cannot be deleted, disabled or lose admin, so there is always an admin | todo |
 | USER-2 | search-history | see and repeat the past searches of the current profile | todo |
-| USER-3 | profiles | (foundation) see the current profile in a dropdown in the top-right corner (left of the theme switch; on a phone the profile's initial) with a "Manage profiles" link, and on `/profiles` create, rename and delete profiles, also in `none` mode (no password: separated for convenience, not protected). A user without profiles gets a first one ("Default") when their profiles are first read; the last profile cannot be deleted, deleting the current one switches to the first. Table `profiles_profile`, the user by id only (decision 006) | next |
+| USER-3 | profiles | (foundation) list, create, rename and delete their profiles through `/api/Profiles`, also in `none` mode (no password: separated for convenience, not protected). A user without profiles gets a first one ("Default") when their profiles are first read; the last profile cannot be deleted; the current profile is the oldest until USER-5. Table `profiles_profile`, the user by id only (decision 006). The screens are USER-7 | done |
+| USER-7 | profiles-page | see the current profile in a dropdown in the top-right corner (left of the theme switch; on a phone the profile's initial) with a "Manage profiles" link, and on `/profiles` create, rename and delete profiles with the rules of USER-3 (split from USER-3 on 2026-12-09) | next |
 | USER-5 | profile-switch | pick another profile from the top-right dropdown (all the user's profiles, the current one ticked); the current profile is remembered per browser in a cookie and checked on every request: a missing profile or one of another user falls back to the user's first profile | todo |
 | USER-6 | profile-defaults | set on `/profiles` what the search pages and the format picker start with for this profile: download kind (audio only, video, merged), maximum height, preferred container, and the sort order and source filters of each search page; the format picker preselects a video and an audio format from them, still changeable. Named fields only, never free `yt-dlp` arguments (R4); cookies, rate limit, sleeps, retries, user agent, extractor args and timeouts stay install-wide (`.env`) | todo |
 | USER-4 | profile-handover | as admin, move one of their profiles to a member (e.g. after switching from `none` to `local`), with its theme, library and history | todo |

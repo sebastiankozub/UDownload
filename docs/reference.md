@@ -10,6 +10,15 @@ Every endpoint requires a signed-in user (fallback policy, R41); a request witho
 
 - `GET /api/Account/me`: the current user, `{ id, name, admin, mode }`; in `none` mode the Owner (`name` `Owner`, `admin` true, `mode` `none`). Code reads the current user through `ICurrentUser` (`app_user_id` claim and the `admin` role), the same in every mode.
 
+### Profiles
+
+The current user's profiles (USER-3; the screens come with USER-7). Errors are problem details with the reason in `detail`.
+
+- `GET /api/Profiles`: `[{ id, name, current }]`, oldest first; a user without profiles gets `Default` on this first read. The current profile is the oldest until USER-5.
+- `POST /api/Profiles` `{ name }`: `201` with the new profile, added last; `400` for a name that is empty, over 40 characters after trimming, or already used by another of the user's profiles ignoring case.
+- `PUT /api/Profiles/{id}` `{ name }`: `200` with the renamed profile; `400` as above; `404` for a profile the user does not have.
+- `DELETE /api/Profiles/{id}`: `204`; `409` for the user's last profile; `404` for a profile the user does not have.
+
 ### Product flow (used by the frontend)
 
 - `GET /api/Search?q=...&count=...`: flat `yt-dlp` search, returns videos (`id`, `title`, channel, duration, views, thumbnail, approximate `uploadDate`, `liveStatus`, description; see `ViewModel/SearchResult.cs`), at most 10000.
