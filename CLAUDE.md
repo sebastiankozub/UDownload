@@ -56,7 +56,7 @@ cd UtubeFront; npm install; npm start        # frontend: http://localhost:64100
 
 - Run the backend only in Docker, never `dotnet run`. Smoke test: `GET https://localhost:7101/api/Account/me` (`api/Values` calls YouTube and is broken, see known gaps). Plain `docker compose up -d` is the user setup: production, app and API at `http://localhost:64200`.
 - Backend build: `dotnet build UtubeRest/UtubeRest.csproj`.
-- New migration (after `dotnet tool restore`): `dotnet ef migrations add <Name> --project UtubeRest/UtubeRest.csproj --startup-project UtubeRest/UtubeRest.csproj --context <Module>DbContext --output-dir Modules/<Module>/Migrations --namespace UtubeRest.<Module>.Migrations`; without `--startup-project` it picks the dcproj, and the model snapshot lands in `UtubeRest/UtubeRest/<Module>/Migrations/`: move it next to the migration.
+- New migration (after `dotnet tool restore`): `dotnet ef migrations add <Name> --project UtubeRest/UtubeRest.csproj --startup-project UtubeRest/UtubeRest.csproj --context <Module>DbContext --output-dir Modules/<Module>/Migrations --namespace UtubeRest.<Module>.Migrations`; without `--startup-project` it picks the dcproj; for a module's first migration the model snapshot lands in `UtubeRest/UtubeRest/<Module>/Migrations/`: move it next to the migration.
 - Backend tests: `dotnet test UtubeRest.Tests` (with the path; a bare `dotnet test` also builds the dcproj). Use `--filter` and quiet verbosity when only part matters.
 - Frontend build: `cd UtubeFront; npx ng build --configuration development`. Karma specs: `npm test`.
 

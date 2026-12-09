@@ -12,4 +12,5 @@ Read before planning a slice. One entry: what happens, and the rule.
 - **Production and development compose behave differently** (`one-command-deploy`: the dev HTTPS port broke every proxied call). Rule: after changing compose, the proxy or the API pipeline, check both modes.
 - **`yt-dlp` skips a file that already exists and still exits 0** (`download-dir`). Rule: an output path must be unique per selection (R35).
 - **The browser pane's size emulation fires no `matchMedia` events and has no mobile address bar** (`ui-responsive`). Rule: check screen-size changes after a reload, and on a real phone; use `dvh` for full-height frames.
+- **A rule checked on what was just read races** (`profiles`: two deletes removed the last two profiles, two creates of one name gave a 500). Rule: read and write a rule's data in one transaction (`BEGIN IMMEDIATE` on SQLite) and test it with parallel requests.
 - **A worktree has no `download\`, `cookies\` or `node_modules`, and Docker runs the main checkout's build** (`clean-empty-folders`). Rule: merge into the main checkout for the manual check; run `npm ci` in the worktree.
