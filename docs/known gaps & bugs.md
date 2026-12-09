@@ -4,7 +4,7 @@ What is missing today and defects found in code and not fixed yet. Remove an ent
 
 ## Known gaps
 
-- **Delete is open to everyone**: limit it to the admin once roles exist (AUTH-1). Deleting whole folders or several files at once is not built either.
+- **Delete is open to everyone**: limit it to the admin (FILE-10 `admin-only-files`). Deleting whole folders or several files at once is not built either.
 - **Locked or read-only file on delete**: `DELETE StreamStorage/files` answers `500` and the page only says "Could not delete". Answer with a reason instead.
 - **Download job status**: `POST /api/StreamStorage/Import` only queues a job and returns `202` with a `jobId`. There's no endpoint or UI for queued / running / done / failed; failures show up only in the container logs.
 - **Leftover projects**: the Azure Functions projects are leftovers of an earlier queue-based design.
@@ -15,7 +15,7 @@ What is missing today and defects found in code and not fixed yet. Remove an ent
 - **Player guesses audio from the file extension**: only `.mp3`, `.wav` and `.m4a` count as audio, so an audio-only `.webm` (opus) opens in a video element. `StreamStorage/files` already returns a content type the player could use.
 - **"Formats" menu entry not marked active on `/manifest/<id>`**: it links to `/file-quality-picker`, the same page under another route.
 - **Pasted Live + length search link**: our own filters refuse the pair, a pasted `sp` keeps it and may page until the time limit listing nothing. Check in the container.
-- **Old `Values` downloads report success on failure**: no `--js-runtime node`, exit code ignored. Fix or remove them.
+- **Old `Values` downloads report success on failure**: no `--js-runtime node`, exit code ignored. Fix or remove them. The smoke test `GET /api/Values` fails the same way: on 2026-12-09, with search and download working, its own `yt-dlp --dump-json` call printed nothing and the endpoint answered `500` "The input does not contain any JSON tokens" (`ValuesController.cs:45`). Cause, from `yt-dlp`'s warning: "n challenge solving failed", the command has no `--js-runtime node`. Build it with the manifest command (or drop the call) and stop throwing its stderr away.
 
 ## Bugs
 

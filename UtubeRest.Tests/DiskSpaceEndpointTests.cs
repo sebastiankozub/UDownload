@@ -9,9 +9,8 @@ public class DiskSpaceEndpointTests
 {
     private sealed record Space(long TotalBytes, long FreeBytes);
 
-    private static WebApplicationFactory<Program> WithDownloadsAt(string path) =>
-        new WebApplicationFactory<Program>()
-            .WithWebHostBuilder(builder => builder.UseSetting("Storage:DownloadsPath", path));
+    private static TestApp WithDownloadsAt(string path) =>
+        new TestApp(builder => builder.UseSetting("Storage:DownloadsPath", path));
 
     [Fact]
     public async Task Missing_folder_is_not_found()

@@ -50,6 +50,14 @@ export class AppComponent {
       })),
       catchError(() => of(null))))));
 
+  /** Asked once; null when the API cannot tell, and the page works without it. */
+  readonly currentUser = toSignal(this.api.getMe().pipe(
+    map(me => ({
+      name: me.name,
+      title: me.name + (me.admin ? ', admin' : '') + (me.mode === 'none' ? '; no sign-in in none mode' : ''),
+    })),
+    catchError(() => of(null))));
+
   constructor(readonly bottomBar: BottomBar) {
     this.applyTheme();
   }

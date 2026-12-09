@@ -14,12 +14,12 @@ host                         container
 ./download   ── rw ──►  /home/app/downloads     downloaded media library
 ./cookies    ── rw ──►  /home/app/cookies       youtube.txt (your browser cookies; yt-dlp writes refreshed cookies back)
 ./config     ── rw ──►  /home/app/config        appsettings.json for this install
-./data       ── rw ──►  /home/app/data          app data (today the yt-dlp cache)
+./data       ── rw ──►  /home/app/data          app data (the database udownload.db, the yt-dlp cache)
 ```
 
 The Angular frontend talks to the backend API, and every device in the house uses it through a browser. Media is streamed from the backend with HTTP range requests, so you can seek in long videos without downloading them again.
 
-The app has **no authentication** and uses your personal YouTube cookies. Keep it on the LAN or behind a VPN (WireGuard, Tailscale). Don't expose it to the internet.
+The app has **no sign-in yet** (`AUTH_MODE=none`, the only mode today: everyone who reaches it is the Owner, an admin) and uses your personal YouTube cookies. Keep it on the LAN or behind a VPN (WireGuard, Tailscale). Don't expose it to the internet.
 
 ### What it is good for
 
@@ -69,7 +69,7 @@ download/<videoId>/manifest.json
 
 ## Not there yet
 
-No download progress/status, no authentication (anyone who reaches the address can use the app), no publicly trusted certificate. Plans: [.dev-flow/roadmap.md](.dev-flow/roadmap.md); known gaps and bugs: [docs/known gaps & bugs.md](docs/known%20gaps%20%26%20bugs.md); ideas: [docs/IDEAS.md](docs/IDEAS.md).
+No download progress/status, no sign-in (only `AUTH_MODE=none`: anyone who reaches the address can use the app), no publicly trusted certificate. Plans: [.dev-flow/roadmap.md](.dev-flow/roadmap.md); known gaps and bugs: [docs/known gaps & bugs.md](docs/known%20gaps%20%26%20bugs.md); ideas: [docs/IDEAS.md](docs/IDEAS.md).
 
 ## Running it
 
@@ -191,7 +191,7 @@ Backend in Docker, frontend from `ng serve` (requires Node.js 20+):
 
 Never run the backend with `dotnet run`: `yt-dlp`, `ffmpeg` and Node.js live only in the container. Run one backend at a time: all of them use ports 7101/5101.
 
-In Visual Studio, use the `Docker Compose` launch profile (same compose files; it reads `.env`, not `.env.dev`) or the `Container (Dockerfile)` profile of `UtubeRest` (its own mounts, ignores `.env`). Troubleshooting volumes: [docs/TROUBLESHOOTING_VOLUME_MOUNT.md](docs/TROUBLESHOOTING_VOLUME_MOUNT.md), [docs/DOCKER_VOLUME_PATHS.md](docs/DOCKER_VOLUME_PATHS.md).
+In Visual Studio, use the `Docker Compose` launch profile (same compose files; it reads `.env`, not `.env.dev`) or the `Container (Dockerfile)` profile of `UtubeRest` (its own mounts, ignores `.env`, runs in `none` auth mode). Troubleshooting volumes: [docs/TROUBLESHOOTING_VOLUME_MOUNT.md](docs/TROUBLESHOOTING_VOLUME_MOUNT.md), [docs/DOCKER_VOLUME_PATHS.md](docs/DOCKER_VOLUME_PATHS.md).
 
 ## Documentation
 

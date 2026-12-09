@@ -23,8 +23,7 @@ public class LibraryListingTests
                 File.WriteAllText(full, "x");
             }
 
-            using var factory = new WebApplicationFactory<Program>()
-                .WithWebHostBuilder(builder => builder.UseSetting("Storage:DownloadsPath", root.FullName));
+            using var factory = new TestApp(builder => builder.UseSetting("Storage:DownloadsPath", root.FullName));
             using var client = factory.CreateClient();
 
             var items = await client.GetFromJsonAsync<List<KindItem>>("/api/StreamStorage/files");
@@ -60,8 +59,7 @@ public class LibraryListingTests
                 File.WriteAllText(full, "x");
             }
 
-            using var factory = new WebApplicationFactory<Program>()
-                .WithWebHostBuilder(builder => builder.UseSetting("Storage:DownloadsPath", root.FullName));
+            using var factory = new TestApp(builder => builder.UseSetting("Storage:DownloadsPath", root.FullName));
             using var client = factory.CreateClient();
 
             var items = await client.GetFromJsonAsync<List<Item>>("/api/StreamStorage/files");

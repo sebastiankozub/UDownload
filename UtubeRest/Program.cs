@@ -1,4 +1,6 @@
-﻿using UtubeRest.Options;
+﻿using UtubeRest.Accounts;
+using UtubeRest.Options;
+using UtubeRest.Profiles;
 using UtubeRest.Service;
 
 namespace UtubeRest
@@ -22,6 +24,9 @@ namespace UtubeRest
                                     .AllowAnyHeader()
                                     .AllowAnyMethod());
             });
+
+            builder.Services.AddAccounts(builder.Configuration);
+            builder.Services.AddProfiles();
 
             builder.Services.AddOptions<YtDlpOptions>()
                 .Bind(builder.Configuration.GetSection("YtDlp"));
@@ -48,6 +53,8 @@ namespace UtubeRest
             }
 
             app.UseCors("AllowSpecificOrigin");
+            app.UseAuthentication();
+            app.UseAuthorization();
             app.MapControllers();
             app.Run();
         }

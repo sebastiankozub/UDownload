@@ -19,7 +19,8 @@ namespace UtubeRest.Service
               //   "FrontOrigin": "http://localhost:64200"
               // },
               // "Storage": {
-              //   "DownloadsPath": "/home/app/downloads"
+              //   "DownloadsPath": "/home/app/downloads",
+              //   "DataPath": "/home/app/data"
               // },
               // "YtDlp": {
               //   "CookiesFilePath": "/home/app/cookies/youtube.txt",

@@ -9,9 +9,8 @@ public class EmptyFoldersEndpointTests
 {
     private sealed record Cleaned(int Removed);
 
-    private static WebApplicationFactory<Program> WithDownloadsAt(string path) =>
-        new WebApplicationFactory<Program>()
-            .WithWebHostBuilder(builder => builder.UseSetting("Storage:DownloadsPath", path));
+    private static TestApp WithDownloadsAt(string path) =>
+        new TestApp(builder => builder.UseSetting("Storage:DownloadsPath", path));
 
     private static async Task<Cleaned> CleanAsync(string downloadsPath)
     {

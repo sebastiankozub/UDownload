@@ -7,8 +7,8 @@
 | **Discovery** (current focus) | find videos on YouTube and inspect what can be downloaded | `SearchController`, search and manifest parts of `YtService` |
 | **Acquisition** | turn a chosen format selection into files | `StreamStorageController.Import`, download queue and background service |
 | **Library** | list and play what we have | `StreamStorageController` files / stream |
-| **Accounts** (planned, M3) | users, logins, auth modes, roles | none yet |
-| **Profiles** (planned, M4) | profiles and their themes | none yet |
+| **Accounts** (M3) | users, logins, auth modes, roles | `Modules/Accounts/`: auth mode, `none` scheme, `ICurrentUser`, `Account/me` |
+| **Profiles** (M4) | profiles and their themes | `Modules/Profiles/`: `ProfilesDbContext`, no tables yet |
 
 `yt-dlp` and `ffmpeg` are external systems behind the first three. Each context becomes a module of the backend, owns its tables and refers to others by id only ([decision 006](decisions/006-modular-monolith.md)); INFRA-2 adds the context map here.
 
@@ -54,6 +54,8 @@
 | Host folder | a folder on the Docker host mounted at a fixed container path: downloads (`/home/app/downloads`), cookies (`/home/app/cookies`), config (`/home/app/config`), data (`/home/app/data`); `.env` chooses only the host side | the container path |
 | Config folder | host folder holding `appsettings.json` for API settings without an `.env` line (CORS list, timeouts) | the settings file |
 | Folder owner | user and group (`PUID`, `PGID`) owning the host folders and running the API | the image's `app` user |
+| App database | the SQLite file `udownload.db` in the data folder; every module keeps its tables there, named with the module's prefix (`profiles_`, `accounts_`, ...), and only that module writes them | the `yt-dlp` cache, also in the data folder |
+| Module migration | a schema change of one module, kept in the module's `Migrations` folder and recorded in the module's own history table (`<prefix>_migrations`); every module's migrations are applied on start | a shared `__EFMigrationsHistory` |
 | Proxy | the nginx in the frontend container: serves the page and forwards `<base path>/api` to the API, so the browser sees one origin | a separate gateway service |
 | Base path | the path prefix the app is served under (`BASE_PATH`); empty means the root | the API address |
 | Server certificate | `tls/server.crt` and `tls/server.key` in the config folder; self-signed unless the user puts their own there | the Visual Studio dev certificate |
@@ -61,6 +63,8 @@
 | User | a person in our data (`app_user`): id, name, role `admin` or `user` (a member is a user with the role `user`); has one or more profiles and survives a change of auth mode ([decision 005](decisions/005-users-profiles.md)). One account is one user: "account" is the word on the sign-in side (Identity in `local`, the provider in `oidc`), "user" the word in our data | a profile; the `sub` claim (that is a login key) |
 | Login | `(provider, key)` pointing to a user: `local`/Identity id, `oidc`/`sub` (`none` mode has none); at most one per provider; changing the mode adds a login and keeps the old ones | the user, the account |
 | Owner | the admin with the fixed id `OwnerUser.Id`: in `none` mode only in code (no user row), in `local` the admin from `.env` created with that id on first start, in `oidc` the first sign-in matching `ADMIN_EMAIL`; `none`-mode profiles stay theirs. Cannot be deleted, disabled or lose admin | a separate role (an admin that is protected) |
+| Auth mode | `none`, `local` or `oidc`, from `AUTH_MODE` in `.env` (`Auth:Mode`); missing or blank is `none`, case and surrounding spaces do not matter ([decision 003](decisions/003-accounts.md)) | a role |
+| Current user | who a request is as the code sees it: our user id (`app_user_id` claim) and whether they are admin, read by `ICurrentUser` the same way in every mode | the login key, the current profile |
 | Profile | one of a user's sets of settings and data (many per user, one user per profile): name, theme, profile defaults, media library, search history; picked per browser, in every mode | a user, an account |
 | Current profile | the profile a browser is using now, picked in the top-right profile dropdown and kept in a cookie; always one of the current user's profiles, otherwise that user's first profile | the first profile |
 | Profile defaults | what a profile's search pages and format picker start with: download kind, maximum height, container, sort order and source filters; named fields, never `yt-dlp` arguments | the install-wide `yt-dlp` settings (`YtDlp` section, `.env`) |
@@ -108,3 +112,7 @@
 | R37 | The folder kind is read only from the place `<folder>/<kind>/<quality>/<file>`; anywhere else a file has none | `FolderKind.FromPath`, `StreamStorageController` files | yes (`FolderKindTests`, `LibraryListingTests`) |
 | R38 | A date filter takes whole days in the browser's local time, both ends included; a From after To lists nothing and says so | `LibraryView` (`library-view.ts`), `DownloadsListComponent` | yes (`library-view.spec.ts`, `downloads-list.component.spec.ts`) |
 | R39 | Cleaning removes only empty folders, never a file, never the downloads folder, and never follows a link out of it; the user confirms first | `EmptyFolders`, `DownloadsListComponent` | yes (`EmptyFoldersTests`, `EmptyFoldersEndpointTests`, `remove-empty-folders.spec.ts`) |
+| R40 | The API starts only with a known auth mode it supports: `none` today; `local` and `oidc` stop it with a message naming the slice that brings them, anything else with a message listing the three modes | `AuthModeSetting.Read` (`AddAccounts`) | yes (`AuthModeTests`, `AuthModeStartupTests`) |
+| R41 | Every endpoint requires a signed-in user; a request without one gets 401, never a redirect. In `none` mode every request is the Owner | fallback policy in `AddAccounts`, `NoneAuthHandler` | yes (`FallbackPolicyTests`, `AccountEndpointTests`) |
+| R42 | Every table of the app database starts with the prefix of the module that owns it, its migration history included | `AppDatabase.AddModuleDatabase` (history table), each module's table names | yes (`AppDatabaseTests`) |
+| R43 | The API starts only with an app database it can open and bring up to date; otherwise it stops with a message naming the file | `AppDatabase.Migrate` (`AppDatabaseStartup`) | yes (`AppDatabaseStartupTests`) |

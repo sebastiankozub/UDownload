@@ -26,6 +26,14 @@ export interface SearchFilter {
   title?: string;
 }
 
+/** The current user as `Account/me` answers; `mode` is the auth mode (`none`, `local` or `oidc`). */
+export interface Me {
+  id: string;
+  name: string;
+  admin: boolean;
+  mode: string;
+}
+
 /** Why a search ended early, as the `failed` event of `Search/stream` sends it. */
 export interface SearchFailure {
   kind: 'cookies' | 'outdated' | 'timeout' | 'rejected' | 'failed';
@@ -130,6 +138,11 @@ export class UtubeApiService {
 
   getDownloadedFiles(): Observable<DownloadedFileItem[]> {
     return this.http.get<DownloadedFileItem[]>(`${this.baseUrl}/StreamStorage/files`);
+  }
+
+  /** Who the API sees: in `none` mode always the Owner. */
+  getMe(): Observable<Me> {
+    return this.http.get<Me>(`${this.baseUrl}/Account/me`);
   }
 
   getDiskSpace(): Observable<DiskSpace> {

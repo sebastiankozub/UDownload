@@ -17,6 +17,9 @@
         </nav>
       }
       <span class="spacer"></span>
+      @if (currentUser(); as user) {
+        <span class="current-user" [title]="user.title">{{ user.name }}</span>
+      }
       @if (diskSpace(); as space) {
         <span class="disk-space" [title]="space.used">{{ space.text }}</span>
       }

@@ -45,8 +45,17 @@ describe('AppComponent', () => {
         .flush(body, { status, statusText: String(status) });
       fixture.detectChanges();
     };
+    const answerMe = (body: object, status = 200) => {
+      http.expectOne(request => request.url.endsWith('/Account/me'))
+        .flush(body, { status, statusText: String(status) });
+      fixture.detectChanges();
+    };
     await goTo('/');
-    return { fixture, shell, goTo, answer, space: () => shell.querySelector<HTMLElement>('.top-bar .disk-space') };
+    return {
+      fixture, shell, goTo, answer, answerMe,
+      space: () => shell.querySelector<HTMLElement>('.top-bar .disk-space'),
+      user: () => shell.querySelector<HTMLElement>('.top-bar .current-user'),
+    };
   }
 
   it('shows the page between a top bar and a bottom bar', () => {
@@ -121,6 +130,28 @@ describe('AppComponent', () => {
     app.answer({ totalBytes: total, freeBytes: 0 });
 
     expect(app.space()?.textContent?.trim()).toBe('0 B free of 485 GB');
+  });
+
+  it('shows the Owner left of the disk space, with no sign-in or sign-out in none mode', async () => {
+    const app = await openApp();
+
+    app.answerMe({ id: '00000000-0000-0000-0000-000000000001', name: 'Owner', admin: true, mode: 'none' });
+    app.answer({ totalBytes: total, freeBytes: free });
+
+    expect(app.user()?.textContent?.trim()).toBe('Owner');
+    expect(app.user()?.title).toBe('Owner, admin; no sign-in in none mode');
+    expect(app.user()?.nextElementSibling?.classList).toContain('disk-space');
+    expect(app.shell.querySelector('.top-bar')?.textContent).not.toMatch(/sign (in|out)/i);
+  });
+
+  it('shows no user when the call fails, and the page still works', async () => {
+    const app = await openApp();
+
+    app.answerMe({}, 500);
+
+    expect(app.user()).toBeNull();
+    expect(app.shell.querySelectorAll('.top-bar nav a').length).toBe(8);
+    expect(app.shell.querySelector('.top-bar button.theme-switch')).not.toBeNull();
   });
 
   for (const size of ['desktop', 'tablet'] as const) {

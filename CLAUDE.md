@@ -38,6 +38,7 @@ Work follows `.dev-flow/README.md` (slices, TDD, light DDD), driven by the `slic
 |---|---|---|
 | `/home/app/downloads` | `download\` | downloaded media, mounted **read-write** |
 | `/home/app/cookies/youtube.txt` | `cookies\youtube.txt` | Netscape cookies; **read-write** (`yt-dlp` writes refreshed cookies back) |
+| `/home/app/data/udownload.db` | `data\udownload.db` | the app database (SQLite), created and migrated on start; one `DbContext` per module, tables prefixed by module (`Host/AppDatabase.cs`); tests use `TestApp` / `TestDatabase`, never this file |
 
 Hardcoded in `YtService` and `StreamStorageController`. `YtService` adds `--cookies` when `YtDlp:UseCookies` is true and the file exists.
 
@@ -53,8 +54,9 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build utuber
 cd UtubeFront; npm install; npm start        # frontend: http://localhost:64100
 ```
 
-- Run the backend only in Docker, never `dotnet run`. Smoke test: `GET https://localhost:7101/api/Values`. Plain `docker compose up -d` is the user setup: production, app and API at `http://localhost:64200`.
+- Run the backend only in Docker, never `dotnet run`. Smoke test: `GET https://localhost:7101/api/Account/me` (`api/Values` calls YouTube and is broken, see known gaps). Plain `docker compose up -d` is the user setup: production, app and API at `http://localhost:64200`.
 - Backend build: `dotnet build UtubeRest/UtubeRest.csproj`.
+- New migration (after `dotnet tool restore`): `dotnet ef migrations add <Name> --project UtubeRest/UtubeRest.csproj --startup-project UtubeRest/UtubeRest.csproj --context <Module>DbContext --output-dir Modules/<Module>/Migrations --namespace UtubeRest.<Module>.Migrations`; without `--startup-project` it picks the dcproj, and the model snapshot lands in `UtubeRest/UtubeRest/<Module>/Migrations/`: move it next to the migration.
 - Backend tests: `dotnet test UtubeRest.Tests` (with the path; a bare `dotnet test` also builds the dcproj). Use `--filter` and quiet verbosity when only part matters.
 - Frontend build: `cd UtubeFront; npx ng build --configuration development`. Karma specs: `npm test`.
 
