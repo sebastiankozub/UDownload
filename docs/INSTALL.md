@@ -127,7 +127,7 @@ Development and production use the same containers, so starting one replaces the
 
 ## Without Compose
 
-The same two setups with plain `docker` (23 or newer, with Buildx). `docker` does not read `.env` for ports, folders or the user, so change those in the commands: ports are the left side of `-p`, folders the left side of `-v`, and the user is `1654:1654` (on Linux use your `id -u`:`id -g` in both places).
+The same two setups with plain `docker` (23 or newer, with Buildx). `.env.local` is read only by compose: with plain `docker`, add `--env-file .env.local` after `--env-file .env` when you have one. `docker` does not read `.env` for ports, folders or the user, so change those in the commands: ports are the left side of `-p`, folders the left side of `-v`, and the user is `1654:1654` (on Linux use your `id -u`:`id -g` in both places).
 
 ### Build and prepare (both setups)
 

@@ -61,6 +61,42 @@ public sealed class CreateUserTests
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
 
+    // The column holds 100 characters (UTF-16): a name of 60 family emoji (8 each) is over it, though only 60 "letters".
+    [Fact]
+    public async Task ANameOverTheColumnLength_Gets400()
+    {
+        await using var app = TestApp.Local();
+        using var owner = await Family.Owner(app);
+        var name = string.Concat(Enumerable.Repeat("👨‍👩‍👧", 60));
+
+        var response = await Family.Post(owner, name, "ann@example.com");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.StartsWith("name:", (await response.Content.ReadFromJsonAsync<Problem>())!.Detail);
+    }
+
+    // The e-mail is also Identity's user name, which by default allows only a few characters.
+    [Theory]
+    [InlineData("o'brien@example.com")]
+    [InlineData("zoë@example.com")]
+    [InlineData("first last@example.com")]
+    public async Task AnyValidEmail_CanSignIn(string email)
+    {
+        await using var app = TestApp.Local();
+        using var owner = await Family.Owner(app);
+
+        var response = await Family.Post(owner, "Ann", email);
+
+        if (email.Contains(' '))
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            Assert.StartsWith("email:", (await response.Content.ReadFromJsonAsync<Problem>())!.Detail);
+            return;
+        }
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        using var ann = await Family.SignedIn(app, email);
+    }
+
     // Lessons: a rule checked on what was just read races; both creates run at once.
     [Fact]
     public async Task TwoCreatesOfOneEmailAtOnce_OneWins()

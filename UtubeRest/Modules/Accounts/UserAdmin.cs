@@ -93,7 +93,9 @@ namespace UtubeRest.Accounts
                 if (account is null)
                     throw new UserRefused(UserRefusal.InvalidField, "password: This user has no password to reset");
                 Check(await accounts.RemovePasswordAsync(account));
-                Check(await accounts.AddPasswordAsync(account, validPassword));
+                var added = await accounts.AddPasswordAsync(account, validPassword);
+                if (!added.Succeeded)
+                    throw new UserRefused(UserRefusal.InvalidField, "password: " + string.Join(" ", added.Errors.Select(e => e.Description)));
                 Check(await accounts.SetLockoutEndDateAsync(account, null));
                 Check(await accounts.ResetAccessFailedCountAsync(account));
                 Check(await accounts.UpdateSecurityStampAsync(account));

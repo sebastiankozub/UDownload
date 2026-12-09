@@ -90,6 +90,8 @@ namespace UtubeRest.Accounts
                     options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
                     options.Lockout.AllowedForNewUsers = true;
                     options.User.RequireUniqueEmail = true;
+                    // The user name is the e-mail, which UserRules checks: any character an e-mail may have (R57).
+                    options.User.AllowedUserNameCharacters = null;
                     options.Password.RequiredLength = AuthSettings.MinPasswordLength;
                     options.Password.RequireDigit = false;
                     options.Password.RequireLowercase = false;

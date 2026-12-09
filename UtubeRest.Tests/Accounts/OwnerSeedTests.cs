@@ -56,6 +56,26 @@ public sealed class OwnerSeedTests
         Assert.Equal("new-owner@example.com", account.UserName);
     }
 
+    // An e-mail an admin gave to a member cannot become the owner's: the start stops with a message, the member keeps it.
+    [Fact]
+    public async Task AnEmailAMemberHas_StopsTheStart_NamingAdminEmail()
+    {
+        using var data = new TestDataFolder();
+        await using (var first = TestApp.Local(data))
+        {
+            using var owner = await Family.Owner(first);
+            await Family.Create(owner, "Ann", "ann@example.com");
+        }
+
+        await using var second = TestApp.Local(data, email: "ANN@example.com");
+        var error = Assert.Throws<InvalidOperationException>(() => second.CreateClient());
+
+        Assert.Contains("ADMIN_EMAIL", error.Message);
+        Assert.Contains("another user", error.Message);
+        await using var again = TestApp.Local(data);
+        using var ann = await Family.SignedIn(again, "ann@example.com");
+    }
+
     private static async Task<Owner> Start(TestDataFolder data, string email = TestApp.OwnerEmail, string password = TestApp.OwnerPassword)
     {
         await using var app = TestApp.Local(data, email, password);

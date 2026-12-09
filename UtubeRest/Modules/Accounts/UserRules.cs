@@ -10,21 +10,22 @@ namespace UtubeRest.Accounts
         public const int MaxNameLength = 100;
         public const int MaxEmailLength = 256;
 
-        /// <summary>Trims the name; 1 to 100 characters as the user sees them.</summary>
+        /// <summary>Trims the name; 1 to 100 characters as the user sees them, and no more than the column holds.</summary>
         public static string Name(string? text)
         {
             var value = text?.Trim().Normalize(NormalizationForm.FormC) ?? "";
             var length = new StringInfo(value).LengthInTextElements;
-            if (length is 0 or > MaxNameLength)
+            if (length is 0 or > MaxNameLength || value.Length > MaxNameLength)
                 throw Invalid("name", $"A name has 1 to {MaxNameLength} characters");
             return value;
         }
 
-        /// <summary>Trims the e-mail; refuses one that is not an e-mail address.</summary>
+        /// <summary>Trims the e-mail; refuses one that is not an e-mail address (also one with spaces inside).</summary>
         public static string Email(string? text)
         {
             var value = text?.Trim() ?? "";
-            if (value.Length > MaxEmailLength || !value.Contains('@') || !new EmailAddressAttribute().IsValid(value))
+            if (value.Length > MaxEmailLength || !value.Contains('@') || value.Any(char.IsWhiteSpace)
+                || !new EmailAddressAttribute().IsValid(value))
                 throw Invalid("email", "The e-mail is not an e-mail address");
             return value;
         }
