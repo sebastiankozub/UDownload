@@ -4,7 +4,7 @@ import { AppConfig } from './app-config';
 
 /**
  * Calls to the API carry the browser's cookies, which is how the API knows the current profile (R47).
- * Same-origin calls send them anyway; a frontend on another origin (the dev server) needs this.
+ * Same-origin calls (nginx, the dev proxy) send them anyway; a frontend whose API is on another origin needs this.
  * Nothing else gets credentials: not `config.json`, not other sites.
  */
 export const credentialsInterceptor: HttpInterceptorFn = (request, next) => {
