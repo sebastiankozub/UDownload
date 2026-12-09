@@ -31,7 +31,7 @@ See `decisions/003-accounts.md`. Three auth modes, picked in `.env` when running
 
 | Id | Slice id | The user can ... | Status |
 |---|---|---|---|
-| AUTH-1 | auth-mode | (foundation) choose the auth mode in `.env`; `none` keeps everything open with the Owner (AUTH-5) as admin - no sign-in | todo |
+| AUTH-1 | auth-mode | (foundation) choose the auth mode in `.env`; `none` keeps everything open with the Owner (AUTH-5) as admin - no sign-in: a `none` authentication scheme makes every request the Owner, so the rest of the code is the same in every mode (decision 003) | todo |
 | AUTH-2 | local-sign-in | in `local` mode, sign in and out with a e-mail and password; the first admin comes from `.env` on first start | todo |
 | AUTH-3 | oidc-sign-in | in `oidc` mode, sign in through the provider set in `.env` (authority, client id, secret); `admin` comes from a provider role | todo |
 | AUTH-4 | bundled-keycloak | start a ready Keycloak (realm import, admin user from `.env`) with the app through the `keycloak` compose profile, on the app's PostgreSQL server in its own database, when the homelab has no provider | todo |
