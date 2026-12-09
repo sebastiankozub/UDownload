@@ -2,6 +2,8 @@
   display: flex;
   flex-direction: column;
   height: 100vh;
+  /* Mobile: 100vh counts the browser's address bar as hidden, which pushes the bottom bar off screen. */
+  height: 100dvh;
 }
 
 .top-bar mat-toolbar {
