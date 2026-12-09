@@ -1,6 +1,6 @@
 # AUTH-2: local-sign-in
 
-Status: in progress
+Status: done
 Roadmap: M3, AUTH-2 `local-sign-in` (split on 2026-12-09: the API here, the sign-in page, top bar and dev proxy in AUTH-11 `sign-in-page`)
 
 ## Goal
@@ -65,11 +65,11 @@ Tests: `UtubeRest.Tests/Accounts/` (`OwnerSeedTests`, `LocalModeTests`, `SignInE
 
 ## Manual check
 
-- [ ] `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build utuberest` with `AUTH_MODE=local` and the admin lines in `.env`: the API starts; without `ADMIN_PASSWORD` it stops with the message.
-- [ ] Swagger: `GET me` 401; `POST signin` with the `.env` e-mail and password 200; `GET me` shows the Owner, admin, `local`; `GET Profiles` lists the profiles made in `none` mode; `POST signout`; `GET me` 401.
-- [ ] Change `ADMIN_PASSWORD`, restart: only the new password works.
-- [ ] Back to `AUTH_MODE=none`, restart: the frontend works as before, same profiles.
-- [ ] `data/udownload.db` has the `accounts_*` tables and the `accounts_migrations` history.
+- [x] `docker compose --env-file .env.dev up --build utuberest` with `AUTH_MODE=local` and the admin lines: the API starts and creates the owner (user, 2026-12-09). Not tried by hand: without `ADMIN_PASSWORD` it stops (covered by `AuthModeStartupTests`).
+- [x] Swagger on `http://localhost:5101`: `POST signin` with the `.env` e-mail and password; the frontend on `http://localhost:64100` then lists the profiles made in `none` mode, which it showed empty (401) before (user, 2026-12-09). Not tried by hand: `me` after sign-out (covered by `SignInEndpointTests`).
+- [ ] Change `ADMIN_PASSWORD`, restart: only the new password works. Not tried by hand (covered by `OwnerSeedTests`).
+- [ ] Back to `AUTH_MODE=none`, restart: the frontend works as before, same profiles. Not tried by hand (covered by `NoneToLocalTests` and the `none`-mode tests).
+- [x] `data/udownload.db` has the `accounts_*` tables and the `accounts_migrations` history; the owner row has the Owner's fixed id and the role `admin`, the three `none`-mode profiles still carry it (read by Claude, 2026-12-09).
 
 ## Notes
 
@@ -90,3 +90,7 @@ Tests: `UtubeRest.Tests/Accounts/` (`OwnerSeedTests`, `LocalModeTests`, `SignInE
 - `TestApp` takes a `TestDataFolder` to start the API twice on one folder, and `TestApp.Local(...)` starts it in `local` mode.
 - `docker-compose.yml` needed only a comment: `env_file` already passes `ADMIN_EMAIL` / `ADMIN_PASSWORD` as they are, and R51 reads them. `launchSettings.json` unchanged: JSON has no comments, and the `Container (Dockerfile)` profile stays `none` (switch `Auth__Mode` there and add `Auth__AdminEmail` / `Auth__AdminPassword` to try `local` from Visual Studio).
 - Swagger (Development only) is middleware, not an endpoint, so it stays open without a session in `local` mode; production has no Swagger.
+- Closed 2026-12-09 on the user's word with three manual checks not tried by hand (stop without a password, sign-out, password change, back to `none`); each is covered by the tests named in **Manual check**.
+- The manual check showed what AUTH-11 must solve: in `local` mode the frontend shows no profiles and no way in, only 401s. Until then sign in through Swagger on the **http** port 5101: cookies are not kept per port, so the `Lax` cookie for `localhost` reaches the dev frontend.
+- Superseded note: during the check another session moved the dev frontend behind an `ng serve` proxy to `http://localhost:5101` (`UtubeFront/proxy.conf.json`, uncommitted then), so page and API share an origin in dev too. The cross-origin pattern above still serves `https://localhost:7101` callers.
+- Review (2026-12-09, by hand: the branch was already merged): no blocking findings. Every state-changing endpoint takes JSON or is PUT / DELETE, so a cross-site form cannot reach it even where the cookie is `SameSite=None`. Left as a known gap: an unknown e-mail is answered faster than a wrong password (no hash checked), so timing can tell which e-mails exist.
