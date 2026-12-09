@@ -1,0 +1,39 @@
+namespace UtubeRest.Accounts
+{
+    /// <summary>
+    /// A user in our data (decision 005): id, name and role. Survives a change of auth mode; the sign-in side
+    /// reaches it through a <see cref="Login"/>. In <c>none</c> mode there are no rows, only the Owner in code.
+    /// </summary>
+    public sealed class AppUser
+    {
+        private AppUser() { }
+
+        public Guid Id { get; private set; }
+
+        public string Name { get; private set; } = "";
+
+        /// <summary><see cref="AccountClaims.AdminRole"/> or <see cref="AccountClaims.UserRole"/>.</summary>
+        public string Role { get; private set; } = "";
+
+        internal static AppUser Owner() =>
+            new() { Id = OwnerUser.Id, Name = OwnerUser.Name, Role = AccountClaims.AdminRole };
+    }
+
+    /// <summary>A login: <c>(provider, key)</c> pointing to a user; at most one per provider and user (decision 005).</summary>
+    public sealed class Login
+    {
+        /// <summary>The provider of a login from an Identity account in <c>local</c> mode; the key is the account id.</summary>
+        public const string Local = "local";
+
+        private Login() { }
+
+        public string Provider { get; private set; } = "";
+
+        public string Key { get; private set; } = "";
+
+        public Guid UserId { get; private set; }
+
+        internal static Login For(string provider, string key, Guid userId) =>
+            new() { Provider = provider, Key = key, UserId = userId };
+    }
+}

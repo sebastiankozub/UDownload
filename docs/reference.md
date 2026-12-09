@@ -4,11 +4,17 @@ What the backend serves and what the frontend shows. Read the section you need, 
 
 ## Backend endpoints
 
-Every endpoint requires a signed-in user (fallback policy, R41); a request without one gets 401, never a redirect. The auth mode comes from `Auth:Mode` (`AUTH_MODE` in `.env`, default `none`; R40): in `none` mode the `none` scheme (`Modules/Accounts/NoneAuthHandler.cs`) makes every request the Owner (fixed id `OwnerUser.Id`, role `admin`) with no cookie; `local` and `oidc` stop the API with a message until AUTH-2 and AUTH-3.
+Every endpoint requires a signed-in user (fallback policy, R41); a request without one gets 401, never a redirect. The auth mode comes from `Auth:Mode`, or `AUTH_MODE` when that is unset (`.env`, default `none`; R40, R51). Only the scheme differs per mode (R54):
+
+- `none`: the `none` scheme (`Modules/Accounts/NoneAuthHandler.cs`) makes every request the Owner (fixed id `OwnerUser.Id`, role `admin`) with no cookie.
+- `local`: the session cookie `udownload_session` (`HttpOnly`; `SameSite=None; Secure` over https, `Lax` over http, as the profile cookie; 14 days, renewed while used), set by `POST /api/Account/signin`. Needs `ADMIN_EMAIL` and `ADMIN_PASSWORD` (at least 8 characters); every start makes sure the owner exists with them and the Owner's fixed id (`OwnerSeed`, R52), so `none`-mode profiles stay the owner's. Tables `accounts_user`, `accounts_login`, `accounts_identity_*` (created in every mode, empty in `none`).
+- `oidc` stops the API with a message until AUTH-3.
 
 ### Accounts
 
-- `GET /api/Account/me`: the current user, `{ id, name, admin, mode }`; in `none` mode the Owner (`name` `Owner`, `admin` true, `mode` `none`). Code reads the current user through `ICurrentUser` (`app_user_id` claim and the `admin` role), the same in every mode.
+- `GET /api/Account/me`: the current user, `{ id, name, admin, mode }`; in `none` mode the Owner (`name` `Owner`, `admin` true, `mode` `none`); in `local` mode the signed-in user, 401 without a session. Code reads the current user through `ICurrentUser` (`app_user_id` claim and the `admin` role), the same in every mode.
+- `POST /api/Account/signin` (`local` only, open without a session; 404 in other modes): `{ email, password }` (e-mail case ignored); 204 and the session cookie, or 401 `Wrong e-mail or password` for every failure. 5 failures in a row lock the account for 5 minutes (R53).
+- `POST /api/Account/signout` (`local` only, open without a session): JSON body `{}`; 204, removes the session cookie (R55).
 
 ### Profiles
 

@@ -19,6 +19,7 @@ namespace UtubeRest.Accounts
     {
         public const string UserId = "app_user_id";
         public const string AdminRole = "admin";
+        public const string UserRole = "user";
     }
 
     /// <summary>Reads the current user from a signed-in principal, with no branch on the mode.</summary>

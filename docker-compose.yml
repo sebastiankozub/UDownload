@@ -42,6 +42,7 @@ services:
       - Cors__FrontOrigin=${FRONT_ORIGIN:-http://localhost:${FRONT_PORT:-64200}}
       # Always passed, so only .env picks the mode (not the config folder's appsettings.json).
       - Auth__Mode=${AUTH_MODE:-none}
+      # ADMIN_EMAIL and ADMIN_PASSWORD (local mode) come as they are through env_file above.
     volumes:
       - ${DOWNLOADS_DIR:-./download}:/home/app/downloads:rw
       - ${COOKIES_DIR:-./cookies}:/home/app/cookies:rw
