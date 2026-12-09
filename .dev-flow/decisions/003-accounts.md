@@ -1,6 +1,6 @@
 # 003: accounts: three auth modes (none, local, OIDC)
 
-Status: proposed (revised again 2026-12-08: three modes picked in `.env`; the earlier revision chose only an external OIDC provider, the 2026-12-07 version only ASP.NET Core Identity)
+Status: proposed; data ownership and mode changes superseded by `005-users-profiles.md` (revised again 2026-12-08: three modes picked in `.env`; the earlier revision chose only an external OIDC provider, the 2026-12-07 version only ASP.NET Core Identity)
 Date: 2026-12-08
 
 ## Problem
@@ -24,19 +24,19 @@ The homelab may run more self-hosted apps; a sign-in per app means a password st
 
 E. `AUTH_MODE` in `.env` (mapped to `Auth:Mode`) picks one of:
 
-- **`none`**: personal use. No sign-in, every endpoint open, the single implicit user is admin. Default, and today's behaviour. Keep it on the LAN / VPN.
-- **`local`** (option A): simple user profiles with passwords for a family. ASP.NET Core Identity on SQLite; the first admin's name and password come from `.env` on first start; the admin creates, disables and resets members in this app. No self-registration, no e-mail.
+- **`none`**: personal use. No sign-in, every endpoint open; the implicit admin user is the Owner (decision 005). Default, and today's behaviour. Keep it on the LAN / VPN.
+- **`local`** (option A): simple accounts with passwords for a family. ASP.NET Core Identity in the app's database (decision 005); the first admin's name and password come from `.env` on first start; the admin creates, disables and resets members in this app. No self-registration, no e-mail.
 - **`oidc`** (option B, provider-neutral): plain OIDC (authorization code flow with PKCE), never one provider's API. Authority, client id, secret, scopes and role claim come from `.env`. For a homelab without a provider, a Keycloak service with a realm import starts from the same compose file through a compose profile; any OIDC provider can replace it by configuration only.
 
 The rules below apply to `local` and `oidc`:
 
 - **Backend-for-frontend**: `UtubeRest` signs in with `AddOpenIdConnect` and keeps the session in its own `HttpOnly` cookie (`AddCookie`). The browser never holds access tokens. Reason (unchanged from the first version): the search stream (`EventSource`) and the player (`<video src>`) cannot send an `Authorization` header.
 - **Every endpoint requires a signed-in user** (fallback authorization policy); a request without the cookie gets 401, and the frontend sends the user to `/api/Account/signin`.
-- **User identity** is the token's `sub` claim (stable), with `preferred_username` / `name` shown in the top bar. Our data (search history, folders) is keyed by `sub`.
+- **User identity** is the token's `sub` claim (stable), with `preferred_username` / `name` shown in the top bar. Since decision 005 `sub` is only a login key: it resolves to our own user, and our data is keyed by user and profile, not by `sub`.
 - **User identity** in `local` mode is the Identity user id, put in the same `sub` claim so the rest of the code does not care about the mode.
 - **Roles**: `admin` (manages YouTube cookies, deletes files) and `user` (searches, downloads, plays). In `oidc` they come from provider roles or groups mapped into a claim, and users are managed in the provider; an account with neither role can sign in but is refused ("waiting for access"). In `local` they are Identity roles (every member the admin creates is a `user`), and the admin screen lives in this app.
 - **Configuration** in an `Auth` section of `appsettings.json` (`Mode`, and an `Oidc` subsection: authority, client id, client secret, scopes, role claim name), all overridable from `.env`. Nothing provider-specific in code.
-- **Storage**: SQLite file in the mounted data folder (deployment D2): our own data (history, folders) in every mode, plus user and password tables in `local` mode.
+- **Storage**: one database (PostgreSQL or SQLite, chosen in `user-store`, decision 005): our own data (users, logins, profiles, history, folders) in every mode, plus Identity tables in `local` mode.
 
 ## Homelab Keycloak setup (example for `oidc`)
 
@@ -52,7 +52,6 @@ The homelab shares one Keycloak between services. Provider configuration only; n
 
 - Self-registration, e-mailed password reset, social sign-in, MFA in this app. In `oidc` the provider does them; in `local` the admin resets passwords.
 - Separate YouTube cookies per user: every search and download keeps using the one `cookies/youtube.txt`. (Several cookies switched by the admin for everyone is a different thing, still an idea in `docs/IDEAS.md`.)
-- Switching modes with data migration: changing the mode keeps the files but not the per-user history and folders.
 - Bearer tokens from the browser.
 
 ## Risks and how we check them
@@ -73,18 +72,20 @@ The homelab shares one Keycloak between services. Provider configuration only; n
 In `roadmap.md`, sign-in slices are in M3 (authentication), `family-admin` and `search-history` in M4 (users):
 
 1. `auth-mode`: `Auth:Mode` from `.env`; `none` keeps everything open with an implicit admin.
-2. `local-sign-in`: Identity on SQLite, cookie sign-in, first admin from `.env`, every endpoint requires sign-in, user name and Sign out in the top bar.
+2. `local-sign-in`: Identity in the app's database, cookie sign-in, first admin from `.env`, every endpoint requires sign-in, user name and Sign out in the top bar.
 3. `family-admin`: admin screen to create, disable and reset members (`local` only).
 4. `oidc-sign-in`: cookie + OIDC sign-in, `admin` claim mapped from the provider.
 5. `bundled-keycloak`: Keycloak service behind a compose profile, realm import, admin from `.env`.
-6. `search-history`: history keyed by `sub`.
+6. `search-history`: history per profile.
+7. Since decision 005: `user-store` (first), `none-to-local`, `none-to-oidc`, `local-to-oidc`, `profiles`, `profile-handover`.
 
 ## Answers
 
-1. Accounts are created by the admin: in this app in `local` mode, in the provider in `oidc` mode. In `none` mode there are no accounts.
+1. Accounts are created by the admin: in this app in `local` mode, in the provider in `oidc` mode. In `none` mode there are no accounts, only the implicit Owner and their profiles (decision 005).
 2. Managing users happens in this app (`local`) or only in the provider (`oidc`).
 3. Downloaded files are shared.
 4. An admin cannot see other users' search history.
 5. M3 starts after the search and UI milestones.
 6. The bundled provider is Keycloak; a lighter one (Authentik, Pocket ID) can be used through the same `.env` settings.
 7. Default mode: `none`.
+8. Changing the mode keeps every user's profiles and data (decision 005).

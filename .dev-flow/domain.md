@@ -52,6 +52,10 @@
 | Base path | the path prefix the app is served under (`BASE_PATH`); empty means the root | the API address |
 | Server certificate | `tls/server.crt` and `tls/server.key` in the config folder; self-signed unless the user puts their own there | the Visual Studio dev certificate |
 | Screen size | `phone` (< 600 px), `tablet` (600-1023 px) or `desktop` (>= 1024 px), from the `ScreenSize` service; CSS uses the same numbers. Phone gets the menu button instead of inline links | the device type |
+| User | a person in our data (`app_user`): id, name, role `admin` or `user` (a member is a user with the role `user`); has one or more profiles and survives a change of auth mode ([decision 005](decisions/005-users-profiles.md)). One account is one user: "account" is the word on the sign-in side (Identity in `local`, the provider in `oidc`), "user" the word in our data | a profile; the `sub` claim (that is a login key) |
+| Login | `(provider, key)` pointing to a user: `none`/`owner`, `local`/Identity id, `oidc`/`sub`; at most one per provider; changing the mode adds a login and keeps the old ones | the user, the account |
+| Owner | the admin user created on first start in `none` mode, login `(none, owner)`; after an upgrade the same user signs in with the admin account | a special role (an ordinary admin user) |
+| Profile | one of a user's sets of settings and data (many per user, one user per profile): name, theme, media library, search history; picked per browser, in every mode | a user, an account |
 
 ## Rules
 

@@ -31,7 +31,7 @@ After the minimum (added 2026-12-08):
 
 - Several colour themes, each with a dark and a light variant, built on Material's theming (`--mat-sys-*` system variables), still no ready-made template.
 - The admin enables and disables themes, sets the default for everyone and can add an own theme from a few colours; stored in the app's database (M3), with the default also settable in `.env`.
-- Each user picks a theme among the enabled ones; it is kept in their account, or in the browser in `none` mode. The dark/light switch stays as it is.
+- Each profile has a theme among the enabled ones, kept with the profile in every mode (decision 005). The dark/light switch stays as it is.
 
 ## Not doing
 

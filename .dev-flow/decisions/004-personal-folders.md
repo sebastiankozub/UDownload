@@ -17,7 +17,7 @@ Date: 2026-12-07 (page renamed to "Library" and milestone renamed to M7 media li
 
 ## Decision
 
-A (chosen by the user). The page is renamed to "Library" and is open to every user ("Files" is now the admin view of the whole volume, roadmap M5). Uses the database of `003-accounts.md`.
+A (chosen by the user). The page is renamed to "Library" and is open to every user ("Files" is now the admin view of the whole volume, roadmap M5). Uses the database of `003-accounts.md`. Since decision 005 a library belongs to a profile, not to a user: "user" below means the current profile.
 
 ## From the homelab discussion (2026-12-08)
 

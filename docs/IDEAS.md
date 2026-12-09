@@ -79,3 +79,4 @@ Left out of DEPLOY-2 (config-folder):
 - The `Container (Dockerfile)` launch profile of `UtubeRest` has its own mounts and ignores `.env` (no config or data folder, runs as `app`).
 - ASP.NET data protection keys stay in memory (warning at start); persist them in the data folder once something uses them (auth, M3).
 - The API does not log the `yt-dlp` command it runs, so a setting such as `YtDlp__RateLimit` can only be checked by its effect.
+- Change the auth mode from inside the app (admin settings page, test sign-in before switching, a local admin fallback or a reset command), for installs where nobody can edit `.env` (decision 005, Not doing).
