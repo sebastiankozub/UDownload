@@ -22,7 +22,8 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { AppConfig } from './app-config';
 import { FileQualityPickerComponent } from './file-quality-picker/file-quality-picker.component';
-import { HttpClientModule, provideHttpClient } from '@angular/common/http';
+import { HttpClientModule, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { credentialsInterceptor } from './credentials.interceptor';
 import { HomeComponent } from './home/home.component';
 import { VideoSearchComponent } from './video-search/video-search.component';
 import { VideoDisplayComponent } from './video-display/video-display.component';
@@ -75,7 +76,7 @@ import { ConfirmDeleteProfileDialogComponent } from './profiles/confirm-delete-p
     MatToolbarModule
   ],
   providers: [
-  provideHttpClient(),
+  provideHttpClient(withInterceptors([credentialsInterceptor])),
   provideAppInitializer(() => inject(AppConfig).load()),
   provideAnimationsAsync()
 

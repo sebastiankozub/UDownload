@@ -22,7 +22,9 @@ namespace UtubeRest
                 options.AddPolicy("AllowSpecificOrigin",
                     policy => policy.WithOrigins(allowedOrigins)
                                     .AllowAnyHeader()
-                                    .AllowAnyMethod());
+                                    .AllowAnyMethod()
+                                    // The profile cookie (USER-5): needs listed origins, never "*".
+                                    .AllowCredentials());
             });
 
             builder.Services.AddAccounts(builder.Configuration);

@@ -57,7 +57,7 @@ describe('AppComponent', () => {
     };
     await goTo('/');
     return {
-      fixture, shell, goTo, answer, answerMe, answerProfiles,
+      fixture, shell, goTo, answer, answerMe, answerProfiles, http,
       space: () => shell.querySelector<HTMLElement>('.top-bar .disk-space'),
       user: () => shell.querySelector<HTMLElement>('.top-bar .current-user'),
       profile: () => shell.querySelector<HTMLButtonElement>('.top-bar .profile-button'),
@@ -187,7 +187,72 @@ describe('AppComponent', () => {
 
     await openProfileMenu(app);
 
-    expect(profileMenuItems().map(item => item.textContent?.trim())).toEqual(['✓ Default', 'Manage profiles']);
+    expect(profileMenuItems().map(item => item.textContent?.trim())).toEqual(['✓ Default', 'Kids', 'Manage profiles']);
+  });
+
+  describe('switching profile (USER-5)', () => {
+    const three = [
+      { id: 'a', name: 'Default', current: true },
+      { id: 'b', name: 'Kids', current: false },
+      { id: 'c', name: 'Music', current: false },
+    ];
+    const marked = (current: string) => three.map(profile => ({ ...profile, current: profile.id === current }));
+    const switches = (app: Awaited<ReturnType<typeof openApp>>) =>
+      app.http.match(request => request.method === 'PUT' && request.url.endsWith('/Profiles/current'));
+    const pick = async (app: Awaited<ReturnType<typeof openApp>>, name: string) => {
+      profileMenuItems().find(item => item.textContent?.includes(name))!.click();
+      await app.fixture.whenStable();
+      app.fixture.detectChanges();
+    };
+
+    it('lists every profile with the current one ticked, and switches to the one picked (R49)', async () => {
+      const app = await openApp();
+      app.answerProfiles(three);
+      await openProfileMenu(app);
+      expect(profileMenuItems().map(item => item.textContent?.trim())).toEqual(['✓ Default', 'Kids', 'Music', 'Manage profiles']);
+
+      await pick(app, 'Kids');
+      const put = app.http.expectOne(request => request.method === 'PUT' && request.url.endsWith('/Profiles/current'));
+      expect(put.request.body).toEqual({ id: 'b' });
+      put.flush(null, { status: 204, statusText: 'No Content' });
+      app.fixture.detectChanges();
+      app.answerProfiles(marked('b'));
+
+      expect(app.profile()?.textContent?.trim()).toBe('Kids');
+      expect(profileMenuItems().length).toBe(0);
+      await openProfileMenu(app);
+      expect(profileMenuItems().map(item => item.textContent?.trim())).toEqual(['Default', '✓ Kids', 'Music', 'Manage profiles']);
+    });
+
+    it('sends nothing when the current profile is picked again', async () => {
+      const app = await openApp();
+      app.answerProfiles(three);
+      await openProfileMenu(app);
+
+      await pick(app, 'Default');
+
+      expect(switches(app).length).toBe(0);
+      expect(app.profile()?.textContent?.trim()).toBe('Default');
+    });
+
+    for (const [status, why] of [[404, 'the profile was deleted in another tab'], [500, 'the API failed']] as const) {
+      it(`reads the list again when a switch fails because ${why} (R49)`, async () => {
+        spyOn(console, 'error');
+        const app = await openApp();
+        app.answerProfiles(three);
+        await openProfileMenu(app);
+
+        await pick(app, 'Music');
+        app.http.expectOne(request => request.method === 'PUT').flush({}, { status, statusText: String(status) });
+        app.fixture.detectChanges();
+        app.answerProfiles([three[0], three[1]]);
+
+        expect(profileMenuItems().length).toBe(0);
+        expect(app.profile()?.textContent?.trim()).toBe('Default');
+        await openProfileMenu(app);
+        expect(profileMenuItems().map(item => item.textContent?.trim())).toEqual(['✓ Default', 'Kids', 'Manage profiles']);
+      });
+    }
   });
 
   it('opens /profiles from Manage profiles and closes the menu', async () => {

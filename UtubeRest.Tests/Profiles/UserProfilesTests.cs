@@ -20,6 +20,28 @@ public sealed class UserProfilesTests
     private static string[] Names(UserProfiles profiles) => profiles.All.Select(profile => profile.Name).ToArray();
 
     [Fact]
+    public void Current_IsThePreferredProfile_WhenTheUserHasIt()
+    {
+        var all = With("Default", "Kids", "Music").All;
+
+        var profiles = new UserProfiles(User, all, preferredId: all[1].Id);
+
+        Assert.Equal("Kids", profiles.Current.Name);
+    }
+
+    [Fact]
+    public void Current_IsTheOldest_WhenThePreferredProfileIsUnknownOrNotGiven()
+    {
+        var all = With("Default", "Kids", "Music").All;
+        var deleted = all[2].Id;
+        var left = new UserProfiles(User, all.Take(2), preferredId: deleted);
+
+        Assert.Equal("Default", left.Current.Name);
+        Assert.Equal("Default", new UserProfiles(User, all, preferredId: Guid.NewGuid()).Current.Name);
+        Assert.Equal("Default", new UserProfiles(User, all, preferredId: null).Current.Name);
+    }
+
+    [Fact]
     public void Add_TheSameNameInAnotherCase_IsRefused()
     {
         var profiles = With("Default", "Kids");

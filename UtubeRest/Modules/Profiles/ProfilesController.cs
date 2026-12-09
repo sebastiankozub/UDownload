@@ -8,12 +8,33 @@ namespace UtubeRest.Profiles
     [ApiController]
     public class ProfilesController(ICurrentUser currentUser, ProfileStore store) : ControllerBase
     {
+        /// <summary>The profile the browser's cookie names; only a hint, checked against the user's profiles (R47).</summary>
+        private Guid? Preferred => ProfileCookie.Read(Request);
+
         /// <summary>The user's profiles, oldest first, the current one marked.</summary>
         [HttpGet]
         public async Task<IEnumerable<ProfileView>> Get(CancellationToken cancellationToken)
         {
-            var profiles = await store.ReadAsync(currentUser.UserId, cancellationToken);
+            var profiles = await store.ReadAsync(currentUser.UserId, Preferred, cancellationToken);
             return profiles.All.Select(profile => View(profiles, profile));
+        }
+
+        /// <summary>
+        /// Makes one of the user's profiles the browser's current one: 204 and the profile cookie (R47, R50);
+        /// 404 for a profile the user does not have (R46), 400 for a body without an id.
+        /// </summary>
+        [HttpPut("current")]
+        public async Task<IActionResult> Switch(SwitchRequest request, CancellationToken cancellationToken)
+        {
+            if (request.Id is not { } id)
+                return Problem(detail: "A profile id is needed", statusCode: StatusCodes.Status400BadRequest);
+
+            var profiles = await store.ReadAsync(currentUser.UserId, Preferred, cancellationToken);
+            if (!profiles.All.Any(profile => profile.Id == id))
+                return NotFound();
+
+            ProfileCookie.Write(Response, id);
+            return NoContent();
         }
 
         /// <summary>201 with the new profile; 400 for a name R44 refuses.</summary>
@@ -22,7 +43,7 @@ namespace UtubeRest.Profiles
         {
             try
             {
-                var (profiles, added) = await store.AddAsync(currentUser.UserId, ProfileName.Parse(request.Name), cancellationToken);
+                var (profiles, added) = await store.AddAsync(currentUser.UserId, Preferred, ProfileName.Parse(request.Name), cancellationToken);
                 return StatusCode(StatusCodes.Status201Created, View(profiles, added));
             }
             catch (ProfileRefused refused)
@@ -37,7 +58,7 @@ namespace UtubeRest.Profiles
         {
             try
             {
-                var (profiles, renamed) = await store.RenameAsync(currentUser.UserId, id, ProfileName.Parse(request.Name), cancellationToken);
+                var (profiles, renamed) = await store.RenameAsync(currentUser.UserId, Preferred, id, ProfileName.Parse(request.Name), cancellationToken);
                 return renamed is null ? NotFound() : View(profiles, renamed);
             }
             catch (ProfileRefused refused)
@@ -52,7 +73,7 @@ namespace UtubeRest.Profiles
         {
             try
             {
-                return await store.RemoveAsync(currentUser.UserId, id, cancellationToken) ? NoContent() : NotFound();
+                return await store.RemoveAsync(currentUser.UserId, Preferred, id, cancellationToken) ? NoContent() : NotFound();
             }
             catch (ProfileRefused refused)
             {
@@ -71,4 +92,6 @@ namespace UtubeRest.Profiles
     public sealed record ProfileView(Guid Id, string Name, bool Current);
 
     public sealed record ProfileRequest(string? Name);
+
+    public sealed record SwitchRequest(Guid? Id);
 }

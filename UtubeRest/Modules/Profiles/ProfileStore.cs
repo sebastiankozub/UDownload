@@ -6,9 +6,9 @@ namespace UtubeRest.Profiles
     public sealed class ProfileStore(ProfilesDbContext db)
     {
         /// <summary>The user's profiles; a user without any gets "Default" first (R45).</summary>
-        public async Task<UserProfiles> ReadAsync(Guid userId, CancellationToken cancellationToken)
+        public async Task<UserProfiles> ReadAsync(Guid userId, Guid? preferredId, CancellationToken cancellationToken)
         {
-            var profiles = await LoadAsync(userId, cancellationToken);
+            var profiles = await LoadAsync(userId, preferredId, cancellationToken);
             if (profiles.All.Count > 0)
                 return profiles;
 
@@ -22,7 +22,7 @@ namespace UtubeRest.Profiles
             {
                 // Another first read stored "Default" between our read and write: the unique index kept ours out.
                 db.ChangeTracker.Clear();
-                var stored = await LoadAsync(userId, cancellationToken);
+                var stored = await LoadAsync(userId, preferredId, cancellationToken);
                 if (stored.All.Count == 0)
                     throw;
                 return stored;
@@ -30,10 +30,10 @@ namespace UtubeRest.Profiles
         }
 
         /// <summary>Adds a profile after the user's others (R44).</summary>
-        public Task<(UserProfiles Profiles, Profile Added)> AddAsync(Guid userId, ProfileName name, CancellationToken cancellationToken) =>
+        public Task<(UserProfiles Profiles, Profile Added)> AddAsync(Guid userId, Guid? preferredId, ProfileName name, CancellationToken cancellationToken) =>
             WriteAsync(async () =>
             {
-                var profiles = await ReadAsync(userId, cancellationToken);
+                var profiles = await ReadAsync(userId, preferredId, cancellationToken);
                 var added = profiles.Add(name, DateTime.UtcNow);
                 db.Profiles.Add(added);
                 await db.SaveChangesAsync(cancellationToken);
@@ -41,20 +41,20 @@ namespace UtubeRest.Profiles
             }, cancellationToken);
 
         /// <summary>Null when the user has no such profile (R46).</summary>
-        public Task<(UserProfiles Profiles, Profile? Renamed)> RenameAsync(Guid userId, Guid id, ProfileName name, CancellationToken cancellationToken) =>
+        public Task<(UserProfiles Profiles, Profile? Renamed)> RenameAsync(Guid userId, Guid? preferredId, Guid id, ProfileName name, CancellationToken cancellationToken) =>
             WriteAsync(async () =>
             {
-                var profiles = await ReadAsync(userId, cancellationToken);
+                var profiles = await ReadAsync(userId, preferredId, cancellationToken);
                 var renamed = profiles.Rename(id, name);
                 await db.SaveChangesAsync(cancellationToken);
                 return (profiles, renamed);
             }, cancellationToken);
 
         /// <summary>False when the user has no such profile (R46); the last one is refused (R45).</summary>
-        public Task<bool> RemoveAsync(Guid userId, Guid id, CancellationToken cancellationToken) =>
+        public Task<bool> RemoveAsync(Guid userId, Guid? preferredId, Guid id, CancellationToken cancellationToken) =>
             WriteAsync(async () =>
             {
-                var removed = (await ReadAsync(userId, cancellationToken)).Remove(id);
+                var removed = (await ReadAsync(userId, preferredId, cancellationToken)).Remove(id);
                 if (removed is null)
                     return false;
 
@@ -76,8 +76,8 @@ namespace UtubeRest.Profiles
             return result;
         }
 
-        private async Task<UserProfiles> LoadAsync(Guid userId, CancellationToken cancellationToken) =>
-            new(userId, await db.Profiles
+        private async Task<UserProfiles> LoadAsync(Guid userId, Guid? preferredId, CancellationToken cancellationToken) =>
+            new(userId, preferredId: preferredId, profiles: await db.Profiles
                 .Where(profile => profile.UserId == userId)
                 .OrderBy(profile => profile.CreatedAt).ThenBy(profile => profile.Id)
                 .ToListAsync(cancellationToken));

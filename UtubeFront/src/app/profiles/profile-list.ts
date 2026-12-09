@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { Subscription, finalize } from 'rxjs';
 import { Profile, UtubeApiService } from '../service/utube.service';
 
 /**
@@ -17,6 +17,17 @@ export class ProfileList {
   readonly loading = signal(false);
   /** Why the last read failed; null after a successful one. */
   readonly error = signal<string | null>(null);
+
+  /** Switches to another profile, then reads the list again whatever the answer (R49), so what shows is the API's. */
+  switchTo(profile: Profile): void {
+    if (profile.current) {
+      return;
+    }
+
+    this.api.switchProfile(profile.id).pipe(finalize(() => this.reload())).subscribe({
+      error: error => console.error('Failed to switch profile:', error),
+    });
+  }
 
   /** Reads the list again; a read still running is dropped for this one. */
   reload(): void {

@@ -42,10 +42,10 @@
         [title]="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'">
         {{ theme === 'dark' ? '&#9728;' : '&#9790;' }}
       </button>
-      <!-- Until USER-5 only the current profile; picking another one comes with it. -->
       <mat-menu #profileMenu="matMenu" class="profile-menu">
-        @if (profiles.current(); as profile) {
-          <button mat-menu-item type="button" role="menuitemradio" aria-checked="true" class="current-profile">&#10003; {{ profile.name }}</button>
+        @for (profile of profiles.profiles() ?? []; track profile.id) {
+          <button mat-menu-item type="button" role="menuitemradio" [attr.aria-checked]="profile.current"
+            [class.current-profile]="profile.current" (click)="profiles.switchTo(profile)">{{ profile.current ? '✓ ' : '' }}{{ profile.name }}</button>
         }
         <a mat-menu-item routerLink="/profiles">Manage profiles</a>
       </mat-menu>
