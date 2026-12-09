@@ -15,7 +15,7 @@ What is missing today and defects found in code and not fixed yet. Remove an ent
 - **Player guesses audio from the file extension**: only `.mp3`, `.wav` and `.m4a` count as audio, so an audio-only `.webm` (opus) opens in a video element. `StreamStorage/files` already returns a content type the player could use.
 - **"Formats" menu entry not marked active on `/manifest/<id>`**: it links to `/file-quality-picker`, the same page under another route.
 - **Pasted Live + length search link**: our own filters refuse the pair, a pasted `sp` keeps it and may page until the time limit listing nothing. Check in the container.
-- **Old `Values` downloads report success on failure**: no `--js-runtime node`, exit code ignored. Fix or remove them.
+- **Old `Values` downloads report success on failure**: no `--js-runtime node`, exit code ignored. Fix or remove them. The smoke test `GET /api/Values` fails the same way: on 2026-12-09, with search and download working, its own `yt-dlp --dump-json` call printed nothing and the endpoint answered `500` "The input does not contain any JSON tokens" (`ValuesController.cs:45`). Cause, from `yt-dlp`'s warning: "n challenge solving failed", the command has no `--js-runtime node`. Build it with the manifest command (or drop the call) and stop throwing its stderr away.
 
 ## Bugs
 

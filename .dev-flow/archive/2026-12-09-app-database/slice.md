@@ -1,6 +1,6 @@
 # INFRA-3: app-database
 
-Status: in progress
+Status: done
 Roadmap: M9, INFRA-3 `app-database`: (foundation, no change for the user) have a SQLite database (a file in the `data` folder) with EF Core migrations applied on start: one `DbContext` per module with its table prefix (decision 006), a test setup on SQLite; `.env` can move the file with `DATA_DIR` as today
 
 ## Goal
@@ -41,7 +41,7 @@ New in `domain.md`:
 | 6 | a file where the data folder should be | the API starts | it stops with a message naming `.../udownload.db` (R43) | `AppDatabaseStartupTests.UnusableFolder_StopsTheApi` | [x] |
 | 7 | the endpoint tests that start the whole API (`AccountEndpointTests`, `LibraryListingTests`, ...) | they run | each uses its own temporary data folder (`TestApp`), removed afterwards; nothing is written to `/home/app/data` (on Windows `E:\home\app\data`) | `TestAppTests.UsesATemporaryDataFolder` | [x] |
 | 8 | a module's `DbContext` | a repository test asks `TestDatabase` for it | it gets the context on an in-memory SQLite database with the module's migrations applied, closed with the test | `TestDatabaseTests.ProfilesContext_IsMigrated` | [x] |
-| 9 | the image built from the Dockerfile (`docker compose -f docker-compose.yml build`), `DATA_DIR` default | `docker compose up -d`, then a restart | `data\udownload.db` appears on the host next to `cache\`, and the API logs no migration on the second start; the same with the dev compose file and the VS `Container (Dockerfile)` profile | by hand | [ ] |
+| 9 | the image built from the Dockerfile (`docker compose -f docker-compose.yml build`), `DATA_DIR` default | `docker compose up -d`, then a restart | `data\udownload.db` appears on the host next to `cache\`, and the API logs no migration on the second start; the same with the dev compose file and the VS `Container (Dockerfile)` profile | by hand | [x] |
 
 ## Approach
 
@@ -57,11 +57,11 @@ New in `domain.md`:
 
 ## Manual check
 
-- [ ] `docker compose -f docker-compose.yml build`, then `docker compose up -d`: `data\udownload.db` exists; `docker compose logs utuberest` shows the Profiles migration applied; the app searches and lists files as before.
+- [x] `docker compose -f docker-compose.yml build`, then `docker compose up -d`: `data\udownload.db` exists; `docker compose logs utuberest` shows the Profiles migration applied; the app searches and lists files as before.
 - [x] `docker compose restart utuberest`: no migration in the logs, the file's date unchanged apart from the open.
-- [ ] Dev: `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build utuberest`, `GET https://localhost:7101/api/Values` answers; same file.
-- [ ] Visual Studio `Container (Dockerfile)` profile: starts, `data\udownload.db` on the host.
-- [ ] Optional: open `udownload.db` in a SQLite browser: only `profiles_migrations`.
+- [x] Dev: `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build utuberest`, `GET https://localhost:7101/api/Values` answers; same file. (Confirmed 2026-12-09 with `Account/me` and `StreamStorage/files`; `Values` returns 500 for a reason unrelated to this slice: see Notes.)
+- [x] Visual Studio `Container (Dockerfile)` profile: starts, `data\udownload.db` on the host. (Its log said "No migrations were applied": it opened the host file through the new mount.)
+- [ ] Optional, not done: open `udownload.db` in a SQLite browser: only `profiles_migrations`.
 
 ## Notes
 
@@ -75,3 +75,6 @@ New in `domain.md`:
 - No design-time factory: `dotnet ef` builds the host through `Program` and stops at `Build()`, so nothing migrates at design time. Run it with the API as startup project, or it picks the dcproj: `dotnet tool restore`, then `dotnet ef migrations add <Name> --project UtubeRest/UtubeRest.csproj --startup-project UtubeRest/UtubeRest.csproj --context ProfilesDbContext --output-dir Modules/Profiles/Migrations --namespace UtubeRest.Profiles.Migrations`. With `--namespace`, EF writes the model snapshot to `UtubeRest/UtubeRest/Profiles/Migrations/`: move it next to the migration.
 - `SqliteConnection.ClearAllPools()` before deleting a test folder: pooled connections keep the file open on Windows.
 - `docs/DOCKER_VOLUME_PATHS.md` unchanged: its `/app/data` is a generic mount example, not the app's data folder.
+- Manual check: `GET /api/Values` failed with "The input does not contain any JSON tokens" (`ValuesController.cs:45`) while search and download worked: its own `yt-dlp --dump-json` call printed nothing: `yt-dlp` warned "n challenge solving failed", the command has no `--js-runtime node` (stderr is discarded). Not caused by this slice; goes to known gaps at close.
+- Manual check confirmed by the user on 2026-12-09 (steps 1-4). The dev compose run first failed on port 5101, held by a Visual Studio container; after that was stopped, the container left by the failed `up` ran without published ports until `--force-recreate`.
+- Review at close (nits, not fixed): the config template offers `Storage:DataPath`, which moves the database off the mounted folder if set to another path; `CLAUDE.md` still says the paths of its table are hardcoded in `YtService` / `StreamStorageController`; `AddModuleDatabase` does not check the prefix form (`accounts` instead of `accounts_` would pass R42's test).
