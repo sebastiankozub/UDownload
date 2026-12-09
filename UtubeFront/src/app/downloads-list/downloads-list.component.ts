@@ -1,10 +1,11 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, computed, inject } from '@angular/core';
 import { CdkPortal } from '@angular/cdk/portal';
 import { MatDialog } from '@angular/material/dialog';
 import { finalize } from 'rxjs';
 import { BottomBar } from '../bottom-bar';
 import { DiskSpaceRefresh } from '../disk-space-refresh';
 import { formatFileSize } from '../formatting';
+import { ScreenSize } from '../screen-size';
 import { DownloadedFileItem, UtubeApiService } from '../service/utube.service';
 import { ConfirmDeleteDialogComponent } from './confirm-delete-dialog.component';
 
@@ -19,7 +20,11 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
   /** File count and Refresh, shown in the bottom bar. */
   @ViewChild(CdkPortal, { static: true }) private bottomBarContent!: CdkPortal;
 
-  readonly columns = ['name', 'contentType', 'size', 'modified', 'play'];
+  /** A phone has no room for the type and the date. */
+  private readonly screen = inject(ScreenSize);
+  readonly columns = computed(() => this.screen.size() === 'phone'
+    ? ['name', 'size', 'play']
+    : ['name', 'contentType', 'size', 'modified', 'play']);
   readonly formatFileSize = formatFileSize;
 
   files: DownloadedFileItem[] = [];

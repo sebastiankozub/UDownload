@@ -3,10 +3,10 @@
     <span class="number">#</span>
     <span></span>
     <button mat-button type="button" (click)="sortBy('title')">Title {{ sortMark('title') }}</button>
-    <span>Channel</span>
+    <span class="channel-head">Channel</span>
     <button mat-button type="button" class="end" (click)="sortBy('duration')">Duration {{ sortMark('duration') }}</button>
-    <button mat-button type="button" class="end" (click)="sortBy('views')">Views {{ sortMark('views') }}</button>
-    <button mat-button type="button" class="end" (click)="sortBy('date')">Uploaded {{ sortMark('date') }}</button>
+    <button mat-button type="button" class="end views" (click)="sortBy('views')">Views {{ sortMark('views') }}</button>
+    <button mat-button type="button" class="end uploaded" (click)="sortBy('date')">Uploaded {{ sortMark('date') }}</button>
   </div>
 
   <!-- Only the visible rows are drawn; itemSize must match the row height in the CSS. -->
@@ -28,8 +28,8 @@
         <span *ngIf="result.channelVerified" class="verified" title="Verified channel">&#10003;</span>
       </span>
       <span class="end">{{ formatDuration(result.duration) }}</span>
-      <span class="end">{{ formatViews(result.viewCount) }}</span>
-      <span class="end" [title]="result.dateIsApproximate ? 'Approximate date' : ''">{{ formatDate(result) }}</span>
+      <span class="end views">{{ formatViews(result.viewCount) }}</span>
+      <span class="end uploaded" [title]="result.dateIsApproximate ? 'Approximate date' : ''">{{ formatDate(result) }}</span>
     </div>
   </cdk-virtual-scroll-viewport>
 </div>

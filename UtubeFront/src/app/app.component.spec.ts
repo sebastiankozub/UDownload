@@ -5,21 +5,29 @@ import { Router, RouterModule } from '@angular/router';
 import { PortalModule } from '@angular/cdk/portal';
 import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatMenuModule } from '@angular/material/menu';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { AppComponent } from './app.component';
 import { DiskSpaceRefresh } from './disk-space-refresh';
+import { fakeScreenSize } from './testing/fake-screen-size';
 
 const total = 520874881024;
 const free = 421308223488;
 
+const pages = ['Home', 'Video search', 'Playlist search', 'Channel search', 'Paste URL', 'Formats', 'Downloaded files', 'Player'];
+
 describe('AppComponent', () => {
+  let screen: ReturnType<typeof fakeScreenSize>;
+
   beforeEach(async () => {
+    screen = fakeScreenSize('desktop');
     await TestBed.configureTestingModule({
       imports: [
         RouterModule.forRoot([{ path: '', children: [] }, { path: 'downloads', children: [] }]),
-        PortalModule, MatToolbarModule, MatButtonModule,
+        PortalModule, MatToolbarModule, MatButtonModule, MatMenuModule,
       ],
       declarations: [AppComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations(), screen.provider],
     }).compileComponents();
   });
 
@@ -38,7 +46,7 @@ describe('AppComponent', () => {
       fixture.detectChanges();
     };
     await goTo('/');
-    return { shell, goTo, answer, space: () => shell.querySelector<HTMLElement>('.top-bar .disk-space') };
+    return { fixture, shell, goTo, answer, space: () => shell.querySelector<HTMLElement>('.top-bar .disk-space') };
   }
 
   it('shows the page between a top bar and a bottom bar', () => {
@@ -49,7 +57,7 @@ describe('AppComponent', () => {
     const topBar = shell.querySelector('.top-bar')!;
     expect(topBar.textContent).toContain('UDownload');
     expect(Array.from(topBar.querySelectorAll('a'), a => a.textContent?.trim()))
-      .toEqual(['Home', 'Video search', 'Playlist search', 'Channel search', 'Paste URL', 'Formats', 'Downloaded files', 'Player']);
+      .toEqual(pages);
     expect(topBar.querySelectorAll('a')[1].getAttribute('href')).toBe('/video-search');
     expect(topBar.querySelector('button.theme-switch')).not.toBeNull();
 
@@ -113,5 +121,54 @@ describe('AppComponent', () => {
     app.answer({ totalBytes: total, freeBytes: 0 });
 
     expect(app.space()?.textContent?.trim()).toBe('0 B free of 485 GB');
+  });
+
+  for (const size of ['desktop', 'tablet'] as const) {
+    it(`shows the page links inline and no menu button on a ${size}`, async () => {
+      screen.set(size);
+      const app = await openApp();
+
+      expect(app.shell.querySelectorAll('.top-bar nav a').length).toBe(8);
+      expect(app.shell.querySelector('.top-bar .menu-button')).toBeNull();
+    });
+  }
+
+  describe('on a phone', () => {
+    beforeEach(() => screen.set('phone'));
+
+    const menuItems = () => Array.from(document.querySelectorAll<HTMLAnchorElement>('.page-menu a[mat-menu-item]'));
+
+    async function openMenu() {
+      const app = await openApp();
+      app.shell.querySelector<HTMLButtonElement>('.top-bar .menu-button')!.click();
+      await app.fixture.whenStable();
+      app.fixture.detectChanges();
+      return app;
+    }
+
+    it('hides the inline links behind a menu button', async () => {
+      const app = await openApp();
+
+      expect(app.shell.querySelector('.top-bar nav')).toBeNull();
+      expect(app.shell.querySelector('.top-bar .menu-button')).not.toBeNull();
+    });
+
+    it('opens a menu with every page, the current one marked', async () => {
+      await openMenu();
+
+      expect(menuItems().map(a => a.textContent?.trim())).toEqual(pages);
+      expect(menuItems().filter(a => a.classList.contains('active')).map(a => a.textContent?.trim())).toEqual(['Home']);
+    });
+
+    it('goes to the page picked and closes the menu', async () => {
+      const app = await openMenu();
+
+      menuItems()[6].click();
+      await app.fixture.whenStable();
+      app.fixture.detectChanges();
+
+      expect(TestBed.inject(Router).url).toBe('/downloads');
+      expect(menuItems().length).toBe(0);
+    });
   });
 });

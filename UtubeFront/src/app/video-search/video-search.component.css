@@ -55,3 +55,26 @@
 .status {
   flex: 1;
 }
+
+/* Phone: the phrase takes its own line, the rest wraps below it. */
+@media (max-width: 599.98px) {
+  .search-row {
+    flex-wrap: wrap;
+  }
+
+  .search-row .phrase {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 599.98px) {
+  .group-label {
+    width: 100%;
+  }
+
+  .filter-row mat-form-field,
+  .filter-row .title-filter {
+    flex: 1 1 140px;
+    width: auto;
+  }
+}

@@ -18,7 +18,7 @@
 </form>
 
 <div class="columns">
-  <section class="results playlists" *ngIf="session.playlists.length > 0">
+  <section class="results playlists" *ngIf="session.playlists.length > 0 && listShown">
     <!-- Only the visible rows are drawn; itemSize must match the row height in the CSS. -->
     <cdk-virtual-scroll-viewport class="list" [itemSize]="rowHeight" minBufferPx="400" maxBufferPx="800">
       <div
@@ -28,8 +28,8 @@
         *cdkVirtualFor="let playlist of session.playlists; trackBy: trackById"
         [class.opened]="playlist.id === session.opened?.id"
         [title]="playlist.title"
-        (click)="session.open(playlist)"
-        (keydown.enter)="session.open(playlist)">
+        (click)="open(playlist)"
+        (keydown.enter)="open(playlist)">
         <span class="thumb">
           <img *ngIf="playlist.thumbnail" [src]="playlist.thumbnail" alt="" width="80" height="45" loading="lazy" />
         </span>
@@ -41,9 +41,12 @@
     </cdk-virtual-scroll-viewport>
   </section>
 
-  <section class="panel" *ngIf="session.opened as opened">
+  <section class="panel" *ngIf="panelShown && session.opened as opened">
     <div class="panel-head">
-      <h2 [title]="opened.title">{{ opened.title }}</h2>
+      <div class="panel-title">
+        <button *ngIf="backShown" mat-icon-button type="button" class="back" (click)="back()" aria-label="Back to the list" title="Back to the list">&#8592;</button>
+        <h2 [title]="opened.title">{{ opened.title }}</h2>
+      </div>
       <form class="panel-row" (ngSubmit)="session.reload()">
         <mat-form-field class="count" appearance="outline" subscriptSizing="dynamic">
           <mat-label>Videos</mat-label>

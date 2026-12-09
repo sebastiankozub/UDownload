@@ -7,6 +7,7 @@ import { AppModule } from '../app.module';
 import { formatFileSize } from '../formatting';
 import { DownloadedFileItem } from '../service/utube.service';
 import { DownloadsListComponent } from './downloads-list.component';
+import { fakeScreenSize } from '../testing/fake-screen-size';
 
 const file = (name: string, isPlayable: boolean): DownloadedFileItem => ({
   name, path: `V [id]/${name}`, sizeBytes: 2048, modifiedAtUtc: '2026-12-01T10:00:00Z', contentType: 'video/mp4', isPlayable,
@@ -15,11 +16,13 @@ const file = (name: string, isPlayable: boolean): DownloadedFileItem => ({
 describe('DownloadsListComponent', () => {
   let fixture: ComponentFixture<DownloadsListComponent>;
   let http: HttpTestingController;
+  let screen: ReturnType<typeof fakeScreenSize>;
 
   beforeEach(async () => {
+    screen = fakeScreenSize('desktop');
     await TestBed.configureTestingModule({
       imports: [AppModule],
-      providers: [provideNoopAnimations(), provideHttpClientTesting()],
+      providers: [provideNoopAnimations(), provideHttpClientTesting(), screen.provider],
     }).compileComponents();
 
     http = TestBed.inject(HttpTestingController);
@@ -34,6 +37,25 @@ describe('DownloadsListComponent', () => {
   const rows = () => Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('tr[mat-row]'));
   const actions = (row: HTMLElement) =>
     Array.from(row.querySelectorAll('a, button')).map(element => element.textContent!.trim());
+
+  const headers = () => Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('th[mat-header-cell]'))
+    .map(cell => cell.className.match(/mat-column-(\w+)/)![1]);
+
+  for (const size of ['tablet', 'desktop'] as const) {
+    it(`shows every column on a ${size}`, () => {
+      screen.set(size);
+      fixture.detectChanges();
+
+      expect(headers()).toEqual(['name', 'contentType', 'size', 'modified', 'play']);
+    });
+  }
+
+  it('shows only name, size and the actions on a phone', () => {
+    screen.set('phone');
+    fixture.detectChanges();
+
+    expect(headers()).toEqual(['name', 'size', 'play']);
+  });
 
   it('offers Delete on every row, next to Play when there is one', () => {
     expect(rows().map(actions)).toEqual([['Play', 'Delete'], ['Delete']]);

@@ -30,3 +30,11 @@ body {
 a {
   color: var(--mat-sys-primary);
 }
+
+/* A page's status in the bottom bar gives way to its buttons on a narrow screen. */
+.bottom-bar .status {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

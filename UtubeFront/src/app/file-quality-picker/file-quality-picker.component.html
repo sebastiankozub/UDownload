@@ -42,6 +42,7 @@
 
   <section *ngIf="videoStreams.length > 0">
     <h3>Video formats</h3>
+    <div class="table-scroll">
     <table mat-table [dataSource]="videoStreams" class="formats">
       <ng-container matColumnDef="formatId">
         <th mat-header-cell *matHeaderCellDef>Format</th>
@@ -80,10 +81,12 @@
         (keydown.enter)="pick('video', stream.formatId)"
         (keydown.space)="$event.preventDefault(); pick('video', stream.formatId)"></tr>
     </table>
+    </div>
   </section>
 
   <section *ngIf="audioStreams.length > 0">
     <h3>Audio formats</h3>
+    <div class="table-scroll">
     <table mat-table [dataSource]="audioStreams" class="formats">
       <ng-container matColumnDef="formatId">
         <th mat-header-cell *matHeaderCellDef>Format</th>
@@ -122,6 +125,7 @@
         (keydown.enter)="pick('audio', stream.formatId)"
         (keydown.space)="$event.preventDefault(); pick('audio', stream.formatId)"></tr>
     </table>
+    </div>
   </section>
 </ng-container>
 

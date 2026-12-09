@@ -135,3 +135,44 @@
   flex: none;
   color: var(--mat-sys-primary);
 }
+
+/*
+ * The list follows its own width, not the screen's: it sits beside a list on the panel pages.
+ * Narrow: no channel and no date. Very narrow (a phone): title and duration only.
+ */
+.results {
+  container-type: inline-size;
+}
+
+@container (max-width: 760px) {
+  .row {
+    grid-template-columns: 32px 96px minmax(0, 1fr) 72px 80px;
+  }
+
+  .thumb img {
+    width: 96px;
+    height: 54px;
+  }
+
+  .channel-head,
+  .channel,
+  .uploaded {
+    display: none;
+  }
+}
+
+@container (max-width: 480px) {
+  .row {
+    grid-template-columns: 80px minmax(0, 1fr) 64px;
+  }
+
+  .thumb img {
+    width: 80px;
+    height: 45px;
+  }
+
+  .number,
+  .views {
+    display: none;
+  }
+}

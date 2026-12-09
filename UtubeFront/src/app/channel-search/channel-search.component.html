@@ -18,7 +18,7 @@
 </form>
 
 <div class="columns">
-  <section class="results channels" *ngIf="session.channels.length > 0">
+  <section class="results channels" *ngIf="session.channels.length > 0 && listShown">
     <!-- Only the visible rows are drawn; itemSize must match the row height in the CSS. -->
     <cdk-virtual-scroll-viewport class="list" [itemSize]="rowHeight" minBufferPx="400" maxBufferPx="800">
       <div
@@ -28,8 +28,8 @@
         *cdkVirtualFor="let channel of session.channels; trackBy: trackById"
         [class.opened]="channel.id === session.opened?.id"
         [title]="channel.description || channel.title"
-        (click)="session.open(channel)"
-        (keydown.enter)="session.open(channel)">
+        (click)="open(channel)"
+        (keydown.enter)="open(channel)">
         <span class="avatar">
           <img *ngIf="channel.thumbnail" [src]="channel.thumbnail" alt="" width="44" height="44" loading="lazy" />
         </span>
@@ -44,9 +44,12 @@
     </cdk-virtual-scroll-viewport>
   </section>
 
-  <section class="panel" *ngIf="session.opened as opened">
+  <section class="panel" *ngIf="panelShown && session.opened as opened">
     <div class="panel-head">
-      <h2 [title]="opened.title">{{ opened.title }}</h2>
+      <div class="panel-title">
+        <button *ngIf="backShown" mat-icon-button type="button" class="back" (click)="back()" aria-label="Back to the list" title="Back to the list">&#8592;</button>
+        <h2 [title]="opened.title">{{ opened.title }}</h2>
+      </div>
       <form class="panel-row" (ngSubmit)="session.reload()">
         <mat-form-field class="panel-phrase" appearance="outline" subscriptSizing="dynamic">
           <mat-label>Search in channel</mat-label>

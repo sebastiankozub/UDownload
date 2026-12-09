@@ -24,13 +24,13 @@ The user can open every page on a tablet (768 px) and a phone (375 px) and read,
 
 | # | Given | When | Then | Test | Done |
 |---|---|---|---|---|---|
-| 1 | width 375 / 768 / 1280 | `ScreenSize` reads the breakpoints | `phone` / `tablet` / `desktop` | `screen-size.spec.ts` | [ ] |
-| 2 | `desktop` or `tablet` | app loads | inline nav links shown (wrapping on tablet), no menu button | `app.component.spec.ts` | [ ] |
-| 3 | `phone` | app loads | menu button shown, links hidden; click opens a menu with all 8 pages, the active one marked | `app.component.spec.ts` | [ ] |
-| 4 | menu open | a page is picked | it navigates and the menu closes | `app.component.spec.ts` | [ ] |
-| 5 | `phone` | Downloaded files page | columns `name`, `size`, `play` (type and modified hidden) | `downloads-list.component.spec.ts` | [ ] |
-| 6 | `tablet` / `desktop` | Downloaded files page | all five columns | `downloads-list.component.spec.ts` | [ ] |
-| 7 | `phone`, playlist or channel search | page shown | results list and panel stack; picking a result shows the panel, a back button returns to the list | `playlist-search` / `channel-search` specs | [ ] |
+| 1 | width 375 / 768 / 1280 | `ScreenSize` reads the breakpoints | `phone` / `tablet` / `desktop` | `screen-size.spec.ts` | [x] |
+| 2 | `desktop` or `tablet` | app loads | inline nav links shown (wrapping on tablet), no menu button | `app.component.spec.ts` | [x] |
+| 3 | `phone` | app loads | menu button shown, links hidden; click opens a menu with all 8 pages, the active one marked | `app.component.spec.ts` | [x] |
+| 4 | menu open | a page is picked | it navigates and the menu closes | `app.component.spec.ts` | [x] |
+| 5 | `phone` | Downloaded files page | columns `name`, `size`, `play` (type and modified hidden) | `downloads-list.component.spec.ts` | [x] |
+| 6 | `tablet` / `desktop` | Downloaded files page | all five columns | `downloads-list.component.spec.ts` | [x] |
+| 7 | `phone`, playlist or channel search | page shown | results list and panel stack; picking a result shows the panel, a back button returns to the list | `playlist-search` / `channel-search` specs | [x] |
 | 8 | phone 375 px, each of the 8 pages | open the page | no horizontal scroll, search row wraps, bottom bar status ellipsized, buttons reachable | by hand | [ ] |
 | 9 | tablet 768 px, each page | open the page | same as 8; panel pages keep two columns | by hand | [ ] |
 
@@ -53,3 +53,8 @@ The user can open every page on a tablet (768 px) and a phone (375 px) and read,
 
 - No `BreakpointObserver` use or `@media` rule yet except the disk-space one in `app.component.css`.
 - No `yt-dlp` or backend change, nothing to verify in the container.
+- `home`, `video-display` and `downloads-list` CSS needed no change: no overflow at 375 px (the `video` already has `width: 100%`).
+- `VideoListComponent` uses container queries, not screen size: on the panel pages it is narrower than the screen.
+- Phone list/panel turns are component state (`backToList`), not session state: leaving the page shows the panel again.
+- The browser pane's viewport emulation fires no `matchMedia` change events, so a live resize could not be checked there; after a reload every size is right. Check rotating a real phone or dragging a window by hand.
+- Tablet with a playlist opened could not be checked: the API answered "Search stream failed" (connection closed) during the session.

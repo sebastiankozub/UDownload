@@ -2,16 +2,20 @@
   <header class="top-bar">
     <mat-toolbar>
       <span class="app-name">UDownload</span>
-      <nav>
-        <a mat-button routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
-        <a mat-button routerLink="/video-search" routerLinkActive="active">Video search</a>
-        <a mat-button routerLink="/playlist-search" routerLinkActive="active">Playlist search</a>
-        <a mat-button routerLink="/channel-search" routerLinkActive="active">Channel search</a>
-        <a mat-button routerLink="/paste-url" routerLinkActive="active">Paste URL</a>
-        <a mat-button routerLink="/file-quality-picker" routerLinkActive="active">Formats</a>
-        <a mat-button routerLink="/downloads" routerLinkActive="active">Downloaded files</a>
-        <a mat-button routerLink="/video-display" routerLinkActive="active">Player</a>
-      </nav>
+      @if (screen.size() === 'phone') {
+        <button mat-icon-button type="button" class="menu-button" [matMenuTriggerFor]="pageMenu" aria-label="Pages" title="Pages">&#9776;</button>
+        <mat-menu #pageMenu="matMenu" class="page-menu">
+          @for (page of pages; track page.path) {
+            <a mat-menu-item [routerLink]="page.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: page.path === '/' }">{{ page.label }}</a>
+          }
+        </mat-menu>
+      } @else {
+        <nav>
+          @for (page of pages; track page.path) {
+            <a mat-button [routerLink]="page.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: page.path === '/' }">{{ page.label }}</a>
+          }
+        </nav>
+      }
       <span class="spacer"></span>
       @if (diskSpace(); as space) {
         <span class="disk-space" [title]="space.used">{{ space.text }}</span>
