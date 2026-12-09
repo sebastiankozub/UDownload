@@ -58,7 +58,7 @@ New in `domain.md`:
 ## Manual check
 
 - [ ] `docker compose -f docker-compose.yml build`, then `docker compose up -d`: `data\udownload.db` exists; `docker compose logs utuberest` shows the Profiles migration applied; the app searches and lists files as before.
-- [ ] `docker compose restart utuberest`: no migration in the logs, the file's date unchanged apart from the open.
+- [x] `docker compose restart utuberest`: no migration in the logs, the file's date unchanged apart from the open.
 - [ ] Dev: `docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build utuberest`, `GET https://localhost:7101/api/Values` answers; same file.
 - [ ] Visual Studio `Container (Dockerfile)` profile: starts, `data\udownload.db` on the host.
 - [ ] Optional: open `udownload.db` in a SQLite browser: only `profiles_migrations`.
