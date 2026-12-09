@@ -14,7 +14,7 @@ The MVP (M1) is done. One slice at a time. Next, the three auth modes step by st
 `local` (the owner from `.env` in the database with the Owner's fixed id, so `none`-mode profiles stay theirs):
 
 7. AUTH-2 `local-sign-in` (the API; includes switching from `none` to `local`, done), then AUTH-11 `sign-in-page` (next)
-8. USER-1 `family-admin` (the API; in progress), then USER-8 `users-page` (after AUTH-11)
+8. USER-1 `family-admin` (the API, done), then USER-8 `users-page` (after AUTH-11)
 9. AUTH-10 `local-sign-up`
 
 Steps 5-6 do not block sign-in and may move after step 9; on 2026-12-09 they were skipped for now and AUTH-2 started. Then AUTH-9 `postgres` (needed by `oidc` and the bundled Keycloak, not by `none` or `local`), M6, the rest of M3 and M4, `theme-admin`, M5, M7. INFRA-2 `modules` may go anywhere: the new modules (Accounts, Profiles) follow decision 006 from the start. M8 and M9 slices may go between any two slices.
@@ -69,7 +69,7 @@ What a user can do, whatever the mode. `profiles` needs `app-database` (INFRA-3)
 
 | Id | Slice id | The user can ... | Status |
 |---|---|---|---|
-| USER-1 | family-admin | in `local` mode, as admin, through `/api/Users` (Swagger until USER-8) list users, create users and admins, disable and enable them (also approving sign-ups), reset their passwords, and make or unmake admins, each taking effect on the user's next request; the owner cannot be disabled, lose admin or get a password from the app, so there is always an admin. The page is USER-8 (split on 2026-12-09) | in progress |
+| USER-1 | family-admin | in `local` mode, as admin, through `/api/Users` (Swagger until USER-8) list users, create users and admins, disable and enable them (also approving sign-ups), reset their passwords, and make or unmake admins, each taking effect on the user's next request; the owner cannot be disabled, lose admin or get a password from the app, so there is always an admin. The page is USER-8 (split on 2026-12-09) | done |
 | USER-8 | users-page | in `local` mode, as admin, do what USER-1 offers on a Users page (in the menu for admins only): the list with role and enabled, create, disable and enable, reset password, make or unmake admin; no buttons that would change the owner. After AUTH-11 | todo |
 | USER-2 | search-history | see and repeat the past searches of the current profile | todo |
 | USER-3 | profiles | (foundation) list, create, rename and delete their profiles through `/api/Profiles`, also in `none` mode (no password: separated for convenience, not protected). A user without profiles gets a first one ("Default") when their profiles are first read; the last profile cannot be deleted; the current profile is the oldest until USER-5. Table `profiles_profile`, the user by id only (decision 006). The screens are USER-7 | done |

@@ -1,6 +1,6 @@
 # USER-1: family-admin
 
-Status: in progress
+Status: done
 Roadmap: M4, USER-1 `family-admin` (split on 2026-12-09: the API here, the admin screen in USER-8 `users-page`)
 
 ## Goal
@@ -59,11 +59,11 @@ Tests: `UtubeRest.Tests/Accounts/` (the classes above), with `TestApp.Local` and
 
 ## Manual check
 
-- [ ] `docker ps`, then `docker compose -f docker-compose.yml -f docker-compose.dev.yml --env-file .env.dev up --build utuberest` with `AUTH_MODE=local` and the admin lines; Swagger on `http://localhost:5101`: sign in as the owner, `GET /api/Users` shows the owner, create a member.
-- [ ] In a private window, sign in as the member through Swagger: `/api/Users` gives 403, `/api/Profiles` gives the member's own "Default" profile.
-- [ ] As the owner, disable the member: the member's next call is 401 and signing in fails; enable, the member signs in again.
-- [ ] Disabling the owner gives 409.
-- [ ] Back to `AUTH_MODE=none`: everything works as before, `/api/Users` is 404.
+- [x] `docker ps`, then `docker compose -f docker-compose.yml -f docker-compose.dev.yml --env-file .env.dev up --build utuberest` with `AUTH_MODE=local` and the admin lines; Swagger on `http://localhost:5101`: sign in as the owner, `GET /api/Users` shows the owner, create a member.
+- [x] In a private window, sign in as the member through Swagger: `/api/Users` gives 403, `/api/Profiles` gives the member's own "Default" profile.
+- [x] As the owner, disable the member: the member's next call is 401 and signing in fails; enable, the member signs in again.
+- [x] Disabling the owner gives 409.
+- [x] Back to `AUTH_MODE=none`: everything works as before, `/api/Users` is 404.
 
 ## Notes
 
@@ -75,6 +75,9 @@ Tests: `UtubeRest.Tests/Accounts/` (the classes above), with `TestApp.Local` and
 - The user list matches logins to accounts in memory: SQLite keeps a Guid as upper-case text and the login key is lower case, so a join in SQL found no e-mail.
 - Migration `UserEnabled` adds `enabled` with default `true`, so the owner from before stays enabled.
 - `AccountController` unchanged: sign-in refuses a disabled user in `LocalSignIn`.
+- Manual check confirmed by the user in dev and production ("everything works", 2026-12-10).
+- Review (2026-12-10, `/code-review`): fixed an `ADMIN_EMAIL` that a member already has (the start now stops with a message naming it, `OwnerSeedTests`), e-mails with an apostrophe or non-ASCII letters (Identity's user name now takes any character; whitespace inside an e-mail is refused, `CreateUserTests`), a name longer than its column in UTF-16 (`CreateUserTests`), an Identity refusal of a reset password answering 500 (now a 400 naming the password; no test, no validator refuses after R57's length check) and `.env.local` with plain `docker`. Left: three small reads per request in `SessionCheck`; a disabled user's right password resets their failure count (known gaps 13).
+- Also on the branch, separate from the slice: compose reads untracked `.env.local` / `.env.dev.local` after `.env` / `.env.dev`, for `ADMIN_EMAIL` / `ADMIN_PASSWORD` (`de13632`).
 - Decisions (user, 2026-12-09): split by layer, the screen in a new USER-8 `users-page` after AUTH-11; changes take effect on the user's next request (per-request check, one SQLite read); a disabled user gets the same 401 as any failed sign-in.
 - Defaults I chose (say if any should change): endpoints as in the Approach; `owner: true` in the list so the page can hide its buttons; a non-owner admin may disable or demote themselves (their next request then gets 401 or 403); `enabled` is a column on our user, not Identity's lockout (which stays R53's failure counter); a password reset also clears a lockout.
 - AUTH-2's note "revoking sessions comes with USER-1" is settled here: the security stamp in the cookie, checked per request.
