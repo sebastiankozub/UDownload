@@ -13,7 +13,7 @@ The MVP (M1) is done. One slice at a time. Next, the three auth modes step by st
 
 `local` (the owner from `.env` in the database with the Owner's fixed id, so `none`-mode profiles stay theirs):
 
-7. AUTH-2 `local-sign-in` (the API; includes switching from `none` to `local`, done), then AUTH-11 `sign-in-page` (next)
+7. AUTH-2 `local-sign-in` (the API; includes switching from `none` to `local`, done), then AUTH-11 `sign-in-page` (in progress)
 8. USER-1 `family-admin` (the API, done), then USER-8 `users-page` (after AUTH-11)
 9. AUTH-10 `local-sign-up`
 
@@ -58,7 +58,7 @@ See `decisions/003-accounts.md`. Three auth modes, picked in `.env` when running
 | AUTH-8 | local-to-oidc | move from `local` to `oidc` keeping every member, their profiles and data: first copy a SQLite database to PostgreSQL (`oidc` needs it); then a one-time `migrate-to-keycloak` command copies the Identity users (email, enabled, roles, PBKDF2 password hashes) into Keycloak through its admin API and adds an `(oidc, id)` login to each user; a member whose hash cannot be moved sets a new password once. Other providers: link by verified email. Spike first: Keycloak accepts the Identity hashes | todo |
 | AUTH-9 | postgres | pick PostgreSQL instead of SQLite in `.env` (`DB_PROVIDER=postgres`; `COMPOSE_PROFILES=postgres` starts the `postgres` service); one migration set per provider, the repository tests run on both (also the concurrent profile writes, which SQLite serializes with `BEGIN IMMEDIATE`); the API refuses a mismatch between `DB_PROVIDER` and the running services (decision 005). After the `local` slices: `oidc` and AUTH-4 need it | todo |
 | AUTH-10 | local-sign-up | in `local` mode, sign up with an e-mail and password on the sign-in page as set by `LOCAL_SIGNUP` in `.env`: `off`, `approval` (default: the new user sees "waiting for access" until an admin enables them) or `open`; no e-mail is sent (no confirmation link, no reset by mail) | todo |
-| AUTH-11 | sign-in-page | in `local` mode, sign in on a sign-in page and see their name and Sign out in the top bar; a 401 sends the browser to the sign-in page and back after sign-in; in `none` mode none of it shows. Check sign-in through the dev frontend's `ng serve` proxy (same origin) and the production proxy (decision 003, risks); search streams and the player work after sign-in. Until it is done, `local` mode works only after signing in through Swagger. Split from AUTH-2 on 2026-12-09 | next |
+| AUTH-11 | sign-in-page | in `local` mode, sign in on a sign-in page and see their name and Sign out in the top bar; a 401 sends the browser to the sign-in page and back after sign-in; in `none` mode none of it shows. Check sign-in through the dev frontend's `ng serve` proxy (same origin) and the production proxy (decision 003, risks); search streams and the player work after sign-in. Until it is done, `local` mode works only after signing in through Swagger. Split from AUTH-2 on 2026-12-09 | in progress |
 
 ## M4: user profile
 

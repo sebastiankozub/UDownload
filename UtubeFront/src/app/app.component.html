@@ -2,36 +2,41 @@
   <header class="top-bar">
     <mat-toolbar>
       <span class="app-name">UDownload</span>
-      @if (screen.size() === 'phone') {
-        <button mat-icon-button type="button" class="menu-button" [matMenuTriggerFor]="pageMenu" aria-label="Pages" title="Pages">&#9776;</button>
-        <mat-menu #pageMenu="matMenu" class="page-menu">
-          @for (page of pages; track page.path) {
-            <a mat-menu-item [routerLink]="page.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: page.path === '/' }">{{ page.label }}</a>
-          }
-        </mat-menu>
-      } @else {
-        <nav>
-          @for (page of pages; track page.path) {
-            <a mat-button [routerLink]="page.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: page.path === '/' }">{{ page.label }}</a>
-          }
-        </nav>
+      <!-- On the sign-in page the top bar holds only the app name and the theme switch. -->
+      @if (!onSignInPage()) {
+        @if (screen.size() === 'phone') {
+          <button mat-icon-button type="button" class="menu-button" [matMenuTriggerFor]="pageMenu" aria-label="Pages" title="Pages">&#9776;</button>
+          <mat-menu #pageMenu="matMenu" class="page-menu">
+            @for (page of pages; track page.path) {
+              <a mat-menu-item [routerLink]="page.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: page.path === '/' }">{{ page.label }}</a>
+            }
+          </mat-menu>
+        } @else {
+          <nav>
+            @for (page of pages; track page.path) {
+              <a mat-button [routerLink]="page.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: page.path === '/' }">{{ page.label }}</a>
+            }
+          </nav>
+        }
       }
       <span class="spacer"></span>
-      @if (currentUser(); as user) {
-        <span class="current-user" [title]="user.title">{{ user.name }}</span>
-      }
-      <!-- Without a current profile (the read failed) the button stays, so Manage profiles is still reachable. -->
-      @if (profiles.current() ?? (profiles.error() ? profileFallback : null); as profile) {
-        <button
-          mat-button
-          type="button"
-          class="profile-button"
-          [matMenuTriggerFor]="profileMenu"
-          [title]="'Profile: ' + profile.name"
-          [attr.aria-label]="'Profile ' + profile.name"><span class="profile-label"><span class="profile-name">{{ screen.size() === 'phone' ? initial(profile.name) : profile.name }}</span></span></button>
-      }
-      @if (diskSpace(); as space) {
-        <span class="disk-space" [title]="space.used">{{ space.text }}</span>
+      @if (!onSignInPage()) {
+        @if (currentUser(); as user) {
+          <span class="current-user" [title]="user.title">{{ user.name }}</span>
+        }
+        <!-- Without a current profile (the read failed) the button stays, so Manage profiles is still reachable. -->
+        @if (profiles.current() ?? (profiles.error() ? profileFallback : null); as profile) {
+          <button
+            mat-button
+            type="button"
+            class="profile-button"
+            [matMenuTriggerFor]="profileMenu"
+            [title]="'Profile: ' + profile.name"
+            [attr.aria-label]="'Profile ' + profile.name"><span class="profile-label"><span class="profile-name">{{ screen.size() === 'phone' ? initial(profile.name) : profile.name }}</span></span></button>
+        }
+        @if (diskSpace(); as space) {
+          <span class="disk-space" [title]="space.used">{{ space.text }}</span>
+        }
       }
       <button
         mat-icon-button
@@ -42,6 +47,9 @@
         [title]="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'">
         {{ theme === 'dark' ? '&#9728;' : '&#9790;' }}
       </button>
+      @if (!onSignInPage() && currentUser()?.local) {
+        <button mat-button type="button" class="sign-out" (click)="signOut()">Sign out</button>
+      }
       <mat-menu #profileMenu="matMenu" class="profile-menu">
         @for (profile of profiles.profiles() ?? []; track profile.id) {
           <button mat-menu-item type="button" role="menuitemradio" [attr.aria-checked]="profile.current"
