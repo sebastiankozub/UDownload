@@ -8,6 +8,7 @@ import { DownloadsListComponent } from './downloads-list/downloads-list.componen
 import { PlaylistSearchComponent } from './playlist-search/playlist-search.component';
 import { ChannelSearchComponent } from './channel-search/channel-search.component';
 import { PasteUrlComponent } from './paste-url/paste-url.component';
+import { ProfilesComponent } from './profiles/profiles.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -19,7 +20,8 @@ const routes: Routes = [
   { path: 'manifest/:videoId', component: FileQualityPickerComponent },
   { path: 'file-quality-picker', component: FileQualityPickerComponent },
   { path: 'downloads', component: DownloadsListComponent },
-  { path: 'video-display', component: VideoDisplayComponent }
+  { path: 'video-display', component: VideoDisplayComponent },
+  { path: 'profiles', component: ProfilesComponent }
 ];
 
 @NgModule({

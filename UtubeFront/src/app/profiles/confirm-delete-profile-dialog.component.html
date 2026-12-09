@@ -1,0 +1,14 @@
+<h2 mat-dialog-title>Delete profile?</h2>
+<mat-dialog-content>
+  <p class="name">{{ profile.name }}</p>
+  <p class="hint">
+    It goes with its settings and cannot be restored.
+    @if (profile.current) {
+      The next oldest profile becomes current.
+    }
+  </p>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close cdkFocusInitial>Cancel</button>
+  <button mat-flat-button type="button" class="confirm" [mat-dialog-close]="true">Delete</button>
+</mat-dialog-actions>

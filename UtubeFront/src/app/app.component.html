@@ -20,6 +20,15 @@
       @if (currentUser(); as user) {
         <span class="current-user" [title]="user.title">{{ user.name }}</span>
       }
+      @if (profiles.current(); as profile) {
+        <button
+          mat-button
+          type="button"
+          class="profile-button"
+          [matMenuTriggerFor]="profileMenu"
+          [title]="'Profile: ' + profile.name"
+          [attr.aria-label]="'Profile ' + profile.name"><span class="profile-label"><span class="profile-name">{{ screen.size() === 'phone' ? initial(profile.name) : profile.name }}</span></span></button>
+      }
       @if (diskSpace(); as space) {
         <span class="disk-space" [title]="space.used">{{ space.text }}</span>
       }
@@ -32,6 +41,13 @@
         [title]="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'">
         {{ theme === 'dark' ? '&#9728;' : '&#9790;' }}
       </button>
+      <!-- Until USER-5 only the current profile; picking another one comes with it. -->
+      <mat-menu #profileMenu="matMenu" class="profile-menu">
+        @if (profiles.current(); as profile) {
+          <button mat-menu-item type="button" role="menuitemradio" aria-checked="true" class="current-profile">&#10003; {{ profile.name }}</button>
+        }
+        <a mat-menu-item routerLink="/profiles">Manage profiles</a>
+      </mat-menu>
     </mat-toolbar>
   </header>
 

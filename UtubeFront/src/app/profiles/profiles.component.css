@@ -1,0 +1,75 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 720px;
+}
+
+.error {
+  margin: 0;
+  color: var(--mat-sys-error);
+}
+
+.add-form,
+.rename-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.add-form mat-form-field {
+  flex: 1 1 240px;
+}
+
+/* Buttons sit level with the outlined field, whose box is 56 px high. */
+.add-form button,
+.rename-form button {
+  margin-top: 10px;
+}
+
+.profiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.profile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.name {
+  font: var(--mat-sys-body-large);
+  word-break: break-word;
+}
+
+.rename-form {
+  flex: 1 1 320px;
+}
+
+.rename-form mat-form-field {
+  flex: 1 1 200px;
+}
+
+.current-mark {
+  font: var(--mat-sys-label-medium);
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.status {
+  flex: 1;
+}

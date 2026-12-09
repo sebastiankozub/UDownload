@@ -4,7 +4,8 @@ import { NavigationEnd, NavigationSkipped, Router } from '@angular/router';
 import { catchError, filter, map, merge, of, switchMap } from 'rxjs';
 import { BottomBar } from './bottom-bar';
 import { DiskSpaceRefresh } from './disk-space-refresh';
-import { formatFileSize } from './formatting';
+import { formatFileSize, initial } from './formatting';
+import { ProfileList } from './profiles/profile-list';
 import { UtubeApiService } from './service/utube.service';
 import { ScreenSize } from './screen-size';
 import { Theme, startTheme, switchTheme, themeStorageKey } from './theme';
@@ -35,6 +36,9 @@ export class AppComponent {
     window.matchMedia('(prefers-color-scheme: dark)').matches);
 
   readonly screen = inject(ScreenSize);
+  readonly initial = initial;
+  /** Read once here; `/profiles` reads it again after each change (R49). Hidden when the read fails. */
+  readonly profiles = inject(ProfileList);
   private readonly api = inject(UtubeApiService);
 
   /** Asked on every page chosen and when a page requests it; null when the API cannot tell. */
@@ -60,6 +64,7 @@ export class AppComponent {
 
   constructor(readonly bottomBar: BottomBar) {
     this.applyTheme();
+    this.profiles.reload();
   }
 
   switchTheme() {

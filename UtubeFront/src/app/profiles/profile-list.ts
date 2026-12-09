@@ -1,0 +1,38 @@
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { Profile, UtubeApiService } from '../service/utube.service';
+
+/**
+ * The current user's profiles as the API last answered, shared by the top bar and `/profiles`:
+ * after every change the list is read again, so the current profile shown is the API's (R49).
+ */
+@Injectable({ providedIn: 'root' })
+export class ProfileList {
+  private readonly api = inject(UtubeApiService);
+  private reading?: Subscription;
+
+  /** Null until the first answer; kept when a later read fails. */
+  readonly profiles = signal<Profile[] | null>(null);
+  readonly current = computed(() => this.profiles()?.find(profile => profile.current) ?? null);
+  readonly loading = signal(false);
+  /** Why the last read failed; null after a successful one. */
+  readonly error = signal<string | null>(null);
+
+  /** Reads the list again; a read still running is dropped for this one. */
+  reload(): void {
+    this.reading?.unsubscribe();
+    this.loading.set(true);
+    this.reading = this.api.getProfiles().subscribe({
+      next: profiles => {
+        this.profiles.set(profiles);
+        this.error.set(null);
+        this.loading.set(false);
+      },
+      error: error => {
+        console.error('Failed to load the profiles:', error);
+        this.error.set(error?.error?.detail ?? 'Could not load the profiles.');
+        this.loading.set(false);
+      },
+    });
+  }
+}

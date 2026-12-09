@@ -54,6 +54,7 @@ Uses at home:
 - **Download**: pick one video stream, one audio stream, or both (merged with `ffmpeg`). The request is queued and downloaded in the background.
 - **Downloaded files** (`/downloads`): lists every file in the download folder, newest first, sortable by name, type, size or date and filterable by type, size and a range of download dates, with a Play button and a Delete button that asks before removing the file. **Remove empty folders** in the bottom bar, after asking, removes the folders left empty by deletes; a video's folder with its `description.md` and `manifest.json` stays.
 - **Player** (`/video-display`, opened from Downloaded files): plays video or audio from the server in the browser, with seeking.
+- **Profiles**: the top bar shows the current profile next to your name; its menu leads to **Manage profiles** (`/profiles`), where you add, rename and delete profiles (names 1 to 40 characters, unique ignoring case; the last profile cannot be deleted, and deleting asks first). Until picking a profile arrives, the current one is the oldest.
 - **Disk space**: the top bar shows the free space on the drive holding the download folder (used space in its tooltip), in windows at least 1200 px wide.
 - **Look**: Angular Material with a dark and a light theme (switch in the top bar); each page keeps its status and buttons in the bottom bar.
 - **Cookies**: if `cookies/youtube.txt` exists, `yt-dlp` uses it (restricted / rate-limited content).

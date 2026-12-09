@@ -31,6 +31,29 @@ nav a.active {
   flex: 1;
 }
 
+/* A 40-character name would push the theme switch off a tablet's top bar. */
+.profile-button {
+  max-width: 12em;
+}
+
+.profile-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Says it opens a menu; not part of the name. */
+.profile-label::after {
+  content: '\25BE';
+}
+
+.profile-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .current-user,
 .disk-space {
   font: var(--mat-sys-body-medium);
@@ -74,6 +97,11 @@ nav a.active {
 
   .app-name {
     margin-right: 0;
+  }
+
+  .profile-button {
+    min-width: 40px;
+    padding-inline: 8px;
   }
 
   .page {

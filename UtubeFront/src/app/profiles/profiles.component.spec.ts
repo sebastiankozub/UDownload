@@ -1,0 +1,318 @@
+import { Component } from '@angular/core';
+import { PortalModule } from '@angular/cdk/portal';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+
+import { AppModule } from '../app.module';
+import { BottomBar } from '../bottom-bar';
+import { Profile } from '../service/utube.service';
+import { ProfileList } from './profile-list';
+import { ProfilesComponent } from './profiles.component';
+
+/** The bottom bar, as `AppComponent` shows it. */
+@Component({
+  template: `<footer><ng-template [cdkPortalOutlet]="bottomBar.content()" /></footer>`,
+  standalone: false
+})
+class BottomBarHostComponent {
+  constructor(readonly bottomBar: BottomBar) {}
+}
+
+const defaultProfile: Profile = { id: 'a', name: 'Default', current: true };
+const kids: Profile = { id: 'b', name: 'Kids', current: false };
+
+describe('ProfilesComponent', () => {
+  let fixture: ComponentFixture<ProfilesComponent>;
+  let bar: ComponentFixture<BottomBarHostComponent>;
+  let http: HttpTestingController;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [AppModule, PortalModule],
+      declarations: [BottomBarHostComponent],
+      providers: [provideNoopAnimations(), provideHttpClientTesting()],
+    }).compileComponents();
+
+    http = TestBed.inject(HttpTestingController);
+    http.expectOne('config.json').flush({});
+    bar = TestBed.createComponent(BottomBarHostComponent);
+  });
+
+  afterEach(() => TestBed.inject(MatDialog).closeAll());
+
+  const settle = async () => {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    bar.detectChanges();
+  };
+  const page = () => fixture.nativeElement as HTMLElement;
+  const footer = () => bar.nativeElement as HTMLElement;
+  const status = () => footer().querySelector('.status')?.textContent?.trim();
+  const rows = () => Array.from(page().querySelectorAll<HTMLElement>('.profile'));
+  const names = () => rows().map(row => row.querySelector('.name')?.textContent?.trim());
+  const marked = () => rows().filter(row => row.querySelector('.current-mark')).map(row => row.querySelector('.name')?.textContent?.trim());
+  const deleteButton = (row: number) => rows()[row].querySelector<HTMLButtonElement>('button.delete')!;
+
+  const type = async (input: HTMLInputElement, text: string) => {
+    input.value = text;
+    input.dispatchEvent(new Event('input'));
+    await settle();
+  };
+  /** What pressing Enter in the field does. */
+  const submit = async (form: HTMLFormElement) => {
+    form.dispatchEvent(new Event('submit'));
+    await settle();
+  };
+  const newName = () => page().querySelector<HTMLInputElement>('input.new-name')!;
+  const addButton = () => page().querySelector<HTMLButtonElement>('button.add')!;
+  const addForm = () => newName().closest('form')!;
+
+  /** Answers the list read, as the API would. */
+  const answerList = async (body: object, status = 200) => {
+    http.expectOne(request => request.method === 'GET' && request.url.endsWith('/Profiles'))
+      .flush(body, { status, statusText: String(status) });
+    await settle();
+  };
+
+  async function openPage(profiles: object = [defaultProfile, kids], status = 200) {
+    fixture = TestBed.createComponent(ProfilesComponent);
+    await settle();
+    await answerList(profiles, status);
+  }
+
+  describe('the list', () => {
+    it('lists the profiles in the order the API gives, the current one marked, and counts them', async () => {
+      await openPage();
+
+      expect(names()).toEqual(['Default', 'Kids']);
+      expect(marked()).toEqual(['Default']);
+      expect(rows()[0].querySelector('.current-mark')?.textContent?.trim()).toBe('Current');
+      expect(status()).toBe('2 profiles');
+      expect(deleteButton(0).disabled).toBeFalse();
+      expect(deleteButton(1).disabled).toBeFalse();
+    });
+
+    it('offers no Delete on the only profile (R45, R48)', async () => {
+      await openPage([defaultProfile]);
+
+      expect(status()).toBe('1 profile');
+      expect(deleteButton(0).disabled).toBeTrue();
+      expect(deleteButton(0).closest('[title]')?.getAttribute('title')).toBe('The last profile cannot be deleted');
+    });
+
+    it('shows why the list failed and reads it again on Retry', async () => {
+      await openPage({ detail: 'The database is locked' }, 500);
+
+      expect(page().querySelector('.error')?.textContent).toContain('The database is locked');
+      expect(status()).toBe('Could not load the profiles.');
+
+      footer().querySelector<HTMLButtonElement>('button.retry')!.click();
+      await settle();
+      await answerList([defaultProfile]);
+
+      expect(names()).toEqual(['Default']);
+      expect(page().querySelector('.error')).toBeNull();
+      expect(footer().querySelector('button.retry')).toBeNull();
+    });
+
+    it('shares the list with the top bar', async () => {
+      await openPage();
+
+      expect(TestBed.inject(ProfileList).current()?.name).toBe('Default');
+    });
+  });
+  describe('adding', () => {
+    beforeEach(async () => await openPage([defaultProfile]));
+
+    it('adds a profile, then reads the list again and empties the field (R49)', async () => {
+      expect(addButton().disabled).toBeTrue();
+      await type(newName(), '   ');
+      expect(addButton().disabled).toBeTrue();
+
+      await type(newName(), ' Music ');
+      expect(addButton().disabled).toBeFalse();
+      await submit(addForm());
+
+      const post = http.expectOne(request => request.method === 'POST' && request.url.endsWith('/Profiles'));
+      expect(post.request.body).toEqual({ name: 'Music' });
+      post.flush({ id: 'c', name: 'Music', current: false }, { status: 201, statusText: 'Created' });
+      await settle();
+      await answerList([defaultProfile, { id: 'c', name: 'Music', current: false }]);
+
+      expect(names()).toEqual(['Default', 'Music']);
+      expect(newName().value).toBe('');
+      expect(status()).toBe('2 profiles');
+    });
+
+    it('shows why a name was refused and keeps the text', async () => {
+      await type(newName(), 'default');
+      await submit(addForm());
+
+      expect(addButton().disabled).toBeTrue();
+      http.expectOne(request => request.method === 'POST')
+        .flush({ detail: 'There is already a profile named Default' }, { status: 400, statusText: 'Bad Request' });
+      await settle();
+      await answerList([defaultProfile]);
+
+      expect(page().querySelector('.add-error')?.textContent).toContain('There is already a profile named Default');
+      expect(newName().value).toBe('default');
+      expect(addButton().disabled).toBeFalse();
+    });
+
+    it('sends nothing for a blank name on Enter', async () => {
+      await type(newName(), '  ');
+      await submit(addForm());
+
+      http.verify();
+    });
+  });
+  describe('renaming', () => {
+    beforeEach(async () => await openPage());
+
+    const renameButton = (row: number) => rows()[row].querySelector<HTMLButtonElement>('button.rename')!;
+    const renameField = (row: number) => rows()[row].querySelector<HTMLInputElement>('input.rename-name');
+    const startRename = async (row: number) => {
+      renameButton(row).click();
+      await settle();
+    };
+
+    it('renames in the row, reads the list again, and the top bar follows (R49)', async () => {
+      await startRename(0);
+      expect(renameField(0)?.value).toBe('Default');
+      expect(document.activeElement).toBe(renameField(0));
+
+      await type(renameField(0)!, 'Main');
+      await submit(renameField(0)!.closest('form')!);
+
+      const put = http.expectOne(request => request.method === 'PUT' && request.url.endsWith('/Profiles/a'));
+      expect(put.request.body).toEqual({ name: 'Main' });
+      put.flush({ id: 'a', name: 'Main', current: true });
+      await settle();
+      await answerList([{ ...defaultProfile, name: 'Main' }, kids]);
+
+      expect(names()).toEqual(['Main', 'Kids']);
+      expect(renameField(0)).toBeNull();
+      expect(TestBed.inject(ProfileList).current()?.name).toBe('Main');
+    });
+
+    it('cancels a rename on Escape and on Cancel, sending nothing', async () => {
+      await startRename(1);
+      await type(renameField(1)!, 'Children');
+      renameField(1)!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      await settle();
+
+      expect(renameField(1)).toBeNull();
+      expect(names()).toEqual(['Default', 'Kids']);
+
+      await startRename(1);
+      expect(renameField(1)?.value).toBe('Kids');
+      rows()[1].querySelector<HTMLButtonElement>('button.cancel')!.click();
+      await settle();
+
+      expect(renameField(1)).toBeNull();
+      http.verify();
+    });
+
+    it('shows why a rename was refused in that row and keeps the field open', async () => {
+      await startRename(1);
+      await type(renameField(1)!, 'default');
+      await submit(renameField(1)!.closest('form')!);
+
+      http.expectOne(request => request.method === 'PUT' && request.url.endsWith('/Profiles/b'))
+        .flush({ detail: 'There is already a profile named Default' }, { status: 400, statusText: 'Bad Request' });
+      await settle();
+      await answerList([defaultProfile, kids]);
+
+      expect(rows()[1].querySelector('.rename-error')?.textContent).toContain('There is already a profile named Default');
+      expect(renameField(1)?.value).toBe('default');
+    });
+  });
+  describe('deleting', () => {
+    beforeEach(async () => await openPage());
+
+    const dialog = () => document.querySelector<HTMLElement>('mat-dialog-container');
+    const askToDelete = async (row: number) => {
+      deleteButton(row).click();
+      await settle();
+    };
+    const press = async (label: string) => {
+      Array.from(dialog()!.querySelectorAll('button')).find(button => button.textContent!.trim() === label)!.click();
+      await settle();
+    };
+    const expectDelete = (id: string) =>
+      http.expectOne(request => request.method === 'DELETE' && request.url.endsWith(`/Profiles/${id}`));
+    const actionError = () => page().querySelector('.action-error')?.textContent?.trim();
+
+    it('asks first, naming the profile, and sends nothing on Cancel or a click outside (R48)', async () => {
+      await askToDelete(0);
+      expect(dialog()?.textContent).toContain('Default');
+
+      await press('Cancel');
+      expect(dialog()).toBeNull();
+
+      await askToDelete(0);
+      document.querySelector<HTMLElement>('.cdk-overlay-backdrop')!.click();
+      await settle();
+
+      expect(dialog()).toBeNull();
+      http.verify();
+      expect(names()).toEqual(['Default', 'Kids']);
+    });
+
+    it('deletes on confirm, reads the list again, and the current profile moves to the next oldest (R47, R49)', async () => {
+      await askToDelete(0);
+      await press('Delete');
+
+      expectDelete('a').flush(null, { status: 204, statusText: 'No Content' });
+      await settle();
+      await answerList([{ ...kids, current: true }]);
+
+      expect(names()).toEqual(['Kids']);
+      expect(marked()).toEqual(['Kids']);
+      expect(TestBed.inject(ProfileList).current()?.name).toBe('Kids');
+      expect(deleteButton(0).disabled).toBeTrue();
+    });
+
+    it('says a profile deleted elsewhere no longer exists and reads the list again (R49)', async () => {
+      await askToDelete(1);
+      await press('Delete');
+
+      expectDelete('b').flush(null, { status: 404, statusText: 'Not Found' });
+      await settle();
+      await answerList([defaultProfile]);
+
+      expect(actionError()).toBe('This profile no longer exists.');
+      expect(names()).toEqual(['Default']);
+    });
+
+    it('shows why the last profile was kept when another tab deleted the other one (R45)', async () => {
+      await askToDelete(1);
+      await press('Delete');
+
+      expectDelete('b').flush({ detail: 'The last profile cannot be deleted' }, { status: 409, statusText: 'Conflict' });
+      await settle();
+      await answerList([{ ...kids, current: true }]);
+
+      expect(actionError()).toBe('The last profile cannot be deleted');
+      expect(names()).toEqual(['Kids']);
+    });
+
+    it('says a profile renamed after it was deleted elsewhere no longer exists, and closes the field', async () => {
+      rows()[1].querySelector<HTMLButtonElement>('button.rename')!.click();
+      await settle();
+      await type(rows()[1].querySelector<HTMLInputElement>('input.rename-name')!, 'Children');
+      await submit(rows()[1].querySelector('form')!);
+
+      http.expectOne(request => request.method === 'PUT').flush(null, { status: 404, statusText: 'Not Found' });
+      await settle();
+      await answerList([defaultProfile]);
+
+      expect(actionError()).toBe('This profile no longer exists.');
+      expect(page().querySelector('input.rename-name')).toBeNull();
+      expect(names()).toEqual(['Default']);
+    });
+  });
+});
