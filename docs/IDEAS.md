@@ -19,6 +19,7 @@ What could come next. Remove an item once it is done or has a slice in [the road
 - Group files by video (the `<title> [<videoId>]/merge|video|audio/<quality>/` folders already allow it).
 - Suggest merging an audio and a video file of the same video that were downloaded separately.
 - Tags on files.
+- Remove stray partial files (`*.part`, `*.ytdl`) left by failed downloads; `clean-empty-folders` keeps any folder holding a file.
 - Playlists in a user's library, and seeing who downloaded a file.
 - Keep title, channel, date, description and thumbnail with each file, so they survive if the video is taken down. Worth doing early: files downloaded before it will not have them.
 - Upload own files (family, club videos) from a phone or computer.

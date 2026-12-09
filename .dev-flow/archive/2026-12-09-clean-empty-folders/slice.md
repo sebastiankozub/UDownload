@@ -1,6 +1,6 @@
 # clean-empty-folders: remove the folders left empty in the download volume
 
-Status: in progress
+Status: done
 Roadmap: FILE-5
 
 ## Goal
@@ -65,3 +65,5 @@ The user can remove, with one confirmed button on "Downloaded files", every fold
 - The worktree got its own `npm ci`.
 - Review fix: a folder that cannot be read or deleted (`UnauthorizedAccessException`), or is gone meanwhile, is kept instead of failing the whole clean with a 500 (`EmptyFoldersTests.AFolderThatCannotBeRead_Stays_AndTheRestIsCleaned`, `AFolderThatIsGone_RemovesNothing`). A read-only folder was already kept: Windows reports it as an `IOException`.
 - Review fix: on a phone the button reads "Clean folders" and the status is cut with an ellipsis, so Refresh stays on screen (checked at 375 px in the browser pane: nothing overflows, Refresh ends at 367 px). A delete clears the last clean result from the status.
+- Closed on 2026-12-09 at the user's request with the manual check not done: none of its five boxes was confirmed (the running container is built from the main checkout and the worktree has no `download\` or `cookies\`). Only the phone bottom bar was seen, in the browser pane at 375 px, without a backend.
+- Review findings left as they are: the unreadable-folder test fails as root on Linux, and the link test passes silently where no link can be made (`docs/known gaps & bugs.md` 10, 11); `EmptyFolders` mixes R37 with file access like `LibraryDelete`; the walk has no cancellation.
