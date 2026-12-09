@@ -65,7 +65,7 @@ namespace UtubeRest.Accounts
 
         /// <summary>
         /// <c>local</c> mode: Identity accounts in the app database, the owner from <c>.env</c> (R52), and the session cookie:
-        /// 14 days, renewed while used, and 401 / 403 instead of redirects (R41).
+        /// 14 days, renewed while used, checked against the stored user on every request, and 401 / 403 instead of redirects (R41).
         /// </summary>
         private static void AddLocalAccounts(IServiceCollection services)
         {
@@ -78,8 +78,11 @@ namespace UtubeRest.Accounts
                     options.SlidingExpiration = true;
                     options.Events.OnRedirectToLogin = context => Answer(context.Response, StatusCodes.Status401Unauthorized);
                     options.Events.OnRedirectToAccessDenied = context => Answer(context.Response, StatusCodes.Status403Forbidden);
+                    // Disabled users, password resets and role changes take effect on the next request (R58-R60).
+                    options.Events.OnValidatePrincipal = SessionCheck.ValidateAsync;
                 });
             services.AddScoped<LocalSignIn>();
+            services.AddScoped<UserAdmin>();
 
             services.AddIdentityCore<IdentityUser<Guid>>(options =>
                 {

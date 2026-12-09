@@ -150,6 +150,10 @@ namespace UtubeRest.Accounts.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("id");
 
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("enabled");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)

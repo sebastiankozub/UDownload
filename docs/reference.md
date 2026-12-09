@@ -7,7 +7,7 @@ What the backend serves and what the frontend shows. Read the section you need, 
 Every endpoint requires a signed-in user (fallback policy, R41); a request without one gets 401, never a redirect. The auth mode comes from `Auth:Mode`, or `AUTH_MODE` when that is unset (`.env`, default `none`; R40, R51). Only the scheme differs per mode (R54):
 
 - `none`: the `none` scheme (`Modules/Accounts/NoneAuthHandler.cs`) makes every request the Owner (fixed id `OwnerUser.Id`, role `admin`) with no cookie.
-- `local`: the session cookie `udownload_session` (`HttpOnly`; `SameSite=None; Secure` over https, `Lax` over http, as the profile cookie; 14 days, renewed while used), set by `POST /api/Account/signin`. Needs `ADMIN_EMAIL` and `ADMIN_PASSWORD` (at least 8 characters); every start makes sure the owner exists with them and the Owner's fixed id (`OwnerSeed`, R52), so `none`-mode profiles stay the owner's. Tables `accounts_user`, `accounts_login`, `accounts_identity_*` (created in every mode, empty in `none`).
+- `local`: the session cookie `udownload_session` (`HttpOnly`; `SameSite=None; Secure` over https, `Lax` over http, as the profile cookie; 14 days, renewed while used), set by `POST /api/Account/signin` and checked against the stored user on every request (USER-1): a disabled user, or a password reset or disable since sign-in (the account's security stamp, a claim in the cookie), ends the session with 401; the stored role replaces the cookie's, so a role change applies at once. Needs `ADMIN_EMAIL` and `ADMIN_PASSWORD` (at least 8 characters); every start makes sure the owner exists with them and the Owner's fixed id (`OwnerSeed`, R52), so `none`-mode profiles stay the owner's. Tables `accounts_user`, `accounts_login`, `accounts_identity_*` (created in every mode, empty in `none`).
 - `oidc` stops the API with a message until AUTH-3.
 
 ### Accounts
@@ -15,6 +15,17 @@ Every endpoint requires a signed-in user (fallback policy, R41); a request witho
 - `GET /api/Account/me`: the current user, `{ id, name, admin, mode }`; in `none` mode the Owner (`name` `Owner`, `admin` true, `mode` `none`); in `local` mode the signed-in user, 401 without a session. Code reads the current user through `ICurrentUser` (`app_user_id` claim and the `admin` role), the same in every mode.
 - `POST /api/Account/signin` (`local` only, open without a session; 404 in other modes): `{ email, password }` (e-mail case ignored); 204 and the session cookie, or 401 `Wrong e-mail or password` for every failure. 5 failures in a row lock the account for 5 minutes (R53).
 - `POST /api/Account/signout` (`local` only, open without a session): JSON body `{}`; 204, removes the session cookie (R55).
+
+### Users
+
+The family's users (USER-1), `local` mode only: 404 in other modes, 403 for a member, 401 without a session (R56). Errors are problem details whose `detail` starts with the field (`name:`, `email:`, `password:`, `role:`, `enabled:`) for a 400. The page is USER-8; until then, Swagger. No endpoint deletes a user.
+
+- `GET /api/Users`: `[{ id, name, email, role, enabled, owner }]`, sorted by name; `owner` marks the owner (`OwnerUser.Id`).
+- `POST /api/Users` `{ name, email, password, role }`: `201` with the new user, enabled; adds the user, an Identity account and the login `(local, <account id>)` in one transaction (R57). `400` for a name not 1-100 characters after trimming, an e-mail that is not one, a password under 8 characters, a role other than `admin` or `user`; `409` for an e-mail another account has (case ignored).
+- `PUT /api/Users/{id}/enabled` `{ enabled }`: `204`; disabling ends the user's sessions and their sign-in gets the same 401 as a wrong password; enabling lets them sign in again, a session from before stays ended (R58).
+- `PUT /api/Users/{id}/role` `{ role }`: `204`; applies from the user's next request (R60). `400` for another role.
+- `PUT /api/Users/{id}/password` `{ password }`: `204`; ends the user's sessions and clears a lockout (R59). `400` under 8 characters.
+- Each `PUT`: `404` for an id that is not a user; `409` when it would disable the owner, take admin from them or set their password, which comes only from `ADMIN_PASSWORD` (R61, R52).
 
 ### Profiles
 
