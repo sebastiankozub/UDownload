@@ -41,7 +41,7 @@ export function formatFileSize(sizeBytes?: number | null): string {
   return `${size.toFixed(size >= 10 || unitIndex === 0 ? 0 : 1)} ${units[unitIndex]}`;
 }
 
-/** The first character of a name, upper-cased; a whole emoji, not half of it. */
+/** The first character of a name, upper-cased; a whole emoji, not half of it, and one character even for `ß`. */
 export function initial(name: string): string {
-  return ([...name.trim()][0] ?? '').toLocaleUpperCase();
+  return [...(([...name.trim()][0] ?? '').toUpperCase())][0] ?? '';
 }

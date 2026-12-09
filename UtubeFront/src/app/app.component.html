@@ -20,7 +20,8 @@
       @if (currentUser(); as user) {
         <span class="current-user" [title]="user.title">{{ user.name }}</span>
       }
-      @if (profiles.current(); as profile) {
+      <!-- Without a current profile (the read failed) the button stays, so Manage profiles is still reachable. -->
+      @if (profiles.current() ?? (profiles.error() ? profileFallback : null); as profile) {
         <button
           mat-button
           type="button"

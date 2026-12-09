@@ -37,6 +37,8 @@ export class AppComponent {
 
   readonly screen = inject(ScreenSize);
   readonly initial = initial;
+  /** What the profile button shows while there is no current profile. */
+  readonly profileFallback = { name: 'Profiles' };
   /** Read once here; `/profiles` reads it again after each change (R49). Hidden when the read fails. */
   readonly profiles = inject(ProfileList);
   private readonly api = inject(UtubeApiService);

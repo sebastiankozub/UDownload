@@ -86,7 +86,12 @@ export class ProfilesComponent implements OnInit, OnDestroy {
         this.list.reload();
       })
     ).subscribe({
-      next: () => this.newName = '',
+      next: () => {
+        // Text typed while the request was in flight is the next name, not this one.
+        if (this.newName.trim() === name) {
+          this.newName = '';
+        }
+      },
       error: error => this.addError = refusal(error, 'Could not add the profile.'),
     });
   }
@@ -100,6 +105,13 @@ export class ProfilesComponent implements OnInit, OnDestroy {
   cancelRename(): void {
     this.renamingId = null;
     this.renameError = null;
+  }
+
+  /** Closes this profile's field; another row's field, opened while this one saved, stays. */
+  private closeRename(profile: Profile): void {
+    if (this.renamingId === profile.id) {
+      this.renamingId = null;
+    }
   }
 
   /** Sends the new name; a refused one keeps the field open with the reason; the list is read again either way (R49). */
@@ -118,10 +130,10 @@ export class ProfilesComponent implements OnInit, OnDestroy {
         this.list.reload();
       })
     ).subscribe({
-      next: () => this.renamingId = null,
+      next: () => this.closeRename(profile),
       error: error => {
         if (error?.status === 404) {
-          this.renamingId = null;
+          this.closeRename(profile);
           this.actionError = gone;
         } else {
           this.renameError = refusal(error, `Could not rename ${profile.name}.`);

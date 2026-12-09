@@ -222,14 +222,16 @@ describe('AppComponent', () => {
     expect(app.profile()?.title).toContain('2nd room');
   });
 
-  it('shows no profile when the call fails, and the rest of the top bar still works', async () => {
+  it('keeps a Profiles button with Manage profiles when the call fails, and the rest of the top bar still works', async () => {
     const app = await openApp();
 
     app.answerMe(owner);
     app.answerProfiles({}, 500);
     app.answer({ totalBytes: total, freeBytes: free });
 
-    expect(app.profile()).toBeNull();
+    expect(app.profile()?.textContent?.trim()).toBe('Profiles');
+    await openProfileMenu(app);
+    expect(profileMenuItems().map(item => item.textContent?.trim())).toEqual(['Manage profiles']);
     expect(app.user()?.textContent?.trim()).toBe('Owner');
     expect(app.space()).not.toBeNull();
     expect(app.shell.querySelectorAll('.top-bar nav a').length).toBe(8);

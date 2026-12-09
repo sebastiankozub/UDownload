@@ -147,6 +147,19 @@ describe('ProfilesComponent', () => {
       expect(status()).toBe('2 profiles');
     });
 
+    it('keeps text typed while the add was in flight', async () => {
+      await type(newName(), 'Music');
+      await submit(addForm());
+      await type(newName(), 'Podcasts');
+
+      http.expectOne(request => request.method === 'POST')
+        .flush({ id: 'c', name: 'Music', current: false }, { status: 201, statusText: 'Created' });
+      await settle();
+      await answerList([defaultProfile, { id: 'c', name: 'Music', current: false }]);
+
+      expect(newName().value).toBe('Podcasts');
+    });
+
     it('shows why a name was refused and keeps the text', async () => {
       await type(newName(), 'default');
       await submit(addForm());
@@ -196,6 +209,22 @@ describe('ProfilesComponent', () => {
       expect(names()).toEqual(['Main', 'Kids']);
       expect(renameField(0)).toBeNull();
       expect(TestBed.inject(ProfileList).current()?.name).toBe('Main');
+    });
+
+    it('keeps the field of another row open when an earlier save finishes meanwhile', async () => {
+      await startRename(1);
+      await type(renameField(1)!, 'Children');
+      await submit(renameField(1)!.closest('form')!);
+      await startRename(0);
+      await type(renameField(0)!, 'Main');
+
+      http.expectOne(request => request.method === 'PUT' && request.url.endsWith('/Profiles/b'))
+        .flush({ id: 'b', name: 'Children', current: false });
+      await settle();
+      await answerList([defaultProfile, { ...kids, name: 'Children' }]);
+
+      expect(renameField(1)).toBeNull();
+      expect(renameField(0)?.value).toBe('Main');
     });
 
     it('cancels a rename on Escape and on Cancel, sending nothing', async () => {
