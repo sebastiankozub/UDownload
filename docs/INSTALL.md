@@ -35,7 +35,9 @@ Common changes:
 - **Owner of the files (Linux):** set `PUID` and `PGID` to what `id -u` and `id -g` print. New downloads belong to you and you can replace the cookies file without `sudo`. Files downloaded before the change keep their owner: `sudo chown -R "$(id -u):$(id -g)" download`.
 - **Other devices over HTTPS:** `CERT_HOSTS=192.168.1.10,nas.local` (your server's address and name), before the first start.
 
-After editing `.env` later, apply it with `docker compose up -d`.
+- **Passwords:** put `ADMIN_EMAIL` and `ADMIN_PASSWORD` (`AUTH_MODE=local`) in a new file `.env.local` next to `.env`. Git ignores it, and its lines win over `.env` (development: `.env.dev.local`). Any API setting can go there, but not `AUTH_MODE`, which stays in `.env`.
+
+After editing `.env` or `.env.local` later, apply it with `docker compose up -d`.
 
 ## 4. YouTube cookies
 
@@ -125,7 +127,7 @@ Development and production use the same containers, so starting one replaces the
 
 ## Without Compose
 
-The same two setups with plain `docker` (23 or newer, with Buildx). `docker` does not read `.env` for ports, folders or the user, so change those in the commands: ports are the left side of `-p`, folders the left side of `-v`, and the user is `1654:1654` (on Linux use your `id -u`:`id -g` in both places).
+The same two setups with plain `docker` (23 or newer, with Buildx). `.env.local` is read only by compose: with plain `docker`, add `--env-file .env.local` after `--env-file .env` when you have one. `docker` does not read `.env` for ports, folders or the user, so change those in the commands: ports are the left side of `-p`, folders the left side of `-v`, and the user is `1654:1654` (on Linux use your `id -u`:`id -g` in both places).
 
 ### Build and prepare (both setups)
 

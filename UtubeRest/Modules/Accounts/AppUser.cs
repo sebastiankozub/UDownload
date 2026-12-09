@@ -15,8 +15,20 @@ namespace UtubeRest.Accounts
         /// <summary><see cref="AccountClaims.AdminRole"/> or <see cref="AccountClaims.UserRole"/>.</summary>
         public string Role { get; private set; } = "";
 
+        /// <summary>False for a disabled user: cannot sign in, and their sessions end (R58).</summary>
+        public bool Enabled { get; private set; } = true;
+
+        public bool IsOwner => Id == OwnerUser.Id;
+
         internal static AppUser Owner() =>
             new() { Id = OwnerUser.Id, Name = OwnerUser.Name, Role = AccountClaims.AdminRole };
+
+        internal static AppUser New(string name, string role) =>
+            new() { Id = Guid.NewGuid(), Name = name, Role = role };
+
+        internal void SetEnabled(bool enabled) => Enabled = enabled;
+
+        internal void SetRole(string role) => Role = role;
     }
 
     /// <summary>A login: <c>(provider, key)</c> pointing to a user; at most one per provider and user (decision 005).</summary>

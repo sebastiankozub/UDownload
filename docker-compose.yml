@@ -36,6 +36,10 @@ services:
       # .env.dev names itself here, because --env-file alone would leave the API reading .env.
       - path: ${ENV_FILE:-.env}
         required: false
+      # Untracked overrides for the file above (.env.local, or .env.dev.local in development): the owner's
+      # ADMIN_EMAIL / ADMIN_PASSWORD and other API settings, kept out of git. Not AUTH_MODE: compose reads that itself.
+      - path: ${ENV_FILE:-.env}.local
+        required: false
     environment:
       - HOME=/home/app
       - XDG_CACHE_HOME=/home/app/data/cache

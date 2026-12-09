@@ -19,7 +19,7 @@ host                         container
 
 The Angular frontend talks to the backend API, and every device in the house uses it through a browser. Media is streamed from the backend with HTTP range requests, so you can seek in long videos without downloading them again.
 
-By default the app has **no sign-in** (`AUTH_MODE=none`: everyone who reaches it is the Owner, an admin) and uses your personal YouTube cookies. `AUTH_MODE=local` asks for the owner's e-mail and password from `.env` (`ADMIN_EMAIL`, `ADMIN_PASSWORD`), but the sign-in page is not there yet: until it comes, sign in through the API (Swagger) only. Keep it on the LAN or behind a VPN (WireGuard, Tailscale). Don't expose it to the internet.
+By default the app has **no sign-in** (`AUTH_MODE=none`: everyone who reaches it is the Owner, an admin) and uses your personal YouTube cookies. `AUTH_MODE=local` asks for the owner's e-mail and password from `.env` (`ADMIN_EMAIL`, `ADMIN_PASSWORD`), but the sign-in page is not there yet: until it comes, sign in through the API (Swagger) only. There the owner, or another admin, adds family members and admins, disables them, resets their passwords and makes or unmakes admins (`/api/Users`); the owner always stays an enabled admin. Keep it on the LAN or behind a VPN (WireGuard, Tailscale). Don't expose it to the internet.
 
 ### What it is good for
 

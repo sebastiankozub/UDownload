@@ -32,16 +32,60 @@ namespace UtubeRest.Accounts
                 .Where(login => login.Provider == Login.Local && login.Key == account.Id.ToString())
                 .Join(db.AppUsers, login => login.UserId, user => user.Id, (_, user) => user)
                 .SingleOrDefaultAsync();
-            if (user is null)
+            // A disabled user gets the same answer as a wrong password (R58).
+            if (user is null || !user.Enabled)
                 return null;
 
-            return new ClaimsPrincipal(new ClaimsIdentity(
+            return Principal(user, account.SecurityStamp);
+        }
+
+        /// <summary>The session's claims: our user's id, name and role, and the account's security stamp (R58, R59).</summary>
+        internal static ClaimsPrincipal Principal(AppUser user, string? securityStamp) =>
+            new(new ClaimsIdentity(
                 [
                     new Claim(AccountClaims.UserId, user.Id.ToString()),
                     new Claim(ClaimTypes.Name, user.Name),
                     new Claim(ClaimTypes.Role, user.Role),
+                    new Claim(SessionCheck.SecurityStamp, securityStamp ?? ""),
                 ],
                 Scheme));
+    }
+
+    /// <summary>
+    /// Checks the session cookie on every request against the stored user (R58-R60): a user gone or disabled, or an
+    /// account whose security stamp changed since sign-in (password reset, disable), ends the session with 401;
+    /// otherwise the stored role replaces the one in the cookie.
+    /// </summary>
+    internal static class SessionCheck
+    {
+        public const string SecurityStamp = "security_stamp";
+
+        public static async Task ValidateAsync(CookieValidatePrincipalContext context)
+        {
+            var principal = context.Principal!;
+            var db = context.HttpContext.RequestServices.GetRequiredService<AccountsDbContext>();
+            var user = Guid.TryParse(principal.FindFirstValue(AccountClaims.UserId), out var userId)
+                ? await db.AppUsers.AsNoTracking().SingleOrDefaultAsync(u => u.Id == userId)
+                : null;
+            var key = user is null ? null : await db.Logins
+                .Where(l => l.UserId == userId && l.Provider == Login.Local)
+                .Select(l => l.Key)
+                .SingleOrDefaultAsync();
+            var stamp = Guid.TryParse(key, out var accountId)
+                ? await db.Users.Where(a => a.Id == accountId).Select(a => a.SecurityStamp).SingleOrDefaultAsync()
+                : null;
+
+            if (user is null || !user.Enabled || stamp is null || stamp != principal.FindFirstValue(SecurityStamp))
+            {
+                context.RejectPrincipal();
+                await context.HttpContext.SignOutAsync(LocalSignIn.Scheme);
+                return;
+            }
+            if (!principal.IsInRole(user.Role) || principal.Identity?.Name != user.Name)
+            {
+                context.ReplacePrincipal(LocalSignIn.Principal(user, stamp));
+                context.ShouldRenew = true;
+            }
         }
     }
 

@@ -51,6 +51,8 @@ What could come next. Remove an item once it is done or has a slice in [the road
 ### Users
 
 - Play-only role limited to chosen libraries, for children.
+- Admins rename users and change their e-mail; everyone changes their own password (left out of USER-1).
+- Delete a user, once their profiles and data can be handed over or removed (USER-4; left out of USER-1).
 
 ### Several YouTube cookies
 

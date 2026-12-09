@@ -23,6 +23,11 @@ namespace UtubeRest.Accounts
             var login = await db.Logins.SingleOrDefaultAsync(
                 l => l.UserId == OwnerUser.Id && l.Provider == Login.Local, cancellationToken);
             var account = login is null ? null : await accounts.FindByIdAsync(login.Key);
+            // An admin may have given this e-mail to a member (USER-1): it stays theirs.
+            var holder = await accounts.FindByEmailAsync(settings.AdminEmail!);
+            if (holder is not null && holder.Id != account?.Id)
+                throw new InvalidOperationException(
+                    $"ADMIN_EMAIL {settings.AdminEmail} belongs to another user: set the owner's own e-mail in .env");
             if (account is null)
             {
                 account = new IdentityUser<Guid> { Id = Guid.NewGuid(), UserName = settings.AdminEmail, Email = settings.AdminEmail };
