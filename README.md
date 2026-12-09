@@ -62,7 +62,9 @@ Uses at home:
 Downloads from the format picker are organised as:
 
 ```
-download/<title> [<videoId>]/<merge|video|audio>/<quality>/<title>.[<videoId>].<ext>
+download/<videoId>/<merge|video|audio>/<quality>-<formatId>/<title>.[<videoId>].<ext>
+download/<videoId>/description.md
+download/<videoId>/manifest.json
 ```
 
 ## Not there yet

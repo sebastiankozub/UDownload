@@ -38,7 +38,9 @@
 | Format | one downloadable audio or video stream | |
 | Selection | at most one video and one audio format of one video; on the format picker a format is picked by clicking its row, picking it again clears it | |
 | Download job | a queued selection with a state | |
-| Library item | a downloaded file in the download volume | |
+| Library item | a downloaded media file in the download volume | the info files |
+| Video folder | `<downloads>/<video id>/`, holding `audio`, `video`, `merge` and the info files | the older `Title-[id]` folders |
+| Info files | `description.md` (title and description) and `manifest.json` (raw `yt-dlp` output) in the video folder | library items |
 | Disk space | total and free bytes of the filesystem holding the downloads folder | the size of the downloaded files |
 | API address | the base URL the browser uses for every API call and stream (`.../api`), e.g. `https://localhost:7101/api`, later `/api` | the compose service name |
 | Frontend config | `config.json` served next to the frontend and read once at start; holds the API address | Angular `environment` files |
@@ -85,3 +87,7 @@
 | R29 | Every setting a user can change in `.env` (compose variables and `YtDlp__*`) has an explained line in `.env.example` | `.env.example` | `EnvExampleTests` |
 | R30 | Deleting removes exactly one library item, never a folder; the user confirms first | `LibraryDelete`, `DownloadsListComponent` | yes (`LibraryDeleteTests`, `downloads-list.component.spec.ts`) |
 | R31 | Disk space is read for the downloads folder's filesystem; used is total minus free | `StreamStorageController` space, `AppComponent` | partly (`DiskSpaceEndpointTests`, `app.component.spec.ts`); the real drive by hand |
+| R32 | The video folder name is the video id, unchanged | `YtService.VideoFolder` | yes (`OutputLocationTests`) |
+| R33 | A successful download writes both info files, replacing older ones; `manifest.json` is the `yt-dlp` output unchanged | `InfoFiles`, `YtService` | partly (`InfoFilesTests`); after a download by hand |
+| R34 | Info files are never listed as library items | `InfoFiles.IsInfoFile`, `StreamStorageController` files | yes (`LibraryListingTests`) |
+| R35 | Different formats never share a quality folder: it ends with the format id | `YtService.OutputLocation` | yes (`OutputLocationTests`) |

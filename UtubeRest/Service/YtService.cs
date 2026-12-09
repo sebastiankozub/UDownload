@@ -43,7 +43,10 @@ namespace UtubeRest.Service
             return string.Empty;
         }
 
-        public async Task<AvYtManifest> GetAvManifestAsync(string url)
+        public async Task<AvYtManifest> GetAvManifestAsync(string url) => (await ReadManifestAsync(url)).Manifest;
+
+        /// <summary>The manifest of one video, parsed and as <c>yt-dlp</c> wrote it.</summary>
+        private async Task<(AvYtManifest Manifest, string Raw)> ReadManifestAsync(string url)
         {
             var ytDlpVideoManifestCommand = ManifestCommand.Build(url, BuildManifestArgs());
             var (ytDlpManifest, errorOutput) = await RunCommandCaptureAsync(ytDlpVideoManifestCommand);
@@ -59,7 +62,7 @@ namespace UtubeRest.Service
                 throw new InvalidOperationException("yt-dlp manifest output could not be deserialized.");
             }
 
-            return ytManifestObject;
+            return (ytManifestObject, ytDlpManifest);
         }
 
         /// <summary>All results of a search, or the search failure that ended it (results so far are dropped).</summary>
@@ -284,7 +287,7 @@ namespace UtubeRest.Service
             }
 
             var url = VideoLink.WatchUrl(videoIdOrUrl);
-            var manifest = await GetAvManifestAsync(url);
+            var (manifest, rawManifest) = await ReadManifestAsync(url);
             var outputTemplate = BuildOutputTemplate(manifest, videoFormatId, audioFormatId);
             var formatSelector = BuildFormatSelector(videoFormatId, audioFormatId);
             var jsRuntime = "--js-runtime node";
@@ -307,6 +310,22 @@ namespace UtubeRest.Service
                     audioFormatId,
                     Environment.NewLine,
                     result.Output);
+            }
+
+            await WriteInfoFilesAsync(manifest, rawManifest);
+        }
+
+        /// <summary>The media is already there, so a failed write is only logged.</summary>
+        private async Task WriteInfoFilesAsync(AvYtManifest manifest, string rawManifest)
+        {
+            var folder = VideoFolder(_storageOptions.DownloadsRoot, manifest.Id);
+            try
+            {
+                await InfoFiles.WriteAsync(folder, manifest.Title, manifest.Description, rawManifest);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                _logger.LogWarning(ex, "Could not write the info files in {Folder}", folder);
             }
         }
 
@@ -374,14 +393,20 @@ namespace UtubeRest.Service
             var videoFormat = FindFormat(manifest, videoFormatId);
             var audioFormat = FindFormat(manifest, audioFormatId);
             var folderKind = GetFolderKind(videoFormatId, audioFormatId);
-            var qualityFolder = GetQualityFolderName(videoFormat, audioFormat, folderKind);
-            var safeTitle = SanitizePathSegment(manifest.Title, "video-title");
-            var safeVideoId = SanitizePathSegment(manifest.Id, "video");
-            var titleFolder = $"{safeTitle} [{safeVideoId}]";
-            var outputDirectory = Path.Combine(downloadsRoot, titleFolder, folderKind, qualityFolder);
+            // The format id keeps formats with the same label apart (R35).
+            var video = $"{BuildVideoQualityLabel(videoFormat)}-{videoFormatId}";
+            var audio = $"{BuildAudioQualityLabel(audioFormat)}-{audioFormatId}";
+            var qualityFolder = GetQualityFolderName(video, audio, folderKind);
+            var outputDirectory = Path.Combine(VideoFolder(downloadsRoot, manifest.Id), folderKind, qualityFolder);
 
             return (outputDirectory, Path.Combine(outputDirectory, "%(title)s.[%(id)s].%(ext)s").Replace('\\', '/'));
         }
+
+        /// <summary>The video folder: named by the video id, unchanged (R32).</summary>
+        internal static string VideoFolder(string downloadsRoot, string videoId) =>
+            Regex.IsMatch(videoId, @"^[A-Za-z0-9_-]+\z")
+                ? Path.Combine(downloadsRoot, videoId)
+                : throw new InvalidOperationException($"Unexpected video id from yt-dlp: {videoId}");
 
         private string BuildOutputTemplate(AvYtManifest manifest, string? videoFormatId, string? audioFormatId)
         {
@@ -416,13 +441,13 @@ namespace UtubeRest.Service
             return "audio";
         }
 
-        private static string GetQualityFolderName(AvYtFormatManifest? videoFormat, AvYtFormatManifest? audioFormat, string folderKind)
+        private static string GetQualityFolderName(string video, string audio, string folderKind)
         {
             return folderKind switch
             {
-                "merge" => SanitizePathSegment($"{BuildVideoQualityLabel(videoFormat)}+{BuildAudioQualityLabel(audioFormat)}", "selected-quality"),
-                "video" => SanitizePathSegment(BuildVideoQualityLabel(videoFormat), "video-quality"),
-                _ => SanitizePathSegment(BuildAudioQualityLabel(audioFormat), "audio-quality"),
+                "merge" => SanitizePathSegment($"{video}+{audio}", "selected-quality"),
+                "video" => SanitizePathSegment(video, "video-quality"),
+                _ => SanitizePathSegment(audio, "audio-quality"),
             };
         }
 

@@ -48,7 +48,7 @@ What a signed-in user can do, whatever the mode. Needs M3 (`family-admin` needs 
 | USER-1 | family-admin | in `local` mode, as admin, create, disable and reset the passwords of family members | todo |
 | USER-2 | search-history | see and repeat their own past searches | todo |
 
-## M5: files (admin)
+## M5: files (admin) and download
 
 Admin-only access to everything in the download volume. Needs the admin role (M3, AUTH-1 at least; in `none` mode the single user is admin).
 
@@ -56,9 +56,13 @@ Admin-only access to everything in the download volume. Needs the admin role (M3
 |---|---|---|---|
 | FILE-1 | delete-files | as admin, delete files and folders from disk (huge or unwanted ones), after a confirmation (for now files only, open to everyone) | done |
 | FILE-2 | disk-usage | as admin, see used and free space of the download volume (for now in the top bar, open to everyone) | done |
-| FILE-3 | volume-browser | as admin, browse the whole download volume as a tree, with sizes, sorted by size | todo |
+| FILE-3 | download-dir | download files to folder named exactly like yt videoId, rest of the structure the same (audio, video, merge). Title, description to md file, whole media manifest data in other file in main media (videoId) folder | done |
 | FILE-4 | files-sort-filter | sorting, filtering by time, size, type | todo |
-| FILE-5 | clean-empty-folders | as admin, remove the folders left empty in the download volume | todo |
+| FILE-5 | clean-empty-folders | as admin, remove the folders left empty in the download volume; a video with no media left keeps only its top `<videoId>` folder with `description.md` and `manifest.json` | todo |
+| FILE-6 | download-timeout | download long videos to the end: today a download is killed after 10 minutes (about 1.2 GB at 2M), which can also damage the cookie file | todo |
+| FILE-7 | parallel-downloads | have a few downloads (default 2, configurable) run at once; first settle the shared cookie file, the same job queued twice, info files written together and the rate limit per process | todo |
+| FILE-8 | clear-download-queue | clear the download queue with a button next to the disk space in the top bar: waiting downloads are dropped, only the one already downloading is left to finish | todo |
+| FILE-9 | files-by-video | as admin, switch on grouping of the file list by video id (off by default: the list as it is today), with the size of the whole `<videoId>` folder (for now on "Downloaded files", open to everyone) | todo |
 
 ## M6: monitoring, telemetry
 
