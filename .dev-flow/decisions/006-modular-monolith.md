@@ -47,7 +47,7 @@ C.
   - A module exposes a small public interface (e.g. `IProfiles`); everything else is `internal` or at least not used from outside. `YtService` is split: each module gets its own `yt-dlp` operations on top of `YtDlp`.
   - Endpoints and routes do not change while moving: `StreamStorageController` becomes two controllers keeping the `api/StreamStorage/...` routes, so the frontend is untouched.
   - Architecture tests in `UtubeRest.Tests` (NetArchTest or ArchUnitNET) check that no module uses another's internals and that only `YtDlp` starts processes.
-- **Data** (from AUTH-5 on):
+- **Data** (from INFRA-3 `app-database` on):
   - Each module owns its tables and is the only one writing them: Accounts `app_user`, `user_login` (and Identity tables in `local` mode); Profiles `profile`; Discovery search history; Library folders.
   - One `DbContext` per module on the same database and connection. Tables carry the module's prefix (`accounts_`, `profiles_`, ...), since SQLite has no schemas; the same names on PostgreSQL. Migrations per module.
   - Across modules only by id (`UserId`, `ProfileId`): no EF navigation properties and no foreign keys across modules. Deleting a profile is told to other modules by an event, not by a cascade.
@@ -69,10 +69,10 @@ C.
 |---|---|---|
 | A module reaches into another's internals | architecture tests in `UtubeRest.Tests` | open |
 | Moving files breaks behaviour | the move is a refactor slice: the whole test suite and a smoke test in the container (search, download, play) stay green, no route changes | open |
-| One `DbContext` per module complicates migrations on two providers (decision 005) | in AUTH-5, run each module's migrations on SQLite and PostgreSQL in the same database | open |
+| One `DbContext` per module complicates migrations on two providers (decision 005) | in AUTH-9 `postgres`, run each module's migrations on SQLite and PostgreSQL in the same database | open |
 | A transaction spans two modules (e.g. AUTH-8 adds logins while users exist) | keep such work inside one module (logins belong to Accounts); where it cannot be, the event handler is idempotent and can run again | open |
 | The event dispatcher loses an event if the app stops between save and dispatch | acceptable for a home app; handlers check on start (e.g. folders of a missing profile) if it ever matters | open |
 
 ## Slices
 
-In `roadmap.md`: INFRA-2 `modules` (M9), after FILE-4 and before AUTH-5. When it is done, `CLAUDE.md` changes its rule "new `yt-dlp` functionality goes in `YtService`" to "goes in the module that uses it, through `YtDlp`", and `domain.md` gets the context map. AUTH-5 creates the first module database following the data rules above.
+In `roadmap.md`: INFRA-2 `modules` (M9) moves the existing code at any time; the new modules are created in the module layout from the start, Accounts from AUTH-1 and Profiles from USER-3 (changed 2026-12-09, when profiles came first). When it is done, `CLAUDE.md` changes its rule "new `yt-dlp` functionality goes in `YtService`" to "goes in the module that uses it, through `YtDlp`", and `domain.md` gets the context map. INFRA-3 `app-database` creates the first module database following the data rules above.

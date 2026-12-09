@@ -59,9 +59,11 @@
 | Server certificate | `tls/server.crt` and `tls/server.key` in the config folder; self-signed unless the user puts their own there | the Visual Studio dev certificate |
 | Screen size | `phone` (< 600 px), `tablet` (600-1023 px) or `desktop` (>= 1024 px), from the `ScreenSize` service; CSS uses the same numbers. Phone gets the menu button instead of inline links | the device type |
 | User | a person in our data (`app_user`): id, name, role `admin` or `user` (a member is a user with the role `user`); has one or more profiles and survives a change of auth mode ([decision 005](decisions/005-users-profiles.md)). One account is one user: "account" is the word on the sign-in side (Identity in `local`, the provider in `oidc`), "user" the word in our data | a profile; the `sub` claim (that is a login key) |
-| Login | `(provider, key)` pointing to a user: `none`/`owner`, `local`/Identity id, `oidc`/`sub`; at most one per provider; changing the mode adds a login and keeps the old ones | the user, the account |
-| Owner | the admin user created on first start in `none` mode, login `(none, owner)`; after an upgrade the same user signs in with the admin account | a special role (an ordinary admin user) |
-| Profile | one of a user's sets of settings and data (many per user, one user per profile): name, theme, media library, search history; picked per browser, in every mode | a user, an account |
+| Login | `(provider, key)` pointing to a user: `local`/Identity id, `oidc`/`sub` (`none` mode has none); at most one per provider; changing the mode adds a login and keeps the old ones | the user, the account |
+| Owner | the admin with the fixed id `OwnerUser.Id`: in `none` mode only in code (no user row), in `local` the admin from `.env` created with that id on first start, in `oidc` the first sign-in matching `ADMIN_EMAIL`; `none`-mode profiles stay theirs. Cannot be deleted, disabled or lose admin | a separate role (an admin that is protected) |
+| Profile | one of a user's sets of settings and data (many per user, one user per profile): name, theme, profile defaults, media library, search history; picked per browser, in every mode | a user, an account |
+| Current profile | the profile a browser is using now, picked in the top-right profile dropdown and kept in a cookie; always one of the current user's profiles, otherwise that user's first profile | the first profile |
+| Profile defaults | what a profile's search pages and format picker start with: download kind, maximum height, container, sort order and source filters; named fields, never `yt-dlp` arguments | the install-wide `yt-dlp` settings (`YtDlp` section, `.env`) |
 
 ## Rules
 

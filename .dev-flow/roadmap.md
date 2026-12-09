@@ -1,6 +1,23 @@
 # Roadmap
 
-The MVP (M1) is done. One slice at a time: `ui-responsive` and `more-themes`, then M6, then INFRA-2 `modules` (before AUTH-5, decision 006), then M3 and M4, then `theme-admin` and `user-theme`, then M5, then M7. M8 and M9 slices may go between any two slices.
+The MVP (M1) is done. One slice at a time. Next, the three auth modes step by step (decision 003): `none` mode with profiles and their settings in SQLite, then `local` mode with sign-in, admins and sign-up.
+
+`none` (the Owner only in code; the database holds profiles and their settings, the current profile is kept in a cookie):
+
+1. AUTH-1 `auth-mode`: the mode from `.env` and the VS launch profiles, the Owner in code
+2. INFRA-3 `app-database`: SQLite, migrations, a `DbContext` per module
+3. USER-3 `profiles`: the profile dropdown and the Profiles page
+4. USER-5 `profile-switch`
+5. UI-5 `more-themes`, then UI-7 `user-theme`
+6. USER-6 `profile-defaults`
+
+`local` (the owner from `.env` in the database with the Owner's fixed id, so `none`-mode profiles stay theirs):
+
+7. AUTH-2 `local-sign-in` (includes switching from `none` to `local`)
+8. USER-1 `family-admin`
+9. AUTH-10 `local-sign-up`
+
+Steps 5-6 do not block sign-in and may move after step 9. Then AUTH-9 `postgres` (needed by `oidc` and the bundled Keycloak, not by `none` or `local`), M6, the rest of M3 and M4, `theme-admin`, M5, M7. INFRA-2 `modules` may go anywhere: the new modules (Accounts, Profiles) follow decision 006 from the start. M8 and M9 slices may go between any two slices.
 
 Slice ids are the area and a number (`UI-4`, `AUTH-1`); numbers are never reused.
 
@@ -17,42 +34,46 @@ Angular Material with switchable dark and light themes, then more themes managed
 | UI-4 | ui-responsive | use every page comfortably in a tablet and a phone browser | done |
 | UI-5 | more-themes | pick one of several colour themes (each with a dark and a light variant) from the top bar | next |
 | UI-6 | theme-admin | as admin, enable and disable themes, set the default theme for everyone, and add an own theme from a few colours | todo |
-| UI-7 | user-theme | choose a theme per profile among the enabled ones (decision 005) | todo |
+| UI-7 | user-theme | set a theme per profile on `/profiles` among the enabled ones (all of them until UI-6; decision 005), applied when switching profiles and before the first render; the dark/light switch stays per browser | todo |
 
 ## M3: authentication
 
-Who gets in: the three auth modes and signing in. Data is owned by a user (`app_user`), never by a sign-in: each mode only adds a login (`none`/`local`/`oidc` + key) to a user, so changing the mode keeps every user's profiles and data. AUTH-5 comes first.
+Who gets in: the three auth modes and signing in. Data is owned by a user (`app_user`), never by a sign-in: `local` and `oidc` add a login (`local`/`oidc` + key) to a user, and the owner has the same fixed id in every mode, so changing the mode keeps every user's profiles and data. AUTH-1 comes first.
 
 See `decisions/003-accounts.md`. Three auth modes, picked in `.env` when running `docker compose`:
 
-- `none`: personal use, no sign-in (today's behaviour); the Owner is the admin and may have several profiles.
-- `local`: simple accounts with passwords for a family; an admin manages the members.
+- `none`: personal use, no sign-in (today's behaviour); the Owner exists only in code (fixed id, admin), the database holds only profiles and their settings.
+- `local`: simple accounts with passwords for a family: the owner (first admin) from `.env`; admins create users and other admins; people can sign up with an e-mail when `LOCAL_SIGNUP` allows it (default: an admin approves).
 - `oidc`: an external provider (Keycloak or any OIDC one) configured in `.env`; for a homelab without one, a Keycloak service can be started from the same compose file.
 
 | Id | Slice id | The user can ... | Status |
 |---|---|---|---|
-| AUTH-1 | auth-mode | (foundation) choose the auth mode in `.env`; `none` keeps everything open with the Owner (AUTH-5) as admin - no sign-in: a `none` authentication scheme makes every request the Owner, so the rest of the code is the same in every mode (decision 003) | todo |
-| AUTH-2 | local-sign-in | in `local` mode, sign in and out with a e-mail and password; the first admin comes from `.env` on first start | todo |
+| AUTH-1 | auth-mode | (foundation) run in `none` mode as the Owner, who exists only in code: a `none` authentication scheme (`NoneAuthHandler`) makes every request the Owner with a fixed id (`OwnerUser.Id`) and the role `admin`, so the rest of the code is the same in every mode (decision 003); `ICurrentUser`, the fallback policy and `GET /api/Account/me` are in place, the top bar shows the Owner. `AUTH_MODE` comes from `.env` (compose and the VS `Docker Compose` profile) and from `Auth__Mode` in the VS `Container (Dockerfile)` launch profile, default `none`; `local` and `oidc` stop the API with a clear message until AUTH-2 and AUTH-3. No database yet | todo |
+| AUTH-2 | local-sign-in | in `local` mode, sign in and out with an e-mail and password, the user's name and Sign out in the top bar. Starts with a spike: the Angular dev proxy puts frontend and API on one origin so the session cookie is sent (decision 003, risks). The Accounts module gets its tables (`accounts_user`, `accounts_login`) and the Identity tables; `app_user_id` is added to the cookie at sign-in. On first start the owner is created from `ADMIN_EMAIL` / `ADMIN_PASSWORD` with the Owner's fixed id and the role `admin`, so switching from `none` to `local` keeps every profile with nothing copied (was AUTH-6) | todo |
 | AUTH-3 | oidc-sign-in | in `oidc` mode, sign in through the provider set in `.env` (authority, client id, secret); `admin` comes from a provider role | todo |
 | AUTH-4 | bundled-keycloak | start a ready Keycloak (realm import, admin user from `.env`) with the app through the `keycloak` compose profile, on the app's PostgreSQL server in its own database, when the homelab has no provider | todo |
-| AUTH-5 | user-store | (foundation) pick SQLite (default) or PostgreSQL in `.env` (`DB_PROVIDER`, `COMPOSE_PROFILES=postgres`) and get a database with users and their logins; the API refuses a mismatch; in `none` mode an implicit admin user "Owner" with the login `(none, owner)` is created on first start | todo |
-| AUTH-6 | none-to-local | switch from `none` to `local` in `.env` and sign in as the admin from `.env`, who is the former Owner with all their profiles and data | todo |
-| AUTH-7 | none-to-oidc | switch from `none` to `oidc`; the first sign-in matching `ADMIN_EMAIL` (or the admin role) takes over the Owner with all their profiles and data | todo |
+| AUTH-5 | user-store | split: the SQLite database is INFRA-3 `app-database`, users and logins come with AUTH-2 `local-sign-in`; PostgreSQL is AUTH-9 | dropped |
+| AUTH-6 | none-to-local | switch from `none` to `local` in `.env` and sign in as the admin from `.env`, who is the former Owner with all their profiles and data | merged into AUTH-2 |
+| AUTH-7 | none-to-oidc | switch from `none` to `oidc`; the first sign-in matching `ADMIN_EMAIL` (or the admin role) becomes the owner: a user with the Owner's fixed id, keeping all the profiles and data of `none` mode | todo |
 | AUTH-8 | local-to-oidc | move from `local` to `oidc` keeping every member, their profiles and data: first copy a SQLite database to PostgreSQL (`oidc` needs it); then a one-time `migrate-to-keycloak` command copies the Identity users (email, enabled, roles, PBKDF2 password hashes) into Keycloak through its admin API and adds an `(oidc, id)` login to each user; a member whose hash cannot be moved sets a new password once. Other providers: link by verified email. Spike first: Keycloak accepts the Identity hashes | todo |
+| AUTH-9 | postgres | pick PostgreSQL instead of SQLite in `.env` (`DB_PROVIDER=postgres`; `COMPOSE_PROFILES=postgres` starts the `postgres` service); one migration set per provider, the repository tests run on both; the API refuses a mismatch between `DB_PROVIDER` and the running services (decision 005). After the `local` slices: `oidc` and AUTH-4 need it | todo |
+| AUTH-10 | local-sign-up | in `local` mode, sign up with an e-mail and password on the sign-in page as set by `LOCAL_SIGNUP` in `.env`: `off`, `approval` (default: the new user sees "waiting for access" until an admin enables them) or `open`; no e-mail is sent (no confirmation link, no reset by mail) | todo |
 
 ## M4: user profile
 
-What a user can do, whatever the mode. Needs M3 (`profiles` needs `user-store`, `family-admin` needs `local-sign-in`). A user has one or more profiles (`decisions/005-users-profiles.md`); theme (UI-7), media library (M7) and search history belong to a profile. USER-3 comes first. Two kinds of user (`decisions/003-accounts.md`):
+What a user can do, whatever the mode. `profiles` needs `app-database` (INFRA-3), `family-admin` needs `local-sign-in` (AUTH-2). A user has one or more profiles (`decisions/005-users-profiles.md`); theme (UI-7), media library (M7) and search history belong to a profile. USER-3 comes first. Two kinds of user (`decisions/003-accounts.md`):
 
-- **admin**: everything a member can, plus managing members (`local` mode; in `oidc` the provider does it), themes (UI-6) and files (M5). Cannot see other users' search history.
+- **admin**: everything a member can, plus managing users and admins (`local` mode; the owner from `.env` cannot be deleted, disabled or lose admin; in `oidc` the provider does it), themes (UI-6) and files (M5). Cannot see other users' search history.
 - **member**: searches, downloads and plays the shared files, and has their own profiles, each with a search history, theme (UI-7) and folders (M7).
 
 | Id | Slice id | The user can ... | Status |
 |---|---|---|---|
-| USER-1 | family-admin | in `local` mode, as admin, create, disable and reset the passwords of family members | todo |
+| USER-1 | family-admin | in `local` mode, as admin, create users and admins, disable and enable them (also approving sign-ups), reset their passwords, and make or unmake admins; the owner cannot be deleted, disabled or lose admin, so there is always an admin | todo |
 | USER-2 | search-history | see and repeat the past searches of the current profile | todo |
-| USER-3 | profiles | (foundation) create, rename and delete profiles and pick one in a profile picker, also in `none` mode (no password: separated for convenience, not protected); the current profile is remembered per browser | todo |
-| USER-4 | profile-handover | as admin, move one of their profiles to a member (e.g. after `none-to-local`), with its theme, library and history | todo |
+| USER-3 | profiles | (foundation) see the current profile in a dropdown in the top-right corner (left of the theme switch; on a phone the profile's initial) with a "Manage profiles" link, and on `/profiles` create, rename and delete profiles, also in `none` mode (no password: separated for convenience, not protected). A user without profiles gets a first one ("Default") when their profiles are first read; the last profile cannot be deleted, deleting the current one switches to the first. Table `profiles_profile`, the user by id only (decision 006) | todo |
+| USER-5 | profile-switch | pick another profile from the top-right dropdown (all the user's profiles, the current one ticked); the current profile is remembered per browser in a cookie and checked on every request: a missing profile or one of another user falls back to the user's first profile | todo |
+| USER-6 | profile-defaults | set on `/profiles` what the search pages and the format picker start with for this profile: download kind (audio only, video, merged), maximum height, preferred container, and the sort order and source filters of each search page; the format picker preselects a video and an audio format from them, still changeable. Named fields only, never free `yt-dlp` arguments (R4); cookies, rate limit, sleeps, retries, user agent, extractor args and timeouts stay install-wide (`.env`) | todo |
+| USER-4 | profile-handover | as admin, move one of their profiles to a member (e.g. after switching from `none` to `local`), with its theme, library and history | todo |
 
 ## M5: files (admin) and download
 
@@ -107,6 +128,7 @@ How the app is configured, built and run: compose files, `.env`, API settings. N
 | Id | Slice id | The user can ... | Status |
 |---|---|---|---|
 | INFRA-1 | cors-from-env | set the API's allowed browser origins only through `appsettings.Development.json` (dev servers) and numbered `Cors__AllowedOrigins__N` lines in `.env`; production behind the proxy ships none. Drops `CorsOrigins`, `Cors:FrontOrigin` and `FRONT_ORIGIN`, and closes known gap 7 | todo |
-| INFRA-2 | modules | (foundation, no change for the user) find the backend split into modules by context (Discovery, Acquisition, Library) with shared `YtDlp` and `Host` parts, `YtService` and `StreamStorageController` split along them with unchanged routes, and architecture tests guarding the boundaries; `CLAUDE.md` and the context map in `domain.md` updated (decision 006). Before AUTH-5 | todo |
+| INFRA-2 | modules | (foundation, no change for the user) find the backend split into modules by context (Discovery, Acquisition, Library) with shared `YtDlp` and `Host` parts, `YtService` and `StreamStorageController` split along them with unchanged routes, and architecture tests guarding the boundaries; `CLAUDE.md` and the context map in `domain.md` updated (decision 006). Any time: the new modules (Accounts, Profiles) follow decision 006 from the start | todo |
+| INFRA-3 | app-database | (foundation, no change for the user) have a SQLite database (a file in the `data` folder) with EF Core migrations applied on start: one `DbContext` per module with its table prefix (decision 006), a test setup on SQLite; `.env` can move the file with `DATA_DIR` as today | todo |
 
 Parked ideas: `../docs/IDEAS.md`.
