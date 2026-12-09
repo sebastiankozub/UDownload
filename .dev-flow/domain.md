@@ -100,5 +100,5 @@
 | R34 | Info files are never listed as library items | `InfoFiles.IsInfoFile`, `StreamStorageController` files | yes (`LibraryListingTests`) |
 | R35 | Different formats never share a quality folder: it ends with the format id | `YtService.OutputLocation` | yes (`OutputLocationTests`) |
 | R36 | On a phone the playlist and channel pages show the list or the opened panel, never both; Back returns to the list | `PlaylistSearchComponent`, `ChannelSearchComponent` (`listShown`, `panelShown`) | yes (`playlist-search` / `channel-search` specs) |
-| R37 | The folder kind is read only from the place `<folder>/<kind>/<quality>/<file>`; anywhere else a file has none | `FolderKind.FromPath` | planned (`FolderKindTests`) |
-| R38 | A date filter takes whole days in the browser's local time, both ends included; a From after To lists nothing and says so | `LibraryView` (`library-view.ts`), `DownloadsListComponent` | planned (`library-view.spec.ts`, `downloads-list.component.spec.ts`) |
+| R37 | The folder kind is read only from the place `<folder>/<kind>/<quality>/<file>`; anywhere else a file has none | `FolderKind.FromPath`, `StreamStorageController` files | yes (`FolderKindTests`, `LibraryListingTests`) |
+| R38 | A date filter takes whole days in the browser's local time, both ends included; a From after To lists nothing and says so | `LibraryView` (`library-view.ts`), `DownloadsListComponent` | yes (`library-view.spec.ts`, `downloads-list.component.spec.ts`) |

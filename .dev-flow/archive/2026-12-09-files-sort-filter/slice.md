@@ -1,6 +1,6 @@
 # files-sort-filter: sort and filter the downloaded files
 
-Status: in progress
+Status: done
 Roadmap: FILE-4
 
 ## Goal
@@ -56,7 +56,7 @@ The user can sort Downloaded files by name, type, size or date, and narrow the l
 - [ ] Pick a type, a size band and a date range: the count says "n of m files"; Clear filters brings all back and keeps the sort.
 - [ ] Go to Video search and back: sort and filters are still set; reload: they are gone.
 - [ ] Delete a filtered file and press Refresh: the filters stay.
-- [ ] Phone width (after a reload in the pane, and on a real phone): the filter fields wrap, Name and Size still sort, nothing scrolls sideways.
+- [ ] Phone width (after a reload in the pane, and on a real phone): the filter fields wrap, Name and Size still sort, nothing scrolls sideways; fields sit two to a row; a Type sort shows "Sorted by type ▲" with Newest first.
 
 ## Notes
 
@@ -64,3 +64,6 @@ The user can sort Downloaded files by name, type, size or date, and narrow the l
 - An opus audio download is saved as `.webm` and its MIME type from the extension is `video/webm`; the folder kind in the file type (`audio video/webm`) is what tells it apart. Old root files keep only the MIME type.
 - Answers from shaping: type = folder kind + MIME type; dates = From / To; size = bands; state kept until reload.
 - Date inputs: native `<input type="date">` in a `mat-form-field`, so no datepicker module or date adapter is needed.
+- Review fixes (`/code-review`): a date compared as text failed for years over 9999, `new Date(year, …)` read years 0-99 as 19xx (`setFullYear` now), the filter row no longer disappears during Refresh, and a phone names a sort on a hidden column ("Sorted by type ▲", Newest first). `SortDirection` and the ▲▼ mark (`sortMark`) are shared with `VideoList` in `search-sort.ts`.
+- **Closed on 2026-12-09 at the user's request with every manual check unconfirmed**: none of the seven checks above was run (the backend was not rebuilt in Docker). Run them with the next manual session.
+- Merge note: the `clean-empty-folders` branch builds `DownloadedFileItem` in `remove-empty-folders.spec.ts` without `folderKind`, now required; add `folderKind: ''` there when both are merged.
