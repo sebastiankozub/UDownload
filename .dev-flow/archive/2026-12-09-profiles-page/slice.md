@@ -1,6 +1,6 @@
 # USER-7: profiles-page
 
-Status: in progress
+Status: done
 Roadmap: M4, USER-7 `profiles-page` (split from USER-3 `profiles` on 2026-12-09)
 
 ## Goal
