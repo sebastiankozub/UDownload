@@ -14,7 +14,7 @@ host                         container
 ./download   ── rw ──►  /home/app/downloads     downloaded media library
 ./cookies    ── rw ──►  /home/app/cookies       youtube.txt (your browser cookies; yt-dlp writes refreshed cookies back)
 ./config     ── rw ──►  /home/app/config        appsettings.json for this install
-./data       ── rw ──►  /home/app/data          app data (today the yt-dlp cache)
+./data       ── rw ──►  /home/app/data          app data (the database udownload.db, the yt-dlp cache)
 ```
 
 The Angular frontend talks to the backend API, and every device in the house uses it through a browser. Media is streamed from the backend with HTTP range requests, so you can seek in long videos without downloading them again.

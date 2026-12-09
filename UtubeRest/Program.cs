@@ -1,5 +1,6 @@
 ﻿using UtubeRest.Accounts;
 using UtubeRest.Options;
+using UtubeRest.Profiles;
 using UtubeRest.Service;
 
 namespace UtubeRest
@@ -25,6 +26,7 @@ namespace UtubeRest
             });
 
             builder.Services.AddAccounts(builder.Configuration);
+            builder.Services.AddProfiles();
 
             builder.Services.AddOptions<YtDlpOptions>()
                 .Bind(builder.Configuration.GetSection("YtDlp"));

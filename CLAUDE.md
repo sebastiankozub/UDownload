@@ -38,6 +38,7 @@ Work follows `.dev-flow/README.md` (slices, TDD, light DDD), driven by the `slic
 |---|---|---|
 | `/home/app/downloads` | `download\` | downloaded media, mounted **read-write** |
 | `/home/app/cookies/youtube.txt` | `cookies\youtube.txt` | Netscape cookies; **read-write** (`yt-dlp` writes refreshed cookies back) |
+| `/home/app/data/udownload.db` | `data\udownload.db` | the app database (SQLite), created and migrated on start; one `DbContext` per module, tables prefixed by module (`Host/AppDatabase.cs`); tests use `TestApp` / `TestDatabase`, never this file |
 
 Hardcoded in `YtService` and `StreamStorageController`. `YtService` adds `--cookies` when `YtDlp:UseCookies` is true and the file exists.
 

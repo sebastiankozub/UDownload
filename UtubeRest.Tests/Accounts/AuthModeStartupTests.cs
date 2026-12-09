@@ -9,8 +9,7 @@ public sealed class AuthModeStartupTests
     [Fact]
     public void Local_StopsTheApi()
     {
-        using var factory = new WebApplicationFactory<Program>()
-            .WithWebHostBuilder(builder => builder.UseSetting("Auth:Mode", "local"));
+        using var factory = new TestApp(builder => builder.UseSetting("Auth:Mode", "local"));
 
         var error = Assert.Throws<InvalidOperationException>(() => factory.CreateClient());
 

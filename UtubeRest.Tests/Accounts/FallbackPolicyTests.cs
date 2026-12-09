@@ -30,8 +30,7 @@ public sealed class FallbackPolicyTests
     [InlineData("/api/Account/me")]
     public async Task Anonymous_Gets401NotARedirect(string url)
     {
-        using var factory = new WebApplicationFactory<Program>()
-            .WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
+        using var factory = new TestApp(builder => builder.ConfigureTestServices(services =>
                 services.AddAuthentication(NobodyHandler.Scheme)
                     .AddScheme<AuthenticationSchemeOptions, NobodyHandler>(NobodyHandler.Scheme, null)));
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });

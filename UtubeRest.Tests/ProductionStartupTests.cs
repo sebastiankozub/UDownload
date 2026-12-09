@@ -10,8 +10,7 @@ public class ProductionStartupTests
     [Fact]
     public async Task StartsWithoutDevelopmentSettings()
     {
-        using var factory = new WebApplicationFactory<Program>()
-            .WithWebHostBuilder(builder => builder.UseEnvironment(Environments.Production));
+        using var factory = new TestApp(builder => builder.UseEnvironment(Environments.Production));
         using var client = factory.CreateClient();
 
         var response = await client.GetAsync("/api/StreamStorage/files");
@@ -23,8 +22,7 @@ public class ProductionStartupTests
     [Fact]
     public async Task PlainHttpRequestIsNotRedirected()
     {
-        using var factory = new WebApplicationFactory<Program>()
-            .WithWebHostBuilder(builder => builder.UseSetting("https_port", "8081"));
+        using var factory = new TestApp(builder => builder.UseSetting("https_port", "8081"));
         using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
         var response = await client.GetAsync("/api/StreamStorage/files");

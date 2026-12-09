@@ -1,0 +1,35 @@
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
+using UtubeRest.Host;
+
+namespace UtubeRest.Tests.Host;
+
+/// <summary>R42: every table of the app database belongs to a module by its prefix.</summary>
+public sealed class AppDatabaseTests
+{
+    [Fact]
+    public void EveryTable_HasItsModulePrefix()
+    {
+        using var app = new TestApp();
+        using var client = app.CreateClient();
+        var prefixes = app.Services.GetServices<ModuleDatabase>().Select(module => module.Prefix).ToList();
+
+        var tables = Tables(Path.Combine(app.DataFolder, "udownload.db"));
+
+        Assert.Contains("profiles_migrations", tables);
+        Assert.Empty(tables.Where(table => !prefixes.Any(table.StartsWith)));
+    }
+
+    private static List<string> Tables(string file)
+    {
+        using var connection = new SqliteConnection($"Data Source={file}");
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'";
+        using var reader = command.ExecuteReader();
+        var names = new List<string>();
+        while (reader.Read())
+            names.Add(reader.GetString(0));
+        return names;
+    }
+}

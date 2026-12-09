@@ -15,7 +15,7 @@ public sealed class AccountEndpointTests
     [Fact]
     public async Task None_AnswersTheOwner()
     {
-        using var factory = new WebApplicationFactory<Program>();
+        using var factory = new TestApp();
         using var client = factory.CreateClient();
 
         var response = await client.GetAsync("/api/Account/me");
@@ -28,8 +28,7 @@ public sealed class AccountEndpointTests
     [Fact]
     public async Task None_KeepsEndpointsOpen()
     {
-        using var factory = new WebApplicationFactory<Program>()
-            .WithWebHostBuilder(builder => builder.UseEnvironment(Environments.Development));
+        using var factory = new TestApp(builder => builder.UseEnvironment(Environments.Development));
         using var client = factory.CreateClient();
 
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/StreamStorage/files")).StatusCode);

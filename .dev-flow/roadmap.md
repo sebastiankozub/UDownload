@@ -130,6 +130,6 @@ How the app is configured, built and run: compose files, `.env`, API settings. N
 |---|---|---|---|
 | INFRA-1 | cors-from-env | set the API's allowed browser origins only through `appsettings.Development.json` (dev servers) and numbered `Cors__AllowedOrigins__N` lines in `.env`; production behind the proxy ships none. Drops `CorsOrigins`, `Cors:FrontOrigin` and `FRONT_ORIGIN`, and closes known gap 7 | todo |
 | INFRA-2 | modules | (foundation, no change for the user) find the backend split into modules by context (Discovery, Acquisition, Library) with shared `YtDlp` and `Host` parts, `YtService` and `StreamStorageController` split along them with unchanged routes, and architecture tests guarding the boundaries; `CLAUDE.md` and the context map in `domain.md` updated (decision 006). Any time: the new modules (Accounts, Profiles) follow decision 006 from the start | todo |
-| INFRA-3 | app-database | (foundation, no change for the user) have a SQLite database (a file in the `data` folder) with EF Core migrations applied on start: one `DbContext` per module with its table prefix (decision 006), a test setup on SQLite; `.env` can move the file with `DATA_DIR` as today | next |
+| INFRA-3 | app-database | (foundation, no change for the user) have a SQLite database (a file in the `data` folder) with EF Core migrations applied on start: one `DbContext` per module with its table prefix (decision 006), a test setup on SQLite; `.env` can move the file with `DATA_DIR` as today | in progress |
 
 Parked ideas: `../docs/IDEAS.md`.

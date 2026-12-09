@@ -34,4 +34,20 @@ public class StorageOptionsTests
     {
         Assert.Equal("/data/dl", new StorageOptions { DownloadsPath = "/data/dl/" }.DownloadsRoot);
     }
+
+    // The app database lives in the data folder (INFRA-3).
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void DatabaseFile_UnsetOrBlank_IsInTheContainerDataFolder(string? path)
+    {
+        Assert.Equal("/home/app/data/udownload.db", new StorageOptions { DataPath = path }.DatabaseFile);
+    }
+
+    [Fact]
+    public void DatabaseFile_IsInTheConfiguredDataFolder()
+    {
+        Assert.Equal("/srv/data/udownload.db", new StorageOptions { DataPath = " /srv/data/ " }.DatabaseFile);
+    }
 }

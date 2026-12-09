@@ -12,5 +12,18 @@ namespace UtubeRest.Options
             string.IsNullOrWhiteSpace(DownloadsPath) ? DefaultDownloadsPath : DownloadsPath.Trim().TrimEnd('/');
 
         public const string DefaultDownloadsPath = "/home/app/downloads";
+
+        /// <summary>The data folder as the API sees it; the host side is <c>DATA_DIR</c>.</summary>
+        public string? DataPath { get; set; }
+
+        public string DataRoot =>
+            string.IsNullOrWhiteSpace(DataPath) ? DefaultDataPath : DataPath.Trim().TrimEnd('/');
+
+        public const string DefaultDataPath = "/home/app/data";
+
+        /// <summary>The app database: one SQLite file in the data folder, shared by every module.</summary>
+        public string DatabaseFile => $"{DataRoot}/{DatabaseFileName}";
+
+        public const string DatabaseFileName = "udownload.db";
     }
 }
