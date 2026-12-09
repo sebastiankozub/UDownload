@@ -378,3 +378,6 @@ config/*
 !config/.gitkeep
 data/*
 !data/.gitkeep
+# Untracked overrides of .env / .env.dev (passwords): see docker-compose.yml.
+.env.local
+.env.dev.local
