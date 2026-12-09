@@ -177,7 +177,7 @@ Backend in Docker, frontend from `ng serve` (requires Node.js 20+):
    ```powershell
    cd UtubeFront; npm install; npm start
    ```
-   UI: `http://localhost:64100/video-search`, reloads on every change. Its API address is `UtubeFront/public/config.json` (`https://localhost:7101/api`), not `.env.dev`: change it if you move the API port there. Restart `npm start` after adding packages or changing `angular.json`.
+   UI: `http://localhost:64100/video-search`, reloads on every change. Its API address is `/api` (`UtubeFront/public/config.json`): `ng serve` forwards it to the dev backend's http port 5101 (`UtubeFront/proxy.conf.json`), so page and API share an origin and the profile cookie works in every browser, private windows included. Moved the API port in `.env.dev`? Change the target there. Restart `npm start` after adding packages or changing `angular.json`.
 3. Checks:
    ```powershell
    dotnet test UtubeRest.Tests
