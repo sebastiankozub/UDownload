@@ -14,7 +14,7 @@ Angular Material with switchable dark and light themes, then more themes managed
 
 | Id | Slice id | The user can ... | Status |
 |---|---|---|---|
-| UI-4 | ui-responsive | use every page comfortably in a tablet and a phone browser | next |
+| UI-4 | ui-responsive | use every page comfortably in a tablet and a phone browser | in progress |
 | UI-5 | more-themes | pick one of several colour themes (each with a dark and a light variant) from the top bar | todo |
 | UI-6 | theme-admin | as admin, enable and disable themes, set the default theme for everyone, and add an own theme from a few colours | todo |
 | UI-7 | user-theme | choose their own theme among the enabled ones, remembered in their account (per browser in `none` mode) | todo |

@@ -51,6 +51,7 @@
 | Proxy | the nginx in the frontend container: serves the page and forwards `<base path>/api` to the API, so the browser sees one origin | a separate gateway service |
 | Base path | the path prefix the app is served under (`BASE_PATH`); empty means the root | the API address |
 | Server certificate | `tls/server.crt` and `tls/server.key` in the config folder; self-signed unless the user puts their own there | the Visual Studio dev certificate |
+| Screen size | `phone` (< 600 px), `tablet` (600-1023 px) or `desktop` (>= 1024 px), from the `ScreenSize` service; CSS uses the same numbers. Phone gets the menu button instead of inline links | the device type |
 
 ## Rules
 
