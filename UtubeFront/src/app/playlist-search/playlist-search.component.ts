@@ -1,8 +1,9 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { CdkPortal } from '@angular/cdk/portal';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { Subscription } from 'rxjs';
 import { BottomBar } from '../bottom-bar';
+import { ScreenSize } from '../screen-size';
 import { PlaylistResult } from '../service/utube.service';
 import { PlaylistSearchSession } from './playlist-search-session';
 
@@ -21,6 +22,30 @@ export class PlaylistSearchComponent implements OnInit, OnDestroy {
   @ViewChild(CdkPortal, { static: true }) private bottomBarContent!: CdkPortal;
 
   private scrolling?: Subscription;
+  private readonly screen = inject(ScreenSize);
+  /** On a phone the list and the panel take turns; Back shows the list again. */
+  private backToList = false;
+
+  get listShown(): boolean {
+    return this.screen.size() !== 'phone' || !this.session.opened || this.backToList;
+  }
+
+  get panelShown(): boolean {
+    return !!this.session.opened && (this.screen.size() !== 'phone' || !this.backToList);
+  }
+
+  get backShown(): boolean {
+    return this.screen.size() === 'phone';
+  }
+
+  open(playlist: PlaylistResult) {
+    this.backToList = false;
+    this.session.open(playlist);
+  }
+
+  back() {
+    this.backToList = true;
+  }
 
   /** As in `VideoListComponent`: a viewport made together with its page must measure itself again. */
   @ViewChild(CdkVirtualScrollViewport) private set viewport(viewport: CdkVirtualScrollViewport | undefined) {

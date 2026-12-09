@@ -2,6 +2,8 @@
   display: flex;
   flex-direction: column;
   height: 100vh;
+  /* Mobile: 100vh counts the browser's address bar as hidden, which pushes the bottom bar off screen. */
+  height: 100dvh;
 }
 
 .top-bar mat-toolbar {
@@ -53,4 +55,32 @@ nav a.active {
   height: 48px;
   font: var(--mat-sys-body-medium);
   background: var(--mat-sys-surface-container);
+}
+
+/* Screen size (domain.md): tablet wraps the links onto a second line, phone has the menu button instead. */
+@media (max-width: 1023.98px) {
+  .top-bar mat-toolbar {
+    height: auto;
+    min-height: 64px;
+    padding-block: 4px;
+  }
+}
+
+@media (max-width: 599.98px) {
+  .top-bar mat-toolbar {
+    padding-inline: 8px;
+  }
+
+  .app-name {
+    margin-right: 0;
+  }
+
+  .page {
+    padding: 8px;
+  }
+
+  .bottom-bar mat-toolbar {
+    gap: 8px;
+    padding-inline: 8px;
+  }
 }

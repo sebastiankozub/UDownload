@@ -13,6 +13,7 @@ import { BottomBar } from '../bottom-bar';
 import { EVENT_SOURCE } from '../search-stream';
 import { ChannelResult, VideoResult } from '../service/utube.service';
 import { FakeStream } from '../testing/fake-stream';
+import { fakeScreenSize } from '../testing/fake-screen-size';
 import { VideoListComponent } from '../video-list/video-list.component';
 import { ChannelSearchComponent } from './channel-search.component';
 
@@ -31,6 +32,7 @@ class HostComponent {
 describe('ChannelSearchComponent', () => {
   let fixture: ComponentFixture<HostComponent>;
   let streams: FakeStream[];
+  let screen: ReturnType<typeof fakeScreenSize>;
 
   const lofiGirl: ChannelResult = {
     id: 'UCSJ4gkVC6NrvII8umztf0Ow', title: 'Lofi Girl', handle: '@LofiGirl', followers: 15800000, verified: true,
@@ -40,6 +42,7 @@ describe('ChannelSearchComponent', () => {
   const rainy: VideoResult = { id: 'v2', title: 'a rainy night', viewCount: 697000 };
 
   beforeEach(async () => {
+    screen = fakeScreenSize('desktop');
     await TestBed.configureTestingModule({
       imports: [
         FormsModule, RouterModule.forRoot([]), PortalModule, ScrollingModule, NoopAnimationsModule,
@@ -47,6 +50,7 @@ describe('ChannelSearchComponent', () => {
       ],
       declarations: [HostComponent, ChannelSearchComponent, VideoListComponent],
       providers: [
+        screen.provider,
         provideHttpClient(),
         { provide: EVENT_SOURCE, useValue: (url: string) => {
           const stream = new FakeStream(url);
@@ -282,5 +286,48 @@ describe('ChannelSearchComponent', () => {
     expect(text('.panel .panel-status'))
       .toBe('Channel failed: [youtube:tab] UCi5YpRRZmwegT235crEZ2YQ: This channel does not have a videos tab');
     expect(text('footer .status')).toBe('Done. Received 2 channel(s).');
+  });
+
+  const shown = (selector: string) => fixture.nativeElement.querySelector(`app-channel-search ${selector}`) !== null;
+
+  it('shows the channels and the panel side by side, without Back, off a phone', async () => {
+    await searchWithResults();
+    await openChannel('Lofi Girl - Topic');
+
+    expect(shown('.channels')).toBeTrue();
+    expect(shown('.panel')).toBeTrue();
+    expect(shown('.panel button.back')).toBeFalse();
+  });
+
+  describe('on a phone', () => {
+    beforeEach(async () => {
+      screen.set('phone');
+      await draw();
+    });
+
+    it('shows only the channels until one is opened, then only its panel', async () => {
+      await searchWithResults();
+      expect(shown('.channels')).toBeTrue();
+      expect(shown('.panel')).toBeFalse();
+
+      await openChannel('Lofi Girl - Topic');
+
+      expect(shown('.channels')).toBeFalse();
+      expect(shown('.panel')).toBeTrue();
+    });
+
+    it('goes back to the channels with Back, and to the panel by opening one again', async () => {
+      await searchWithResults();
+      await openChannel('Lofi Girl - Topic');
+
+      fixture.nativeElement.querySelector('.panel button.back').click();
+      await draw();
+
+      expect(shown('.channels')).toBeTrue();
+      expect(shown('.panel')).toBeFalse();
+
+      await openChannel('Lofi Girl - Topic');
+      expect(shown('.panel')).toBeTrue();
+    });
   });
 });

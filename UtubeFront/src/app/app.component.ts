@@ -6,6 +6,7 @@ import { BottomBar } from './bottom-bar';
 import { DiskSpaceRefresh } from './disk-space-refresh';
 import { formatFileSize } from './formatting';
 import { UtubeApiService } from './service/utube.service';
+import { ScreenSize } from './screen-size';
 import { Theme, startTheme, switchTheme, themeStorageKey } from './theme';
 
 /** Zero bytes is a real figure here, not an unknown one. */
@@ -18,10 +19,22 @@ const size = (bytes: number) => bytes > 0 ? formatFileSize(bytes) : '0 B';
   styleUrl: './app.component.css'
 })
 export class AppComponent {
+  readonly pages = [
+    { path: '/', label: 'Home' },
+    { path: '/video-search', label: 'Video search' },
+    { path: '/playlist-search', label: 'Playlist search' },
+    { path: '/channel-search', label: 'Channel search' },
+    { path: '/paste-url', label: 'Paste URL' },
+    { path: '/file-quality-picker', label: 'Formats' },
+    { path: '/downloads', label: 'Downloaded files' },
+    { path: '/video-display', label: 'Player' },
+  ];
+
   theme: Theme = startTheme(
     localStorage.getItem(themeStorageKey),
     window.matchMedia('(prefers-color-scheme: dark)').matches);
 
+  readonly screen = inject(ScreenSize);
   private readonly api = inject(UtubeApiService);
 
   /** Asked on every page chosen and when a page requests it; null when the API cannot tell. */

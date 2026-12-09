@@ -39,8 +39,8 @@
     </td>
   </ng-container>
 
-  <tr mat-header-row *matHeaderRowDef="columns; sticky: true"></tr>
-  <tr mat-row *matRowDef="let file; columns: columns"></tr>
+  <tr mat-header-row *matHeaderRowDef="columns(); sticky: true"></tr>
+  <tr mat-row *matRowDef="let file; columns: columns()"></tr>
 </table>
 
 <ng-template cdkPortal>

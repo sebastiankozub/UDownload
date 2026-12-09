@@ -33,3 +33,14 @@
 .link:not(:empty) {
   font-weight: 500;
 }
+
+/* Phone: the phrase takes its own line, the rest wraps below it. */
+@media (max-width: 599.98px) {
+  .search-row {
+    flex-wrap: wrap;
+  }
+
+  .search-row .phrase {
+    flex-basis: 100%;
+  }
+}

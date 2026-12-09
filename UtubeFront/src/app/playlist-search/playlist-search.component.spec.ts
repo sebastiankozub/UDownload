@@ -13,6 +13,7 @@ import { BottomBar } from '../bottom-bar';
 import { EVENT_SOURCE } from '../search-stream';
 import { PlaylistResult, VideoResult } from '../service/utube.service';
 import { FakeStream } from '../testing/fake-stream';
+import { fakeScreenSize } from '../testing/fake-screen-size';
 import { VideoListComponent } from '../video-list/video-list.component';
 import { PlaylistSearchComponent } from './playlist-search.component';
 
@@ -31,6 +32,7 @@ class HostComponent {
 describe('PlaylistSearchComponent', () => {
   let fixture: ComponentFixture<HostComponent>;
   let streams: FakeStream[];
+  let screen: ReturnType<typeof fakeScreenSize>;
 
   const rain: PlaylistResult = { id: 'PLrain', title: 'Raining lofi', channel: 'the bootleg boy' };
   const flow: PlaylistResult = { id: 'RDflow', title: 'Lofi Flow State', channel: 'YouTube Music' };
@@ -38,6 +40,7 @@ describe('PlaylistSearchComponent', () => {
   const paris: VideoResult = { id: 'v2', title: 'Raining in Paris', viewCount: 1000 };
 
   beforeEach(async () => {
+    screen = fakeScreenSize('desktop');
     await TestBed.configureTestingModule({
       imports: [
         FormsModule, RouterModule.forRoot([]), PortalModule, ScrollingModule, NoopAnimationsModule,
@@ -45,6 +48,7 @@ describe('PlaylistSearchComponent', () => {
       ],
       declarations: [HostComponent, PlaylistSearchComponent, VideoListComponent],
       providers: [
+        screen.provider,
         provideHttpClient(),
         { provide: EVENT_SOURCE, useValue: (url: string) => {
           const stream = new FakeStream(url);
@@ -224,5 +228,48 @@ describe('PlaylistSearchComponent', () => {
 
     expect(text('.panel .panel-status')).toBe('Playlist failed: Unable to download API page: HTTP Error 400: Bad Request');
     expect(text('footer .status')).toBe('Done. Received 2 playlist(s).');
+  });
+
+  const shown = (selector: string) => fixture.nativeElement.querySelector(`app-playlist-search ${selector}`) !== null;
+
+  it('shows the playlists and the panel side by side, without Back, off a phone', async () => {
+    await searchWithResults();
+    await openPlaylist('Raining lofi');
+
+    expect(shown('.playlists')).toBeTrue();
+    expect(shown('.panel')).toBeTrue();
+    expect(shown('.panel button.back')).toBeFalse();
+  });
+
+  describe('on a phone', () => {
+    beforeEach(async () => {
+      screen.set('phone');
+      await draw();
+    });
+
+    it('shows only the playlists until one is opened, then only its panel', async () => {
+      await searchWithResults();
+      expect(shown('.playlists')).toBeTrue();
+      expect(shown('.panel')).toBeFalse();
+
+      await openPlaylist('Raining lofi');
+
+      expect(shown('.playlists')).toBeFalse();
+      expect(shown('.panel')).toBeTrue();
+    });
+
+    it('goes back to the playlists with Back, and to the panel by opening one again', async () => {
+      await searchWithResults();
+      await openPlaylist('Raining lofi');
+
+      fixture.nativeElement.querySelector('.panel button.back').click();
+      await draw();
+
+      expect(shown('.playlists')).toBeTrue();
+      expect(shown('.panel')).toBeFalse();
+
+      await openPlaylist('Raining lofi');
+      expect(shown('.panel')).toBeTrue();
+    });
   });
 });

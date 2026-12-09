@@ -109,3 +109,27 @@ h3 {
 .status {
   flex: 1;
 }
+
+/* Phone: the fetch row wraps, the card stacks and the format tables scroll inside their box. */
+@media (max-width: 599.98px) {
+  .fetch-row {
+    flex-wrap: wrap;
+  }
+
+  .fetch-row .video-id {
+    flex-basis: 100%;
+  }
+
+  .video {
+    flex-direction: column;
+    padding: 8px;
+  }
+
+  .thumbnail {
+    width: 100%;
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+  }
+}
