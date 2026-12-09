@@ -2,7 +2,7 @@
 
 The app runs in two containers built from the source on your machine: `utuberest` (the API with `yt-dlp` and `ffmpeg`) and `utubefront` (the page, and the proxy to the API).
 
-The app has **no sign-in** and uses your YouTube cookies. Keep it on your own network or behind a VPN; do not expose it to the internet.
+The app has **no sign-in** yet (`AUTH_MODE=none`, the default and only mode today) and uses your YouTube cookies. Keep it on your own network or behind a VPN; do not expose it to the internet.
 
 Commands work in PowerShell (Windows) and in a Linux shell unless said otherwise. Run them in the repository folder.
 
@@ -102,6 +102,7 @@ Start with the log: `docker compose logs --tail 100 utuberest`.
 |---|---|
 | "YouTube asks to sign in" (log: "Sign in to confirm you're not a bot") | The cookies are missing or expired. [Export them again](COOKIES_SETUP.md) and replace `youtube.txt`. No restart needed. |
 | "yt-dlp is out of date", searches find nothing, no formats (log: "n challenge solving failed", "Signature solving failed", "Only images are available") | [Update](#update). This rebuilds the image with the newest `yt-dlp`. |
+| The page shows errors, log: "Auth mode 'local' is not available yet" or "Unknown auth mode" | Set `AUTH_MODE=none` (or comment the line out) in `.env`, then `docker compose up -d`. |
 | "port is already allocated" on start | Change `FRONT_PORT` or `HTTPS_PORT` in `.env`. |
 | "Permission denied" in the log (Linux) | Set `PUID` and `PGID`, then `docker compose up -d`. For old downloads see the `chown` command in [Settings](#3-settings). |
 | The page does not open from another device | Allow the two ports in the server's firewall. |

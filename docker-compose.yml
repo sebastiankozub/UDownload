@@ -40,6 +40,8 @@ services:
       - HOME=/home/app
       - XDG_CACHE_HOME=/home/app/data/cache
       - Cors__FrontOrigin=${FRONT_ORIGIN:-http://localhost:${FRONT_PORT:-64200}}
+      # Always passed, so only .env picks the mode (not the config folder's appsettings.json).
+      - Auth__Mode=${AUTH_MODE:-none}
     volumes:
       - ${DOWNLOADS_DIR:-./download}:/home/app/downloads:rw
       - ${COOKIES_DIR:-./cookies}:/home/app/cookies:rw
