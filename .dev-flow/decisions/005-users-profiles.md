@@ -1,6 +1,6 @@
 # 005: users, logins and profiles; changing the auth mode keeps the data
 
-Status: accepted
+Status: accepted; revised 2026-12-09: the Owner exists only in code in `none` mode, with a fixed id the owner keeps in every mode
 Date: 2026-12-09
 
 ## Problem
@@ -23,14 +23,16 @@ Decision 003 keys our data (history, folders) by the sign-in's `sub` claim and d
 
 B.
 
-- **User** (`app_user`): id (uuid), display name, role (`admin` / `user`; a "member" is a user with the role `user`). Never deleted by a mode change. One account is one user: "account" is the sign-in side's word (an Identity account in `local`, a provider account in `oidc`), "user" ours. `none` has no accounts, only the Owner.
-- **Cardinality**: account 1 : 1 user; user 1 : many profiles; profile belongs to exactly one user. A user has at most one login per provider. An upgrade adds a login and never removes the old one (the Owner keeps `(none, owner)` beside its new `(local, id)`), so switching the mode back still finds the same user; only the login of the current mode is used. Several logins are never several accounts.
-- **Login** (`user_login`): `(provider, key)` → user, provider `none`, `local` (Identity user id) or `oidc` (`sub`). Signing in resolves the login to a user; the rest of the code sees only user id and profile id, never the mode.
-- **Owner**: in `none` mode the app creates on first start one admin user "Owner" with the login `(none, owner)` and a default profile.
-- **Profile** (`profile`): id, user id, name, theme. The theme (UI-7), the media library (decision 004) and the search history (USER-2) belong to a profile. The current profile is picked in a profile picker and kept per browser (cookie). In `none` mode profiles separate settings for convenience; anyone on the network can pick any of them.
+- **User** (`app_user`): id (uuid), display name, role (`admin` / `user`; a "member" is a user with the role `user`). Never deleted by a mode change. One account is one user: "account" is the sign-in side's word (an Identity account in `local`, a provider account in `oidc`), "user" ours. `none` has no accounts and no user rows, only the Owner in code.
+- **Cardinality**: account 1 : 1 user; user 1 : many profiles; profile belongs to exactly one user. A user has at most one login per provider. An upgrade adds a login and never removes the old one (a user keeps `(local, id)` beside a new `(oidc, sub)`), so switching the mode back still finds the same user; only the login of the current mode is used. Switching back to `none` shows the owner's profiles again, because they carry the Owner's fixed id. Several logins are never several accounts.
+- **Login** (`user_login`): `(provider, key)` → user, provider `local` (Identity user id) or `oidc` (`sub`); `none` mode has no logins. Signing in resolves the login to a user; the rest of the code sees only user id and profile id, never the mode.
+- **Owner**: a fixed id, `OwnerUser.Id`, the same in every mode.
+  - In `none` mode the Owner exists only in code (decision 003, `none` scheme): no `app_user` row, no login. The database holds only profiles and their settings, and the Owner's profiles carry `OwnerUser.Id` (no foreign key to `app_user`, decision 006).
+  - In `local` and `oidc` the owner is a real `app_user` row with that same id and the role `admin`; it cannot be deleted, disabled or lose `admin`.
+- **Profile** (`profile`): id, user id, name, theme. The theme (UI-7), the media library (decision 004) and the search history (USER-2) belong to a profile. The current profile is picked in the top-right profile dropdown and kept per browser (cookie). A user without profiles gets a first one when their profiles are first read. In `none` mode profiles separate settings for convenience; anyone on the network can pick any of them.
 - **Upgrades**:
-  - `none` → `local` (AUTH-6): on start, if the Owner has no local login, create the Identity account from `ADMIN_EMAIL` / `ADMIN_PASSWORD` and add `(local, id)` to the Owner.
-  - `none` → `oidc` (AUTH-7): the first sign-in whose verified email matches `ADMIN_EMAIL` (or that has the admin role) gets `(oidc, sub)` added to the Owner.
+  - `none` → `local` (part of AUTH-2): on start in `local`, when no user has the Owner's fixed id, create it as the owner (`admin`) with the Identity account from `ADMIN_EMAIL` / `ADMIN_PASSWORD` and the login `(local, id)`. A fresh install does the same. Profiles made in `none` mode already carry that id: nothing is copied.
+  - `none` → `oidc` (AUTH-7): the first sign-in whose verified email matches `ADMIN_EMAIL` (or that has the admin role) becomes the owner: the user with the Owner's fixed id is created if missing and gets `(oidc, sub)`.
   - `local` → `oidc` (AUTH-8): a one-time command `migrate-to-keycloak` copies Identity users (email, enabled, roles, PBKDF2 password hash) into Keycloak through its admin API and, in the same database transaction, adds `(oidc, <keycloak id>)` to each user (the `local` login and the Identity tables stay). Users that exist in Keycloak are skipped, so it can run again. A hash Keycloak cannot verify: the user is created with "update password" required. Other providers: link by verified email.
   - Handing a profile to a member (USER-4) changes its user id.
 - **Database**, picked in `.env` at `docker compose up`:
@@ -58,4 +60,4 @@ B.
 
 ## Slices
 
-In `roadmap.md`: AUTH-5 `user-store` (first in M3), AUTH-6 `none-to-local`, AUTH-7 `none-to-oidc`, AUTH-8 `local-to-oidc`; USER-3 `profiles` (first in M4), USER-4 `profile-handover`; USER-2 and UI-7 per profile.
+In `roadmap.md`: AUTH-1 `auth-mode` (the Owner in code), INFRA-3 `app-database` (was AUTH-5 `user-store`), AUTH-2 `local-sign-in` (users, logins and the owner; includes the former AUTH-6 `none-to-local`), AUTH-7 `none-to-oidc`, AUTH-8 `local-to-oidc`; USER-3 `profiles` (first in M4), USER-5 `profile-switch`, USER-4 `profile-handover`; USER-2 and UI-7 per profile.
