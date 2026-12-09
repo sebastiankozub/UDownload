@@ -42,3 +42,10 @@ From the code review of 2026-12-08 (`feat/one-command-deploy`, slice D3).
 | # | Problem | Where | How to reproduce | Fix |
 |---|---|---|---|---|
 | 9 | `BASE_PATH` accepts `.` and `..` segments: the site is copied outside the web root and every page fails. | `UtubeFront/docker/40-udownload.sh:9` | `BASE_PATH=..` in `.env`, `docker compose up -d` | Reject segments equal to `.` or `..`. |
+
+From the code review of 2026-12-09 (`feat/clean-empty-folders`, FILE-5).
+
+| # | Problem | Where | How to reproduce | Fix |
+|---|---|---|---|---|
+| 10 | The unreadable-folder test fails when the tests run as root on Linux: root ignores mode `000`, so the folder is cleaned. | `UtubeRest.Tests/EmptyFoldersTests.cs`, `AFolderThatCannotBeRead_Stays_AndTheRestIsCleaned` | `dotnet test UtubeRest.Tests` as root in a Linux SDK container | Skip the check when the folder can still be listed after the mode change. |
+| 11 | The link test passes without checking anything where neither a symbolic link nor a junction can be made. | `UtubeRest.Tests/EmptyFoldersTests.cs`, `Links_AreNotFollowed` | Run it on Unix without symlink rights | Report the skip (`ITestOutputHelper`), or fail on Windows, where junctions need no rights. |

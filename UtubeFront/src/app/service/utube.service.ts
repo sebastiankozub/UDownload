@@ -96,6 +96,11 @@ export interface DiskSpace {
   freeBytes: number;
 }
 
+/** How many empty folders a clean removed (R39). */
+export interface EmptyFoldersRemoved {
+  removed: number;
+}
+
 export interface DownloadedFileItem {
   name: string;
   path: string;
@@ -133,6 +138,10 @@ export class UtubeApiService {
 
   deleteDownloadedFile(path: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/StreamStorage/files?path=${encodeURIComponent(path)}`);
+  }
+
+  removeEmptyFolders(): Observable<EmptyFoldersRemoved> {
+    return this.http.delete<EmptyFoldersRemoved>(`${this.baseUrl}/StreamStorage/empty-folders`);
   }
 
   fetchManifest(videoId: string): Observable<any> {

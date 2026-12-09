@@ -43,6 +43,7 @@
 | Library item | a downloaded media file in the download volume | the info files |
 | Video folder | `<downloads>/<video id>/`, holding `audio`, `video`, `merge` and the info files | the older `Title-[id]` folders |
 | Info files | `description.md` (title and description) and `manifest.json` (raw `yt-dlp` output) in the video folder | library items |
+| Empty folder | a folder under the downloads folder with no file anywhere below it (only empty folders or nothing); the downloads folder itself is never one | a video folder holding only its info files |
 | Disk space | total and free bytes of the filesystem holding the downloads folder | the size of the downloaded files |
 | Folder kind | `audio`, `video` or `merge`: the folder two levels above a file in a video folder (`<videoId>/<kind>/<quality>/<file>`), also in the older `Title-[id]` folders; other files have none | the MIME type |
 | File type | the folder kind and the MIME type from the extension, separated by a space (`audio video/webm`); only the MIME type when there is no folder kind | the extension |
@@ -104,3 +105,4 @@
 | R36 | On a phone the playlist and channel pages show the list or the opened panel, never both; Back returns to the list | `PlaylistSearchComponent`, `ChannelSearchComponent` (`listShown`, `panelShown`) | yes (`playlist-search` / `channel-search` specs) |
 | R37 | The folder kind is read only from the place `<folder>/<kind>/<quality>/<file>`; anywhere else a file has none | `FolderKind.FromPath`, `StreamStorageController` files | yes (`FolderKindTests`, `LibraryListingTests`) |
 | R38 | A date filter takes whole days in the browser's local time, both ends included; a From after To lists nothing and says so | `LibraryView` (`library-view.ts`), `DownloadsListComponent` | yes (`library-view.spec.ts`, `downloads-list.component.spec.ts`) |
+| R39 | Cleaning removes only empty folders, never a file, never the downloads folder, and never follows a link out of it; the user confirms first | `EmptyFolders`, `DownloadsListComponent` | yes (`EmptyFoldersTests`, `EmptyFoldersEndpointTests`, `remove-empty-folders.spec.ts`) |

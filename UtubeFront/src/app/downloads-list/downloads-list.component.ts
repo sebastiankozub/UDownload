@@ -8,6 +8,7 @@ import { formatFileSize } from '../formatting';
 import { ScreenSize } from '../screen-size';
 import { DownloadedFileItem, UtubeApiService } from '../service/utube.service';
 import { ConfirmDeleteDialogComponent } from './confirm-delete-dialog.component';
+import { ConfirmRemoveEmptyFoldersDialogComponent } from './confirm-remove-empty-folders-dialog.component';
 import { DownloadsListSession } from './downloads-list-session';
 import { sortMark } from '../video-list/search-sort';
 import { fileType, LibrarySortKey, SizeBand, typeChoices } from './library-view';
@@ -28,6 +29,8 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
   readonly columns = computed(() => this.screen.size() === 'phone'
     ? ['name', 'size', 'play']
     : ['name', 'contentType', 'size', 'modified', 'play']);
+  /** A phone's bottom bar has no room for the full name next to the status and Refresh. */
+  readonly cleanLabel = computed(() => this.screen.size() === 'phone' ? 'Clean folders' : 'Remove empty folders');
   readonly formatFileSize = formatFileSize;
   readonly fileType = fileType;
   readonly sizeBands: { value: SizeBand, label: string }[] = [
@@ -49,6 +52,12 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
   deleteError: string | null = null;
   /** Paths with a delete request in flight. */
   readonly deleting = new Set<string>();
+  /** Whether removing the empty folders is in flight. */
+  cleaning = false;
+  /** What the last removal of empty folders did, shown after the file count. */
+  cleanResult: string | null = null;
+  /** Why the last removal of empty folders failed; the list stays visible. */
+  cleanError: string | null = null;
 
   constructor(
     private utubeService: UtubeApiService,
@@ -80,6 +89,8 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
     this.loading = true;
     this.error = null;
     this.deleteError = null;
+    this.cleanResult = null;
+    this.cleanError = null;
 
     this.utubeService.getDownloadedFiles().subscribe({
       next: files => {
@@ -107,6 +118,7 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
 
   private deleteFile(file: DownloadedFileItem): void {
     this.deleteError = null;
+    this.cleanResult = null;
     this.deleting.add(file.path);
 
     this.utubeService.deleteDownloadedFile(file.path).pipe(
@@ -121,6 +133,34 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
         } else {
           this.deleteError = `Could not delete ${file.name}.`;
         }
+      }
+    });
+  }
+
+  /** Removes the empty folders after the user confirms (R39). */
+  confirmRemoveEmptyFolders(): void {
+    this.dialog.open(ConfirmRemoveEmptyFoldersDialogComponent, { width: '420px' })
+      .afterClosed()
+      .subscribe(confirmed => {
+        if (confirmed) {
+          this.removeEmptyFolders();
+        }
+      });
+  }
+
+  private removeEmptyFolders(): void {
+    this.cleanResult = null;
+    this.cleanError = null;
+    this.cleaning = true;
+
+    this.utubeService.removeEmptyFolders().pipe(
+      finalize(() => this.cleaning = false)
+    ).subscribe({
+      next: ({ removed }) => this.cleanResult = removed === 0 ? 'No empty folders'
+        : removed === 1 ? 'Removed 1 empty folder' : `Removed ${removed} empty folders`,
+      error: error => {
+        console.error('Failed to remove the empty folders:', error);
+        this.cleanError = 'Could not remove the empty folders.';
       }
     });
   }
@@ -172,7 +212,8 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
       return 'Could not list the files.';
     }
     const count = this.files.length === 1 ? '1 file' : `${this.files.length} files`;
-    return this.view.hasFilters ? `${this.shown.length} of ${count}` : count;
+    const listed = this.view.hasFilters ? `${this.shown.length} of ${count}` : count;
+    return this.cleanResult ? `${listed} · ${this.cleanResult}` : listed;
   }
 
   formatModifiedAt(value: string): string {

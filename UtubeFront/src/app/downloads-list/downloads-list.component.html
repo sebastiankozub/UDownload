@@ -5,6 +5,7 @@
 
 <p *ngIf="error" class="error">{{ error }}</p>
 <p *ngIf="deleteError" class="error" role="alert">{{ deleteError }}</p>
+<p *ngIf="cleanError" class="error" role="alert">{{ cleanError }}</p>
 
 <p *ngIf="!loading && !error && files.length === 0" class="hint">
   No downloaded files yet. Find a video in <a routerLink="/video-search">Video search</a> and queue a download.
@@ -87,5 +88,6 @@
 
 <ng-template cdkPortal>
   <span class="status">{{ statusMessage() }}</span>
+  <button mat-stroked-button type="button" class="clean" (click)="confirmRemoveEmptyFolders()" [disabled]="cleaning">{{ cleanLabel() }}</button>
   <button mat-stroked-button type="button" (click)="refresh()" [disabled]="loading">Refresh</button>
 </ng-template>
