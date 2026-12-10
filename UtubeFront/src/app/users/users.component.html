@@ -1,0 +1,90 @@
+@if (loadError(); as error) {
+  <p class="load-error error" role="alert">{{ error.message }}</p>
+}
+
+@if (users()) {
+  <form class="add-form" (ngSubmit)="create()">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Name</mat-label>
+      <input matInput class="new-name" name="newName" [(ngModel)]="newUser.name" autocomplete="off">
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>E-mail</mat-label>
+      <input matInput class="new-email" name="newEmail" type="email" [(ngModel)]="newUser.email" autocomplete="off">
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Password</mat-label>
+      <input matInput class="new-password" name="newPassword" type="password" [(ngModel)]="newUser.password" autocomplete="new-password">
+    </mat-form-field>
+    <mat-checkbox class="new-admin" name="newAdmin" [(ngModel)]="newUser.admin">Admin</mat-checkbox>
+    <button mat-flat-button type="submit" class="create" [disabled]="!canCreate()">Create</button>
+    @if (addError) {
+      <p class="add-error error" role="alert">{{ addError }}</p>
+    }
+  </form>
+}
+
+@if (actionError) {
+  <p class="action-error error" role="alert">{{ actionError }}</p>
+}
+@if (notice) {
+  <p class="notice" role="status">{{ notice }}</p>
+}
+
+<ul class="users">
+  @for (user of users(); track user.id) {
+    <li class="user">
+      <span class="who">
+        <span class="name">{{ user.name }}</span>
+        <span class="email">{{ user.email }}</span>
+      </span>
+      <span class="role">{{ user.role === 'admin' ? 'Admin' : 'User' }}</span>
+      @if (user.owner) {
+        <span class="mark owner-mark">Owner</span>
+      }
+      @if (!user.enabled) {
+        <span class="mark disabled-mark">Disabled</span>
+      }
+      <span class="actions">
+        @if (changeable(user); as offer) {
+          @if (!offer.own) {
+            @if (user.enabled) {
+              <button mat-stroked-button type="button" class="disable" (click)="disable(user)">Disable</button>
+            } @else {
+              <button mat-stroked-button type="button" class="enable" (click)="enable(user)">Enable</button>
+            }
+          }
+          @if (user.role === 'user') {
+            <button mat-stroked-button type="button" class="make-admin" (click)="makeAdmin(user)">Make admin</button>
+          } @else if (!offer.own) {
+            <button mat-stroked-button type="button" class="remove-admin" (click)="removeAdmin(user)">Remove admin</button>
+          }
+          @if (resettingId !== user.id) {
+            <button mat-stroked-button type="button" class="reset-password" (click)="startReset(user)">Reset password</button>
+          }
+        }
+      </span>
+      @if (resettingId === user.id) {
+        <form class="reset-form" (ngSubmit)="resetPassword(user)">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>New password</mat-label>
+            <input #passwordField matInput class="reset-password-field" name="newPassword" type="password"
+              [(ngModel)]="newPassword" autocomplete="new-password" (keydown.escape)="cancelReset()">
+            @if (resetError) {
+              <mat-hint class="reset-error error" role="alert">{{ resetError }}</mat-hint>
+            }
+          </mat-form-field>
+          <button mat-flat-button type="submit" class="save" [disabled]="!newPassword || savingPassword">Save</button>
+          <button mat-button type="button" class="cancel" (click)="cancelReset()">Cancel</button>
+        </form>
+      }
+    </li>
+  }
+</ul>
+
+<ng-template cdkPortal>
+  <span class="status">{{ statusMessage() }}</span>
+  @if (loadError()?.retry) {
+    <button mat-stroked-button type="button" class="retry" (click)="reload()" [disabled]="loading()">Retry</button>
+  }
+</ng-template>

@@ -38,6 +38,8 @@ import { ChannelSearchComponent } from './channel-search/channel-search.componen
 import { PasteUrlComponent } from './paste-url/paste-url.component';
 import { ProfilesComponent } from './profiles/profiles.component';
 import { ConfirmDeleteProfileDialogComponent } from './profiles/confirm-delete-profile-dialog.component';
+import { UsersComponent } from './users/users.component';
+import { ConfirmUserChangeDialogComponent } from './users/confirm-user-change-dialog.component';
 
 
 
@@ -57,6 +59,8 @@ import { ConfirmDeleteProfileDialogComponent } from './profiles/confirm-delete-p
     PasteUrlComponent,
     ProfilesComponent,
     ConfirmDeleteProfileDialogComponent,
+    UsersComponent,
+    ConfirmUserChangeDialogComponent,
     SignInComponent
   ],
   imports: [

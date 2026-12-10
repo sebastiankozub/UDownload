@@ -41,6 +41,26 @@ export interface Profile {
   current: boolean;
 }
 
+/** One of the family's users as `api/Users` answers (`local` mode, admins only, R56); `owner` marks the owner (R61). */
+export interface AppUser {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  enabled: boolean;
+  owner: boolean;
+}
+
+export type UserRole = 'admin' | 'user';
+
+/** A new user as `POST api/Users` takes it (R57). */
+export interface NewUser {
+  name: string;
+  email: string;
+  password: string;
+  role: UserRole;
+}
+
 /** Why a search ended early, as the `failed` event of `Search/stream` sends it. */
 export interface SearchFailure {
   kind: 'cookies' | 'outdated' | 'timeout' | 'rejected' | 'failed';
@@ -182,6 +202,30 @@ export class UtubeApiService {
 
   deleteProfile(id: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/Profiles/${encodeURIComponent(id)}`);
+  }
+
+  /** The family's users, sorted by name (R56). */
+  getUsers(): Observable<AppUser[]> {
+    return this.http.get<AppUser[]>(`${this.baseUrl}/Users`);
+  }
+
+  createUser(user: NewUser): Observable<AppUser> {
+    return this.http.post<AppUser>(`${this.baseUrl}/Users`, user);
+  }
+
+  /** Disabling ends the user's sessions (R58). */
+  setUserEnabled(id: string, enabled: boolean): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/Users/${encodeURIComponent(id)}/enabled`, { enabled });
+  }
+
+  /** Applies from the user's next request (R60). */
+  setUserRole(id: string, role: UserRole): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/Users/${encodeURIComponent(id)}/role`, { role });
+  }
+
+  /** Ends the user's sessions and clears a lockout (R59). */
+  resetUserPassword(id: string, password: string): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/Users/${encodeURIComponent(id)}/password`, { password });
   }
 
   getDiskSpace(): Observable<DiskSpace> {
