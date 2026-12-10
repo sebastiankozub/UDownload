@@ -13,8 +13,8 @@ The MVP (M1) is done. One slice at a time. Next, the three auth modes step by st
 
 `local` (the owner from `.env` in the database with the Owner's fixed id, so `none`-mode profiles stay theirs):
 
-7. AUTH-2 `local-sign-in` (the API; includes switching from `none` to `local`, done), then AUTH-11 `sign-in-page` (next)
-8. USER-1 `family-admin` (the API, done), then USER-8 `users-page` (after AUTH-11)
+7. AUTH-2 `local-sign-in` (the API; includes switching from `none` to `local`, done), then AUTH-11 `sign-in-page` (done)
+8. USER-1 `family-admin` (the API, done), then USER-8 `users-page` (next)
 9. AUTH-10 `local-sign-up`
 
 Steps 5-6 do not block sign-in and may move after step 9; on 2026-12-09 they were skipped for now and AUTH-2 started. Then AUTH-9 `postgres` (needed by `oidc` and the bundled Keycloak, not by `none` or `local`), M6, the rest of M3 and M4, `theme-admin`, M5, M7. INFRA-2 `modules` may go anywhere: the new modules (Accounts, Profiles) follow decision 006 from the start. M8 and M9 slices may go between any two slices.
@@ -58,7 +58,7 @@ See `decisions/003-accounts.md`. Three auth modes, picked in `.env` when running
 | AUTH-8 | local-to-oidc | move from `local` to `oidc` keeping every member, their profiles and data: first copy a SQLite database to PostgreSQL (`oidc` needs it); then a one-time `migrate-to-keycloak` command copies the Identity users (email, enabled, roles, PBKDF2 password hashes) into Keycloak through its admin API and adds an `(oidc, id)` login to each user; a member whose hash cannot be moved sets a new password once. Other providers: link by verified email. Spike first: Keycloak accepts the Identity hashes | todo |
 | AUTH-9 | postgres | pick PostgreSQL instead of SQLite in `.env` (`DB_PROVIDER=postgres`; `COMPOSE_PROFILES=postgres` starts the `postgres` service); one migration set per provider, the repository tests run on both (also the concurrent profile writes, which SQLite serializes with `BEGIN IMMEDIATE`); the API refuses a mismatch between `DB_PROVIDER` and the running services (decision 005). After the `local` slices: `oidc` and AUTH-4 need it | todo |
 | AUTH-10 | local-sign-up | in `local` mode, sign up with an e-mail and password on the sign-in page as set by `LOCAL_SIGNUP` in `.env`: `off`, `approval` (default: the new user sees "waiting for access" until an admin enables them) or `open`; no e-mail is sent (no confirmation link, no reset by mail) | todo |
-| AUTH-11 | sign-in-page | in `local` mode, sign in on a sign-in page and see their name and Sign out in the top bar; a 401 sends the browser to the sign-in page and back after sign-in; in `none` mode none of it shows. Check sign-in through the dev frontend's `ng serve` proxy (same origin) and the production proxy (decision 003, risks); search streams and the player work after sign-in. Until it is done, `local` mode works only after signing in through Swagger. Split from AUTH-2 on 2026-12-09 | next |
+| AUTH-11 | sign-in-page | in `local` mode, sign in on a sign-in page and see their name and Sign out in the top bar; a 401 sends the browser to the sign-in page and back after sign-in; in `none` mode none of it shows. Check sign-in through the dev frontend's `ng serve` proxy (same origin) and the production proxy (decision 003, risks); search streams and the player work after sign-in. Until it is done, `local` mode works only after signing in through Swagger. Split from AUTH-2 on 2026-12-09 | done |
 
 ## M4: user profile
 
@@ -70,7 +70,7 @@ What a user can do, whatever the mode. `profiles` needs `app-database` (INFRA-3)
 | Id | Slice id | The user can ... | Status |
 |---|---|---|---|
 | USER-1 | family-admin | in `local` mode, as admin, through `/api/Users` (Swagger until USER-8) list users, create users and admins, disable and enable them (also approving sign-ups), reset their passwords, and make or unmake admins, each taking effect on the user's next request; the owner cannot be disabled, lose admin or get a password from the app, so there is always an admin. The page is USER-8 (split on 2026-12-09) | done |
-| USER-8 | users-page | in `local` mode, as admin, do what USER-1 offers on a Users page (in the menu for admins only): the list with role and enabled, create, disable and enable, reset password, make or unmake admin; no buttons that would change the owner. After AUTH-11 | todo |
+| USER-8 | users-page | in `local` mode, as admin, do what USER-1 offers on a Users page (in the menu for admins only): the list with role and enabled, create, disable and enable, reset password, make or unmake admin; no buttons that would change the owner. After AUTH-11 | next |
 | USER-2 | search-history | see and repeat the past searches of the current profile | todo |
 | USER-3 | profiles | (foundation) list, create, rename and delete their profiles through `/api/Profiles`, also in `none` mode (no password: separated for convenience, not protected). A user without profiles gets a first one ("Default") when their profiles are first read; the last profile cannot be deleted; the current profile is the oldest until USER-5. Table `profiles_profile`, the user by id only (decision 006). The screens are USER-7 | done |
 | USER-7 | profiles-page | see the current profile in a dropdown in the top-right corner (left of the theme switch; on a phone the profile's initial) with a "Manage profiles" link, and on `/profiles` create, rename and delete profiles with the rules of USER-3 (split from USER-3 on 2026-12-09) | done |

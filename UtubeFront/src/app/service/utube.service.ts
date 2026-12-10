@@ -152,6 +152,16 @@ export class UtubeApiService {
     return this.http.get<Me>(`${this.baseUrl}/Account/me`);
   }
 
+  /** Signs in to `local` mode: 204 and the session cookie, or 401 for every failure (R53). */
+  signIn(email: string, password: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/Account/signin`, { email, password });
+  }
+
+  /** Signs out of `local` mode: the API removes the session cookie (R55). */
+  signOut(): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/Account/signout`, {});
+  }
+
   /** The current user's profiles, oldest first; a user without profiles gets `Default` (R45). */
   getProfiles(): Observable<Profile[]> {
     return this.http.get<Profile[]>(`${this.baseUrl}/Profiles`);

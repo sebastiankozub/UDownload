@@ -19,7 +19,7 @@ host                         container
 
 The Angular frontend talks to the backend API, and every device in the house uses it through a browser. Media is streamed from the backend with HTTP range requests, so you can seek in long videos without downloading them again.
 
-By default the app has **no sign-in** (`AUTH_MODE=none`: everyone who reaches it is the Owner, an admin) and uses your personal YouTube cookies. `AUTH_MODE=local` asks for the owner's e-mail and password from `.env` (`ADMIN_EMAIL`, `ADMIN_PASSWORD`), but the sign-in page is not there yet: until it comes, sign in through the API (Swagger) only. There the owner, or another admin, adds family members and admins, disables them, resets their passwords and makes or unmakes admins (`/api/Users`); the owner always stays an enabled admin. Keep it on the LAN or behind a VPN (WireGuard, Tailscale). Don't expose it to the internet.
+By default the app has **no sign-in** (`AUTH_MODE=none`: everyone who reaches it is the Owner, an admin) and uses your personal YouTube cookies. `AUTH_MODE=local` asks for an e-mail and password on a sign-in page; the owner's come from `.env` (`ADMIN_EMAIL`, `ADMIN_PASSWORD`), and Sign out is in the top bar. Through the API (Swagger, `/api/Users`) the owner, or another admin, adds family members and admins, disables them, resets their passwords and makes or unmakes admins (`/api/Users`); the owner always stays an enabled admin. Keep it on the LAN or behind a VPN (WireGuard, Tailscale). Don't expose it to the internet.
 
 ### What it is good for
 
@@ -70,7 +70,7 @@ download/<videoId>/manifest.json
 
 ## Not there yet
 
-No download progress/status, no sign-in page yet (`AUTH_MODE=none`, the default: anyone who reaches the address can use the app; `local` works only through the API until the page comes), no publicly trusted certificate. Plans: [.dev-flow/roadmap.md](.dev-flow/roadmap.md); known gaps and bugs: [docs/known gaps & bugs.md](docs/known%20gaps%20%26%20bugs.md); ideas: [docs/IDEAS.md](docs/IDEAS.md).
+No download progress/status, no users page yet (`AUTH_MODE=none`, the default: anyone who reaches the address can use the app; in `local` mode family members are managed through the API until USER-8), no publicly trusted certificate. Plans: [.dev-flow/roadmap.md](.dev-flow/roadmap.md); known gaps and bugs: [docs/known gaps & bugs.md](docs/known%20gaps%20%26%20bugs.md); ideas: [docs/IDEAS.md](docs/IDEAS.md).
 
 ## Running it
 

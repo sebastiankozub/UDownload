@@ -1,13 +1,16 @@
 import { Component, inject } from '@angular/core';
+import { Location } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, NavigationSkipped, Router } from '@angular/router';
-import { catchError, filter, map, merge, of, switchMap } from 'rxjs';
+import { catchError, filter, finalize, first, map, merge, of, switchMap } from 'rxjs';
 import { BottomBar } from './bottom-bar';
 import { DiskSpaceRefresh } from './disk-space-refresh';
 import { formatFileSize, initial } from './formatting';
+import { PAGE_LOAD } from './page-load';
 import { ProfileList } from './profiles/profile-list';
 import { UtubeApiService } from './service/utube.service';
 import { ScreenSize } from './screen-size';
+import { isSignInPath, signInPath } from './sign-in/sign-in-return';
 import { Theme, startTheme, switchTheme, themeStorageKey } from './theme';
 
 /** Zero bytes is a real figure here, not an unknown one. */
@@ -42,13 +45,21 @@ export class AppComponent {
   /** Read once here; `/profiles` reads it again after each change (R49). Hidden when the read fails. */
   readonly profiles = inject(ProfileList);
   private readonly api = inject(UtubeApiService);
+  private readonly router = inject(Router);
+  private readonly location = inject(Location);
+  private readonly pageLoad = inject(PAGE_LOAD);
+
+  private readonly pageChosen = this.router.events.pipe(
+    filter(event => event instanceof NavigationEnd || event instanceof NavigationSkipped));
+
+  /** On the sign-in page the top bar shows only the app name and the theme switch, and asks the API nothing. */
+  // Before the first navigation the browser's address is the page, so a fresh load of the sign-in page shows no page links.
+  readonly onSignInPage = toSignal(this.pageChosen.pipe(map(() => this.isSignInPage())),
+    { initialValue: isSignInPath(this.location.path()) });
 
   /** Asked on every page chosen and when a page requests it; null when the API cannot tell. */
-  readonly diskSpace = toSignal(merge(
-    inject(Router).events.pipe(
-      filter(event => event instanceof NavigationEnd || event instanceof NavigationSkipped)),
-    inject(DiskSpaceRefresh).requested,
-  ).pipe(
+  readonly diskSpace = toSignal(merge(this.pageChosen, inject(DiskSpaceRefresh).requested).pipe(
+    filter(() => !this.isSignInPage()),
     switchMap(() => this.api.getDiskSpace().pipe(
       map(({ totalBytes, freeBytes }) => ({
         text: `${size(freeBytes)} free of ${size(totalBytes)}`,
@@ -60,13 +71,27 @@ export class AppComponent {
   readonly currentUser = toSignal(this.api.getMe().pipe(
     map(me => ({
       name: me.name,
+      local: me.mode === 'local',
       title: me.name + (me.admin ? ', admin' : '') + (me.mode === 'none' ? '; no sign-in in none mode' : ''),
     })),
     catchError(() => of(null))));
 
   constructor(readonly bottomBar: BottomBar) {
     this.applyTheme();
-    this.profiles.reload();
+    // Read once, on the first page that is not the sign-in page.
+    this.pageChosen.pipe(filter(() => !this.isSignInPage()), first()).subscribe(() => this.profiles.reload());
+  }
+
+  /** Signs out, then loads the sign-in page afresh (R64), also when the call fails: the next call would get 401 anyway. */
+  signOut() {
+    this.api.signOut().pipe(
+      catchError(() => of(undefined)),
+      finalize(() => this.pageLoad(this.location.prepareExternalUrl(signInPath))),
+    ).subscribe();
+  }
+
+  private isSignInPage() {
+    return isSignInPath(this.router.url);
   }
 
   switchTheme() {

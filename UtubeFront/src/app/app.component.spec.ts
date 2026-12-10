@@ -10,6 +10,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { AppComponent } from './app.component';
 import { DiskSpaceRefresh } from './disk-space-refresh';
 import { fakeScreenSize } from './testing/fake-screen-size';
+import { PAGE_LOAD } from './page-load';
 
 const total = 520874881024;
 const free = 421308223488;
@@ -18,21 +19,26 @@ const pages = ['Home', 'Video search', 'Playlist search', 'Channel search', 'Pas
 
 describe('AppComponent', () => {
   let screen: ReturnType<typeof fakeScreenSize>;
+  let loads: string[];
 
   beforeEach(async () => {
     screen = fakeScreenSize('desktop');
+    loads = [];
     await TestBed.configureTestingModule({
       imports: [
-        RouterModule.forRoot([{ path: '', children: [] }, { path: 'downloads', children: [] }, { path: 'profiles', children: [] }]),
+        RouterModule.forRoot([{ path: '', children: [] }, { path: 'downloads', children: [] }, { path: 'profiles', children: [] }, { path: 'sign-in', children: [] }]),
         PortalModule, MatToolbarModule, MatButtonModule, MatMenuModule,
       ],
       declarations: [AppComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations(), screen.provider],
+      providers: [
+        provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations(), screen.provider,
+        { provide: PAGE_LOAD, useValue: (url: string) => loads.push(url) },
+      ],
     }).compileComponents();
   });
 
   /** The app as it opens: created, then the first page reached. */
-  async function openApp() {
+  async function openApp(page = '/') {
     const fixture = TestBed.createComponent(AppComponent);
     const http = TestBed.inject(HttpTestingController);
     const shell: HTMLElement = fixture.nativeElement;
@@ -55,12 +61,13 @@ describe('AppComponent', () => {
         .flush(body, { status, statusText: String(status) });
       fixture.detectChanges();
     };
-    await goTo('/');
+    await goTo(page);
     return {
       fixture, shell, goTo, answer, answerMe, answerProfiles, http,
       space: () => shell.querySelector<HTMLElement>('.top-bar .disk-space'),
       user: () => shell.querySelector<HTMLElement>('.top-bar .current-user'),
       profile: () => shell.querySelector<HTMLButtonElement>('.top-bar .profile-button'),
+      signOut: () => shell.querySelector<HTMLButtonElement>('.top-bar button.sign-out'),
     };
   }
 
@@ -148,6 +155,61 @@ describe('AppComponent', () => {
     expect(app.user()?.title).toBe('Owner, admin; no sign-in in none mode');
     expect(app.user()?.nextElementSibling?.classList).toContain('disk-space');
     expect(app.shell.querySelector('.top-bar')?.textContent).not.toMatch(/sign (in|out)/i);
+  });
+
+  describe('signing in and out (AUTH-11)', () => {
+    const ann = { id: 'a', name: 'Ann', admin: false, mode: 'local' };
+
+    it('example 9: in local mode shows the user and Sign out at the right end', async () => {
+      const app = await openApp();
+
+      app.answerMe(ann);
+      app.answer({ totalBytes: total, freeBytes: free });
+
+      expect(app.user()?.textContent?.trim()).toBe('Ann');
+      expect(app.user()?.title).toBe('Ann');
+      expect(app.signOut()?.textContent?.trim()).toBe('Sign out');
+      expect(app.shell.querySelector('.top-bar .theme-switch')?.nextElementSibling).toBe(app.signOut());
+    });
+
+    it('example 9: on the sign-in page shows only the app name and the theme switch', async () => {
+      const app = await openApp('/sign-in?returnUrl=%2Fdownloads');
+
+      app.answerMe({}, 401);
+
+      expect(app.http.match(request => request.url.endsWith('/StreamStorage/space')).length).toBe(0);
+      expect(app.http.match(request => request.url.endsWith('/Profiles')).length).toBe(0);
+      expect(app.shell.querySelector('.top-bar nav')).toBeNull();
+      expect(app.shell.querySelector('.top-bar .menu-button')).toBeNull();
+      expect(app.profile()).toBeNull();
+      expect(app.space()).toBeNull();
+      expect(app.user()).toBeNull();
+      expect(app.signOut()).toBeNull();
+      expect(app.shell.querySelector('.top-bar .app-name')?.textContent).toContain('UDownload');
+      expect(app.shell.querySelector('.top-bar button.theme-switch')).not.toBeNull();
+    });
+
+    it('example 9: on the sign-in page shows no menu button on a phone either', async () => {
+      screen.set('phone');
+      const app = await openApp('/sign-in');
+
+      expect(app.shell.querySelector('.top-bar .menu-button')).toBeNull();
+    });
+
+    for (const status of [204, 500]) {
+      it(`example 10: Sign out ${status === 204 ? 'signs out' : 'fails'} and loads the sign-in page afresh (R64)`, async () => {
+        const app = await openApp();
+        app.answerMe(ann);
+
+        app.signOut()!.click();
+        const call = app.http.expectOne(request => request.method === 'POST' && request.url.endsWith('/Account/signout'));
+        expect(call.request.body).toEqual({});
+        expect(loads).withContext('not before the API has answered').toEqual([]);
+        call.flush(null, { status, statusText: String(status) });
+
+        expect(loads).toEqual(['/sign-in']);
+      });
+    }
   });
 
   it('shows no user when the call fails, and the page still works', async () => {

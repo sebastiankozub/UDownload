@@ -9,6 +9,7 @@ import { PlaylistSearchComponent } from './playlist-search/playlist-search.compo
 import { ChannelSearchComponent } from './channel-search/channel-search.component';
 import { PasteUrlComponent } from './paste-url/paste-url.component';
 import { ProfilesComponent } from './profiles/profiles.component';
+import { SignInComponent } from './sign-in/sign-in.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -21,7 +22,8 @@ const routes: Routes = [
   { path: 'file-quality-picker', component: FileQualityPickerComponent },
   { path: 'downloads', component: DownloadsListComponent },
   { path: 'video-display', component: VideoDisplayComponent },
-  { path: 'profiles', component: ProfilesComponent }
+  { path: 'profiles', component: ProfilesComponent },
+  { path: 'sign-in', component: SignInComponent }
 ];
 
 @NgModule({

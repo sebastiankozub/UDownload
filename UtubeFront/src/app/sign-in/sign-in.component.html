@@ -1,0 +1,17 @@
+@if (!checking) {
+  <form class="sign-in-form" (ngSubmit)="signIn()">
+    <h1>Sign in</h1>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>E-mail</mat-label>
+      <input #emailField matInput type="email" name="email" [(ngModel)]="email" autocomplete="username" required>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Password</mat-label>
+      <input matInput type="password" name="password" [(ngModel)]="password" autocomplete="current-password" required>
+    </mat-form-field>
+    @if (error) {
+      <p class="sign-in-error error" role="alert">{{ error }}</p>
+    }
+    <button mat-flat-button type="submit" [disabled]="!canSignIn">Sign in</button>
+  </form>
+}
