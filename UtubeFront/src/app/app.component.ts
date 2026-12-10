@@ -10,7 +10,7 @@ import { PAGE_LOAD } from './page-load';
 import { ProfileList } from './profiles/profile-list';
 import { UtubeApiService } from './service/utube.service';
 import { ScreenSize } from './screen-size';
-import { signInPath } from './sign-in/sign-in-return';
+import { isSignInPath, signInPath } from './sign-in/sign-in-return';
 import { Theme, startTheme, switchTheme, themeStorageKey } from './theme';
 
 /** Zero bytes is a real figure here, not an unknown one. */
@@ -53,7 +53,9 @@ export class AppComponent {
     filter(event => event instanceof NavigationEnd || event instanceof NavigationSkipped));
 
   /** On the sign-in page the top bar shows only the app name and the theme switch, and asks the API nothing. */
-  readonly onSignInPage = toSignal(this.pageChosen.pipe(map(() => this.isSignInPage())), { initialValue: false });
+  // Before the first navigation the browser's address is the page, so a fresh load of the sign-in page shows no page links.
+  readonly onSignInPage = toSignal(this.pageChosen.pipe(map(() => this.isSignInPage())),
+    { initialValue: isSignInPath(this.location.path()) });
 
   /** Asked on every page chosen and when a page requests it; null when the API cannot tell. */
   readonly diskSpace = toSignal(merge(this.pageChosen, inject(DiskSpaceRefresh).requested).pipe(
@@ -89,7 +91,7 @@ export class AppComponent {
   }
 
   private isSignInPage() {
-    return this.router.url.split(/[?#]/)[0] === signInPath;
+    return isSignInPath(this.router.url);
   }
 
   switchTheme() {

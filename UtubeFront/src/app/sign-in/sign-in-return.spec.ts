@@ -1,4 +1,4 @@
-import { safeReturnUrl } from './sign-in-return';
+import { isSignInPath, safeReturnUrl } from './sign-in-return';
 
 describe('safeReturnUrl (R63)', () => {
   it('keeps a path inside the app, with its query', () => {
@@ -22,5 +22,18 @@ describe('safeReturnUrl (R63)', () => {
   it('returns to Home for the sign-in page itself', () => {
     expect(safeReturnUrl('/sign-in?returnUrl=/x')).toBe('/');
     expect(safeReturnUrl('/sign-in')).toBe('/');
+    expect(safeReturnUrl('/sign-in/?returnUrl=/x')).toBe('/');
+  });
+});
+
+describe('isSignInPath', () => {
+  it('knows the sign-in page with or without a trailing slash, query or fragment', () => {
+    for (const url of ['/sign-in', '/sign-in/', '/sign-in?returnUrl=%2Fx', '/sign-in/?returnUrl=%2Fx', '/sign-in#top'])
+      expect(isSignInPath(url)).withContext(url).toBeTrue();
+  });
+
+  it('knows other pages are not it', () => {
+    for (const url of ['/', '/downloads', '/sign-in-help', '/x/sign-in', ''])
+      expect(isSignInPath(url)).withContext(url).toBeFalse();
   });
 });

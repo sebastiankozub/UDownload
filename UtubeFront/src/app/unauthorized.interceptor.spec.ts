@@ -36,7 +36,6 @@ describe('unauthorizedInterceptor (R62)', () => {
     let error: HttpErrorResponse | undefined;
     http.request(method, url).subscribe({ error: e => error = e });
     backend.expectOne(url).flush({}, { status, statusText: String(status) });
-    await TestBed.inject(Router).navigated;
     await new Promise(resolve => setTimeout(resolve));
     return error;
   }
@@ -72,6 +71,12 @@ describe('unauthorizedInterceptor (R62)', () => {
     await call('/sign-in?returnUrl=%2Fdownloads', '/api/Account/signin', 401, 'POST');
 
     expect(router.url).toBe('/sign-in?returnUrl=%2Fdownloads');
+  });
+
+  it('stays put for a 401 on the sign-in page spelled with a trailing slash', async () => {
+    await call('/sign-in/?returnUrl=%2Fdownloads', '/api/Account/me', 401);
+
+    expect(router.url).toBe('/sign-in/?returnUrl=%2Fdownloads');
   });
 
   it('stays put for a 401 while on the sign-in page', async () => {

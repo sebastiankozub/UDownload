@@ -64,8 +64,16 @@ describe('SignInComponent (AUTH-11)', () => {
       await harness.fixture.whenStable();
       harness.detectChanges();
     };
+    /** Answers the `Account/me` asked after a sign-in, to see the browser kept the session. */
+    const answerCheck = async (status: number) => {
+      http.expectOne(request => request.url.endsWith('/Account/me'))
+        .flush(status === 200 ? ann : {}, { status, statusText: String(status) });
+      harness.detectChanges();
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+    };
     const message = () => page.querySelector<HTMLElement>('.sign-in-error')?.textContent?.trim();
-    return { harness, page, http, field, type, button, submit, signIns, answer, message };
+    return { harness, page, http, field, type, button, submit, signIns, answer, answerCheck, message };
   }
 
   it('example 4: keeps Sign in off and sends nothing while the e-mail or password is empty', async () => {
@@ -92,8 +100,30 @@ describe('SignInComponent (AUTH-11)', () => {
 
     await app.submit();
     await app.answer(204, null, sent => expect(sent).toEqual({ email: 'ann@example.com', password: 'secret12' }));
+    expect(loads).withContext('not before the session is confirmed').toEqual([]);
+    await app.answerCheck(200);
 
     expect(loads).toEqual(['/downloads']);
+  });
+
+  it('example 5: says so when the browser kept no session after a sign-in', async () => {
+    const app = await open();
+    await app.type('email', 'ann@example.com');
+    await app.type('password', 'secret12');
+
+    await app.submit();
+    await app.answer(204);
+    await app.answerCheck(401);
+
+    expect(app.message()).toBe('Signed in, but this browser kept no session. Allow cookies for this site and try again.');
+    expect(app.button()?.disabled).toBeFalse();
+    expect(loads).toEqual([]);
+  });
+
+  it('example 4: puts the cursor in the e-mail field', async () => {
+    const app = await open();
+
+    expect(document.activeElement).toBe(app.field('email'));
   });
 
   it('example 5: returns to Home for a return address outside the app (R63)', async () => {
@@ -103,6 +133,7 @@ describe('SignInComponent (AUTH-11)', () => {
 
     await app.submit();
     await app.answer(204);
+    await app.answerCheck(200);
 
     expect(loads).toEqual(['/']);
   });

@@ -54,6 +54,13 @@ nav a.active {
   white-space: nowrap;
 }
 
+/* A long name would push Sign out off a phone's top bar. */
+.current-user {
+  max-width: 12em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .current-user,
 .disk-space {
   font: var(--mat-sys-body-medium);
@@ -97,6 +104,15 @@ nav a.active {
 
   .app-name {
     margin-right: 0;
+  }
+
+  .current-user {
+    max-width: 6em;
+  }
+
+  .sign-out {
+    min-width: 0;
+    padding-inline: 8px;
   }
 
   .profile-button {

@@ -4,7 +4,7 @@ import { Location } from '@angular/common';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { AppConfig } from './app-config';
-import { signInPath } from './sign-in/sign-in-return';
+import { isSignInPath, signInPath } from './sign-in/sign-in-return';
 
 /**
  * An API call answered 401 sends the browser to the sign-in page with the page it was on as the return address (R62);
@@ -18,8 +18,7 @@ export const unauthorizedInterceptor: HttpInterceptorFn = (request, next) => {
   return next(request).pipe(catchError((error: unknown) => {
     // The app's first calls go out before the first navigation, while `router.url` is still `/`: the browser's address is the page.
     const page = router.navigated ? router.url : location.path() || '/';
-    const onSignIn = page.split(/[?#]/)[0] === signInPath;
-    if (toApi && !onSignIn && error instanceof HttpErrorResponse && error.status === 401
+    if (toApi && !isSignInPath(page) && error instanceof HttpErrorResponse && error.status === 401
       && request.url !== `${api}/Account/signin`)
       router.navigate([signInPath], { queryParams: { returnUrl: page } });
     return throwError(() => error);

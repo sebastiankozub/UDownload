@@ -1,6 +1,6 @@
 # AUTH-11: sign-in-page
 
-Status: in progress (examples approved 2026-12-10)
+Status: done (2026-12-10)
 Roadmap: AUTH-11 `sign-in-page` (M3), branch `feat/sign-in-page`
 
 ## Goal
@@ -32,7 +32,7 @@ In `local` mode the user signs in on a sign-in page, lands back on the page they
 | 2 | the user is on `/downloads` | an API call answers 401 | the router goes to `/sign-in?returnUrl=%2Fdownloads`; the caller still gets the error (R62) | `unauthorized.interceptor.spec.ts` | [x] |
 | 3 | a 401 from `Account/signin`, a 401 while on `/sign-in`, a 401 from a non-API URL (`config.json`), a 403 or 500 from the API | it arrives | no navigation | `unauthorized.interceptor.spec.ts` | [x] |
 | 4 | the sign-in page, e-mail or password empty | the user looks at the form | Sign in is disabled, nothing is sent | `sign-in.component.spec.ts` | [x] |
-| 5 | `/sign-in?returnUrl=%2Fdownloads`, right e-mail and password | Sign in | `POST Account/signin { email, password }`; on 204 a full page load of `/downloads` under the base path (R64) | `sign-in.component.spec.ts` | [x] |
+| 5 | `/sign-in?returnUrl=%2Fdownloads`, right e-mail and password | Sign in | `POST Account/signin { email, password }`; on 204, once `Account/me` confirms the browser kept the session, a full page load of `/downloads` under the base path (R64); if it did not, "Signed in, but this browser kept no session..." and no load | `sign-in.component.spec.ts` | [x] |
 | 6 | wrong password (also: locked, disabled; the API cannot tell them apart) | Sign in | 401: "Wrong e-mail or password" shown, e-mail kept, password cleared, still on the page; the button is disabled while the call runs | `sign-in.component.spec.ts` | [x] |
 | 7 | the API is down or answers 500 | Sign in | "Cannot sign in now. Try again later.", the form stays filled | `sign-in.component.spec.ts` | [x] |
 | 8 | `/sign-in?returnUrl=%2Fdownloads` opened while `Account/me` answers (`none` mode, or already signed in) | the page opens | it goes straight to `/downloads` without showing the form | `sign-in.component.spec.ts` | [x] |
@@ -55,13 +55,13 @@ By hand only: sign-in through the `ng serve` proxy and through production nginx 
 
 Backend in `local` mode (`AUTH_MODE=local`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`), a private window (lesson: http/https cookies).
 
-- [ ] Dev (`ng serve`, `http://localhost:64100`): open `/downloads` → sign-in page; wrong password → message; right one → back on `/downloads`, name and Sign out in the top bar, profiles and disk space shown.
-- [ ] A video search streams results; the player plays a downloaded file; Formats loads a manifest.
-- [ ] Sign out → sign-in page; Back button and `/video-search` both land on the sign-in page; no previous results visible.
-- [ ] As the owner, disable a second user (Swagger `PUT /api/Users/{id}/enabled`) while they are signed in elsewhere: their next click lands on the sign-in page.
-- [ ] Production (`docker compose up -d --build`) on `http://localhost:64200` and `https://localhost:64243`: the same sign-in, search stream and player.
-- [ ] `none` mode: no sign-in page ever, no Sign out, `/sign-in` goes to Home.
-- [ ] Phone width: the sign-in form fits.
+- [x] Dev (`ng serve`, `http://localhost:64100`): open `/downloads` → sign-in page; wrong password → message; right one → back on `/downloads`, name and Sign out in the top bar, profiles and disk space shown.
+- [x] A video search streams results; the player plays a downloaded file; Formats loads a manifest.
+- [x] Sign out → sign-in page; Back button and `/video-search` both land on the sign-in page; no previous results visible.
+- [x] As the owner, disable a second user (Swagger `PUT /api/Users/{id}/enabled`) while they are signed in elsewhere: their next click lands on the sign-in page.
+- [x] Production (`docker compose up -d --build`) on `http://localhost:64200` and `https://localhost:64243`: the same sign-in, search stream and player.
+- [x] `none` mode: no sign-in page ever, no Sign out, `/sign-in` goes to Home.
+- [x] Phone width: the sign-in form fits.
 
 ## Notes
 
@@ -71,3 +71,5 @@ Backend in `local` mode (`AUTH_MODE=local`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`), a 
 - Found while implementing example 2: the app's first API calls (`Account/me`, profiles) go out before the first navigation, while `router.url` is still `/`, so a 401 then would have returned to Home. The interceptor uses the browser's address (`Location.path()`) until the router has navigated; two more tests in `unauthorized.interceptor.spec.ts`.
 - The profiles are read once on the first page that is not `/sign-in` (was: in `AppComponent`'s constructor), and disk space is not asked on `/sign-in`, so the sign-in page sends only `Account/me`.
 - The backend is unchanged: no `UtubeRest` file in this slice.
+- Manual checks confirmed by the user on 2026-12-10.
+- Review (`/code-review`, 6 findings, all fixed): `.current-user` gets a max width with an ellipsis so Sign out stays on a phone's top bar (not seen with a long name in the pane: needs a signed-in backend); after a 204 the page asks `Account/me` and says so when the browser kept no session, instead of a silent loop back to the form; the e-mail field gets the cursor (`cdkFocusInitial` only works in focus traps; focusing during change detection threw NG0100, so it focuses after); `isSignInPath` also knows `/sign-in/`, used by the interceptor, `safeReturnUrl` and the top bar; the top bar knows the sign-in page before the first navigation (no flash of page links).
