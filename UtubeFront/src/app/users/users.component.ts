@@ -5,6 +5,7 @@ import { Observable, Subscription, finalize } from 'rxjs';
 import { BottomBar } from '../bottom-bar';
 import { AppUser, UtubeApiService } from '../service/utube.service';
 import { ConfirmUserChangeDialogComponent, UserChangeQuestion } from './confirm-user-change-dialog.component';
+import { refusal } from '../refusal';
 
 /** `/users`: the family's users, for an admin in `local` mode (USER-8); the list is the API's. */
 @Component({
@@ -26,6 +27,8 @@ export class UsersComponent implements OnInit, OnDestroy {
   readonly users = signal<AppUser[] | null>(null);
   /** The signed-in admin's id, for the own-row rule (R65); null until known. */
   readonly myId = signal<string | null>(null);
+  /** True when `Account/me` failed: no row offers a change until it answers (R65). */
+  readonly meFailed = signal(false);
   /** Why the last read failed; Retry only where trying again can help. Null after a successful read. */
   readonly loadError = signal<{ message: string, retry: boolean } | null>(null);
   readonly loading = signal(false);
@@ -35,6 +38,9 @@ export class UsersComponent implements OnInit, OnDestroy {
     const loadError = this.loadError();
     if (loadError) {
       return loadError.message;
+    }
+    if (this.meFailed()) {
+      return 'Could not tell who is signed in.';
     }
     if (!users) {
       return 'Loading users...';
@@ -204,7 +210,24 @@ export class UsersComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.bottomBar.show(this.bottomBarContent);
-    this.api.getMe().subscribe({ next: me => this.myId.set(me.id), error: () => {} });
+    this.readMe();
+    this.reload();
+  }
+
+  /** Who is signed in decides the own row (R65). */
+  private readMe(): void {
+    this.meFailed.set(false);
+    this.api.getMe().subscribe({
+      next: me => this.myId.set(me.id),
+      error: () => this.meFailed.set(true),
+    });
+  }
+
+  /** Retry in the bottom bar: asks again whatever failed. */
+  retry(): void {
+    if (this.meFailed()) {
+      this.readMe();
+    }
     this.reload();
   }
 
@@ -227,6 +250,10 @@ export class UsersComponent implements OnInit, OnDestroy {
         // No access any more: what was listed can no longer be changed.
         if (!failure.retry) {
           this.users.set(null);
+          this.resettingId = null;
+          this.actionError = null;
+          this.addError = null;
+          this.notice = null;
         }
       },
     });
@@ -250,9 +277,4 @@ function emptyNewUser() {
 
 function sameNewUser(a: TypedUser, b: TypedUser): boolean {
   return a.name === b.name && a.email === b.email && a.password === b.password && a.admin === b.admin;
-}
-
-/** The API's reason (problem `detail`), or the fallback. */
-function refusal(error: any, fallback: string): string {
-  return error?.error?.detail ?? fallback;
 }

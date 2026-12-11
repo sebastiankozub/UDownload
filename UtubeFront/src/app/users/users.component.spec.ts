@@ -105,6 +105,24 @@ describe('UsersComponent', () => {
       expect(rows().map(buttons)).toEqual([[], []]);
     });
 
+    it('example 3: says when it cannot tell who is signed in, and asks again on Retry', async () => {
+      fixture = TestBed.createComponent(UsersComponent);
+      await settle();
+      http.expectOne(request => request.url.endsWith('/Account/me')).flush(null, { status: 500, statusText: 'Error' });
+      await answerList([ann, bob]);
+
+      expect(rows().map(buttons)).toEqual([[], []]);
+      expect(status()).toBe('Could not tell who is signed in.');
+
+      footer().querySelector<HTMLButtonElement>('button.retry')!.click();
+      await settle();
+      http.expectOne(request => request.url.endsWith('/Account/me')).flush(signedIn(ann));
+      await answerList([ann, bob]);
+
+      expect(buttons(row('Bob'))).toEqual(['Disable', 'Make admin', 'Reset password']);
+      expect(footer().querySelector('button.retry')).toBeNull();
+    });
+
     const failures: [number, string][] = [
       [403, 'Only admins can manage users.'],
       [404, 'Users exist only in local mode.'],

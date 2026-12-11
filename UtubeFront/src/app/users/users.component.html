@@ -84,7 +84,7 @@
 
 <ng-template cdkPortal>
   <span class="status">{{ statusMessage() }}</span>
-  @if (loadError()?.retry) {
-    <button mat-stroked-button type="button" class="retry" (click)="reload()" [disabled]="loading()">Retry</button>
+  @if (loadError()?.retry || (meFailed() && !loadError())) {
+    <button mat-stroked-button type="button" class="retry" (click)="retry()" [disabled]="loading()">Retry</button>
   }
 </ng-template>

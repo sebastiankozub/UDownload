@@ -1,6 +1,6 @@
 # USER-8: users-page
 
-Status: in progress (examples approved 2026-12-10)
+Status: done (2026-12-11)
 Roadmap: USER-8 `users-page` (M3), branch `feat/users-page`
 
 ## Goal
@@ -48,16 +48,18 @@ User, member, admin, owner, disabled user, current user (`domain.md`). Rules use
 
 ## Manual check
 
-- [ ] Dev, `local` mode, as the owner: Users in the menu; the list shows the owner with no change buttons.
-- [ ] Create a member Bob; sign in as Bob in a private window: no Users link, `/users` says only admins.
-- [ ] Disable Bob (confirm): Bob's next click lands on the sign-in page and he cannot sign in; Enable: he can again.
-- [ ] Reset Bob's password: his session ends, the new password works.
-- [ ] Make Bob admin: his next page load shows Users; his own row has no Disable or Remove admin. Remove admin from him (confirm): his Users page says only admins on the next load.
-- [ ] `none` mode: no Users link; `/users` says users exist only in local mode.
-- [ ] Phone width: rows and the create form fit; Users in the phone menu.
+- [x] Dev, `local` mode, as the owner: Users in the menu; the list shows the owner with no change buttons.
+- [x] Create a member Bob; sign in as Bob in a private window: no Users link, `/users` says only admins.
+- [x] Disable Bob (confirm): Bob's next click lands on the sign-in page and he cannot sign in; Enable: he can again.
+- [x] Reset Bob's password: his session ends, the new password works.
+- [x] Make Bob admin: his next page load shows Users; his own row has no Disable or Remove admin. Remove admin from him (confirm): his Users page says only admins on the next load.
+- [x] `none` mode: no Users link; `/users` says users exist only in local mode.
+- [x] Phone width: rows and the create form fit; Users in the phone menu.
 
 ## Notes
 
 - 2026-12-10: own row hides Disable and Remove admin; Disable and Remove admin confirm, the rest goes directly (decided with the user).
 - No `yt-dlp` or container behaviour involved; the API is USER-1's, already tested (`UsersEndpointTests` and others).
 - Page access is not guarded in the router: the API's 403 / 404 drive the message (example 4), the link is only hidden (example 1).
+- 2026-12-11: manual checks done in dev (`ng serve` + the dev API) on a throwaway database with test users: the owner and an admin in the browser; Bob's side of disable, reset password and remove admin through his session with curl (401 / 401 / 403 on his next request, as the page and the 401 interceptor expect).
+- Review fixes at the close: a failed `Account/me` now says "Could not tell who is signed in." with Retry (it left every row without buttons, silently); losing access clears the page's messages; `refusal()` moved to `refusal.ts`, shared with `ProfilesComponent`.
