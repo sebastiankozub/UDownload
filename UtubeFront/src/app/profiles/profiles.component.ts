@@ -6,6 +6,7 @@ import { BottomBar } from '../bottom-bar';
 import { Profile, UtubeApiService } from '../service/utube.service';
 import { ConfirmDeleteProfileDialogComponent } from './confirm-delete-profile-dialog.component';
 import { ProfileList } from './profile-list';
+import { refusal } from '../refusal';
 
 /** `/profiles`: the current user's profiles, to add, rename and delete; the list is the API's (R49). */
 @Component({
@@ -170,8 +171,3 @@ export class ProfilesComponent implements OnInit, OnDestroy {
 }
 
 const gone = 'This profile no longer exists.';
-
-/** The API's reason (problem `detail`), or the fallback. */
-function refusal(error: any, fallback: string): string {
-  return error?.error?.detail ?? fallback;
-}

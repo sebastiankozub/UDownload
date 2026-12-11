@@ -1,0 +1,106 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 960px;
+}
+
+.error {
+  margin: 0;
+  color: var(--mat-sys-error);
+}
+
+.notice {
+  margin: 0;
+}
+
+.add-form,
+.reset-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.add-form mat-form-field {
+  flex: 1 1 200px;
+}
+
+/* Buttons and the checkbox sit level with the outlined field, whose box is 56 px high. */
+.add-form button,
+.add-form mat-checkbox,
+.reset-form button {
+  margin-top: 10px;
+}
+
+.add-error {
+  flex-basis: 100%;
+}
+
+.users {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.user {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.name {
+  font: var(--mat-sys-body-large);
+  word-break: break-word;
+}
+
+.email {
+  font: var(--mat-sys-body-small);
+  color: var(--mat-sys-on-surface-variant);
+  word-break: break-all;
+}
+
+.role {
+  font: var(--mat-sys-label-large);
+}
+
+.mark {
+  font: var(--mat-sys-label-medium);
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
+.disabled-mark {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.reset-form {
+  flex: 1 1 100%;
+}
+
+.reset-form mat-form-field {
+  flex: 1 1 200px;
+}
+
+.status {
+  flex: 1;
+}

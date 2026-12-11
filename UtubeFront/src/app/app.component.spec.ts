@@ -212,6 +212,48 @@ describe('AppComponent', () => {
     }
   });
 
+  describe('the Users link (USER-8)', () => {
+    const links = (app: Awaited<ReturnType<typeof openApp>>) =>
+      Array.from(app.shell.querySelectorAll<HTMLAnchorElement>('.top-bar nav a'));
+
+    it('example 1: shows Users last for an admin in local mode (R65)', async () => {
+      const app = await openApp();
+
+      app.answerMe({ id: 'a', name: 'Ann', admin: true, mode: 'local' });
+
+      expect(links(app).map(a => a.textContent?.trim())).toEqual([...pages, 'Users']);
+      expect(links(app)[pages.length].getAttribute('href')).toBe('/users');
+    });
+
+    const others: [string, object, number][] = [
+      ['a member in local mode', { id: 'b', name: 'Bob', admin: false, mode: 'local' }, 200],
+      ['the Owner in none mode', { id: '00000000-0000-0000-0000-000000000001', name: 'Owner', admin: true, mode: 'none' }, 200],
+      ['an unknown user (the call fails)', {}, 500],
+    ];
+    for (const [who, me, status] of others) {
+      it(`example 1: shows no Users for ${who} (R65)`, async () => {
+        const app = await openApp();
+
+        app.answerMe(me, status);
+
+        expect(links(app).map(a => a.textContent?.trim())).toEqual(pages);
+      });
+    }
+
+    it('example 1: lists Users in the phone menu for an admin in local mode', async () => {
+      screen.set('phone');
+      const app = await openApp();
+      app.answerMe({ id: 'a', name: 'Ann', admin: true, mode: 'local' });
+
+      app.shell.querySelector<HTMLButtonElement>('.top-bar .menu-button')!.click();
+      await app.fixture.whenStable();
+      app.fixture.detectChanges();
+
+      expect(Array.from(document.querySelectorAll('.page-menu a[mat-menu-item]'), a => a.textContent?.trim()))
+        .toEqual([...pages, 'Users']);
+    });
+  });
+
   it('shows no user when the call fails, and the page still works', async () => {
     const app = await openApp();
 

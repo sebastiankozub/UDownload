@@ -7,13 +7,13 @@
         @if (screen.size() === 'phone') {
           <button mat-icon-button type="button" class="menu-button" [matMenuTriggerFor]="pageMenu" aria-label="Pages" title="Pages">&#9776;</button>
           <mat-menu #pageMenu="matMenu" class="page-menu">
-            @for (page of pages; track page.path) {
+            @for (page of pages(); track page.path) {
               <a mat-menu-item [routerLink]="page.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: page.path === '/' }">{{ page.label }}</a>
             }
           </mat-menu>
         } @else {
           <nav>
-            @for (page of pages; track page.path) {
+            @for (page of pages(); track page.path) {
               <a mat-button [routerLink]="page.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: page.path === '/' }">{{ page.label }}</a>
             }
           </nav>

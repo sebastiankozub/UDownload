@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { Location } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, NavigationSkipped, Router } from '@angular/router';
@@ -23,7 +23,7 @@ const size = (bytes: number) => bytes > 0 ? formatFileSize(bytes) : '0 B';
   styleUrl: './app.component.css'
 })
 export class AppComponent {
-  readonly pages = [
+  private readonly allPages = [
     { path: '/', label: 'Home' },
     { path: '/video-search', label: 'Video search' },
     { path: '/playlist-search', label: 'Playlist search' },
@@ -72,9 +72,16 @@ export class AppComponent {
     map(me => ({
       name: me.name,
       local: me.mode === 'local',
+      /** Only an admin in `local` mode manages the family's users (R65). */
+      managesUsers: me.mode === 'local' && me.admin,
       title: me.name + (me.admin ? ', admin' : '') + (me.mode === 'none' ? '; no sign-in in none mode' : ''),
     })),
     catchError(() => of(null))));
+
+  /** The page links; Users only for an admin in `local` mode (R65). */
+  readonly pages = computed(() => this.currentUser()?.managesUsers
+    ? [...this.allPages, { path: '/users', label: 'Users' }]
+    : this.allPages);
 
   constructor(readonly bottomBar: BottomBar) {
     this.applyTheme();
