@@ -3,11 +3,11 @@ using System.Net.Http.Json;
 
 namespace UtubeRest.Tests.Accounts;
 
-/// <summary>R58: a disabled user cannot sign in and their sessions end at their next request.</summary>
+/// <summary>R58, R70: a disabled user cannot sign in (told so only with the right password) and their sessions end at their next request.</summary>
 public sealed class DisableUserTests
 {
     [Fact]
-    public async Task Disabling_EndsTheSession_AndRefusesSignIn_LikeAWrongPassword_UntilEnabled()
+    public async Task Disabling_EndsTheSession_AndRefusesSignIn_With403_UntilEnabled()
     {
         await using var app = TestApp.Local();
         using var owner = await Family.Owner(app);
@@ -18,15 +18,13 @@ public sealed class DisableUserTests
         var me = await annClient.GetAsync("/api/Account/me");
         using var fresh = app.CreateClient();
         var signIn = await Family.SignIn(fresh, "ann@example.com", Family.MemberPassword);
-        var wrongPassword = await Family.SignIn(fresh, TestApp.OwnerEmail, "not-the-password");
         var listed = (await Family.List(owner)).Single(u => u.Id == ann.Id);
         var enabled = await owner.PutAsJsonAsync($"/api/Users/{ann.Id}/enabled", new { enabled = true });
         var signInAgain = await Family.SignIn(fresh, "ann@example.com", Family.MemberPassword);
 
         Assert.Equal(HttpStatusCode.NoContent, disabled.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, me.StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, signIn.StatusCode);
-        Assert.Equal(await wrongPassword.Content.ReadAsStringAsync(), await signIn.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.Forbidden, signIn.StatusCode);
         Assert.False(listed.Enabled);
         Assert.Equal(HttpStatusCode.NoContent, enabled.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, signInAgain.StatusCode);

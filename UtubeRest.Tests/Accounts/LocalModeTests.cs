@@ -37,9 +37,9 @@ public sealed class LocalModeTests
     }
 
     // Risk "an endpoint is left open" (decision 003): every mapped endpoint, with made-up route values, refuses a request
-    // without a session; sign-in and sign-out are the only ones open (R55). Refused before any action runs, so no yt-dlp.
+    // without a session; sign-in, sign-out and sign-up (with its setting) are the only ones open (R55). Refused before any action runs, so no yt-dlp.
     [Fact]
-    public async Task EveryEndpointButSignInAndSignOut_Gets401WithoutACookie()
+    public async Task EveryEndpointButSignInOutAndUp_Gets401WithoutACookie()
     {
         await using var app = TestApp.Local();
         using var client = app.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
@@ -47,9 +47,13 @@ public sealed class LocalModeTests
             .SelectMany(endpoint => (endpoint.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods ?? ["GET"])
                 .Select(method => (Method: method, Url: "/" + Url(endpoint.RoutePattern.RawText!))))
             .ToList();
-        Assert.Contains(("POST", "/api/Account/signin"), endpoints);
-        Assert.Contains(("POST", "/api/Account/signout"), endpoints);
-        endpoints.RemoveAll(e => e.Url is "/api/Account/signin" or "/api/Account/signout");
+        (string Method, string Url)[] openOnes =
+        [
+            ("POST", "/api/Account/signin"), ("POST", "/api/Account/signout"),
+            ("GET", "/api/Account/signup"), ("POST", "/api/Account/signup"),
+        ];
+        Assert.All(openOnes, e => Assert.Contains(e, endpoints));
+        endpoints.RemoveAll(e => openOnes.Contains(e));
         Assert.True(endpoints.Count > 10, $"only {endpoints.Count} endpoints found");
 
         var open = new List<string>();

@@ -23,8 +23,8 @@ namespace UtubeRest.Accounts
         internal static AppUser Owner() =>
             new() { Id = OwnerUser.Id, Name = OwnerUser.Name, Role = AccountClaims.AdminRole };
 
-        internal static AppUser New(string name, string role) =>
-            new() { Id = Guid.NewGuid(), Name = name, Role = role };
+        internal static AppUser New(string name, string role, bool enabled = true) =>
+            new() { Id = Guid.NewGuid(), Name = name, Role = role, Enabled = enabled };
 
         internal void SetEnabled(bool enabled) => Enabled = enabled;
 

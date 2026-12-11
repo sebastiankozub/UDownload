@@ -24,7 +24,18 @@ namespace UtubeRest.Accounts
         }
 
         /// <summary>A user, their account and the login to it, all or nothing (R57).</summary>
-        public Task<UserView> CreateAsync(string? name, string? email, string? password, string? role, CancellationToken cancellationToken)
+        public Task<UserView> CreateAsync(string? name, string? email, string? password, string? role, CancellationToken cancellationToken) =>
+            CreateAsync(name, email, password, role, enabled: true, cancellationToken);
+
+        /// <summary>
+        /// A sign-up (R68): a member, enabled or not as the sign-up setting says, under the same rules and in the same
+        /// transaction as an admin's create.
+        /// </summary>
+        public Task<UserView> SignUpAsync(string? name, string? email, string? password, bool enabled, CancellationToken cancellationToken) =>
+            CreateAsync(name, email, password, AccountClaims.UserRole, enabled, cancellationToken);
+
+        private Task<UserView> CreateAsync(string? name, string? email, string? password, string? role, bool enabled,
+            CancellationToken cancellationToken)
         {
             var validName = UserRules.Name(name);
             var validEmail = UserRules.Email(email);
@@ -43,7 +54,7 @@ namespace UtubeRest.Accounts
                         ? EmailTaken()
                         : new UserRefused(UserRefusal.InvalidField, string.Join(" ", created.Errors.Select(e => e.Description)));
 
-                var user = AppUser.New(validName, validRole);
+                var user = AppUser.New(validName, validRole, enabled);
                 db.AppUsers.Add(user);
                 db.Logins.Add(Login.For(Login.Local, account.Id.ToString(), user.Id));
                 await db.SaveChangesAsync(cancellationToken);

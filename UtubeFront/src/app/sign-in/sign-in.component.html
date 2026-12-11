@@ -1,17 +1,54 @@
 @if (!checking) {
-  <form class="sign-in-form" (ngSubmit)="signIn()">
-    <h1>Sign in</h1>
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>E-mail</mat-label>
-      <input #emailField matInput type="email" name="email" [(ngModel)]="email" autocomplete="username" required>
-    </mat-form-field>
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>Password</mat-label>
-      <input matInput type="password" name="password" [(ngModel)]="password" autocomplete="current-password" required>
-    </mat-form-field>
-    @if (error) {
-      <p class="sign-in-error error" role="alert">{{ error }}</p>
+  @switch (view) {
+    @case ('sign-in') {
+      <form class="sign-in-form" (ngSubmit)="signIn()">
+        <h1>Sign in</h1>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>E-mail</mat-label>
+          <input #firstField matInput type="email" name="email" [(ngModel)]="email" autocomplete="username" required>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Password</mat-label>
+          <input matInput type="password" name="password" [(ngModel)]="password" autocomplete="current-password" required>
+        </mat-form-field>
+        @if (error) {
+          <p class="sign-in-error error" role="alert">{{ error }}</p>
+        }
+        <button mat-flat-button type="submit" [disabled]="!canSignIn">Sign in</button>
+        @if (signUpOffered) {
+          <button mat-button type="button" class="sign-up-link" (click)="show('sign-up')">Create an account</button>
+        }
+      </form>
     }
-    <button mat-flat-button type="submit" [disabled]="!canSignIn">Sign in</button>
-  </form>
+    @case ('sign-up') {
+      <form class="sign-in-form" (ngSubmit)="signUp()">
+        <h1>Create an account</h1>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Name</mat-label>
+          <input #firstField matInput name="name" [(ngModel)]="name" autocomplete="name" maxlength="100" required>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>E-mail</mat-label>
+          <input matInput type="email" name="email" [(ngModel)]="email" autocomplete="username" required>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Password</mat-label>
+          <input matInput type="password" name="password" [(ngModel)]="password" autocomplete="new-password" required>
+          <mat-hint>At least 8 characters</mat-hint>
+        </mat-form-field>
+        @if (error) {
+          <p class="sign-in-error error" role="alert">{{ error }}</p>
+        }
+        <button mat-flat-button type="submit" [disabled]="!canSignUp">Create account</button>
+        <button mat-button type="button" class="back" (click)="show('sign-in')">Back to sign in</button>
+      </form>
+    }
+    @case ('signed-up') {
+      <div class="sign-in-form">
+        <h1>Account created</h1>
+        <p class="signed-up" role="status">Your account was created. An admin has to enable it before you can sign in.</p>
+        <button mat-button type="button" class="back" (click)="show('sign-in')">Back to sign in</button>
+      </div>
+    }
+  }
 }
