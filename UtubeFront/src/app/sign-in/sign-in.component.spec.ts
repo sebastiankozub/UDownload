@@ -73,7 +73,35 @@ describe('SignInComponent (AUTH-11)', () => {
       harness.detectChanges();
     };
     const message = () => page.querySelector<HTMLElement>('.sign-in-error')?.textContent?.trim();
-    return { harness, page, http, field, type, button, submit, signIns, answer, answerCheck, message };
+    /** Answers the `Account/signup` the page asks once it shows the form: a setting, or a failure status. */
+    const answerSetting = async (setting: string | number) => {
+      http.expectOne(request => request.method === 'GET' && request.url.endsWith('/Account/signup'))
+        .flush(typeof setting === 'string' ? { signUp: setting } : {},
+          typeof setting === 'string' ? undefined : { status: setting, statusText: String(setting) });
+      harness.detectChanges();
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+    };
+    const click = async (selector: string) => {
+      page.querySelector<HTMLButtonElement>(selector)!.click();
+      harness.detectChanges();
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+    };
+    const signUps = () => http.match(request => request.method === 'POST' && request.url.endsWith('/Account/signup'));
+    /** Answers the one sign-up call sent, checking its body first. */
+    const answerSignUp = async (status: number, body: object | null = null, check?: (sent: unknown) => void) => {
+      const [request] = signUps();
+      check?.(request.request.body);
+      request.flush(body, { status, statusText: String(status) });
+      harness.detectChanges();
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+    };
+    const heading = () => page.querySelector('h1')?.textContent?.trim();
+    const note = () => page.querySelector<HTMLElement>('.signed-up')?.textContent?.trim();
+    return { harness, page, http, field, type, button, submit, signIns, answer, answerCheck, message,
+      answerSetting, click, signUps, answerSignUp, heading, note };
   }
 
   it('example 4: keeps Sign in off and sends nothing while the e-mail or password is empty', async () => {
@@ -176,5 +204,178 @@ describe('SignInComponent (AUTH-11)', () => {
 
     expect(loads).toEqual(['/downloads']);
     expect(app.page.querySelector('form')).toBeNull();
+  });
+
+  describe('sign-up (AUTH-10)', () => {
+    /** The sign-in page with the sign-up setting answered and the sign-up form open, filled in. */
+    async function signUpForm() {
+      const app = await open();
+      await app.answerSetting('approval');
+      await app.click('.sign-up-link');
+      await app.type('name', ' Eve ');
+      await app.type('email', ' eve@example.com ');
+      await app.type('password', 'secret12');
+      return app;
+    }
+
+    for (const setting of ['approval', 'open']) {
+      it(`example 7: offers "Create an account" when the setting is ${setting} (R71)`, async () => {
+        const app = await open();
+        await app.answerSetting(setting);
+
+        expect(app.page.querySelector('.sign-up-link')?.textContent?.trim()).toBe('Create an account');
+      });
+    }
+
+    for (const setting of ['off', 404, 500, 0]) {
+      it(`example 7: offers no sign-up when Account/signup answers ${setting} (R71)`, async () => {
+        const app = await open();
+        await app.answerSetting(setting);
+
+        expect(app.page.querySelector('.sign-up-link')).toBeNull();
+        expect(app.heading()).toBe('Sign in');
+      });
+    }
+
+    it('example 7: swaps in the sign-up form with the cursor on the name, and back', async () => {
+      const app = await open();
+      await app.answerSetting('open');
+
+      await app.click('.sign-up-link');
+
+      expect(app.heading()).toBe('Create an account');
+      expect(app.field('name')).not.toBeNull();
+      expect(document.activeElement).toBe(app.field('name'));
+      expect(app.button()?.textContent?.trim()).toBe('Create account');
+      await app.click('.back');
+      expect(app.heading()).toBe('Sign in');
+      expect(app.field('name')).toBeNull();
+    });
+
+    it('example 7: keeps Create account off while a field is empty or the call runs', async () => {
+      const app = await open();
+      await app.answerSetting('approval');
+      await app.click('.sign-up-link');
+      await app.type('name', 'Eve');
+      await app.type('email', 'eve@example.com');
+      expect(app.button()?.disabled).toBeTrue();
+      await app.submit();
+      expect(app.signUps().length).toBe(0);
+
+      await app.type('password', 'secret12');
+      expect(app.button()?.disabled).toBeFalse();
+      await app.submit();
+      expect(app.button()?.disabled).withContext('while the call runs').toBeTrue();
+    });
+
+    it('example 8: a sign-up waiting for an admin says so and offers Back to sign in', async () => {
+      const app = await signUpForm();
+
+      await app.submit();
+      await app.answerSignUp(201, { enabled: false },
+        sent => expect(sent).toEqual({ name: 'Eve', email: 'eve@example.com', password: 'secret12' }));
+
+      expect(app.note()).toBe('Your account was created. An admin has to enable it before you can sign in.');
+      expect(app.page.querySelector('form')).toBeNull();
+      expect(app.page.querySelector('.back')).not.toBeNull();
+      expect(loads).toEqual([]);
+    });
+
+    it('example 8: an enabled sign-up loads the app afresh at the return address, as a sign-in (R64)', async () => {
+      const app = await signUpForm();
+
+      await app.submit();
+      await app.answerSignUp(201, { enabled: true });
+      expect(loads).withContext('not before the session is confirmed').toEqual([]);
+      await app.answerCheck(200);
+
+      expect(loads).toEqual(['/downloads']);
+    });
+
+    for (const status of [400, 403, 409]) {
+      it(`example 8: a refused sign-up (${status}) shows the API's reason and keeps every field`, async () => {
+        const app = await signUpForm();
+
+        await app.submit();
+        await app.answerSignUp(status, { detail: 'email: Another user has this e-mail' });
+
+        expect(app.message()).toBe('email: Another user has this e-mail');
+        expect(app.field('name')?.value).toBe(' Eve ');
+        // An e-mail input trims its own value in the browser.
+        expect(app.field('email')?.value).toBe('eve@example.com');
+        expect(app.field('password')?.value).toBe('secret12');
+        expect(app.button()?.disabled).toBeFalse();
+      });
+    }
+
+    for (const status of [0, 500]) {
+      it(`example 8: when the API ${status ? 'fails' : 'cannot be reached'}, says to try later`, async () => {
+        const app = await signUpForm();
+
+        await app.submit();
+        await app.answerSignUp(status);
+
+        expect(app.message()).toBe('Cannot sign up now. Try again later.');
+        expect(app.field('password')?.value).toBe('secret12');
+      });
+    }
+
+    it('review: switching forms keeps the e-mail but never carries a password across', async () => {
+      const app = await open();
+      await app.answerSetting('approval');
+      await app.type('email', 'eve@example.com');
+      await app.type('password', 'sign-in-secret');
+
+      await app.click('.sign-up-link');
+      expect(app.field('email')?.value).toBe('eve@example.com');
+      expect(app.field('password')?.value).toBe('');
+
+      await app.type('password', 'sign-up-secret');
+      await app.click('.back');
+      expect(app.field('password')?.value).toBe('');
+    });
+
+    it('review: the form switches are off while a call runs', async () => {
+      const app = await open();
+      await app.answerSetting('approval');
+      await app.type('email', 'eve@example.com');
+      await app.type('password', 'secret12');
+      await app.submit();
+      expect(app.page.querySelector<HTMLButtonElement>('.sign-up-link')?.disabled).withContext('during sign-in').toBeTrue();
+      await app.answer(401);
+
+      await app.click('.sign-up-link');
+      await app.type('name', 'Eve');
+      await app.type('password', 'secret12');
+      await app.submit();
+      expect(app.page.querySelector<HTMLButtonElement>('.back')?.disabled).withContext('during sign-up').toBeTrue();
+    });
+
+    it('review: an enabled sign-up whose session the browser did not keep goes to sign in, e-mail kept', async () => {
+      const app = await signUpForm();
+
+      await app.submit();
+      await app.answerSignUp(201, { enabled: true });
+      await app.answerCheck(401);
+
+      expect(app.heading()).toBe('Sign in');
+      expect(app.message()).toBe('Your account was created, but this browser kept no session. Allow cookies for this site, then sign in.');
+      expect(app.field('email')?.value).toBe('eve@example.com');
+      expect(app.field('password')?.value).toBe('');
+      expect(loads).toEqual([]);
+    });
+
+    it('example 9: a sign-in refused with 403 shows the reason and clears the password (R70)', async () => {
+      const app = await open();
+      await app.type('email', 'eve@example.com');
+      await app.type('password', 'secret12');
+
+      await app.submit();
+      await app.answer(403, { detail: 'This account is not enabled. Ask an admin.' });
+
+      expect(app.message()).toBe('This account is not enabled. Ask an admin.');
+      expect(app.field('password')?.value).toBe('');
+      expect(loads).toEqual([]);
+    });
   });
 });

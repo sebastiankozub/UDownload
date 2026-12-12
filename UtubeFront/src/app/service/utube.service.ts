@@ -41,6 +41,16 @@ export interface Profile {
   current: boolean;
 }
 
+/** `LOCAL_SIGNUP`, as `Account/signup` answers it (R67). */
+export interface SignUpSetting {
+  signUp: 'off' | 'approval' | 'open';
+}
+
+/** A sign-up's answer: enabled at once (`open`) or waiting for an admin (`approval`, R68). */
+export interface SignedUp {
+  enabled: boolean;
+}
+
 /** One of the family's users as `api/Users` answers (`local` mode, admins only, R56); `owner` marks the owner (R61). */
 export interface AppUser {
   id: string;
@@ -172,9 +182,19 @@ export class UtubeApiService {
     return this.http.get<Me>(`${this.baseUrl}/Account/me`);
   }
 
-  /** Signs in to `local` mode: 204 and the session cookie, or 401 for every failure (R53). */
+  /** Signs in to `local` mode: 204 and the session cookie; 403 for a disabled account with the right password (R70), otherwise 401 (R53). */
   signIn(email: string, password: string): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/Account/signin`, { email, password });
+  }
+
+  /** Who may sign up in `local` mode (R67, R71); 404 in other modes. */
+  getSignUp(): Observable<SignUpSetting> {
+    return this.http.get<SignUpSetting>(`${this.baseUrl}/Account/signup`);
+  }
+
+  /** Signs up to `local` mode (R68): 201 with whether the account is enabled now; enabled also sets the session cookie. */
+  signUp(name: string, email: string, password: string): Observable<SignedUp> {
+    return this.http.post<SignedUp>(`${this.baseUrl}/Account/signup`, { name, email, password });
   }
 
   /** Signs out of `local` mode: the API removes the session cookie (R55). */

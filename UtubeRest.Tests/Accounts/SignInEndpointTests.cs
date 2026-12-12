@@ -12,6 +12,8 @@ public sealed class SignInEndpointTests
 {
     private sealed record Me(Guid Id, string Name, bool Admin, string Mode);
 
+    private sealed record Problem(string? Detail);
+
     private static Task<HttpResponseMessage> SignIn(HttpClient client, string email, string password) =>
         client.PostAsJsonAsync("/api/Account/signin", new { email, password });
 
@@ -78,6 +80,50 @@ public sealed class SignInEndpointTests
         Assert.Equal(HttpStatusCode.Unauthorized, locked.StatusCode);
         Assert.InRange(lockoutEnd - DateTimeOffset.UtcNow, TimeSpan.FromMinutes(4), TimeSpan.FromMinutes(5));
         Assert.Equal(HttpStatusCode.NoContent, later.StatusCode);
+    }
+
+    // R70: only the right password learns that the account is not enabled; a wrong one stays R53's 401.
+    [Fact]
+    public async Task ADisabledAccount_WithTheRightPassword_Gets403_SignedUpOrDisabledByAnAdmin()
+    {
+        await using var app = SignUpEndpointTests.SignUpApp("approval");
+        using var anonymous = app.CreateClient();
+        await SignUpEndpointTests.SignUp(anonymous, "Eve", "eve@example.com", Family.MemberPassword);
+        using (var owner = await Family.Owner(app))
+        {
+            var cy = await Family.Create(owner, "Cy", "cy@example.com");
+            await owner.PutAsJsonAsync($"/api/Users/{cy.Id}/enabled", new { enabled = false });
+        }
+        using var client = app.CreateClient();
+
+        var eve = await SignIn(client, "eve@example.com", Family.MemberPassword);
+        var cyRight = await SignIn(client, "cy@example.com", Family.MemberPassword);
+        var eveWrong = await SignIn(client, "eve@example.com", "not-the-password");
+        var cyWrong = await SignIn(client, "cy@example.com", "not-the-password");
+
+        Assert.Equal(HttpStatusCode.Forbidden, eve.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, cyRight.StatusCode);
+        Assert.Equal("This account is not enabled. Ask an admin.", (await eve.Content.ReadFromJsonAsync<Problem>())!.Detail);
+        Assert.Equal("This account is not enabled. Ask an admin.", (await cyRight.Content.ReadFromJsonAsync<Problem>())!.Detail);
+        Assert.False(eve.Headers.Contains("Set-Cookie"));
+        Assert.Equal(HttpStatusCode.Unauthorized, eveWrong.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, cyWrong.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/Account/me")).StatusCode);
+    }
+
+    // A locked account says nothing more, even disabled and with the right password (R53, R70).
+    [Fact]
+    public async Task ALockedDisabledAccount_WithTheRightPassword_Gets401()
+    {
+        await using var app = SignUpEndpointTests.SignUpApp("approval");
+        using var client = app.CreateClient();
+        await SignUpEndpointTests.SignUp(client, "Eve", "eve@example.com", Family.MemberPassword);
+        for (var i = 0; i < 5; i++)
+            await SignIn(client, "eve@example.com", "not-the-password");
+
+        var response = await SignIn(client, "eve@example.com", Family.MemberPassword);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]

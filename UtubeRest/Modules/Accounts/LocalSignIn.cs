@@ -15,16 +15,19 @@ namespace UtubeRest.Accounts
     {
         public const string Scheme = "local";
 
-        /// <summary>The session's user, or null for an unknown e-mail, a wrong password or a locked account (one answer for all).</summary>
-        public async Task<ClaimsPrincipal?> Check(string email, string password)
+        /// <summary>
+        /// The session's user; refused for an unknown e-mail, a wrong password or a locked account (one answer for all, R53);
+        /// not enabled for a disabled user with the right password (R70).
+        /// </summary>
+        public async Task<SignInCheck> Check(string email, string password)
         {
             var account = await accounts.FindByEmailAsync(email.Trim());
             if (account is null || await accounts.IsLockedOutAsync(account))
-                return null;
+                return SignInCheck.Refused;
             if (!await accounts.CheckPasswordAsync(account, password))
             {
                 await accounts.AccessFailedAsync(account);
-                return null;
+                return SignInCheck.Refused;
             }
             await accounts.ResetAccessFailedCountAsync(account);
 
@@ -32,11 +35,13 @@ namespace UtubeRest.Accounts
                 .Where(login => login.Provider == Login.Local && login.Key == account.Id.ToString())
                 .Join(db.AppUsers, login => login.UserId, user => user.Id, (_, user) => user)
                 .SingleOrDefaultAsync();
-            // A disabled user gets the same answer as a wrong password (R58).
-            if (user is null || !user.Enabled)
-                return null;
+            if (user is null)
+                return SignInCheck.Refused;
+            // Only someone who knows the password learns that the account is disabled (R70).
+            if (!user.Enabled)
+                return SignInCheck.NotEnabled;
 
-            return Principal(user, account.SecurityStamp);
+            return new SignInCheck(Principal(user, account.SecurityStamp));
         }
 
         /// <summary>The session's claims: our user's id, name and role, and the account's security stamp (R58, R59).</summary>
@@ -49,6 +54,14 @@ namespace UtubeRest.Accounts
                     new Claim(SessionCheck.SecurityStamp, securityStamp ?? ""),
                 ],
                 Scheme));
+    }
+
+    /// <summary>What a sign-in check found: the session's user, or none, telling a disabled account apart (R70).</summary>
+    internal sealed record SignInCheck(ClaimsPrincipal? User, bool Disabled = false)
+    {
+        public static readonly SignInCheck Refused = new((ClaimsPrincipal?)null);
+
+        public static readonly SignInCheck NotEnabled = new(null, Disabled: true);
     }
 
     /// <summary>

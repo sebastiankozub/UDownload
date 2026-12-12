@@ -64,5 +64,8 @@ namespace UtubeRest.Accounts
     public sealed class UserRefused(UserRefusal reason, string message) : Exception(message)
     {
         public UserRefusal Reason { get; } = reason;
+
+        /// <summary>The answer's status: 400 for a refused field, 409 otherwise.</summary>
+        public int StatusCode => Reason == UserRefusal.InvalidField ? StatusCodes.Status400BadRequest : StatusCodes.Status409Conflict;
     }
 }

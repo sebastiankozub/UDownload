@@ -6,13 +6,14 @@ using UtubeRest.Host;
 namespace UtubeRest.Accounts
 {
     /// <summary>
-    /// The auth mode the API runs in and, in <c>local</c> mode, the owner's e-mail and password from <c>.env</c>; read once at start.
+    /// The auth mode the API runs in and, in <c>local</c> mode, the owner's e-mail and password and the sign-up setting from <c>.env</c>; read once at start.
     /// </summary>
-    public sealed record AuthSettings(AuthMode Mode, string? AdminEmail = null, string? AdminPassword = null)
+    public sealed record AuthSettings(
+        AuthMode Mode, string? AdminEmail = null, string? AdminPassword = null, SignUpMode SignUp = SignUpMode.Approval)
     {
         public const int MinPasswordLength = 8;
 
-        /// <summary>Reads and checks the settings (R40, R51): <c>local</c> needs the owner's e-mail and a password long enough.</summary>
+        /// <summary>Reads and checks the settings (R40, R51, R67): <c>local</c> needs the owner's e-mail and a password long enough, and a known <c>LOCAL_SIGNUP</c>.</summary>
         public static AuthSettings Read(IConfiguration configuration)
         {
             var mode = AuthModeSetting.Read(configuration);
@@ -27,8 +28,17 @@ namespace UtubeRest.Accounts
                 throw new InvalidOperationException("ADMIN_PASSWORD is required in local mode");
             if (password.Length < MinPasswordLength)
                 throw new InvalidOperationException($"ADMIN_PASSWORD needs at least {MinPasswordLength} characters");
-            return new AuthSettings(mode, email, password);
+            return new AuthSettings(mode, email, password, ReadSignUp(AuthModeSetting.Setting(configuration, "Auth:SignUp", "LOCAL_SIGNUP")));
         }
+
+        /// <summary><c>LOCAL_SIGNUP</c> (R67): missing or blank is <c>approval</c>; case and surrounding spaces do not matter.</summary>
+        private static SignUpMode ReadSignUp(string? value) => (value?.Trim().ToLowerInvariant() ?? "") switch
+        {
+            "" or "approval" => SignUpMode.Approval,
+            "off" => SignUpMode.Off,
+            "open" => SignUpMode.Open,
+            _ => throw new InvalidOperationException($"Unknown LOCAL_SIGNUP '{value}'; use off, approval or open"),
+        };
     }
 
     /// <summary>

@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -24,7 +25,23 @@ namespace UtubeRest.Accounts
         }
 
         /// <summary>A user, their account and the login to it, all or nothing (R57).</summary>
-        public Task<UserView> CreateAsync(string? name, string? email, string? password, string? role, CancellationToken cancellationToken)
+        public async Task<UserView> CreateAsync(string? name, string? email, string? password, string? role, CancellationToken cancellationToken) =>
+            (await CreateAsync(name, email, password, role, enabled: true, cancellationToken)).View;
+
+        /// <summary>
+        /// A sign-up (R68): a member, enabled or not as the sign-up setting says, under the same rules and in the same
+        /// transaction as an admin's create. An enabled one comes back with the session of the user just created
+        /// (not a second sign-in check, which could find the account changed meanwhile); a disabled one with none.
+        /// </summary>
+        public async Task<ClaimsPrincipal?> SignUpAsync(string? name, string? email, string? password, bool enabled,
+            CancellationToken cancellationToken)
+        {
+            var (_, user, account) = await CreateAsync(name, email, password, AccountClaims.UserRole, enabled, cancellationToken);
+            return user.Enabled ? LocalSignIn.Principal(user, account.SecurityStamp) : null;
+        }
+
+        private Task<(UserView View, AppUser User, IdentityUser<Guid> Account)> CreateAsync(string? name, string? email, string? password, string? role, bool enabled,
+            CancellationToken cancellationToken)
         {
             var validName = UserRules.Name(name);
             var validEmail = UserRules.Email(email);
@@ -43,11 +60,11 @@ namespace UtubeRest.Accounts
                         ? EmailTaken()
                         : new UserRefused(UserRefusal.InvalidField, string.Join(" ", created.Errors.Select(e => e.Description)));
 
-                var user = AppUser.New(validName, validRole);
+                var user = AppUser.New(validName, validRole, enabled);
                 db.AppUsers.Add(user);
                 db.Logins.Add(Login.For(Login.Local, account.Id.ToString(), user.Id));
                 await db.SaveChangesAsync(cancellationToken);
-                return View(user, account.Email);
+                return (View(user, account.Email), user, account);
             }, cancellationToken);
         }
 

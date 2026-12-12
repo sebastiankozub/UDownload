@@ -55,9 +55,7 @@ namespace UtubeRest.Accounts
             }
             catch (UserRefused refused)
             {
-                return Problem(
-                    detail: refused.Message,
-                    statusCode: refused.Reason == UserRefusal.InvalidField ? StatusCodes.Status400BadRequest : StatusCodes.Status409Conflict);
+                return Problem(detail: refused.Message, statusCode: refused.StatusCode);
             }
         }
     }
