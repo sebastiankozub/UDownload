@@ -50,7 +50,7 @@ Hardcoded in `YtService` and `StreamStorageController`. `YtService` adds `--cook
 ## Build, run, check
 
 ```powershell
-docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build utuberest   # backend: https://localhost:7101/swagger
+docker compose --env-file .env.dev up --build utuberest   # backend: https://localhost:7101/swagger (.env.dev picks both compose files)
 cd UtubeFront; npm install; npm start        # frontend: http://localhost:64100
 ```
 

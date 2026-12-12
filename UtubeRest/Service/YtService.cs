@@ -247,7 +247,7 @@ namespace UtubeRest.Service
                 cmd,
                 onLine,
                 cancellationToken: cancellationToken,
-                timeout: SearchTimeout());
+                timeout: _ytDlpOptions.SearchTimeLimit());
 
             var failure = SearchFailure.From(outcome.ExitCode, outcome.Error, outcome.TimedOut);
             if (failure is not null)
@@ -259,10 +259,6 @@ namespace UtubeRest.Service
 
             return failure;
         }
-
-        /// <summary>The configured search time limit; zero or less means the 10-minute default.</summary>
-        private TimeSpan SearchTimeout() =>
-            TimeSpan.FromSeconds(_ytDlpOptions.SearchTimeoutSeconds > 0 ? _ytDlpOptions.SearchTimeoutSeconds : 600);
 
         private static string LastLines(string text, int count) =>
             string.Join('\n', text.Split('\n', StringSplitOptions.RemoveEmptyEntries).TakeLast(count));
@@ -293,15 +289,26 @@ namespace UtubeRest.Service
             var jsRuntime = "--js-runtime node";
 
             var command = $"yt-dlp {jsRuntime} {BuildCommonArgs()} -f {ShellQuote(formatSelector)} -o {ShellQuote(outputTemplate)} {ShellQuote(url)}".Trim();
-            var result = await RunUnixCommandWithResultAsync(command, cancellationToken);
+            var output = new StringBuilder();
+            var timeLimit = _ytDlpOptions.DownloadTimeLimit();
 
-            if (result.ExitCode != 0)
+            // Streamed so a timeout or a cancel interrupts yt-dlp first and it can save its cookies (R21).
+            var outcome = await RunUnixCommandStreamingAsync(
+                command,
+                line =>
+                {
+                    output.AppendLine(line);
+                    return Task.CompletedTask;
+                },
+                cancellationToken: cancellationToken,
+                timeout: timeLimit);
+
+            if (outcome.TimedOut || outcome.ExitCode != 0)
             {
-                throw new InvalidOperationException(
-                    $"yt-dlp download failed for {url}. {result.Error}".Trim());
+                throw DownloadFailure(url, outcome, timeLimit);
             }
 
-            if (!string.IsNullOrWhiteSpace(result.Output))
+            if (output.Length > 0)
             {
                 _logger.LogInformation(
                     "yt-dlp completed for {VideoIdOrUrl} with video format {VideoFormatId} and audio format {AudioFormatId}:{NewLine}{Output}",
@@ -309,10 +316,20 @@ namespace UtubeRest.Service
                     videoFormatId,
                     audioFormatId,
                     Environment.NewLine,
-                    result.Output);
+                    output.ToString());
             }
 
             await WriteInfoFilesAsync(manifest, rawManifest);
+        }
+
+        /// <summary>Why a download ended without its file: the time limit (with the setting that raises it) or yt-dlp's own error.</summary>
+        public static Exception DownloadFailure(string url, CommandOutcome outcome, TimeSpan timeLimit)
+        {
+            var stderr = LastLines(outcome.Error, 20);
+            return outcome.TimedOut
+                ? new TimeoutException(
+                    $"yt-dlp download of {url} timed out after {timeLimit.TotalMinutes:0} minutes; raise YtDlp:DownloadTimeoutSeconds or YtDlp:RateLimit. {stderr}".Trim())
+                : new InvalidOperationException($"yt-dlp download failed for {url}, exit code {outcome.ExitCode}. {stderr}".Trim());
         }
 
         /// <summary>The media is already there, so a failed write is only logged.</summary>
