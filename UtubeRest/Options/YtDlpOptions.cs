@@ -16,5 +16,12 @@ namespace UtubeRest.Options
 
         /// <summary>A search running longer is killed and reported as a timeout; zero or less means 600.</summary>
         public int SearchTimeoutSeconds { get; set; } = 600;
+
+        /// <summary>A download running longer is stopped and logged as timed out; zero or less means 7200 (2 hours).</summary>
+        public int DownloadTimeoutSeconds { get; set; } = 7200;
+
+        public TimeSpan SearchTimeLimit() => TimeSpan.FromSeconds(SearchTimeoutSeconds > 0 ? SearchTimeoutSeconds : 600);
+
+        public TimeSpan DownloadTimeLimit() => TimeSpan.FromSeconds(DownloadTimeoutSeconds > 0 ? DownloadTimeoutSeconds : 7200);
     }
 }
