@@ -67,9 +67,11 @@ export class SignInComponent implements OnInit {
     return this.canSignIn && this.name.trim() !== '';
   }
 
+  /** Switches forms: the e-mail stays, a password never crosses from one form to the other. */
   show(view: View) {
     this.view = view;
     this.error = '';
+    this.password = '';
   }
 
   signIn() {
@@ -101,14 +103,22 @@ export class SignInComponent implements OnInit {
         if (entered)
           return this.goBack();
         this.busy = false;
-        this.password = '';
         this.show('signed-up');
       },
-      error: (error: unknown) => this.failed(error, refused => {
-        this.error = [400, 403, 409].includes(refused.status)
-          ? refusal(refused, 'Cannot sign up now. Try again later.')
-          : 'Cannot sign up now. Try again later.';
-      }),
+      error: (error: unknown) => {
+        // The account exists and is enabled: signing up again could only be refused, so the way on is to sign in.
+        if (!(error instanceof HttpErrorResponse)) {
+          this.busy = false;
+          this.show('sign-in');
+          this.error = 'Your account was created, but this browser kept no session. Allow cookies for this site, then sign in.';
+          return;
+        }
+        this.failed(error, refused => {
+          this.error = [400, 403, 409].includes(refused.status)
+            ? refusal(refused, 'Cannot sign up now. Try again later.')
+            : 'Cannot sign up now. Try again later.';
+        });
+      },
     });
   }
 

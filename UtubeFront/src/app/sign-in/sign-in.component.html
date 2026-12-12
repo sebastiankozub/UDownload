@@ -16,7 +16,7 @@
         }
         <button mat-flat-button type="submit" [disabled]="!canSignIn">Sign in</button>
         @if (signUpOffered) {
-          <button mat-button type="button" class="sign-up-link" (click)="show('sign-up')">Create an account</button>
+          <button mat-button type="button" class="sign-up-link" [disabled]="busy" (click)="show('sign-up')">Create an account</button>
         }
       </form>
     }
@@ -40,7 +40,7 @@
           <p class="sign-in-error error" role="alert">{{ error }}</p>
         }
         <button mat-flat-button type="submit" [disabled]="!canSignUp">Create account</button>
-        <button mat-button type="button" class="back" (click)="show('sign-in')">Back to sign in</button>
+        <button mat-button type="button" class="back" [disabled]="busy" (click)="show('sign-in')">Back to sign in</button>
       </form>
     }
     @case ('signed-up') {

@@ -320,6 +320,51 @@ describe('SignInComponent (AUTH-11)', () => {
       });
     }
 
+    it('review: switching forms keeps the e-mail but never carries a password across', async () => {
+      const app = await open();
+      await app.answerSetting('approval');
+      await app.type('email', 'eve@example.com');
+      await app.type('password', 'sign-in-secret');
+
+      await app.click('.sign-up-link');
+      expect(app.field('email')?.value).toBe('eve@example.com');
+      expect(app.field('password')?.value).toBe('');
+
+      await app.type('password', 'sign-up-secret');
+      await app.click('.back');
+      expect(app.field('password')?.value).toBe('');
+    });
+
+    it('review: the form switches are off while a call runs', async () => {
+      const app = await open();
+      await app.answerSetting('approval');
+      await app.type('email', 'eve@example.com');
+      await app.type('password', 'secret12');
+      await app.submit();
+      expect(app.page.querySelector<HTMLButtonElement>('.sign-up-link')?.disabled).withContext('during sign-in').toBeTrue();
+      await app.answer(401);
+
+      await app.click('.sign-up-link');
+      await app.type('name', 'Eve');
+      await app.type('password', 'secret12');
+      await app.submit();
+      expect(app.page.querySelector<HTMLButtonElement>('.back')?.disabled).withContext('during sign-up').toBeTrue();
+    });
+
+    it('review: an enabled sign-up whose session the browser did not keep goes to sign in, e-mail kept', async () => {
+      const app = await signUpForm();
+
+      await app.submit();
+      await app.answerSignUp(201, { enabled: true });
+      await app.answerCheck(401);
+
+      expect(app.heading()).toBe('Sign in');
+      expect(app.message()).toBe('Your account was created, but this browser kept no session. Allow cookies for this site, then sign in.');
+      expect(app.field('email')?.value).toBe('eve@example.com');
+      expect(app.field('password')?.value).toBe('');
+      expect(loads).toEqual([]);
+    });
+
     it('example 9: a sign-in refused with 403 shows the reason and clears the password (R70)', async () => {
       const app = await open();
       await app.type('email', 'eve@example.com');

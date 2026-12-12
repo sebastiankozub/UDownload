@@ -72,19 +72,20 @@ namespace UtubeRest.Accounts
             if (settings.SignUp == SignUpMode.Off)
                 return Problem(detail: "Sign-up is off", statusCode: StatusCodes.Status403Forbidden);
 
-            var open = settings.SignUp == SignUpMode.Open;
+            System.Security.Claims.ClaimsPrincipal? session;
             try
             {
-                await services.GetRequiredService<UserAdmin>().SignUpAsync(request.Name, request.Email, request.Password, open, cancellationToken);
+                session = await services.GetRequiredService<UserAdmin>().SignUpAsync(
+                    request.Name, request.Email, request.Password, enabled: settings.SignUp == SignUpMode.Open, cancellationToken);
             }
             catch (UserRefused refused)
             {
                 return Problem(detail: refused.Message, statusCode: refused.StatusCode);
             }
 
-            if (open && (await services.GetRequiredService<LocalSignIn>().Check(request.Email!, request.Password!)).User is { } user)
-                await StartSession(user);
-            return StatusCode(StatusCodes.Status201Created, new SignedUp(open));
+            if (session is not null)
+                await StartSession(session);
+            return StatusCode(StatusCodes.Status201Created, new SignedUp(Enabled: session is not null));
         }
 
         private Task StartSession(System.Security.Claims.ClaimsPrincipal user) =>
