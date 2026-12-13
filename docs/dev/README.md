@@ -7,6 +7,7 @@ How the code works and how to work on it. For running and using the app, see the
 | [development.md](development.md) | running, testing, migrations, Visual Studio |
 | [reference.md](reference.md) | endpoints, frontend routes and screens, running details (read the section you need) |
 | [known-gaps-and-bugs.md](known-gaps-and-bugs.md) | known defects and missing pieces |
+| [manual-checks.md](manual-checks.md) | manual checks of closed slices still waiting for a person, with the commands for each run (dev or production, `none` or `local`) |
 | [ideas.md](ideas.md) | before proposing new features (with `.dev-flow/roadmap.md`) |
 | [yt-dlp/search.md](yt-dlp/search.md) | what YouTube search through `yt-dlp` can and cannot do |
 | [yt-dlp/commands.md](yt-dlp/commands.md) | tried-out `yt-dlp` commands |

@@ -1,6 +1,6 @@
 # local-sign-up: sign up in local mode
 
-Status: in progress (examples approved 2026-12-11)
+Status: done (2026-12-14)
 Roadmap: AUTH-10 `local-sign-up`
 
 ## Goal
@@ -74,3 +74,4 @@ Frontend (`UtubeFront/src/app/`):
 - A taken e-mail at sign-up answers 409 as for an admin (R57): it tells a stranger that the e-mail has an account. Accepted for a family app; `off` / `approval` limit who gets in.
 - 2026-12-12, code review: an open sign-up now gets its session from the user just created (no second sign-in check); switching forms clears the password and is off while a call runs; an open sign-up whose session the browser did not keep goes to the sign-in form. A sign-up can hold an e-mail the owner later puts in `ADMIN_EMAIL` (the start then stops): deferred to USER-9 with the user.
 - No `yt-dlp` or container behaviour involved. `LOCAL_SIGNUP` reaches the container through `env_file` (as `ADMIN_EMAIL`, checked in `docker-compose.yml`), so no compose change and nothing new for `EnvExampleTests` to require; still listed in `.env.example`.
+- Closed on 2026-12-14 at the user's request with the manual check not done: none of its seven boxes was confirmed. Automated checks green at close (521 backend, 262 frontend tests, both builds). The checks wait, with commands, in `docs/dev/manual-checks.md` (S1-S7).

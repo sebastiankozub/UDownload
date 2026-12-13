@@ -51,6 +51,8 @@ docker compose -f docker-compose.yml build
 
 The last one proves the production images still build, which Visual Studio's Docker mode never does.
 
+Clicking through the real app: [manual checks](manual-checks.md) lists the checks still waiting and how to run each mode (development or production, `none` or `local`) with the commands per check.
+
 Builds alone: `dotnet build UtubeRest/UtubeRest.csproj`, `cd UtubeFront; npx ng build --configuration development`.
 
 ## Database migrations

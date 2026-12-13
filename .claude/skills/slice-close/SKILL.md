@@ -11,7 +11,7 @@ description: Finish the open dev-flow slice - verify, update roadmap, domain and
 2. Every example ticked, every manual check confirmed by the user. Do not tick manual checks yourself unless you ran them.
 3. Review the diff of the slice (`/code-review`).
 
-Anything failing or unconfirmed: list it and stop. Close anyway only if the user says so, and record what stayed open under **Notes**.
+Anything failing or unconfirmed: list it and stop. Close anyway only if the user says so: record what stayed open under **Notes**, and add the unconfirmed manual checks to `docs/dev/manual-checks.md` (a section for the run they need, each with the commands to run and what to see).
 
 ## Close
 

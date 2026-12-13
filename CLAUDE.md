@@ -13,6 +13,7 @@ UDownload: self-hosted YouTube helper (search, inspect formats, download with `y
 | run, test, migrations, Visual Studio | `docs/dev/development.md` |
 | endpoints, routes, screens, running details | `docs/dev/reference.md` (read the section you need) |
 | known defects | `docs/dev/known-gaps-and-bugs.md` |
+| manual checks waiting for a person; how to run each mode | `docs/dev/manual-checks.md` |
 | what `yt-dlp` search can do; tried commands | `docs/dev/yt-dlp/search.md`, `docs/dev/yt-dlp/commands.md`; `upstream-readme.md` is large: search it |
 | how users install, configure, update | `docs/user/` (only when a change touches it) |
 | the open slice; workflow | `.dev-flow/slices/*/slice.md`; `.dev-flow/README.md` |
