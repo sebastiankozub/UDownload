@@ -1,6 +1,6 @@
 # Ideas
 
-What could come next. Remove an item once it is done or has a slice in [the roadmap](../.dev-flow/roadmap.md). Known gaps and defects are in [known gaps & bugs](known%20gaps%20%26%20bugs.md).
+What could come next. Remove an item once it is done or has a slice in [the roadmap](../../.dev-flow/roadmap.md). Known gaps and defects are in [known gaps and bugs](known-gaps-and-bugs.md).
 
 ## Ideas
 

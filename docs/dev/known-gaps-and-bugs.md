@@ -1,6 +1,6 @@
 # Known gaps & bugs
 
-What is missing today and defects found in code and not fixed yet. Remove an entry once it is done, fixed, or has a slice in [the roadmap](../.dev-flow/roadmap.md). Ideas for new features are in [IDEAS.md](IDEAS.md).
+What is missing today and defects found in code and not fixed yet. Remove an entry once it is done, fixed, or has a slice in [the roadmap](../../.dev-flow/roadmap.md). Ideas for new features are in [ideas.md](ideas.md).
 
 ## Known gaps
 
@@ -9,7 +9,6 @@ What is missing today and defects found in code and not fixed yet. Remove an ent
 - **Download job status**: `POST /api/StreamStorage/Import` only queues a job and returns `202` with a `jobId`. There's no endpoint or UI for queued / running / done / failed; failures show up only in the container logs, and a timed-out or failed download leaves its folder behind (empty, or with a `merge` subfolder).
 - **Sign-in timing tells which e-mails exist** (`local` mode): `LocalSignIn.Check` answers an unknown e-mail without checking a password hash, so it is measurably faster than a wrong password, although both get the same 401 (R53). Hash a dummy password for an unknown e-mail. Low risk while sign-up is off; with `LOCAL_SIGNUP` on, a sign-up's 409 tells the same more directly (accepted, slice `local-sign-up`).
 - **A session that ends mid-search is not noticed by streams or the player** (`local` mode): `EventSource` and `<video>` cannot see a 401, so a search shows its usual stream error and the player stays empty; the next API call goes to the sign-in page (AUTH-11). Ask `Account/me` when a stream fails and send a 401 there.
-- **Leftover projects**: the Azure Functions projects are leftovers of an earlier queue-based design.
 - **Search results dropped silently**: `SearchResultParser` returns nothing for a line it can't read and nothing is logged.
 - **A short search doesn't say why**: asking for 2000 or more lists about 400-500 and ends as "Done". YouTube stops paging one search at about 500-600 entries (`ytsearch1000:lofi hip hop` ended at 586 rows, slice `flat-search`), and `SearchResults.Accept` then drops non-videos, duplicates and filtered results without counting them. Idea: count every `yt-dlp` line and each reason for dropping one, send the counts with `done`, and show e.g. "Done: 482 of 2000. YouTube had no more after 586 (95 duplicates, 9 not videos)". Testable on saved output like `SearchResultParserTests`.
 - **yt-dlp left running after a write error**: `OsService.RunUnixCommandStreamingAsync` kills the command only on a cancel. If the output callback throws anything else (e.g. an `IOException` writing to a client that went away), `yt-dlp` runs on until it ends or hits the time limit. Kill it in a `finally` when it hasn't exited.
@@ -36,7 +35,7 @@ From the code review of 2026-12-08 (`feat/config-folder`, slice D2).
 
 | # | Problem | Where | How to reproduce | Fix |
 |---|---|---|---|---|
-| 7 | A shorter `Cors:AllowedOrigins` list in `config/appsettings.json` does not replace the shipped one: .NET merges arrays by index, so the shipped entries past its length stay allowed. The template's "uncomment to change" suggests a replacement. | `UtubeRest/Service/ConfigFolder.cs:18` (template), `UtubeRest/appsettings.json` | Uncomment the two-entry list in `config/appsettings.json`, restart, call the API with `Origin: http://localhost:4200`: still allowed | Say in the template (and `docs/reference.md`) that the list overrides by position, or list all shipped entries there. |
+| 7 | A shorter `Cors:AllowedOrigins` list in `config/appsettings.json` does not replace the shipped one: .NET merges arrays by index, so the shipped entries past its length stay allowed. The template's "uncomment to change" suggests a replacement. | `UtubeRest/Service/ConfigFolder.cs:18` (template), `UtubeRest/appsettings.json` | Uncomment the two-entry list in `config/appsettings.json`, restart, call the API with `Origin: http://localhost:4200`: still allowed | Say in the template (and `docs/dev/reference.md`) that the list overrides by position, or list all shipped entries there. |
 | 8 | `Storage:DownloadsPath` set to `/` trims to an empty string: the file list throws and the download template becomes relative. | `UtubeRest/Options/StorageOptions.cs:12` | Set `"Storage": { "DownloadsPath": "/" }` in `config/appsettings.json`, `GET /api/StreamStorage/files`: 500 | Fall back to the default (or keep `/`) when trimming leaves nothing. |
 
 From the code review of 2026-12-08 (`feat/one-command-deploy`, slice D3).

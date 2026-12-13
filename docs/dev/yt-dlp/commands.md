@@ -1,9 +1,8 @@
 # yt-dlp commands and notes
 
 Tried-out `yt-dlp` commands for this project, plus what is known about search, filtering and sorting.
-Merged from the former `yt-dlp-interesting-commands.txt` and `yt-dlp-search-summary.md`.
 
-References in this `docs/` folder: `yt-dlp-help.txt` (`yt-dlp --help` output) and `yt-dlp-README.md` (copy of the upstream README, large: search it, don't read it whole).
+References in this folder: `help.txt` (`yt-dlp --help` output) and `upstream-readme.md` (copy of the upstream README, large: search it, don't read it whole).
 
 ## Running the commands
 
@@ -22,7 +21,7 @@ YT='yt-dlp --js-runtimes node --cookies /home/app/cookies/youtube.txt'
 ```
 
 - `--js-runtimes node`: YouTube requires solving a JS challenge; without a JS runtime downloads fail or are limited to low quality. The app writes `--js-runtime node` (works as an unambiguous abbreviation of `--js-runtimes`).
-- `--cookies`: the browser-exported cookies file (see [COOKIES_SETUP.md](COOKIES_SETUP.md)).
+- `--cookies`: the browser-exported cookies file (see [cookies](../../user/cookies.md)).
 - Add `-vU` when debugging: verbose output and an update check.
 
 ## Metadata without downloading
@@ -71,7 +70,7 @@ This is what `/api/Search` does (`ytsearch{count}:{query}` with `--dump-json`).
 
 ### Newest first
 
-`ytsearchdateN:` no longer works (`Unsupported url scheme`, checked 2026-12-07 with yt-dlp 2026.12.06). Sorting by upload date through `sp=CAI%3D` doesn't return date order either: sort the results yourself. Details: [yt-dlp-search.md](yt-dlp-search.md).
+`ytsearchdateN:` no longer works (`Unsupported url scheme`, checked 2026-12-07 with yt-dlp 2026.12.06). Sorting by upload date through `sp=CAI%3D` doesn't return date order either: sort the results yourself. Details: [search.md](search.md).
 
 ### Title phrase: `intitle:"..."`
 
@@ -174,4 +173,4 @@ $YT --dateafter now-30years --match-filters "duration >= 1200" \
 - **Sort search results by rating, views or size**: there is no switch for that. Filter with `--match-filters`, then sort in the app after collecting the JSON.
 - **Sort by upload date**: neither `ytsearchdate` nor `sp=CAI%3D` does it.
 
-See [yt-dlp-search.md](yt-dlp-search.md) for what YouTube search supports.
+See [search.md](search.md) for what YouTube search supports.

@@ -1,0 +1,50 @@
+# Using the app
+
+Open `http://<server>:64200` in any browser on your network. The top bar has the pages, your name, the current profile, the free disk space (in wide windows), the dark/light switch and, with sign-in on, Sign out. Each page keeps its status and buttons in the bottom bar.
+
+## Find something
+
+| Page | What it does |
+|---|---|
+| **Video search** | Search YouTube for videos. Results stream in as they arrive (up to 10000). Open the filter panel to let YouTube filter by upload date, length and features or order by views, and to filter the results by duration, views and title (text, or `/regex/`). Click a column header to sort. |
+| **Playlist search** | Search for playlists, then click one to list its videos in the panel on the right. |
+| **Channel search** | Search for channels, then click one to list its videos. "Search in channel" in the panel searches inside that channel. |
+| **Paste URL** | Paste a YouTube link: a search, playlist or channel lists its videos; a video, Short, live or `youtu.be` link opens that video's formats. Not supported yet: a channel's Playlists tab, searches filtered to Shorts, playlists or channels, mixes, YouTube Music. |
+
+Results stay when you switch pages; a reload clears them. Stop ends a running search.
+
+## Download
+
+1. Click a video's title in any result list, or open **Formats** and paste a video id or link.
+2. The Formats page lists the video's downloadable audio and video streams with quality, codec and size. Click a row to pick it, click again to clear it. Pick one video stream, one audio stream, or one of each (they are merged into one file).
+3. **Queue download** in the bottom bar. The download runs in the background on the server; you can leave the page.
+
+There is no progress display yet. A finished download appears under Downloaded files; a failed one shows only in the API log (`docker compose logs utuberest`).
+
+Files land in the download folder as:
+
+```
+<videoId>/<merge|video|audio>/<quality>-<formatId>/<title>.[<videoId>].<ext>
+<videoId>/description.md
+<videoId>/manifest.json
+```
+
+## Play and manage files
+
+- **Downloaded files** lists every file in the download folder, newest first. Sort by clicking a header; filter by type, size and download dates. **Play** opens the player, **Delete** removes one file after asking. **Remove empty folders** (bottom bar) cleans up folders left empty by deletes.
+- **Player** plays video or audio from the server in the browser, with seeking.
+
+Anyone who can use the app can delete files.
+
+## Profiles
+
+A profile is a named set of preferences for one person or use (e.g. "Kids"). Pick the current one from the profile button in the top bar; the browser remembers it. **Manage profiles** in the same menu adds, renames and deletes them. Today profiles hold no settings yet: they prepare for themes and defaults per profile.
+
+## Sign-in and users
+
+Only with `AUTH_MODE=local` (see [settings](settings.md#sign-in)).
+
+- **Sign in** with e-mail and password. Five wrong passwords in a row lock the account for five minutes.
+- **Create an account** on the sign-in page, when `LOCAL_SIGNUP` allows it. With `approval` an admin has to enable the account first.
+- **Users** (menu, admins only): add users and admins, enable and disable them, reset passwords, make or unmake admins. A disabled user or a reset password signs the user out at once. The owner always stays an enabled admin; an admin cannot disable themselves or remove their own admin role.
+- Forgot the owner's password? Change `ADMIN_PASSWORD` in `.env.local` and run `docker compose up -d`. Other users: an admin resets it on the Users page.

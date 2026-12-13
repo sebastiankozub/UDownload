@@ -56,7 +56,7 @@ Frontend (`UtubeFront/src/app/`):
 
 8. `service/utube.service.ts`: `getSignUp()`, `signUp(name, email, password)`.
 9. `sign-in/sign-in.component.*`: the sign-up form on the same page (a `mode` switch, no new route), the 403 on sign-in (ex. 7-9).
-10. `docs/reference.md` (`Account/signup`, the sign-in page, `LOCAL_SIGNUP`, the 403 on `signin`), `README.md` if it lists the settings; `domain.md` rules R55, R58, R67, R68, R70, R71 to tested.
+10. `docs/dev/reference.md` (`Account/signup`, the sign-in page, `LOCAL_SIGNUP`, the 403 on `signin`), `README.md` if it lists the settings; `domain.md` rules R55, R58, R67, R68, R70, R71 to tested.
 
 ## Manual check
 

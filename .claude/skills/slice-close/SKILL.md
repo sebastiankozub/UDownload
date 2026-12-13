@@ -19,8 +19,8 @@ Anything failing or unconfirmed: list it and stop. Close anyway only if the user
 2. `roadmap.md`: row `done`, next row `next`.
 3. `domain.md`: new words and rules; update the "Enforced in" and "Tested" columns.
 4. `lessons.md`: add an entry only for something that cost real time and can happen again.
-5. `docs/IDEAS.md`: add follow-ups that were left out of scope and are still wanted. Gaps and defects go to `docs/known gaps & bugs.md`.
-6. Endpoints or screens changed: update `docs/reference.md` and `README.md`. `CLAUDE.md` changes only for new rules or commands; keep it short.
+5. `docs/dev/ideas.md`: add follow-ups that were left out of scope and are still wanted. Gaps and defects go to `docs/dev/known-gaps-and-bugs.md`.
+6. Endpoints or screens changed: update `docs/dev/reference.md`, and `docs/user/using.md` when users see it (`docs/dev/README.md` lists what else to keep current). `README.md` and `CLAUDE.md` change only for new rules or commands; keep them short.
 7. `lessons.md` over ~3 KB: merge or drop entries that no longer bite.
 8. `git mv` the folder to `.dev-flow/archive/<yyyy-mm-dd>-<id>/` (plain `mv` if untracked).
 

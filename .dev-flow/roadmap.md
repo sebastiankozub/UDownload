@@ -23,7 +23,7 @@ Slice ids are the area and a number (`UI-4`, `AUTH-1`); numbers are never reused
 
 Finished milestones and slices: `archive/roadmap-done.md`.
 
-Not yet confirmed by hand from the MVP (`deploy-docs`, examples 3-8): following `docs/INSTALL.md` on Windows and Linux, and updating.
+Not yet confirmed by hand from the MVP (`deploy-docs`, examples 3-8): following `docs/user/install.md` on Windows and Linux, and updating.
 
 ## M2: UI updates
 
@@ -136,4 +136,4 @@ How the app is configured, built and run: compose files, `.env`, API settings. N
 | INFRA-2 | modules | (foundation, no change for the user) find the backend split into modules by context (Discovery, Acquisition, Library) with shared `YtDlp` and `Host` parts, `YtService` and `StreamStorageController` split along them with unchanged routes, and architecture tests guarding the boundaries; `CLAUDE.md` and the context map in `domain.md` updated (decision 006). Any time: the new modules (Accounts, Profiles) follow decision 006 from the start | todo |
 | INFRA-3 | app-database | (foundation, no change for the user) have a SQLite database (a file in the `data` folder) with EF Core migrations applied on start: one `DbContext` per module with its table prefix (decision 006), a test setup on SQLite; `.env` can move the file with `DATA_DIR` as today | done |
 
-Parked ideas: `../docs/IDEAS.md`.
+Parked ideas: `../docs/dev/ideas.md`.

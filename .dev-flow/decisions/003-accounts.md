@@ -69,7 +69,7 @@ The homelab shares one Keycloak between services. Provider configuration only; n
 ## Not doing
 
 - E-mail from this app (sign-up confirmation, password reset by mail), social sign-in, MFA. In `oidc` the provider does them; in `local` the admin resets passwords. Self-registration only through `LOCAL_SIGNUP`.
-- Separate YouTube cookies per user: every search and download keeps using the one `cookies/youtube.txt`. (Several cookies switched by the admin for everyone is a different thing, still an idea in `docs/IDEAS.md`.)
+- Separate YouTube cookies per user: every search and download keeps using the one `cookies/youtube.txt`. (Several cookies switched by the admin for everyone is a different thing, still an idea in `docs/dev/ideas.md`.)
 - Bearer tokens from the browser.
 
 ## Risks and how we check them

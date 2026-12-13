@@ -45,7 +45,7 @@ B.
 
 ## Not doing
 
-- Changing the auth mode from inside the app (settings page with a test sign-in and a fallback). Parked in `docs/IDEAS.md` until an install without file access is real.
+- Changing the auth mode from inside the app (settings page with a test sign-in and a fallback). Parked in `docs/dev/ideas.md` until an install without file access is real.
 - Protecting profiles in `none` mode (PIN).
 
 ## Risks and how we check them

@@ -20,7 +20,7 @@ Save it as `youtube.txt` in the `cookies` folder of the app. On a server, copy i
 scp youtube.txt user@server:UDownload/cookies/youtube.txt
 ```
 
-No restart is needed. `yt-dlp` writes refreshed cookies back to the file, so it must stay writable by the app. On Linux, set `PUID` and `PGID` ([INSTALL.md](INSTALL.md#3-settings)) to replace it without `sudo`.
+No restart is needed. `yt-dlp` writes refreshed cookies back to the file, so it must stay writable by the app. On Linux, set `PUID` and `PGID` ([settings](settings.md#folders-and-their-owner)) to replace it without `sudo`.
 
 When a search says "YouTube asks to sign in", export again.
 
