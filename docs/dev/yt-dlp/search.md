@@ -39,4 +39,4 @@ YouTube changes often: re-check when something stops working.
 
 - Main search runs with `--flat-playlist --lazy-playlist`, so lines reach the stream as YouTube pages arrive.
 - `count` is capped at 10000 (`SearchCommand.MaxCount`).
-- Filter parameters accept only known values; any other user text is quoted with `YtService.ShellQuote`.
+- Filter parameters accept only known values; any other user text is quoted with `YtDlpArgs.ShellQuote`.

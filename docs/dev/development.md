@@ -33,7 +33,7 @@ Never run the backend with `dotnet run`: `yt-dlp`, `ffmpeg` and Node.js live onl
 
 Development and production share container names, ports and `data\udownload.db`: run one at a time (`docker ps` first; `--force-recreate` after a failed `up`).
 
-Smoke test: `GET https://localhost:7101/api/Account/me`. (`api/Values` calls YouTube and is broken, see [known gaps](known-gaps-and-bugs.md).)
+Smoke test: `GET https://localhost:7101/api/Account/me`.
 
 ## Check
 

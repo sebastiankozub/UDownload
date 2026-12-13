@@ -25,8 +25,9 @@ Work follows `.dev-flow/README.md` (slices, TDD, light DDD) via the `slice-new`,
 ## Technical rules
 
 - `yt-dlp` for everything YouTube. Don't bring back `YoutubeExplode`. Manifest work uses `AvYtManifest` / `AvYtFormatManifest`.
-- New `yt-dlp` functionality goes in `YtService` (`UtubeRest/Service/YtService.cs`), not in controllers; shell execution through `OsService`. Options from the `YtDlp` section (`YtDlpOptions`).
-- Quote shell arguments built from user input with `YtService.ShellQuote`: commands run through a shell.
+- Backend modules (decision 006): `Modules/Discovery`, `Acquisition`, `Storage`, `Accounts`, `Profiles`; shared `YtDlp/` and `Host/`. A module uses another only through its `Contracts` namespace; `UtubeRest.Tests/Architecture` checks it (context map in `.dev-flow/domain.md`).
+- New `yt-dlp` functionality goes in the module that uses it (e.g. `SearchService`, `DownloadService`), not in controllers, through `YtDlp`: `OsService` runs commands (the only place a process starts), `YtDlpArgs` builds the common arguments. Options from the `YtDlp` section (`YtDlpOptions`).
+- Quote shell arguments built from user input with `YtDlpArgs.ShellQuote`: commands run through a shell.
 - Parsing of `yt-dlp` output and domain rules live in plain classes without `Process`, files or HTTP, tested against saved output in `UtubeRest.Tests/Fixtures/`. Tests never call YouTube.
 - Database: SQLite `data/udownload.db`, one `DbContext` per module, tables prefixed by module (`Host/AppDatabase.cs`); tests never touch the real file.
 - Frontend: a page puts status and buttons in the bottom bar via `<ng-template cdkPortal>` (see `VideoSearchComponent`); search state in root `*Session` services; streams through `SearchStream`; specs use `testing/fake-stream.ts`; formatters in `formatting.ts`.
@@ -41,7 +42,7 @@ dotnet test UtubeRest.Tests                               # with the path; bare 
 cd UtubeFront; npm test
 ```
 
-- Backend only in Docker, never `dotnet run`. One backend at a time. Smoke test: `GET https://localhost:7101/api/Account/me` (`api/Values` is broken).
+- Backend only in Docker, never `dotnet run`. One backend at a time. Smoke test: `GET https://localhost:7101/api/Account/me`.
 - Restart `ng serve` after adding packages or changing `angular.json`.
 - Container paths (`/home/app/downloads`, `/home/app/cookies/youtube.txt`, `/home/app/config`, `/home/app/data`) map to `download\`, `cookies\`, `config\`, `data\`.
 

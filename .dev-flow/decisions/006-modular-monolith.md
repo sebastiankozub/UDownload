@@ -26,6 +26,8 @@ M3, M4 and M7 bring a database (decision 005), users and logins, profiles, searc
 
 C.
 
+> Amended 2026-12-14 (INFRA-2): the module called Library below is **Storage** (stored files, playback, deletion, disk space). A user's own library and personal folders (M7) are a different domain and will belong to Profiles or Accounts, depending on access rights; decided with M7. `ValuesController` was removed, not moved to `Host`.
+
 - **Modules** match the contexts in `domain.md`:
 
   | Module | Owns | Code today |

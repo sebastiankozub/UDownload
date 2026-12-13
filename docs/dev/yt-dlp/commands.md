@@ -31,7 +31,7 @@ YT='yt-dlp --js-runtimes node --cookies /home/app/cookies/youtube.txt'
 - `--print TEMPLATE` prints selected fields (also without downloading), e.g. `--print '%(id)s\t%(title)s'`.
 - `--flat-playlist` gives faster, lighter search results when only summary fields are needed.
 
-The app uses `--dump-json` for search and for the format manifest (`YtService`).
+The app uses `--dump-json` for search and for the format manifest (`SearchService` in Discovery).
 
 ## Formats of a video
 

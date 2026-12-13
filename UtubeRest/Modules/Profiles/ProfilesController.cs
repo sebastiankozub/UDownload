@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using UtubeRest.Accounts;
+using UtubeRest.Accounts.Contracts;
 
 namespace UtubeRest.Profiles
 {

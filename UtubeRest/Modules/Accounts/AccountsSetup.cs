@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using UtubeRest.Host;
+using UtubeRest.Accounts.Contracts;
 
 namespace UtubeRest.Accounts
 {

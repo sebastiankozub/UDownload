@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using UtubeRest.Options;
+using UtubeRest.Host;
 
 namespace UtubeRest.Tests;
 
