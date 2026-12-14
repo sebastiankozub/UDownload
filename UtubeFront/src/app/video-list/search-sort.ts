@@ -1,6 +1,11 @@
 export type SortKey = 'relevance' | 'views' | 'date' | 'duration' | 'title';
 export type SortDirection = 'asc' | 'desc';
 
+/** The direction a first click on a header sorts in: title A to Z, the others highest first. */
+export function firstDirection(key: Exclude<SortKey, 'relevance'>): SortDirection {
+  return key === 'title' ? 'asc' : 'desc';
+}
+
 /** The mark a sortable header shows: ▲ or ▼ on the column sorted by, nothing on the others. */
 export function sortMark(sorted: boolean, direction: SortDirection): string {
   return sorted ? (direction === 'asc' ? '▲' : '▼') : '';

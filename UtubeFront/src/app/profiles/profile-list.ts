@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Subscription, finalize } from 'rxjs';
-import { Profile, ProfileDefaults, UtubeApiService } from '../service/utube.service';
+import { Profile, ProfileDefaults, SearchDefaults, UtubeApiService } from '../service/utube.service';
 
 /**
  * The current user's profiles as the API last answered, shared by the top bar and `/profiles`:
@@ -44,6 +44,16 @@ export class ProfileList {
     this.api.setProfileDefaults(profileId, defaults).pipe(finalize(() => this.reload())).subscribe({
       error: error => {
         console.error('Failed to set the profile defaults:', error);
+        refused?.(error);
+      },
+    });
+  }
+
+  /** Sets a profile's search defaults, then reads the list again whatever the answer (R49, R85); `refused` hears a failure. */
+  setSearchDefaults(profileId: string, defaults: SearchDefaults, refused?: (error: unknown) => void): void {
+    this.api.setProfileSearchDefaults(profileId, defaults).pipe(finalize(() => this.reload())).subscribe({
+      error: error => {
+        console.error('Failed to set the profile search defaults:', error);
         refused?.(error);
       },
     });

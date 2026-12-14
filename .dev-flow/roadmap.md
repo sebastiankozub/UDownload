@@ -9,7 +9,7 @@ The MVP (M1) is done. One slice at a time. Next, the three auth modes step by st
 3. USER-3 `profiles`: profiles in the database and their API, then USER-7 `profiles-page`: the profile dropdown and the Profiles page
 4. USER-5 `profile-switch` (done)
 5. UI-5 `themes` (with UI-6 `theme-admin`, done), then UI-7 `user-theme` (done)
-6. USER-6 `profile-defaults` (done), then USER-10 `search-defaults`
+6. USER-6 `profile-defaults` (done), then USER-10 `search-defaults` (done; manual checks wait in `docs/dev/manual-checks.md`)
 
 `local` (the owner from `.env` in the database with the Owner's fixed id, so `none`-mode profiles stay theirs):
 
@@ -56,7 +56,7 @@ See `decisions/003-accounts.md`. Three auth modes, picked in `.env` when running
 | AUTH-6 | none-to-local | switch from `none` to `local` in `.env` and sign in as the admin from `.env`, who is the former Owner with all their profiles and data | merged into AUTH-2 |
 | AUTH-7 | none-to-oidc | switch from `none` to `oidc`; the first sign-in matching `ADMIN_EMAIL` (or the admin role) becomes the owner: a user with the Owner's fixed id, keeping all the profiles and data of `none` mode | todo |
 | AUTH-8 | local-to-oidc | move from `local` to `oidc` keeping every member, their profiles and data: first copy a SQLite database to PostgreSQL (`oidc` needs it); then a one-time `migrate-to-keycloak` command copies the Identity users (email, enabled, roles, PBKDF2 password hashes) into Keycloak through its admin API and adds an `(oidc, id)` login to each user; a member whose hash cannot be moved sets a new password once. Other providers: link by verified email. Spike first: Keycloak accepts the Identity hashes | todo |
-| AUTH-9 | postgres | pick PostgreSQL instead of SQLite in `.env` (`DB_PROVIDER=postgres`; `COMPOSE_PROFILES=postgres` starts the `postgres` service); one migration set per provider, the repository tests run on both (also the concurrent profile writes, which SQLite serializes with `BEGIN IMMEDIATE`); the API refuses a mismatch between `DB_PROVIDER` and the running services (decision 005). After the `local` slices: `oidc` and AUTH-4 need it | todo |
+| AUTH-9 | postgres | pick PostgreSQL instead of SQLite in `.env` (`DB_PROVIDER=postgres`; `COMPOSE_PROFILES=postgres` starts the `postgres` service); one migration set per provider, the repository tests run on both (also the concurrent profile writes, which SQLite serializes with `BEGIN IMMEDIATE`); the API refuses a mismatch between `DB_PROVIDER` and the running services (decision 005). After the `local` slices: `oidc` and AUTH-4 need it | next |
 | AUTH-10 | local-sign-up | in `local` mode, sign up with an e-mail and password on the sign-in page as set by `LOCAL_SIGNUP` in `.env`: `off`, `approval` (default: the new user sees "waiting for access" until an admin enables them) or `open`; no e-mail is sent (no confirmation link, no reset by mail) | done |
 | AUTH-11 | sign-in-page | in `local` mode, sign in on a sign-in page and see their name and Sign out in the top bar; a 401 sends the browser to the sign-in page and back after sign-in; in `none` mode none of it shows. Check sign-in through the dev frontend's `ng serve` proxy (same origin) and the production proxy (decision 003, risks); search streams and the player work after sign-in. Until it is done, `local` mode works only after signing in through Swagger. Split from AUTH-2 on 2026-12-09 | done |
 
@@ -77,7 +77,7 @@ What a user can do, whatever the mode. `profiles` needs `app-database` (INFRA-3)
 | USER-7 | profiles-page | see the current profile in a dropdown in the top-right corner (left of the theme switch; on a phone the profile's initial) with a "Manage profiles" link, and on `/profiles` create, rename and delete profiles with the rules of USER-3 (split from USER-3 on 2026-12-09) | done |
 | USER-5 | profile-switch | pick another profile from the top-right dropdown (all the user's profiles, the current one ticked); the current profile is remembered per browser in a cookie and checked on every request: a missing profile or one of another user falls back to the user's first profile | done |
 | USER-6 | profile-defaults | set on `/profiles` the download kind (audio, video, merge), maximum height and preferred container of a profile; the format picker preselects a video and an audio format from them, still changeable. Named fields only, never free `yt-dlp` arguments (R4); cookies, rate limit, sleeps, retries, user agent, extractor args and timeouts stay install-wide (`.env`). The search pages' defaults are USER-10 (split on 2026-12-14) | done |
-| USER-10 | search-defaults | set on `/profiles` what the search pages start with for this profile: video search's order and source filters, and the video list's sort (the playlist and channel pages have no source filters, R16). Split from USER-6 on 2026-12-14 | next |
+| USER-10 | search-defaults | set on `/profiles` what the search pages start with for this profile: video search's order and source filters, and the video list's sort (the playlist and channel pages have no source filters, R16). Split from USER-6 on 2026-12-14 | done |
 | USER-4 | profile-handover | as admin, move one of their profiles to a member (e.g. after switching from `none` to `local`), with its theme, library and history | todo |
 
 ## M5: files (admin) and download

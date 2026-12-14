@@ -31,6 +31,32 @@ namespace UtubeRest.Profiles
 
         public ProfileDefaults Defaults => new(DownloadKind, MaxHeight, Container);
 
+        /// <summary>The upload period of the search defaults (R85), or null for any time.</summary>
+        public string? SearchUploaded { get; private set; }
+
+        /// <summary>The length of the search defaults (R85), or null for any length.</summary>
+        public string? SearchLength { get; private set; }
+
+        /// <summary>The features of the search defaults (R85), comma separated, or null for none.</summary>
+        public string? SearchFeatures { get; private set; }
+
+        /// <summary>The source order of the search defaults (R85): <c>views</c>, or null for relevance.</summary>
+        public string? SearchOrder { get; private set; }
+
+        /// <summary>The video lists' sort key of the search defaults (R85), or null for relevance.</summary>
+        public string? SortKey { get; private set; }
+
+        /// <summary>The direction of <see cref="SortKey"/>: <c>asc</c> or <c>desc</c>; null with no sort key.</summary>
+        public string? SortDirection { get; private set; }
+
+        public SearchDefaults SearchDefaults => new(
+            SearchUploaded,
+            SearchLength,
+            SearchFeatures?.Split(',', StringSplitOptions.RemoveEmptyEntries) ?? [],
+            SearchOrder,
+            SortKey,
+            SortDirection);
+
         internal static Profile Create(Guid userId, ProfileName name, DateTime createdAt)
         {
             var profile = new Profile { Id = Guid.NewGuid(), UserId = userId, CreatedAt = createdAt };
@@ -51,6 +77,16 @@ namespace UtubeRest.Profiles
             DownloadKind = defaults.DownloadKind;
             MaxHeight = defaults.MaxHeight;
             Container = defaults.Container;
+        }
+
+        internal void SetSearchDefaults(SearchDefaults defaults)
+        {
+            SearchUploaded = defaults.Uploaded;
+            SearchLength = defaults.Length;
+            SearchFeatures = defaults.Features.Count == 0 ? null : string.Join(',', defaults.Features);
+            SearchOrder = defaults.Order;
+            SortKey = defaults.Sort;
+            SortDirection = defaults.SortDirection;
         }
     }
 }

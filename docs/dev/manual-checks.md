@@ -8,6 +8,7 @@ When a check passes, tick its box here (`- [x]`). When it fails, write what you 
 
 | Waiting from | Slice folder | Checks |
 |---|---|---|
+| USER-10 `search-defaults` | `.dev-flow/archive/2026-12-14-search-defaults/` | 6 |
 | AUTH-10 `local-sign-up` | `.dev-flow/archive/2026-12-14-local-sign-up/` | 1 (S6, its HTTPS sign-in only) |
 | FILE-4 `files-sort-filter` | `.dev-flow/archive/2026-12-09-files-sort-filter/` | 7 |
 | FILE-5 `clean-empty-folders` | `.dev-flow/archive/2026-12-09-clean-empty-folders/` | 5 |
@@ -169,6 +170,15 @@ From `clean-empty-folders`:
 - [ ] **C2.** Remove empty folders, then Cancel: the command above shows the same as before. Open the dialog again in the dark theme and in the light theme (switch in the top bar) and at phone width (where the button is called "Clean folders"): it looks right.
 - [ ] **C3.** Remove empty folders, confirm: `download\<id>\` holds only `description.md` and `manifest.json`; the bottom bar says "Removed n empty folders"; other videos are untouched.
 - [ ] **C4.** Click it again: "No empty folders".
+
+From `search-defaults` (cookies needed for P1, P3, P4; the backend from the image built after USER-10):
+
+- [ ] **P1.** Manage profiles (profile button), on the current profile open **Search defaults** and pick this week, long (over 20 min), most viewed (rough), tick HD, sort Newest first. Open Video search: the Filters header sums up this week, over 20 min, HD, most viewed; Search: results come sorted by date, newest first (▼ on Date).
+- [ ] **P2.** On Video search set Length to short by hand. Go to Manage profiles, rename any profile, go back to Video search: Length is still short.
+- [ ] **P3.** Start a search with a large count (e.g. 200). While it runs, pick a profile without search defaults from the profile button: the filters show any time, any, relevance, no features; the search keeps going (Stop still enabled, the count grows); the list is in arrival order (no ▲/▼).
+- [ ] **P4.** Switch back to the profile from P1. Playlist search, open a playlist: its videos are sorted newest first.
+- [ ] **P5.** Reload the page (F5) on Video search: the P1 filters and sort are on the page again.
+- [ ] **P6.** Manage profiles, Search defaults of the P1 profile: tick Live (Length is still long). The page shows "Live cannot be combined with a length." above the list, and Live is unticked again; after a reload the stored values are unchanged.
 
 ## 4. Sign-up with approval: development, `local` mode (run B)
 

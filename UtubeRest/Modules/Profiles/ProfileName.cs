@@ -42,6 +42,7 @@ namespace UtubeRest.Profiles
         InvalidDownloadKind,
         InvalidMaxHeight,
         InvalidContainer,
+        InvalidSearchDefaults,
     }
 
     /// <summary>A change the profile rules do not allow; the message is for the user.</summary>

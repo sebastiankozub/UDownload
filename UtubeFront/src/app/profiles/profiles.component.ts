@@ -3,13 +3,15 @@ import { CdkPortal } from '@angular/cdk/portal';
 import { MatDialog } from '@angular/material/dialog';
 import { finalize } from 'rxjs';
 import { BottomBar } from '../bottom-bar';
-import { DownloadKind, maxHeights, PreferredContainer, Profile, ProfileDefaults, UtubeApiService } from '../service/utube.service';
+import { DownloadKind, maxHeights, PreferredContainer, Profile, ProfileDefaults, SearchDefaults, UtubeApiService } from '../service/utube.service';
+import { firstDirection, SortDirection, SortKey } from '../video-list/search-sort';
+import { featureChoices, lengthChoices, orderChoices, uploadedChoices } from '../video-search/filter-choices';
 import { ConfirmDeleteProfileDialogComponent } from './confirm-delete-profile-dialog.component';
 import { ProfileList } from './profile-list';
 import { ColourThemes } from '../themes/colour-themes';
 import { refusal } from '../refusal';
 
-/** `/profiles`: the current user's profiles, to add, rename, delete and give a theme and download defaults; the list is the API's (R49). */
+/** `/profiles`: the current user's profiles, to add, rename, delete and give a theme, download defaults and search defaults; the list is the API's (R49). */
 @Component({
   selector: 'app-profiles',
   standalone: false,
@@ -26,6 +28,19 @@ export class ProfilesComponent implements OnInit, OnDestroy {
   readonly list = inject(ProfileList);
   readonly colourThemes = inject(ColourThemes);
   readonly maxHeights = maxHeights;
+  /** The choices of the video search filters, the same as on that page (R85). */
+  readonly uploadedChoices = uploadedChoices;
+  readonly lengthChoices = lengthChoices;
+  readonly orderChoices = orderChoices;
+  readonly featureChoices = featureChoices;
+  /** The video lists' sort: a key and a direction in one choice, `key:direction` ("" is relevance). */
+  readonly sortChoices = [
+    { value: '', label: 'Relevance' },
+    { value: 'views:desc', label: 'Most viewed first' }, { value: 'views:asc', label: 'Fewest views first' },
+    { value: 'date:desc', label: 'Newest first' }, { value: 'date:asc', label: 'Oldest first' },
+    { value: 'duration:desc', label: 'Longest first' }, { value: 'duration:asc', label: 'Shortest first' },
+    { value: 'title:asc', label: 'Title A-Z' }, { value: 'title:desc', label: 'Title Z-A' },
+  ];
 
   /** The user's only profile cannot be deleted (R45). */
   readonly onlyOne = computed(() => (this.list.profiles()?.length ?? 0) <= 1);
@@ -190,6 +205,49 @@ export class ProfilesComponent implements OnInit, OnDestroy {
       this.actionError = (error as { status?: number })?.status === 404
         ? gone
         : refusal(error, `Could not change the download defaults of ${profile.name}.`);
+    });
+  }
+
+  /** The profile's search defaults; unset ones (or none from an older API) are empty (R85). */
+  searchDefaultsOf(profile: Profile): SearchDefaults {
+    return { uploaded: null, length: null, features: [], order: null, sort: null, sortDirection: null, ...profile.searchDefaults };
+  }
+
+  /** The sort choice of a profile's search defaults, `key:direction` ("" is relevance). */
+  sortChoice(defaults: SearchDefaults): string {
+    return defaults.sort && defaults.sort !== 'relevance'
+      ? `${defaults.sort}:${defaults.sortDirection ?? firstDirection(defaults.sort)}`
+      : '';
+  }
+
+  /**
+   * Sends all search defaults of a row, read from its `.search-defaults` part ("" is unset); the list is read again either way (R49, R85).
+   * A refused change shows why and puts the stored search defaults back, as `setDefaults` does.
+   */
+  setSearchDefaults(profile: Profile, part: HTMLElement): void {
+    this.actionError = null;
+    const value = (name: string) => part.querySelector<HTMLSelectElement>(`select.${name}`)!.value;
+    const boxes = Array.from(part.querySelectorAll<HTMLInputElement>('input.feature-choice'));
+    const [sort, direction] = value('sort-choice').split(':');
+    const defaults: SearchDefaults = {
+      uploaded: value('uploaded-choice') || null,
+      length: value('length-choice') || null,
+      features: boxes.filter(box => box.checked).map(box => box.value),
+      order: value('order-choice') || null,
+      sort: (sort || null) as SortKey | null,
+      sortDirection: (direction || null) as SortDirection | null,
+    };
+    this.list.setSearchDefaults(profile.id, defaults, error => {
+      const stored = this.searchDefaultsOf(profile);
+      const put = (name: string, text: string) => part.querySelector<HTMLSelectElement>(`select.${name}`)!.value = text;
+      put('uploaded-choice', stored.uploaded ?? '');
+      put('length-choice', stored.length ?? '');
+      put('order-choice', stored.order ?? '');
+      put('sort-choice', this.sortChoice(stored));
+      boxes.forEach(box => box.checked = stored.features.includes(box.value));
+      this.actionError = (error as { status?: number })?.status === 404
+        ? gone
+        : refusal(error, `Could not change the search defaults of ${profile.name}.`);
     });
   }
 

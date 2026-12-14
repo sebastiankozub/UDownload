@@ -2,6 +2,7 @@ import { Inject, Injectable, NgZone } from '@angular/core';
 import { clampCount, EVENT_SOURCE, SearchStream } from '../search-stream';
 import { UtubeApiService, VideoResult } from '../service/utube.service';
 import { VideoList } from '../video-list/video-list';
+import { featureChoices } from './filter-choices';
 import { summarizeFilters } from './filter-summary';
 
 export { EVENT_SOURCE } from '../search-stream';
@@ -22,12 +23,7 @@ export class VideoSearchSession {
   uploaded = '';
   length = '';
   order = '';
-  readonly features = [
-    { value: 'live', label: 'Live', selected: false },
-    { value: 'hd', label: 'HD', selected: false },
-    { value: 'subtitles', label: 'Subtitles', selected: false },
-    { value: '4k', label: '4K', selected: false },
-  ];
+  readonly features = featureChoices.map(choice => ({ ...choice, selected: false }));
 
   readonly videoList = new VideoList();
   private readonly stream: SearchStream<VideoResult>;

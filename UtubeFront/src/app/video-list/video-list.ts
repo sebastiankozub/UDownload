@@ -1,5 +1,5 @@
 import { VideoResult } from '../service/utube.service';
-import { insertSorted, SortDirection, SortKey, sortResults } from './search-sort';
+import { firstDirection, insertSorted, SortDirection, SortKey, sortResults } from './search-sort';
 
 /** The videos of one search, in arrival order and in the sort order the user picked. */
 export class VideoList {
@@ -24,15 +24,30 @@ export class VideoList {
     this.sorted = [];
   }
 
+  /**
+   * Sorts by `key` in `direction`, as a profile's search defaults ask (R86); a header click goes on from there.
+   * Another order starts the table at the top again; the same order changes nothing.
+   */
+  sortTo(key: SortKey, direction: SortDirection) {
+    if (key === this.sortKey && direction === this.sortDirection) {
+      return;
+    }
+
+    this.scrollOffset = 0;
+    this.sortKey = key;
+    this.sortDirection = direction;
+    this.sorted = sortResults(this.results, key, direction);
+  }
+
   /** First call sorts, the second reverses, the third goes back to relevance. */
   sortBy(key: Exclude<SortKey, 'relevance'>) {
-    const firstDirection: SortDirection = key === 'title' ? 'asc' : 'desc';
+    const first = firstDirection(key);
 
     if (this.sortKey !== key) {
       this.sortKey = key;
-      this.sortDirection = firstDirection;
-    } else if (this.sortDirection === firstDirection) {
-      this.sortDirection = firstDirection === 'asc' ? 'desc' : 'asc';
+      this.sortDirection = first;
+    } else if (this.sortDirection === first) {
+      this.sortDirection = first === 'asc' ? 'desc' : 'asc';
     } else {
       this.sortKey = 'relevance';
     }

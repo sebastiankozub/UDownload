@@ -39,6 +39,37 @@ describe('VideoList', () => {
     expect(list.sortKey).toBe('relevance');
   });
 
+  it('sorts to a given key and direction', () => {
+    const list = new VideoList();
+    list.add(few);
+    list.add(many);
+    list.add(some);
+
+    list.sortTo('views', 'desc');
+    expect(titles(list)).toEqual(['Many views', 'Some views', 'Few views']);
+
+    list.sortBy('views');
+    expect(titles(list)).toEqual(['Few views', 'Some views', 'Many views']);
+    expect(list.sortDirection).toBe('asc');
+
+    list.sortTo('relevance', 'desc');
+    expect(titles(list)).toEqual(['Few views', 'Many views', 'Some views']);
+    expect(list.sortKey).toBe('relevance');
+  });
+
+  it('goes back to the top when sorted to another order from outside, not when the order stays', () => {
+    const list = new VideoList();
+    list.add(few);
+    list.sortTo('views', 'desc');
+    list.scrollOffset = 300;
+
+    list.sortTo('views', 'desc');
+    expect(list.scrollOffset).toBe(300);
+
+    list.sortTo('date', 'desc');
+    expect(list.scrollOffset).toBe(0);
+  });
+
   it('keeps the sort when videos are added and when the list is cleared', () => {
     const list = new VideoList();
     list.add(few);

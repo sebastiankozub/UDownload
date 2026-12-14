@@ -82,8 +82,33 @@
 }
 
 /* A native select: small, keyboard and phone friendly, in the theme's colours. */
+.search-defaults {
+  flex: 1 1 100%;
+}
+
+.search-defaults summary {
+  cursor: pointer;
+  font: var(--mat-sys-label-large);
+}
+
+.search-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding-top: 8px;
+}
+
+.feature {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: var(--mat-sys-body-medium);
+}
+
 .theme-choice,
-.download-defaults select {
+.download-defaults select,
+.search-choices select {
   font: var(--mat-sys-body-medium);
   padding: 6px 8px;
   border: 1px solid var(--mat-sys-outline);

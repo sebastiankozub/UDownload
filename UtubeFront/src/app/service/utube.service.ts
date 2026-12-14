@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AppConfig } from '../app-config';
+import { SortDirection, SortKey } from '../video-list/search-sort';
 
 export interface StreamImportRequest {
   videoId: string;
@@ -43,6 +44,18 @@ export interface Profile {
   themeId?: string | null;
   /** The profile defaults (R83); missing on an older API. */
   defaults?: ProfileDefaults | null;
+  /** The search defaults (R85); missing on an older API. */
+  searchDefaults?: SearchDefaults | null;
+}
+
+/** What a profile's search pages start with (USER-10); a null field is unset, no features is none. */
+export interface SearchDefaults {
+  uploaded: string | null;
+  length: string | null;
+  features: string[];
+  order: string | null;
+  sort: SortKey | null;
+  sortDirection: SortDirection | null;
 }
 
 /** What a profile's format picker starts with (USER-6); a null field is unset. */
@@ -278,6 +291,11 @@ export class UtubeApiService {
   /** Sets a profile's theme; null follows the default (R81). */
   setProfileTheme(id: string, themeId: string | null): Observable<Profile> {
     return this.http.put<Profile>(`${this.baseUrl}/Profiles/${encodeURIComponent(id)}/theme`, { themeId });
+  }
+
+  /** Stores a profile's search defaults; all null and no features clears them (R85). */
+  setProfileSearchDefaults(id: string, defaults: SearchDefaults): Observable<Profile> {
+    return this.http.put<Profile>(`${this.baseUrl}/Profiles/${encodeURIComponent(id)}/search-defaults`, defaults);
   }
 
   /** Stores a profile's download defaults; all null clears them (R83). */

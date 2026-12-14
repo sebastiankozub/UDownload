@@ -502,4 +502,78 @@ describe('ProfilesComponent', () => {
       expect(chosen(0)).toEqual(['Video + audio', '720p', 'MP4']);
     });
   });
+
+  describe('the search defaults of each profile (USER-10)', () => {
+    const chosenDefaults = { uploaded: 'week', length: 'long', features: ['hd'], order: 'views', sort: 'date', sortDirection: 'desc' };
+    const noDefaults = { uploaded: null, length: null, features: [], order: null, sort: null, sortDirection: null };
+    const home: Profile = { id: 'a', name: 'Home', current: true, searchDefaults: chosenDefaults as Profile['searchDefaults'] };
+    const kidsNone: Profile = { id: 'b', name: 'Kids', current: false };
+    const part = (row: number) => rows()[row].querySelector<HTMLElement>('.search-defaults')!;
+    const select = (row: number, name: string) => part(row).querySelector<HTMLSelectElement>(`select.${name}`)!;
+    const chosen = (row: number) => ['uploaded-choice', 'length-choice', 'order-choice', 'sort-choice']
+      .map(name => select(row, name).selectedOptions[0]?.textContent?.trim());
+    const ticked = (row: number) => Array.from(part(row).querySelectorAll<HTMLInputElement>('input.feature-choice'))
+      .filter(box => box.checked).map(box => box.value);
+    const choose = async (row: number, name: string, label: string) => {
+      const choice = select(row, name);
+      choice.value = Array.from(choice.options).find(option => option.textContent?.trim() === label)!.value;
+      choice.dispatchEvent(new Event('change'));
+      await settle();
+    };
+    const tick = async (row: number, feature: string) => {
+      const box = part(row).querySelector<HTMLInputElement>(`input.feature-choice[value="${feature}"]`)!;
+      box.checked = !box.checked;
+      box.dispatchEvent(new Event('change'));
+      await settle();
+    };
+    const expectSearchDefaultsPut = (id: string) =>
+      http.expectOne(request => request.method === 'PUT' && request.url.endsWith(`/Profiles/${id}/search-defaults`));
+
+    it('example 10: shows each profile\'s search defaults, unset ones as "any"', async () => {
+      await openPage([home, kidsNone]);
+
+      expect(chosen(0)).toEqual(['this week', 'long (over 20 min)', 'most viewed (rough)', 'Newest first']);
+      expect(ticked(0)).toEqual(['hd']);
+      expect(chosen(1)).toEqual(['any time', 'any', 'relevance', 'Relevance']);
+      expect(ticked(1)).toEqual([]);
+    });
+
+    it('example 10: a sort stored without a direction shows its first direction', async () => {
+      await openPage([{ ...kidsNone, current: true, searchDefaults: { ...noDefaults, sort: 'views' } as Profile['searchDefaults'] }]);
+
+      expect(chosen(0)[3]).toBe('Most viewed first');
+    });
+
+    it('example 10: a change sends all search defaults and reads the list again', async () => {
+      await openPage([home, kidsNone]);
+
+      await choose(1, 'sort-choice', 'Title A-Z');
+      const put = expectSearchDefaultsPut('b');
+      expect(put.request.body).toEqual({ ...noDefaults, sort: 'title', sortDirection: 'asc' });
+      const saved = { ...kidsNone, searchDefaults: { ...noDefaults, sort: 'title', sortDirection: 'asc' } } as Profile;
+      put.flush(saved);
+      await settle();
+      await answerList([home, saved]);
+
+      expect(chosen(1)).toEqual(['any time', 'any', 'relevance', 'Title A-Z']);
+
+      await tick(0, 'subtitles');
+      expect(expectSearchDefaultsPut('a').request.body).toEqual({ ...chosenDefaults, features: ['hd', 'subtitles'] });
+    });
+
+    it('example 10: a refused change shows the reason and puts the stored search defaults back', async () => {
+      await openPage([home, kidsNone]);
+
+      await tick(0, 'live');
+      const put = expectSearchDefaultsPut('a');
+      expect(put.request.body.features).toEqual(['live', 'hd']);
+      put.flush({ detail: 'Live cannot be combined with a length.' }, { status: 400, statusText: 'Bad Request' });
+      await settle();
+      await answerList([home, kidsNone]);
+
+      expect(page().querySelector('.action-error')?.textContent?.trim()).toBe('Live cannot be combined with a length.');
+      expect(ticked(0)).toEqual(['hd']);
+      expect(chosen(0)).toEqual(['this week', 'long (over 20 min)', 'most viewed (rough)', 'Newest first']);
+    });
+  });
 });
