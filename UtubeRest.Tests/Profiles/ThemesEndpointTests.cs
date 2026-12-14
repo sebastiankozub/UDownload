@@ -91,6 +91,17 @@ public sealed class ThemesEndpointTests
     }
 
     [Fact]
+    public async Task ADefaultWithoutAnId_Is400()
+    {
+        await using var app = new TestApp();
+        using var client = app.CreateClient();
+
+        var answer = await client.PutAsJsonAsync("/api/Themes/default", new { });
+
+        Assert.Equal(HttpStatusCode.BadRequest, answer.StatusCode);
+    }
+
+    [Fact]
     public async Task AddingAnOwnTheme_FollowsTheRules()
     {
         await using var app = new TestApp();

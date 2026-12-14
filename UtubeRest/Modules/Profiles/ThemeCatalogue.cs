@@ -24,8 +24,8 @@ namespace UtubeRest.Profiles
             ?? _themes.FirstOrDefault(theme => theme.Enabled)
             ?? _themes[0];
 
-        /// <summary>The setting is set but names no enabled theme: worth a warning (R78).</summary>
-        public bool SettingUnmatched => _settingKey is not null && Named is null;
+        /// <summary>The setting is in use (no stored choice) but names no enabled theme: worth a warning (R78).</summary>
+        public bool SettingUnmatched => _settingKey is not null && Named is null && !_themes.Any(theme => theme.IsDefault && theme.Enabled);
 
         private Theme? Named => _settingKey is null ? null : _themes.FirstOrDefault(theme => theme.NameKey == _settingKey && theme.Enabled);
 

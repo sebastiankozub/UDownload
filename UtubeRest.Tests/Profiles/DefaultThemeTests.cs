@@ -32,6 +32,17 @@ public sealed class DefaultThemeTests
     }
 
     [Fact]
+    public void AStoredDefault_SilencesTheUnmatchedSetting()
+    {
+        var themes = BuiltInThemes.Create();
+        var catalogue = new ThemeCatalogue(themes, "nope");
+        catalogue.MakeDefault("rose");
+
+        Assert.Equal("rose", catalogue.Default.Id);
+        Assert.False(catalogue.SettingUnmatched);
+    }
+
+    [Fact]
     public void WithAzureDisabledAndNoOtherChoice_TheFirstEnabledThemeIsTheDefault()
     {
         var themes = BuiltInThemes.Create();

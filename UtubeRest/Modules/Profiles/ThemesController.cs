@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using UtubeRest.Accounts.Contracts;
 
@@ -37,7 +38,13 @@ namespace UtubeRest.Profiles
         /// <summary>204; stores the admin's default, which wins over the theme setting (R78); a disabled theme is 409 (R77).</summary>
         [HttpPut("default")]
         public Task<IActionResult> SetDefault(ThemeDefaultRequest request, CancellationToken cancellationToken) =>
-            Change(catalogue => { catalogue.MakeDefault(request.Id ?? ""); return NoContent(); }, cancellationToken);
+            Change(catalogue =>
+            {
+                catalogue.MakeDefault(string.IsNullOrWhiteSpace(request.Id)
+                    ? throw new ThemeRefused(ThemeRefusal.Invalid, "A theme id is needed")
+                    : request.Id);
+                return NoContent();
+            }, cancellationToken);
 
         private async Task<IActionResult> Change(Func<ThemeCatalogue, IActionResult> change, CancellationToken cancellationToken)
         {
@@ -56,7 +63,7 @@ namespace UtubeRest.Profiles
                     _ => StatusCodes.Status400BadRequest,
                 });
             }
-            catch (DbUpdateException)
+            catch (DbUpdateException error) when (error.InnerException is SqliteException { SqliteErrorCode: 19 })
             {
                 // Two admins added the same name at once: the unique index kept the second out (R76).
                 return Problem(detail: "A theme with this name exists", statusCode: StatusCodes.Status409Conflict);
