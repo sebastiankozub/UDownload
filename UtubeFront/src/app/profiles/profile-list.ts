@@ -29,6 +29,16 @@ export class ProfileList {
     });
   }
 
+  /** Sets a profile's theme (null: the default), then reads the list again whatever the answer (R49, R81); `refused` hears a failure. */
+  setTheme(profileId: string, themeId: string | null, refused?: (error: unknown) => void): void {
+    this.api.setProfileTheme(profileId, themeId).pipe(finalize(() => this.reload())).subscribe({
+      error: error => {
+        console.error('Failed to set the profile theme:', error);
+        refused?.(error);
+      },
+    });
+  }
+
   /** Reads the list again; a read still running is dropped for this one. */
   reload(): void {
     this.reading?.unsubscribe();

@@ -52,7 +52,8 @@ What could come next. Remove an item once it is done or has a slice in [the road
 ### Themes
 
 - Edit an own theme (name, colours) instead of deleting and adding it again (UI-5 left it out).
-- Tell a user once that the theme they picked was disabled or deleted, instead of silently showing the default.
+- Tell a user once that their profile's theme was disabled or deleted, instead of silently showing the default (still true after UI-7).
+- A "Default" entry in the top-bar theme menu, so a profile can go back to following the default without `/profiles` (UI-7 offers it only there).
 
 ### Users
 

@@ -19,7 +19,7 @@ export function switchTheme(current: Theme, storage: Pick<Storage, 'setItem'>): 
   return next;
 }
 
-/** The colour theme this browser picked, by id (R80); until UI-7 it is kept per browser, like the dark/light switch. */
+/** The colour theme this browser picked before UI-7, by id: saved once onto the current profile, then forgotten (R82). */
 export const colourThemeKey = 'colourTheme';
 /** The seeds of the colour theme shown last, applied before the API answers: no flash, and the sign-in page shows it too. */
 export const shownColoursKey = 'colourThemeColours';
@@ -27,8 +27,8 @@ export const shownColoursKey = 'colourThemeColours';
 export type Seeds = Pick<ColourTheme, 'primary' | 'tertiary'>;
 
 /**
- * The theme a browser shows (R80): its pick while that theme is enabled, otherwise the default theme;
- * `pickGone` says a pick no longer counts (disabled or deleted), so it can be forgotten.
+ * The theme shown for a pick (R80): the picked theme while it is enabled, otherwise the default theme;
+ * `pickGone` says a pick no longer counts (disabled or deleted).
  */
 export function shownTheme(themes: ColourTheme[], picked: string | null): { theme: ColourTheme | undefined; pickGone: boolean } {
   const pick = themes.find(theme => theme.id === picked && theme.enabled);

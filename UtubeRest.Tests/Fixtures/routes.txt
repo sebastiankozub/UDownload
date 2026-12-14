@@ -25,6 +25,7 @@ POST api/Themes
 POST api/Users
 PUT api/Profiles/current
 PUT api/Profiles/{id:guid}
+PUT api/Profiles/{id:guid}/theme
 PUT api/Themes/default
 PUT api/Themes/{id}/enabled
 PUT api/Users/{id:guid}/enabled

@@ -6,9 +6,10 @@ import { BottomBar } from '../bottom-bar';
 import { Profile, UtubeApiService } from '../service/utube.service';
 import { ConfirmDeleteProfileDialogComponent } from './confirm-delete-profile-dialog.component';
 import { ProfileList } from './profile-list';
+import { ColourThemes } from '../themes/colour-themes';
 import { refusal } from '../refusal';
 
-/** `/profiles`: the current user's profiles, to add, rename and delete; the list is the API's (R49). */
+/** `/profiles`: the current user's profiles, to add, rename, delete and give a theme; the list is the API's (R49). */
 @Component({
   selector: 'app-profiles',
   standalone: false,
@@ -23,6 +24,7 @@ export class ProfilesComponent implements OnInit, OnDestroy {
   private readonly api = inject(UtubeApiService);
   private readonly dialog = inject(MatDialog);
   readonly list = inject(ProfileList);
+  readonly colourThemes = inject(ColourThemes);
 
   /** The user's only profile cannot be deleted (R45). */
   readonly onlyOne = computed(() => (this.list.profiles()?.length ?? 0) <= 1);
@@ -66,6 +68,7 @@ export class ProfilesComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.bottomBar.show(this.bottomBarContent);
     this.list.reload();
+    this.colourThemes.reload();
   }
 
   ngOnDestroy(): void {
@@ -140,6 +143,25 @@ export class ProfilesComponent implements OnInit, OnDestroy {
           this.renameError = refusal(error, `Could not rename ${profile.name}.`);
         }
       },
+    });
+  }
+
+  /** The row's theme choice: the profile's theme while enabled, otherwise "" for Default (R80). */
+  themeChoice(profile: Profile): string {
+    return this.colourThemes.enabled().some(theme => theme.id === profile.themeId) ? profile.themeId! : '';
+  }
+
+  /**
+   * "" clears the theme; the list is read again either way (R49, R81). A refused change shows why and puts the
+   * choice back: the re-read list may be unchanged, and then nothing would rewrite the select.
+   */
+  setTheme(profile: Profile, select: HTMLSelectElement): void {
+    this.actionError = null;
+    this.list.setTheme(profile.id, select.value || null, error => {
+      select.value = this.themeChoice(profile);
+      this.actionError = (error as { status?: number })?.status === 404
+        ? gone
+        : refusal(error, `Could not change the theme of ${profile.name}.`);
     });
   }
 

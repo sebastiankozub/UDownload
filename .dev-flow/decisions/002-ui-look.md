@@ -46,7 +46,7 @@ After the minimum (added 2026-12-08):
 | Material version must match Angular 19, in NgModule style | install and build in `ui-foundation` | open |
 | A table with thousands of rows gets slow | try a large search in `ui-video-search` | open |
 | An admin-made theme needs palettes generated at build time | spike in `theme-admin`: set the `--mat-sys-*` variables at runtime from a few colours | done in UI-5 `themes` (2026-12-14): `@material/material-color-utilities` builds them from two seeds; for Azure primary and tertiary match `mat.theme` exactly, four surface tones differ by one step in one channel (`theme-colours.spec.ts`) |
-| A user's theme flashes the default before it loads | test in `user-theme`: apply the stored theme before the first render | open |
+| A user's theme flashes the default before it loads | test in `user-theme`: apply the stored theme before the first render | done in UI-7 `user-theme` (2026-12-14): `main.ts` applies the seeds shown last in this browser before Angular renders; recorded from the first frame in dark and light, the profile's theme and never another (manual check). A browser where another profile was shown last shows that theme until the profiles are read |
 
 ## Slices
 
@@ -56,4 +56,4 @@ After the minimum (added 2026-12-08):
 4. `ui-responsive`
 5. `more-themes`
 6. `theme-admin` (merged into `more-themes` as UI-5 `themes`)
-7. `user-theme` (needs M3)
+7. `user-theme` (done as UI-7)

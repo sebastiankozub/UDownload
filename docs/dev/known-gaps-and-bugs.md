@@ -52,3 +52,9 @@ From the code review of 2026-12-09 (`feat/clean-empty-folders`, FILE-5).
 | 11 | The link test passes without checking anything where neither a symbolic link nor a junction can be made. | `UtubeRest.Tests/EmptyFoldersTests.cs`, `Links_AreNotFollowed` | Run it on Unix without symlink rights | Report the skip (`ITestOutputHelper`), or fail on Windows, where junctions need no rights. |
 | 12 | On `/profiles` the add field keeps its refusal message ("There is already a profile named Kids") after other actions such as a rename or delete, until the next add. | `UtubeFront/src/app/profiles/profiles.component.ts` (`addError`) | Add a name that exists, then rename another profile | Clear `addError` when the text changes. |
 | 13 | A disabled user who signs in with the right password resets their failed-attempt count, though the sign-in is refused. Harmless: the lockout only slows guessing. | `UtubeRest/Modules/Accounts/LocalSignIn.cs` (`Check`) | Disable Ann, fail 4 times, sign in with her right password: `AccessFailedCount` is 0 | Check `Enabled` before `ResetAccessFailedCountAsync`. |
+
+From the code review of 2026-12-14 (`feat/user-theme`, UI-7).
+
+| # | Problem | Where | How to reproduce | Fix |
+|---|---|---|---|---|
+| 14 | Two quick theme changes of one profile (top bar or `/profiles`) send two `PUT Profiles/{id}/theme` at once; the server may commit them in either order, so the profile can end on the first choice. The re-read shows what was stored. Same pattern as switching profile. | `UtubeFront/src/app/profiles/profile-list.ts` (`setTheme`, `switchTo`) | Choose Green then Rose quickly on one row with a slow API | Chain the changes of one profile (`concatMap`), or ignore choices while one is in flight. |

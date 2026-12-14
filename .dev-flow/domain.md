@@ -98,7 +98,7 @@ A user's own library and personal folders (M7) are not Storage: they go to Profi
 | Own theme | a theme an admin added from two colours; can be deleted unless it is the default | a built-in theme |
 | Default theme | the theme a browser without a pick shows: the admin's stored choice, otherwise the theme setting's, otherwise Azure; always enabled (R77, R78) | the theme a browser picked |
 | Theme setting | `DEFAULT_THEME` in `.env` (`Themes:Default`): a theme's name, the default until an admin stores one | the stored default |
-| Theme pick | the theme a browser picked from the top bar, kept in that browser (`localStorage`) until UI-7 moves it onto the profile; applies while that theme is enabled (R80) | the default theme |
+| Profile theme | the theme a profile chose (`theme_id` on `profiles_profile`; none follows the default theme), set from the top bar for the current profile or on `/profiles`; applies while it names an enabled theme, otherwise the default theme; disabling a theme keeps the choice (R80-R82; UI-7) | the dark/light switch (per browser); the default theme |
 
 ## Rules
 
@@ -183,4 +183,6 @@ A user's own library and personal folders (M7) are not Storage: they go to Profi
 | R77 | The default theme is always enabled: disabling or deleting it, and making a disabled theme the default, are refused (409) | `ThemeCatalogue`; `ThemesComponent` offers no Disable or Delete on the default | yes (`ThemesEndpointTests`, `themes.component.spec.ts`) |
 | R78 | The default theme is the admin's stored choice; without one, the theme the theme setting names (case ignored); otherwise Azure, with a warning when the setting names no enabled theme | `ThemeCatalogue`, `ThemeSetting` | yes (`DefaultThemeTests`, `ThemesEndpointTests`) |
 | R79 | Every user reads the themes; only an admin changes them (403 otherwise), in every mode | `ThemesController` (`ICurrentUser.IsAdmin`); the menu entry "Themes" only for admins | yes (`ThemesEndpointTests`, `app.component.spec.ts`) |
-| R80 | A browser's theme pick applies while it names an enabled theme, otherwise the default theme; the dark/light switch stays separate and per browser | `shownTheme` (`theme.ts`), `ColourThemes` | yes (`theme.spec.ts`, `app.component.spec.ts`) |
+| R80 | The current profile's theme applies while it names an enabled theme, otherwise the default theme; the dark/light switch stays separate and per browser (UI-7; was a per-browser pick in UI-5) | `shownTheme` (`theme.ts`), `ColourThemes` (from `ProfileList.current`) | yes (`theme.spec.ts`, `app.component.spec.ts`, `profiles.component.spec.ts`) |
+| R81 | A profile's theme is set only on one of the user's own profiles (404 otherwise, R46) and only to an enabled theme (unknown 400, disabled 409); none clears it; nothing changes on a refusal | `UserProfiles.SetTheme`, `ProfileStore.SetThemeAsync` (one transaction with the themes), `ProfilesController` (`PUT {id}/theme`) | yes (`ProfileThemeTests`) |
+| R82 | A theme a browser picked before UI-7 (`colourTheme` in `localStorage`) is saved once onto the current profile when that profile has no theme and the pick names an enabled theme; either way the browser forgets the pick | `ColourThemes` | yes (`colour-themes.spec.ts`) |

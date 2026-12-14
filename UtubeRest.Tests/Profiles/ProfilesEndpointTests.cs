@@ -1,13 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Security.Claims;
-using System.Text.Encodings.Web;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using UtubeRest.Accounts;
 using UtubeRest.Profiles;
 
@@ -19,26 +13,6 @@ public sealed class ProfilesEndpointTests
     private sealed record ProfileView(Guid Id, string Name, bool Current);
 
     private sealed record Problem(string? Detail);
-
-    /// <summary>Signs a request in as the user in the <c>X-Test-User</c> header, as the Owner without it.</summary>
-    private sealed class TestUserHandler(
-        IOptionsMonitor<AuthenticationSchemeOptions> options, ILoggerFactory logger, UrlEncoder encoder)
-        : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
-    {
-        public const string Name = "test-user";
-        public const string Header = "X-Test-User";
-
-        protected override Task<AuthenticateResult> HandleAuthenticateAsync()
-        {
-            var userId = Request.Headers.TryGetValue(Header, out var value) ? value.ToString() : OwnerUser.Id.ToString();
-            var identity = new ClaimsIdentity([new Claim(AccountClaims.UserId, userId)], Name);
-            return Task.FromResult(AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(identity), Name)));
-        }
-    }
-
-    private static TestApp WithTestUsers() => new(builder => builder.ConfigureTestServices(services =>
-        services.AddAuthentication(TestUserHandler.Name)
-            .AddScheme<AuthenticationSchemeOptions, TestUserHandler>(TestUserHandler.Name, null)));
 
     private static async Task<string?> DetailOf(HttpResponseMessage response) =>
         (await response.Content.ReadFromJsonAsync<Problem>())?.Detail;
@@ -129,10 +103,10 @@ public sealed class ProfilesEndpointTests
     [Fact]
     public async Task OtherUsersProfile_IsNotFound()
     {
-        using var app = WithTestUsers();
+        using var app = TestUsers.App();
         using var owner = app.CreateClient();
         using var other = app.CreateClient();
-        other.DefaultRequestHeaders.Add(TestUserHandler.Header, Guid.NewGuid().ToString());
+        other.DefaultRequestHeaders.Add(TestUsers.Header, Guid.NewGuid().ToString());
         var ownersDefault = Assert.Single((await List(owner))!);
         await other.PostAsJsonAsync("/api/Profiles", new { name = "Mine" });
 
@@ -243,10 +217,10 @@ public sealed class ProfilesEndpointTests
     [Fact]
     public async Task StaleCookie_FallsBackToTheOldest()
     {
-        using var app = WithTestUsers();
+        using var app = TestUsers.App();
         using var owner = app.CreateClient(new() { HandleCookies = false });
         using var other = app.CreateClient();
-        other.DefaultRequestHeaders.Add(TestUserHandler.Header, Guid.NewGuid().ToString());
+        other.DefaultRequestHeaders.Add(TestUsers.Header, Guid.NewGuid().ToString());
         var oldest = Assert.Single((await List(owner))!);
         var othersProfile = Assert.Single((await List(other))!);
         var deleted = Guid.NewGuid();
@@ -286,10 +260,10 @@ public sealed class ProfilesEndpointTests
     [Fact]
     public async Task Switch_Refusals()
     {
-        using var app = WithTestUsers();
+        using var app = TestUsers.App();
         using var owner = app.CreateClient();
         using var other = app.CreateClient();
-        other.DefaultRequestHeaders.Add(TestUserHandler.Header, Guid.NewGuid().ToString());
+        other.DefaultRequestHeaders.Add(TestUsers.Header, Guid.NewGuid().ToString());
         await List(owner);
         var othersProfile = Assert.Single((await List(other))!);
 

@@ -38,13 +38,13 @@ Anyone who can use the app can delete files.
 
 ## Profiles
 
-A profile is a named set of preferences for one person or use (e.g. "Kids"). Pick the current one from the profile button in the top bar; the browser remembers it. **Manage profiles** in the same menu adds, renames and deletes them. Today profiles hold no settings yet: they prepare for a theme and defaults per profile.
+A profile is a named set of preferences for one person or use (e.g. "Kids"). Pick the current one from the profile button in the top bar; the browser remembers it. **Manage profiles** in the same menu adds, renames and deletes them. Each profile has its own colour theme (see below); defaults per profile come later.
 
 ## Themes
 
-The 🎨 button in the top bar picks a colour theme (Azure, Green, Rose, Violet, Orange, and any an admin added); the ☀/☾ button next to it still switches between dark and light. The browser remembers the pick. A browser that has not picked one shows the default theme.
+The coloured dot in the top bar picks a colour theme for the current profile (Azure, Green, Rose, Violet, Orange, and any an admin added); switching profile switches the colours too, in every browser. On **Manage profiles** each profile has a theme choice, where **Default** follows the install's default theme. The ☀/☾ button next to the dot still switches between dark and light, per browser. A theme picked in a browser before profiles had themes moves onto the current profile once.
 
-**Themes** (menu, admins only, also without sign-in): enable and disable themes, make one the default for everyone, add an own theme from a name and two colours, delete own themes. The default theme can be neither disabled nor deleted. A browser whose theme was disabled or deleted shows the default.
+**Themes** (menu, admins only, also without sign-in): enable and disable themes, make one the default for everyone, add an own theme from a name and two colours, delete own themes. The default theme can be neither disabled nor deleted. A profile whose theme was disabled or deleted shows the default; enabling the theme again brings it back.
 
 ## Sign-in and users
 

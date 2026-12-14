@@ -68,6 +68,21 @@ namespace UtubeRest.Profiles
             }
         }
 
+        /// <summary>The profile with its new theme; null follows the default (R80). 400 for an unknown theme, 409 for a disabled one, 404 for a profile the user does not have (R81).</summary>
+        [HttpPut("{id:guid}/theme")]
+        public async Task<ActionResult<ProfileView>> SetTheme(Guid id, ProfileThemeRequest request, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var (profiles, changed) = await store.SetThemeAsync(currentUser.UserId, Preferred, id, request.ThemeId, cancellationToken);
+                return changed is null ? NotFound() : View(profiles, changed);
+            }
+            catch (ProfileRefused refused)
+            {
+                return Refusal(refused);
+            }
+        }
+
         /// <summary>204; 409 for the last profile (R45), 404 for a profile the user does not have.</summary>
         [HttpDelete("{id:guid}")]
         public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
@@ -83,16 +98,22 @@ namespace UtubeRest.Profiles
         }
 
         private static ProfileView View(UserProfiles profiles, Profile profile) =>
-            new(profile.Id, profile.Name, profile == profiles.Current);
+            new(profile.Id, profile.Name, profile == profiles.Current, profile.ThemeId);
 
         private ObjectResult Refusal(ProfileRefused refused) => Problem(
             detail: refused.Message,
-            statusCode: refused.Reason == ProfileRefusal.LastProfile ? StatusCodes.Status409Conflict : StatusCodes.Status400BadRequest);
+            statusCode: refused.Reason is ProfileRefusal.LastProfile or ProfileRefusal.DisabledTheme
+                ? StatusCodes.Status409Conflict
+                : StatusCodes.Status400BadRequest);
     }
 
-    public sealed record ProfileView(Guid Id, string Name, bool Current);
+    /// <summary><paramref name="ThemeId"/>: the profile theme, null follows the default (R80).</summary>
+    public sealed record ProfileView(Guid Id, string Name, bool Current, string? ThemeId);
 
     public sealed record ProfileRequest(string? Name);
 
     public sealed record SwitchRequest(Guid? Id);
+
+    /// <summary>Null clears the profile theme (R81).</summary>
+    public sealed record ProfileThemeRequest(string? ThemeId);
 }
