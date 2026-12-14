@@ -8,7 +8,7 @@ When a check passes, tick its box here (`- [x]`). When it fails, write what you 
 
 | Waiting from | Slice folder | Checks |
 |---|---|---|
-| INFRA-4 `rename` | `.dev-flow/archive/2026-12-14-rename/` | 6 (R1-R6, example 10 among them) |
+| INFRA-4 `rename` | `.dev-flow/archive/2026-12-14-rename/` | 5 (R1-R3, R5, R6; example 10 among them) |
 | USER-10 `search-defaults` | `.dev-flow/archive/2026-12-14-search-defaults/` | 5 |
 | AUTH-10 `local-sign-up` | `.dev-flow/archive/2026-12-14-local-sign-up/` | 1 (S6, its HTTPS sign-in only) |
 | FILE-4 `files-sort-filter` | `.dev-flow/archive/2026-12-09-files-sort-filter/` | 6 |
@@ -229,7 +229,8 @@ Copy-Item data data.before-rename -Recurse
   docker ps -a --format '{{.Names}}'   # reelnest-api-1, reelnest-web-1, reelnest-init-1; no udownload-*
   docker images --format '{{.Repository}}' | Select-String 'reelnest|utube'   # reelnest-api, reelnest-web (utuberest, utubefront until removed)
   ```
-- [ ] **R4.** Production (run C) and development (run A) both start on the new version; `Invoke-RestMethod https://localhost:7101/api/Account/me -SkipCertificateCheck` answers in A.
+- [x] **R4.** Production (run C) and development (run A) both start on the new version; `Invoke-RestMethod https://localhost:7101/api/Account/me -SkipCertificateCheck` answers in A.
+  2026-12-14: production (run C) and development (run A) confirmed by the owner on the new version.
 - [ ] **R5.** Visual Studio: the `Docker Compose` launch profile still starts the API (service `api`) and opens Swagger.
 - [ ] **R6.** Downgrade as `docs/user/update.md` says: `docker compose down`, `git checkout e7354af`, put back `data.before-rename` (`Remove-Item data -Recurse -Force; Copy-Item data.before-rename data -Recurse`), `docker compose up -d --build`. The old app starts on its `udownload.db` with the profiles from before R1. Then `docker compose down`, `git checkout master`, and remove the backup when you are done.
 
