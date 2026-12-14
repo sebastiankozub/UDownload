@@ -84,11 +84,9 @@ public sealed class SignInEndpointTests
 
     // R70: only the right password learns that the account is not enabled; a wrong one stays R53's 401.
     [Fact]
-    public async Task ADisabledAccount_WithTheRightPassword_Gets403_SignedUpOrDisabledByAnAdmin()
+    public async Task ADisabledAccount_WithTheRightPassword_Gets403()
     {
-        await using var app = SignUpEndpointTests.SignUpApp("approval");
-        using var anonymous = app.CreateClient();
-        await SignUpEndpointTests.SignUp(anonymous, "Eve", "eve@example.com", Family.MemberPassword);
+        await using var app = TestApp.Local();
         using (var owner = await Family.Owner(app))
         {
             var cy = await Family.Create(owner, "Cy", "cy@example.com");
@@ -96,18 +94,31 @@ public sealed class SignInEndpointTests
         }
         using var client = app.CreateClient();
 
-        var eve = await SignIn(client, "eve@example.com", Family.MemberPassword);
-        var cyRight = await SignIn(client, "cy@example.com", Family.MemberPassword);
-        var eveWrong = await SignIn(client, "eve@example.com", "not-the-password");
-        var cyWrong = await SignIn(client, "cy@example.com", "not-the-password");
+        var right = await SignIn(client, "cy@example.com", Family.MemberPassword);
+        var wrong = await SignIn(client, "cy@example.com", "not-the-password");
 
-        Assert.Equal(HttpStatusCode.Forbidden, eve.StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, cyRight.StatusCode);
-        Assert.Equal("This account is not enabled. Ask an admin.", (await eve.Content.ReadFromJsonAsync<Problem>())!.Detail);
-        Assert.Equal("This account is not enabled. Ask an admin.", (await cyRight.Content.ReadFromJsonAsync<Problem>())!.Detail);
-        Assert.False(eve.Headers.Contains("Set-Cookie"));
-        Assert.Equal(HttpStatusCode.Unauthorized, eveWrong.StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, cyWrong.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, right.StatusCode);
+        Assert.Equal("This account is not enabled. Ask an admin.", (await right.Content.ReadFromJsonAsync<Problem>())!.Detail);
+        Assert.False(right.Headers.Contains("Set-Cookie"));
+        Assert.Equal(HttpStatusCode.Unauthorized, wrong.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/Account/me")).StatusCode);
+    }
+
+    // R69: a waiting sign-up with the right password is told it waits; a wrong password stays R53's 401.
+    [Fact]
+    public async Task AWaitingSignUp_WithTheRightPassword_Gets403_SayingItWaits()
+    {
+        await using var app = SignUpEndpointTests.SignUpApp("approval");
+        using var client = app.CreateClient();
+        await SignUpEndpointTests.SignUp(client, "Eve", "eve@example.com", Family.MemberPassword);
+
+        var right = await SignIn(client, "eve@example.com", Family.MemberPassword);
+        var wrong = await SignIn(client, "eve@example.com", "not-the-password");
+
+        Assert.Equal(HttpStatusCode.Forbidden, right.StatusCode);
+        Assert.Equal("Your account is waiting for an admin's approval.", (await right.Content.ReadFromJsonAsync<Problem>())!.Detail);
+        Assert.False(right.Headers.Contains("Set-Cookie"));
+        Assert.Equal(HttpStatusCode.Unauthorized, wrong.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/Account/me")).StatusCode);
     }
 

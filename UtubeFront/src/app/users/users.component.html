@@ -42,7 +42,9 @@
       @if (user.owner) {
         <span class="mark owner-mark">Owner</span>
       }
-      @if (!user.enabled) {
+      @if (user.waiting) {
+        <span class="mark waiting-mark">Waiting for approval</span>
+      } @else if (!user.enabled) {
         <span class="mark disabled-mark">Disabled</span>
       }
       <span class="actions">
@@ -50,6 +52,8 @@
           @if (!offer.own) {
             @if (user.enabled) {
               <button mat-stroked-button type="button" class="disable" (click)="disable(user)">Disable</button>
+            } @else if (user.waiting) {
+              <button mat-stroked-button type="button" class="approve" (click)="enable(user)">Approve</button>
             } @else {
               <button mat-stroked-button type="button" class="enable" (click)="enable(user)">Enable</button>
             }

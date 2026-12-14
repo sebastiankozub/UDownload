@@ -275,7 +275,7 @@ describe('SignInComponent (AUTH-11)', () => {
       await app.answerSignUp(201, { enabled: false },
         sent => expect(sent).toEqual({ name: 'Eve', email: 'eve@example.com', password: 'secret12' }));
 
-      expect(app.note()).toBe('Your account was created. An admin has to enable it before you can sign in.');
+      expect(app.note()).toBe("Your account was created. It is waiting for an admin's approval.");
       expect(app.page.querySelector('form')).toBeNull();
       expect(app.page.querySelector('.back')).not.toBeNull();
       expect(loads).toEqual([]);
@@ -374,6 +374,19 @@ describe('SignInComponent (AUTH-11)', () => {
       await app.answer(403, { detail: 'This account is not enabled. Ask an admin.' });
 
       expect(app.message()).toBe('This account is not enabled. Ask an admin.');
+      expect(app.field('password')?.value).toBe('');
+      expect(loads).toEqual([]);
+    });
+
+    it('USER-9 example 10: a waiting sign-up signing in is told it waits, and the password is cleared (R69)', async () => {
+      const app = await open();
+      await app.type('email', 'eve@example.com');
+      await app.type('password', 'secret12');
+
+      await app.submit();
+      await app.answer(403, { detail: "Your account is waiting for an admin's approval." });
+
+      expect(app.message()).toBe("Your account is waiting for an admin's approval.");
       expect(app.field('password')?.value).toBe('');
       expect(loads).toEqual([]);
     });

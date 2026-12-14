@@ -14,6 +14,7 @@ What is missing today and defects found in code and not fixed yet. Remove an ent
 - **yt-dlp left running after a write error**: `OsService.RunUnixCommandStreamingAsync` kills the command only on a cancel. If the output callback throws anything else (e.g. an `IOException` writing to a client that went away), `yt-dlp` runs on until it ends or hits the time limit. Kill it in a `finally` when it hasn't exited.
 - **Manifest request isn't cancelled**: `GET /api/Search/fetchmanifest/{id}` doesn't pass the request's cancellation token, so leaving `/manifest/...` while it loads leaves `yt-dlp` running until it ends or hits 10 minutes. The streaming search does cancel: checked 2026-12-07, the process is killed within seconds of the client disconnecting.
 - **Player guesses audio from the file extension**: only `.mp3`, `.wav` and `.m4a` count as audio, so an audio-only `.webm` (opus) opens in a video element. `StreamStorage/files` already returns a content type the player could use.
+- **"Waiting for approval" badge too loud in the dark theme** (Users page, USER-9): `--mat-sys-tertiary-container` comes out as a saturated blue, unlike the muted Owner and Disabled marks. Check the theme's tertiary palette (UI-5 may settle it).
 - **"Formats" menu entry not marked active on `/manifest/<id>`**: it links to `/file-quality-picker`, the same page under another route.
 - **Pasted Live + length search link**: our own filters refuse the pair, a pasted `sp` keeps it and may page until the time limit listing nothing. Check in the container.
 

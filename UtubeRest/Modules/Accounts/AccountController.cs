@@ -27,7 +27,8 @@ namespace UtubeRest.Accounts
 
         /// <summary>
         /// Signs in to <c>local</c> mode and sets the session cookie (R53). Every failure gets the same 401: unknown e-mail,
-        /// wrong password, locked account; only a disabled account with the right password gets 403 (R70). Not there in other modes.
+        /// wrong password, locked account; only a disabled account with the right password gets 403 (R70), saying so, or saying it
+        /// waits for an admin when it is a waiting sign-up (R69). Not there in other modes.
         /// </summary>
         [AllowAnonymous]
         [HttpPost("signin")]
@@ -41,6 +42,8 @@ namespace UtubeRest.Accounts
                 return NotFound();
 
             var check = await services.GetRequiredService<LocalSignIn>().Check(request.Email ?? "", request.Password ?? "");
+            if (check.Waiting)
+                return Problem(detail: "Your account is waiting for an admin's approval.", statusCode: StatusCodes.Status403Forbidden);
             if (check.Disabled)
                 return Problem(detail: "This account is not enabled. Ask an admin.", statusCode: StatusCodes.Status403Forbidden);
             if (check.User is null)

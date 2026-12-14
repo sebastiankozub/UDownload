@@ -19,11 +19,13 @@ class BottomBarHostComponent {
   constructor(readonly bottomBar: BottomBar) {}
 }
 
-const ann: AppUser = { id: 'a', name: 'Ann', email: 'ann@example.com', role: 'admin', enabled: true, owner: true };
-const bob: AppUser = { id: 'b', name: 'Bob', email: 'bob@example.com', role: 'user', enabled: true, owner: false };
-const cy: AppUser = { id: 'c', name: 'Cy', email: 'cy@example.com', role: 'user', enabled: false, owner: false };
-const dee: AppUser = { id: 'd', name: 'Dee', email: 'dee@example.com', role: 'admin', enabled: true, owner: false };
-const fay: AppUser = { id: 'f', name: 'Fay', email: 'fay@example.com', role: 'admin', enabled: true, owner: false };
+const ann: AppUser = { id: 'a', name: 'Ann', email: 'ann@example.com', role: 'admin', enabled: true, owner: true, waiting: false };
+const bob: AppUser = { id: 'b', name: 'Bob', email: 'bob@example.com', role: 'user', enabled: true, owner: false, waiting: false };
+const cy: AppUser = { id: 'c', name: 'Cy', email: 'cy@example.com', role: 'user', enabled: false, owner: false, waiting: false };
+const dee: AppUser = { id: 'd', name: 'Dee', email: 'dee@example.com', role: 'admin', enabled: true, owner: false, waiting: false };
+const fay: AppUser = { id: 'f', name: 'Fay', email: 'fay@example.com', role: 'admin', enabled: true, owner: false, waiting: false };
+
+const eve: AppUser = { id: 'e', name: 'Eve', email: 'eve@example.com', role: 'user', enabled: false, owner: false, waiting: true };
 
 const signedIn = (user: AppUser): Me => ({ id: user.id, name: user.name, admin: user.role === 'admin', mode: 'local' });
 
@@ -188,7 +190,7 @@ describe('UsersComponent', () => {
       expect(createButton().disabled).toBeFalse();
     });
 
-    const eve: AppUser = { id: 'e', name: 'Eve', email: 'eve@example.com', role: 'admin', enabled: true, owner: false };
+    const eve: AppUser = { id: 'e', name: 'Eve', email: 'eve@example.com', role: 'admin', enabled: true, owner: false, waiting: false };
     const expectCreate = () => http.expectOne(request => request.method === 'POST' && request.url.endsWith('/Users'));
 
     it('example 6: creates the user with the trimmed name, empties the form and reads the list again', async () => {
@@ -298,6 +300,32 @@ describe('UsersComponent', () => {
       await answerList([ann, bob, { ...cy, enabled: true }]);
 
       expect(text(row('Cy'), '.disabled-mark')).toBeUndefined();
+    });
+  });
+
+  describe('approving a sign-up (USER-9)', () => {
+    beforeEach(async () => await openPage([ann, cy, eve]));
+
+    it('example 9: marks a waiting sign-up "Waiting for approval" with Approve, apart from a disabled user (R69)', async () => {
+      expect(text(row('Eve'), '.waiting-mark')).toBe('Waiting for approval');
+      expect(text(row('Eve'), '.disabled-mark')).toBeUndefined();
+      expect(buttons(row('Eve'))[0]).toBe('Approve');
+      expect(text(row('Cy'), '.disabled-mark')).toBe('Disabled');
+      expect(text(row('Cy'), '.waiting-mark')).toBeUndefined();
+      expect(buttons(row('Cy'))[0]).toBe('Enable');
+    });
+
+    it('example 9: approves without asking, enabling the user, and reads the list again (R69)', async () => {
+      await click('Eve', 'Approve');
+
+      expect(dialog()).toBeNull();
+      const put = expectPut('e', 'enabled');
+      expect(put.request.body).toEqual({ enabled: true });
+      await answerPut(put);
+      await answerList([ann, cy, { ...eve, enabled: true, waiting: false }]);
+
+      expect(text(row('Eve'), '.waiting-mark')).toBeUndefined();
+      expect(buttons(row('Eve'))[0]).toBe('Disable');
     });
   });
 

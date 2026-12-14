@@ -29,6 +29,7 @@ namespace UtubeRest.Accounts
                 user.Property(u => u.Name).HasColumnName("name").HasMaxLength(100);
                 user.Property(u => u.Role).HasColumnName("role").HasMaxLength(20);
                 user.Property(u => u.Enabled).HasColumnName("enabled");
+                user.Property(u => u.Waiting).HasColumnName("waiting");
             });
 
             modelBuilder.Entity<Login>(login =>
