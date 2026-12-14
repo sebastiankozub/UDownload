@@ -8,12 +8,14 @@ When a check passes, tick its box here (`- [x]`). When it fails, write what you 
 
 | Waiting from | Slice folder | Checks |
 |---|---|---|
-| USER-10 `search-defaults` | `.dev-flow/archive/2026-12-14-search-defaults/` | 6 |
+| USER-10 `search-defaults` | `.dev-flow/archive/2026-12-14-search-defaults/` | 5 |
 | AUTH-10 `local-sign-up` | `.dev-flow/archive/2026-12-14-local-sign-up/` | 1 (S6, its HTTPS sign-in only) |
-| FILE-4 `files-sort-filter` | `.dev-flow/archive/2026-12-09-files-sort-filter/` | 7 |
-| FILE-5 `clean-empty-folders` | `.dev-flow/archive/2026-12-09-clean-empty-folders/` | 5 |
-| FILE-3 `download-dir` | `.dev-flow/archive/2026-12-09-download-dir/` | 4, and examples 8 and 9 |
+| FILE-4 `files-sort-filter` | `.dev-flow/archive/2026-12-09-files-sort-filter/` | 6 |
+| FILE-5 `clean-empty-folders` | `.dev-flow/archive/2026-12-09-clean-empty-folders/` | 4 |
+| FILE-3 `download-dir` | `.dev-flow/archive/2026-12-09-download-dir/` | 4 (examples 8 and 9 among them) |
 | AUTH-2 `local-sign-in` | `.dev-flow/archive/2026-12-09-local-sign-in/` | 2 (also covered by tests) |
+
+Check ids stay as they were when checks are merged or done, so a reference like "D2's file" still holds.
 
 Older ones not listed here: `deploy-docs` (a fresh install on Windows and Linux, now [install](../user/install.md)) and an optional look into the database from `app-database`.
 
@@ -27,11 +29,11 @@ Older ones not listed here: `deploy-docs` (a fresh install on Windows and Linux,
    ```powershell
    docker compose down
    ```
-2. **Back up the database.** The checks create test users (Eve, Fay, ...) that the app cannot delete. With the backend stopped:
+2. **Back up the database.** The checks create a test user (Ivy) that the app cannot delete. With the backend stopped:
    ```powershell
    Copy-Item data\udownload.db data\udownload.db.before-checks
    ```
-   Put it back at the end (section 9).
+   Put it back at the end (section 7).
 3. **Fresh cookies.** Searches and downloads need `cookies\youtube.txt` exported from a private browser window less than ~30 minutes before you start ([cookies](../user/cookies.md)).
 4. **Test accounts.** `local` mode needs the owner's e-mail and password. Development reads them from `.env.dev.local`, production from `.env.local`; git ignores both. They should hold:
    ```
@@ -122,13 +124,20 @@ function Get-OwnerSignIn {
 
 Start over as nobody (forget the session): `$Session = New-Object Microsoft.PowerShell.Commands.WebRequestSession`. Sign in as the owner: `Invoke-Api POST /Account/signin (Get-OwnerSignIn)`.
 
-## 3. Downloads and files: development, `none` mode (run A)
+## 3. Search defaults, downloads and files: development, `none` mode (run A)
 
 Start A and the frontend; open `http://localhost:64100`. Pick a video you have **not** downloaded before and note its id (the 11 characters after `v=`), here `<id>`.
 
-From `download-dir`:
+From `search-defaults` (the backend from the image built after USER-10):
 
-- [ ] **D1.** Run one video search: results stream in (cookies are good).
+- [ ] **P1.** Manage profiles (profile button), on the current profile open **Search defaults** and pick this week, long (over 20 min), most viewed (rough), tick HD, sort Newest first. Open Video search: the Filters header sums up this week, over 20 min, HD, most viewed; Search: results stream in (so the cookies are good) sorted by date, newest first (▼ on Date).
+- [ ] **P2.** On Video search set Length to short by hand. Go to Manage profiles, rename any profile, go back to Video search: Length is still short.
+- [ ] **P3.** Start a search with a large count (e.g. 200). While it runs, pick a profile without search defaults from the profile button: the filters show any time, any, relevance, no features; the search keeps going (Stop still enabled, the count grows); the list is in arrival order (no ▲/▼).
+- [ ] **P4.** Switch back to the profile from P1. Playlist search, open a playlist: its videos are sorted newest first. Then reload the page (F5) on Video search: the P1 filters and sort are on the page again (this was P5).
+- [ ] **P6.** Manage profiles, Search defaults of the P1 profile: tick Live (Length is still long). The page shows "Live cannot be combined with a length." above the list, and Live is unticked again; after a reload the stored values are unchanged.
+
+From `download-dir` (D1, one search, is in P1):
+
 - [ ] **D2.** Formats (menu), paste `<id>`, select one audio row only, Queue download. When the file shows on Downloaded files (Refresh):
   ```powershell
   Get-ChildItem -Recurse download\<id> | Select-Object FullName
@@ -148,13 +157,7 @@ From `download-dir`:
 
 From `files-sort-filter`:
 
-- [ ] **F1.** The files list carries the folder kind:
-  ```powershell
-  (Invoke-WebRequest http://localhost:5101/swagger/v1/swagger.json).Content -match 'folderKind'
-  Invoke-Api GET /StreamStorage/files
-  ```
-  Expected `True`, and items with `"folderKind":"audio"` / `"video"` / `"merge"` for new downloads, `""` for old top-level files.
-- [ ] **F2.** Downloaded files: the Type column shows the folder kind before the type for D2's file (e.g. `audio video/webm`), `merge video/mp4` for a download with both audio and video, and only the type (`video/webm`) for an old top-level file.
+- [ ] **F2.** Downloaded files: the Type column shows the folder kind (so the API sends `folderKind`; this was F1) before the type for D2's file (e.g. `audio video/webm`), `merge video/mp4` for a download with both audio and video, and only the type (`video/webm`) for an old top-level file.
 - [ ] **F3.** Click each header (Name, Type, Size, Modified) three times: ▲ then ▼, and the third click goes back to newest first.
 - [ ] **F4.** Pick a type, a size band and a From / To date: the bottom bar says "n of m files". Clear filters shows all again and keeps the sort.
 - [ ] **F5.** Set a sort and a filter, go to Video search and back: both are still set. Reload the page (F5): both are gone.
@@ -168,34 +171,11 @@ From `clean-empty-folders`:
   Get-ChildItem -Recurse download\<id> | Select-Object FullName
   ```
 - [ ] **C2.** Remove empty folders, then Cancel: the command above shows the same as before. Open the dialog again in the dark theme and in the light theme (switch in the top bar) and at phone width (where the button is called "Clean folders"): it looks right.
-- [ ] **C3.** Remove empty folders, confirm: `download\<id>\` holds only `description.md` and `manifest.json`; the bottom bar says "Removed n empty folders"; other videos are untouched.
-- [ ] **C4.** Click it again: "No empty folders".
+- [ ] **C3.** Remove empty folders, confirm: `download\<id>\` holds only `description.md` and `manifest.json`; the bottom bar says "Removed n empty folders"; other videos are untouched. Click it again: "No empty folders" (this was C4).
 
-From `search-defaults` (cookies needed for P1, P3, P4; the backend from the image built after USER-10):
+## 4. The owner's password: development, `local` mode (run B)
 
-- [ ] **P1.** Manage profiles (profile button), on the current profile open **Search defaults** and pick this week, long (over 20 min), most viewed (rough), tick HD, sort Newest first. Open Video search: the Filters header sums up this week, over 20 min, HD, most viewed; Search: results come sorted by date, newest first (▼ on Date).
-- [ ] **P2.** On Video search set Length to short by hand. Go to Manage profiles, rename any profile, go back to Video search: Length is still short.
-- [ ] **P3.** Start a search with a large count (e.g. 200). While it runs, pick a profile without search defaults from the profile button: the filters show any time, any, relevance, no features; the search keeps going (Stop still enabled, the count grows); the list is in arrival order (no ▲/▼).
-- [ ] **P4.** Switch back to the profile from P1. Playlist search, open a playlist: its videos are sorted newest first.
-- [ ] **P5.** Reload the page (F5) on Video search: the P1 filters and sort are on the page again.
-- [ ] **P6.** Manage profiles, Search defaults of the P1 profile: tick Live (Length is still long). The page shows "Live cannot be combined with a length." above the list, and Live is unticked again; after a reload the stored values are unchanged.
-
-## 4. Sign-up with approval: development, `local` mode (run B)
-
-Stop A (Ctrl+C). `.env.dev.local` says `LOCAL_SIGNUP=approval` (or has no `LOCAL_SIGNUP` line). Start B; the frontend keeps running. New private window: `http://localhost:64100`.
-
-- [x] **S1.** The sign-in page shows "Create an account" under the form. Click it: name, e-mail and password fields, the cursor in the name. Sign up as `Eve`, `eve@udownload.test`, `12345678`. Expected: "Your account was created. An admin has to enable it before you can sign in." Back to sign in, sign in as Eve: "This account is not enabled. Ask an admin.", password field cleared.
-- [x] **S2.** New private window, sign in as the owner (`.env.dev.local`). Users (menu) shows Eve with "Disabled". Click Enable. New private window: Eve signs in and lands on Home with her name in the top bar and no Users link.
-
-The same through the API (third terminal, after pasting the helpers):
-
-```powershell
-Invoke-Api GET /Account/signup                                  # 200 {"signUp":"approval"}
-Invoke-Api POST /Account/signup @{ name = 'Gil'; email = 'gil@udownload.test'; password = '12345678'; role = 'admin' }
-                                                                # 201 {"enabled":false}
-Invoke-Api POST /Account/signin @{ email = 'gil@udownload.test'; password = '12345678' }
-                                                                # 403 ... "This account is not enabled. Ask an admin."
-```
+Stop A (Ctrl+C). Start B; the frontend keeps running.
 
 From `local-sign-in`:
 
@@ -207,25 +187,13 @@ From `local-sign-in`:
   ```
   The old password gets 401, the new one 204. You may keep the new password.
 
-## 5. Sign-up open, off, and a wrong value: development, `local` mode (run B)
-
-- [x] **S3.** Open. Set `LOCAL_SIGNUP=open` in `.env.dev.local`, Ctrl+C, start B again. New private window: Create an account as `Fay`, `fay@udownload.test`, `12345678`. Expected: you land on Home signed in as Fay, no Users link in the menu.
-- [x] **S4.** Off. Set `LOCAL_SIGNUP=off`, restart B. New private window: the sign-in page has no "Create an account". Then:
-  ```powershell
-  $Session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
-  Invoke-Api GET /Account/signup                                                                       # 200 {"signUp":"off"}
-  Invoke-Api POST /Account/signup @{ name = 'Hal'; email = 'hal@udownload.test'; password = '12345678' } # 403 ... "Sign-up is off"
-  ```
-- [x] **S5.** A wrong value. Set `LOCAL_SIGNUP=maybe`, start B again. Expected: the API stops at once, its last lines saying `Unknown LOCAL_SIGNUP 'maybe'; use off, approval or open`. Set it back to `LOCAL_SIGNUP=approval`.
-  2026-12-14: passes; the container then shows `Exited (139)`, not the usual 134 of an unhandled .NET exception. Harmless, noted only.
-
-## 6. Back to `none`: development (run A)
+## 5. Back to `none`: development (run A)
 
 From `local-sign-in`:
 
 - [ ] **L2.** Ctrl+C, start A (the command removes `AUTH_MODE`). Reload `http://localhost:64100`: no sign-in page, no Sign out, the same profiles in the profile menu as before the `local` runs; Users is not in the menu.
 
-## 7. Through the production proxy (runs C and D)
+## 6. Through the production proxy (runs C and D)
 
 Stop development: Ctrl+C, `docker compose --env-file .env.dev down`; stop the frontend too (Ctrl+C in its terminal). In the API terminal, point the helpers at production:
 
@@ -241,13 +209,7 @@ $Api = 'http://localhost:64200/api'; $Session = New-Object Microsoft.PowerShell.
   2026-12-14: done over http on a throwaway `DATA_DIR`: Ivy's sign-up shows the approval message, the owner enables her, she signs in, `signUp` is `approval`. Still open: the sign-in on `https://localhost:64243` (the agent's browser refuses the self-signed certificate).
   Finally `docker compose down` and start C again, so production is back in `none` mode (or leave D if that is how you use it).
 
-## 8. Phone width
-
-In any run with the sign-in page (B or D): Chrome, F12, device toolbar (Ctrl+Shift+M), 375 x 812, reload.
-
-- [x] **S7.** The sign-in form and, after "Create an account", the sign-up form fit without scrolling sideways; the buttons are reachable.
-
-## 9. Afterwards
+## 7. Afterwards
 
 1. Stop everything:
    ```powershell
