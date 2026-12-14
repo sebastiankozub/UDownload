@@ -74,8 +74,16 @@
   flex: 1;
 }
 
+/* The download defaults (USER-6) stay together when the row wraps. */
+.download-defaults {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 /* A native select: small, keyboard and phone friendly, in the theme's colours. */
-.theme-choice {
+.theme-choice,
+.download-defaults select {
   font: var(--mat-sys-body-medium);
   padding: 6px 8px;
   border: 1px solid var(--mat-sys-outline);

@@ -4,6 +4,8 @@ import { CdkPortal } from '@angular/cdk/portal';
 import { BottomBar } from '../bottom-bar';
 import { formatDuration, formatViews } from '../formatting';
 import { UtubeApiService } from '../service/utube.service';
+import { ProfileList } from '../profiles/profile-list';
+import { preselect } from './format-defaults';
 import { FormatKind, FormatSelection } from './format-selection';
 
 export interface AvManifest {
@@ -26,6 +28,8 @@ export interface VideoStream extends AvStream {
   videoCodec: string;
   videoQuality: string;
   videoResolution: string;
+  /** Pixels; null when `yt-dlp` gives none. */
+  height?: number | null;
 }
 
 export interface AudioStream extends AvStream {
@@ -39,8 +43,12 @@ export interface AvStream {
   formatId: string;
   formatNote?: string;
   container: string;
+  /** The file extension (`mp4`, `webm`, `m4a`); `container` may say `mp4_dash` (R84). */
+  ext: string;
   size: string;
   bitrate: string;
+  /** kbit/s as a number; null when unknown. */
+  bitrateKbps?: number | null;
   hashId: string;
 }
 
@@ -75,7 +83,8 @@ export class FileQualityPickerComponent implements OnInit, OnDestroy {
   constructor(
     private utubeService: UtubeApiService,
     private route: ActivatedRoute,
-    private bottomBar: BottomBar) {}
+    private bottomBar: BottomBar,
+    private profileList: ProfileList) {}
 
   ngOnInit(): void {
     this.bottomBar.show(this.bottomBarContent);
@@ -112,6 +121,7 @@ export class FileQualityPickerComponent implements OnInit, OnDestroy {
         this.audioStreams = manifest.audioStreams;
         this.videoStreams = manifest.videoStreams;
         this.avManifest = manifest;
+        this.preselect();
         this.loading = false;
       },
       error: error => {
@@ -174,6 +184,17 @@ export class FileQualityPickerComponent implements OnInit, OnDestroy {
         this.queueError = error?.error?.detail ?? error?.error?.title ?? 'Failed to queue the download.';
       }
     });
+  }
+
+  /** Selects what the current profile's defaults pick (R84); the user can still change it. */
+  private preselect() {
+    const chosen = preselect(this.videoStreams, this.audioStreams, this.profileList.current()?.defaults);
+    if (chosen.videoFormatId) {
+      this.selection.pick('video', chosen.videoFormatId);
+    }
+    if (chosen.audioFormatId) {
+      this.selection.pick('audio', chosen.audioFormatId);
+    }
   }
 
   private resetQueueState() {

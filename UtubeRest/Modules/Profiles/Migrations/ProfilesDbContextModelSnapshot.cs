@@ -23,9 +23,23 @@ namespace UtubeRest.Profiles.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("id");
 
+                    b.Property<string>("Container")
+                        .HasMaxLength(8)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("container");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT")
                         .HasColumnName("created_at");
+
+                    b.Property<string>("DownloadKind")
+                        .HasMaxLength(8)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("download_kind");
+
+                    b.Property<int?>("MaxHeight")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("max_height");
 
                     b.Property<string>("Name")
                         .IsRequired()

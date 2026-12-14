@@ -20,6 +20,17 @@ namespace UtubeRest.Profiles
         /// <summary>The profile theme's id; null follows the default theme. Kept when that theme is disabled or deleted (R80).</summary>
         public string? ThemeId { get; private set; }
 
+        /// <summary>The download kind of the profile defaults (R83): <c>audio</c>, <c>video</c>, <c>merge</c>, or null.</summary>
+        public string? DownloadKind { get; private set; }
+
+        /// <summary>The maximum height in pixels of the profile defaults (R83), or null for no limit.</summary>
+        public int? MaxHeight { get; private set; }
+
+        /// <summary>The preferred container of the profile defaults (R83): <c>mp4</c>, <c>webm</c>, or null.</summary>
+        public string? Container { get; private set; }
+
+        public ProfileDefaults Defaults => new(DownloadKind, MaxHeight, Container);
+
         internal static Profile Create(Guid userId, ProfileName name, DateTime createdAt)
         {
             var profile = new Profile { Id = Guid.NewGuid(), UserId = userId, CreatedAt = createdAt };
@@ -34,5 +45,12 @@ namespace UtubeRest.Profiles
         }
 
         internal void SetTheme(string? themeId) => ThemeId = themeId;
+
+        internal void SetDefaults(ProfileDefaults defaults)
+        {
+            DownloadKind = defaults.DownloadKind;
+            MaxHeight = defaults.MaxHeight;
+            Container = defaults.Container;
+        }
     }
 }

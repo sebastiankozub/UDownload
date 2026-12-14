@@ -61,6 +61,16 @@ namespace UtubeRest.Profiles
                 return (profiles, changed);
             }, cancellationToken);
 
+        /// <summary>Null when the user has no such profile (R46).</summary>
+        public Task<(UserProfiles Profiles, Profile? Changed)> SetDefaultsAsync(Guid userId, Guid? preferredId, Guid id, ProfileDefaults defaults, CancellationToken cancellationToken) =>
+            WriteAsync(async () =>
+            {
+                var profiles = await ReadAsync(userId, preferredId, cancellationToken);
+                var changed = profiles.SetDefaults(id, defaults);
+                await db.SaveChangesAsync(cancellationToken);
+                return (profiles, changed);
+            }, cancellationToken);
+
         /// <summary>False when the user has no such profile (R46); the last one is refused (R45).</summary>
         public Task<bool> RemoveAsync(Guid userId, Guid? preferredId, Guid id, CancellationToken cancellationToken) =>
             WriteAsync(async () =>

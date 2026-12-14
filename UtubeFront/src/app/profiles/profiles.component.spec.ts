@@ -448,4 +448,58 @@ describe('ProfilesComponent', () => {
       expect(TestBed.inject(ColourThemes).shown()).toBe('azure');
     });
   });
+
+  describe('the download defaults of each profile (USER-6)', () => {
+    const home: Profile = { id: 'a', name: 'Home', current: true, defaults: { downloadKind: 'merge', maxHeight: 720, container: 'mp4' } };
+    const kidsNone: Profile = { id: 'b', name: 'Kids', current: false };
+    const select = (row: number, name: string) => rows()[row].querySelector<HTMLSelectElement>(`select.${name}`)!;
+    const chosen = (row: number) => ['kind-choice', 'height-choice', 'container-choice']
+      .map(name => select(row, name).selectedOptions[0]?.textContent?.trim());
+    const choose = async (row: number, name: string, label: string) => {
+      const choice = select(row, name);
+      choice.value = Array.from(choice.options).find(option => option.textContent?.trim() === label)!.value;
+      choice.dispatchEvent(new Event('change'));
+      await settle();
+    };
+    const expectDefaultsPut = (id: string) =>
+      http.expectOne(request => request.method === 'PUT' && request.url.endsWith(`/Profiles/${id}/defaults`));
+
+    it('example 11: shows each profile\'s defaults, unset ones as "any"', async () => {
+      await openPage([home, kidsNone]);
+
+      expect(chosen(0)).toEqual(['Video + audio', '720p', 'MP4']);
+      expect(chosen(1)).toEqual(['No preselection', 'Any height', 'Any container']);
+      expect(Array.from(select(0, 'height-choice').options).map(option => option.textContent?.trim()))
+        .toEqual(['Any height', '144p', '240p', '360p', '480p', '720p', '1080p', '1440p', '2160p']);
+    });
+
+    it('example 11: a change sends all three defaults and reads the list again', async () => {
+      await openPage([home, kidsNone]);
+
+      await choose(1, 'kind-choice', 'Audio only');
+      const put = expectDefaultsPut('b');
+      expect(put.request.body).toEqual({ downloadKind: 'audio', maxHeight: null, container: null });
+      const saved = { ...kidsNone, defaults: { downloadKind: 'audio', maxHeight: null, container: null } };
+      put.flush(saved);
+      await settle();
+      await answerList([home, saved]);
+
+      expect(chosen(1)).toEqual(['Audio only', 'Any height', 'Any container']);
+
+      await choose(0, 'height-choice', '1080p');
+      expect(expectDefaultsPut('a').request.body).toEqual({ downloadKind: 'merge', maxHeight: 1080, container: 'mp4' });
+    });
+
+    it('example 11: a refused change shows the reason and puts the stored defaults back', async () => {
+      await openPage([home, kidsNone]);
+
+      await choose(0, 'container-choice', 'WebM');
+      expectDefaultsPut('a').flush({ detail: 'The container is mp4 or webm' }, { status: 400, statusText: 'Bad Request' });
+      await settle();
+      await answerList([home, kidsNone]);
+
+      expect(page().querySelector('.action-error')?.textContent?.trim()).toBe('The container is mp4 or webm');
+      expect(chosen(0)).toEqual(['Video + audio', '720p', 'MP4']);
+    });
+  });
 });

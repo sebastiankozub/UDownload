@@ -25,6 +25,10 @@ namespace UtubeRest.Profiles
                 profile.Property(p => p.CreatedAt).HasColumnName("created_at");
                 // No foreign key: a deleted theme's id is never reused, so a profile naming it follows the default (R80).
                 profile.Property(p => p.ThemeId).HasColumnName("theme_id").HasMaxLength(64);
+                profile.Property(p => p.DownloadKind).HasColumnName("download_kind").HasMaxLength(8);
+                profile.Property(p => p.MaxHeight).HasColumnName("max_height");
+                profile.Property(p => p.Container).HasColumnName("container").HasMaxLength(8);
+                profile.Ignore(p => p.Defaults);
                 // A name once per user (R44); also keeps a second "Default" out when two first reads race (R45).
                 profile.HasIndex(p => new { p.UserId, p.NameKey }).IsUnique().HasDatabaseName("ix_" + Prefix + "profile_user_name");
             });

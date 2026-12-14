@@ -55,6 +55,9 @@ namespace UtubeRest.Discovery
 
         public required string VideoResolution { get; set; }
 
+        /// <summary>Pixels; null when <c>yt-dlp</c> gives none.</summary>
+        public int? Height { get; set; }
+
         public override string ToString() => $"Video-only ({VideoQuality} | {Container})";
     }
 
@@ -87,6 +90,12 @@ namespace UtubeRest.Discovery
         public required string Size { get; set; }
 
         public required string Bitrate { get; set; }
+
+        /// <summary>The file extension (<c>mp4</c>, <c>webm</c>, <c>m4a</c>); <see cref="Container"/> may say <c>mp4_dash</c>.</summary>
+        public string Ext { get; set; } = "";
+
+        /// <summary>kbit/s as a number, for the preselection (R84); null when unknown.</summary>
+        public double? BitrateKbps { get; set; }
 
         public bool IsAudioStream => this is AudioAvStream;
         public bool IsVideoStream => this is VideoAvStream;

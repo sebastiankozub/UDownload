@@ -71,6 +71,14 @@ namespace UtubeRest.Profiles
             return profile;
         }
 
+        /// <summary>Null when the user has no such profile (R46).</summary>
+        public Profile? SetDefaults(Guid id, ProfileDefaults defaults)
+        {
+            var profile = Find(id);
+            profile?.SetDefaults(defaults);
+            return profile;
+        }
+
         private Profile? Find(Guid id) => _profiles.Find(profile => profile.Id == id);
 
         private void RefuseTaken(ProfileName name, Profile? except)

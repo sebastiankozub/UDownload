@@ -83,6 +83,22 @@ namespace UtubeRest.Profiles
             }
         }
 
+        /// <summary>The profile with its new defaults; all null clears them. 400 for a value R83 refuses, 404 for a profile the user does not have.</summary>
+        [HttpPut("{id:guid}/defaults")]
+        public async Task<ActionResult<ProfileView>> SetDefaults(Guid id, ProfileDefaultsRequest request, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var defaults = ProfileDefaults.Parse(request.DownloadKind, request.MaxHeight, request.Container);
+                var (profiles, changed) = await store.SetDefaultsAsync(currentUser.UserId, Preferred, id, defaults, cancellationToken);
+                return changed is null ? NotFound() : View(profiles, changed);
+            }
+            catch (ProfileRefused refused)
+            {
+                return Refusal(refused);
+            }
+        }
+
         /// <summary>204; 409 for the last profile (R45), 404 for a profile the user does not have.</summary>
         [HttpDelete("{id:guid}")]
         public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
@@ -98,7 +114,7 @@ namespace UtubeRest.Profiles
         }
 
         private static ProfileView View(UserProfiles profiles, Profile profile) =>
-            new(profile.Id, profile.Name, profile == profiles.Current, profile.ThemeId);
+            new(profile.Id, profile.Name, profile == profiles.Current, profile.ThemeId, profile.Defaults);
 
         private ObjectResult Refusal(ProfileRefused refused) => Problem(
             detail: refused.Message,
@@ -107,8 +123,8 @@ namespace UtubeRest.Profiles
                 : StatusCodes.Status400BadRequest);
     }
 
-    /// <summary><paramref name="ThemeId"/>: the profile theme, null follows the default (R80).</summary>
-    public sealed record ProfileView(Guid Id, string Name, bool Current, string? ThemeId);
+    /// <summary><paramref name="ThemeId"/>: the profile theme, null follows the default (R80). <paramref name="Defaults"/>: the profile defaults (R83).</summary>
+    public sealed record ProfileView(Guid Id, string Name, bool Current, string? ThemeId, ProfileDefaults Defaults);
 
     public sealed record ProfileRequest(string? Name);
 
@@ -116,4 +132,7 @@ namespace UtubeRest.Profiles
 
     /// <summary>Null clears the profile theme (R81).</summary>
     public sealed record ProfileThemeRequest(string? ThemeId);
+
+    /// <summary>The profile defaults to store (R83); a null field is unset.</summary>
+    public sealed record ProfileDefaultsRequest(string? DownloadKind, int? MaxHeight, string? Container);
 }
