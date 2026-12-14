@@ -86,6 +86,11 @@
   color: var(--mat-sys-on-error-container);
 }
 
+.waiting-mark {
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

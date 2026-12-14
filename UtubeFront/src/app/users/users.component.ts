@@ -114,6 +114,7 @@ export class UsersComponent implements OnInit, OnDestroy {
     }, () => this.change(user, this.api.setUserEnabled(user.id, false)));
   }
 
+  /** Enables without asking (R66); for a waiting sign-up this is Approve, which ends waiting (R69). */
   enable(user: AppUser): void {
     this.change(user, this.api.setUserEnabled(user.id, true));
   }

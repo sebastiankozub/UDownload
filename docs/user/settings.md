@@ -63,7 +63,7 @@ ADMIN_PASSWORD=a-long-password
 
 They are read at every start: changing them and running `docker compose up -d` changes the owner's sign-in, which is also the way back from a forgotten owner password. Profiles made in `none` mode stay the owner's.
 
-`LOCAL_SIGNUP` says whether people can create their own account on the sign-in page: `approval` (default: the new account waits until an admin enables it on the Users page), `open` (usable at once; trusted networks only) or `off` (only admins add users). No e-mail is ever sent.
+`LOCAL_SIGNUP` says whether people can create their own account on the sign-in page: `approval` (default: the new account waits until an admin approves it on the Users page), `open` (usable at once; trusted networks only) or `off` (only admins add users). No e-mail is ever sent.
 
 ### yt-dlp
 

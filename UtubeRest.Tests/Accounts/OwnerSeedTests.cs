@@ -1,3 +1,5 @@
+using System.Net.Http.Json;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -75,6 +77,58 @@ public sealed class OwnerSeedTests
         await using var again = TestApp.Local(data);
         using var ann = await Family.SignedIn(again, "ann@example.com");
     }
+
+    // R69: a sign-up still waiting never signed in, so the owner's start takes its e-mail and removes it.
+    [Fact]
+    public async Task AnEmailAWaitingSignUpHas_IsTakenByTheOwner_AndTheSignUpIsRemoved()
+    {
+        using var data = new TestDataFolder();
+        await using (var first = TestApp.Local(data, configure: SignUpApproval))
+        {
+            using var client = first.CreateClient();
+            await SignUpEndpointTests.SignUp(client, "Eve", "boss@example.com", Family.MemberPassword);
+        }
+
+        await using var second = TestApp.Local(data, email: "BOSS@example.com", configure: SignUpApproval);
+        using var owner = await Family.SignedIn(second, "BOSS@example.com", TestApp.OwnerPassword);
+
+        var users = await Family.List(owner);
+        Assert.Equal([(OwnerUser.Id, "BOSS@example.com")], users.Select(u => (u.Id, u.Email)));
+        using var scope = second.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AccountsDbContext>();
+        Assert.Equal(1, await db.Users.CountAsync());
+        Assert.Equal(1, await db.Logins.CountAsync());
+    }
+
+    // R61 still holds for every holder that is not waiting: enabled, approved and then disabled, or made by an admin.
+    [Theory]
+    [InlineData("open", false, false)]
+    [InlineData("approval", true, true)]
+    public async Task AnEmailASignUpNotWaitingHas_StopsTheStart(string setting, bool approve, bool disableAfter)
+    {
+        using var data = new TestDataFolder();
+        await using (var first = TestApp.Local(data, configure: b => b.UseSetting("Auth:SignUp", setting)))
+        {
+            using var client = first.CreateClient();
+            await SignUpEndpointTests.SignUp(client, "Eve", "boss@example.com", Family.MemberPassword);
+            using var owner = await Family.Owner(first);
+            var eve = (await Family.List(owner)).Single(u => u.Name == "Eve");
+            if (approve)
+                await owner.PutAsJsonAsync($"/api/Users/{eve.Id}/enabled", new { enabled = true });
+            if (disableAfter)
+                await owner.PutAsJsonAsync($"/api/Users/{eve.Id}/enabled", new { enabled = false });
+        }
+
+        await using var second = TestApp.Local(data, email: "boss@example.com");
+        var error = Assert.Throws<InvalidOperationException>(() => second.CreateClient());
+
+        Assert.Contains("ADMIN_EMAIL", error.Message);
+        await using var again = TestApp.Local(data);
+        using var owner2 = await Family.Owner(again);
+        Assert.Contains(await Family.List(owner2), u => u.Email == "boss@example.com" && !u.Owner);
+    }
+
+    private static void SignUpApproval(IWebHostBuilder builder) => builder.UseSetting("Auth:SignUp", "approval");
 
     private static async Task<Owner> Start(TestDataFolder data, string email = TestApp.OwnerEmail, string password = TestApp.OwnerPassword)
     {

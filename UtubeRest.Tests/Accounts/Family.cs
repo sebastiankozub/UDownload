@@ -8,7 +8,7 @@ internal static class Family
 {
     public const string MemberPassword = "member-password";
 
-    public sealed record UserView(Guid Id, string Name, string Email, string Role, bool Enabled, bool Owner);
+    public sealed record UserView(Guid Id, string Name, string Email, string Role, bool Enabled, bool Owner, bool Waiting = false);
 
     public sealed record Me(Guid Id, string Name, bool Admin, string Mode);
 

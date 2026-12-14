@@ -60,7 +60,8 @@ namespace UtubeRest.Accounts
                         ? EmailTaken()
                         : new UserRefused(UserRefusal.InvalidField, string.Join(" ", created.Errors.Select(e => e.Description)));
 
-                var user = AppUser.New(validName, validRole, enabled);
+                // Only a sign-up is ever created not enabled, and it then waits for an admin (R69).
+                var user = enabled ? AppUser.New(validName, validRole) : AppUser.WaitingSignUp(validName, validRole);
                 db.AppUsers.Add(user);
                 db.Logins.Add(Login.For(Login.Local, account.Id.ToString(), user.Id));
                 await db.SaveChangesAsync(cancellationToken);
@@ -156,8 +157,8 @@ namespace UtubeRest.Accounts
         private static UserRefused EmailTaken() => new(UserRefusal.EmailTaken, "email: Another user has this e-mail");
 
         private static UserView View(AppUser user, string? email) =>
-            new(user.Id, user.Name, email ?? "", user.Role, user.Enabled, user.IsOwner);
+            new(user.Id, user.Name, email ?? "", user.Role, user.Enabled, user.IsOwner, user.Waiting);
     }
 
-    public sealed record UserView(Guid Id, string Name, string Email, string Role, bool Enabled, bool Owner);
+    public sealed record UserView(Guid Id, string Name, string Email, string Role, bool Enabled, bool Owner, bool Waiting);
 }

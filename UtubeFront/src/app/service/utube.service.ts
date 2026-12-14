@@ -51,7 +51,10 @@ export interface SignedUp {
   enabled: boolean;
 }
 
-/** One of the family's users as `api/Users` answers (`local` mode, admins only, R56); `owner` marks the owner (R61). */
+/**
+ * One of the family's users as `api/Users` answers (`local` mode, admins only, R56); `owner` marks the owner (R61),
+ * `waiting` a sign-up waiting for an admin's approval, not enabled (R69).
+ */
 export interface AppUser {
   id: string;
   name: string;
@@ -59,6 +62,7 @@ export interface AppUser {
   role: UserRole;
   enabled: boolean;
   owner: boolean;
+  waiting: boolean;
 }
 
 export type UserRole = 'admin' | 'user';

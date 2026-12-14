@@ -45,6 +45,6 @@ A profile is a named set of preferences for one person or use (e.g. "Kids"). Pic
 Only with `AUTH_MODE=local` (see [settings](settings.md#sign-in)).
 
 - **Sign in** with e-mail and password. Five wrong passwords in a row lock the account for five minutes.
-- **Create an account** on the sign-in page, when `LOCAL_SIGNUP` allows it. With `approval` an admin has to enable the account first.
-- **Users** (menu, admins only): add users and admins, enable and disable them, reset passwords, make or unmake admins. A disabled user or a reset password signs the user out at once. The owner always stays an enabled admin; an admin cannot disable themselves or remove their own admin role.
+- **Create an account** on the sign-in page, when `LOCAL_SIGNUP` allows it. With `approval` the account waits for an admin to approve it; signing in before says so.
+- **Users** (menu, admins only): add users and admins, approve accounts marked "Waiting for approval", enable and disable users, reset passwords, make or unmake admins. A disabled user or a reset password signs the user out at once. The owner always stays an enabled admin; an admin cannot disable themselves or remove their own admin role.
 - Forgot the owner's password? Change `ADMIN_PASSWORD` in `.env.local` and run `docker compose up -d`. Other users: an admin resets it on the Users page.

@@ -18,15 +18,30 @@ namespace UtubeRest.Accounts
         /// <summary>False for a disabled user: cannot sign in, and their sessions end (R58).</summary>
         public bool Enabled { get; private set; } = true;
 
+        /// <summary>
+        /// True for a waiting sign-up (R69): created by a sign-up under <c>approval</c> and never enabled since.
+        /// Enabling ends it for good; disabling never starts it.
+        /// </summary>
+        public bool Waiting { get; private set; }
+
         public bool IsOwner => Id == OwnerUser.Id;
 
         internal static AppUser Owner() =>
             new() { Id = OwnerUser.Id, Name = OwnerUser.Name, Role = AccountClaims.AdminRole };
 
-        internal static AppUser New(string name, string role, bool enabled = true) =>
-            new() { Id = Guid.NewGuid(), Name = name, Role = role, Enabled = enabled };
+        internal static AppUser New(string name, string role) =>
+            new() { Id = Guid.NewGuid(), Name = name, Role = role };
 
-        internal void SetEnabled(bool enabled) => Enabled = enabled;
+        /// <summary>A sign-up under <c>approval</c>: not enabled, waiting for an admin (R69).</summary>
+        internal static AppUser WaitingSignUp(string name, string role) =>
+            new() { Id = Guid.NewGuid(), Name = name, Role = role, Enabled = false, Waiting = true };
+
+        internal void SetEnabled(bool enabled)
+        {
+            Enabled = enabled;
+            if (enabled)
+                Waiting = false;
+        }
 
         internal void SetRole(string role) => Role = role;
     }

@@ -377,5 +377,18 @@ describe('SignInComponent (AUTH-11)', () => {
       expect(app.field('password')?.value).toBe('');
       expect(loads).toEqual([]);
     });
+
+    it('USER-9 example 10: a waiting sign-up signing in is told it waits, and the password is cleared (R69)', async () => {
+      const app = await open();
+      await app.type('email', 'eve@example.com');
+      await app.type('password', 'secret12');
+
+      await app.submit();
+      await app.answer(403, { detail: "Your account is waiting for an admin's approval." });
+
+      expect(app.message()).toBe("Your account is waiting for an admin's approval.");
+      expect(app.field('password')?.value).toBe('');
+      expect(loads).toEqual([]);
+    });
   });
 });

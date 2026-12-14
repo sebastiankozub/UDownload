@@ -17,7 +17,7 @@ namespace UtubeRest.Accounts
 
         /// <summary>
         /// The session's user; refused for an unknown e-mail, a wrong password or a locked account (one answer for all, R53);
-        /// not enabled for a disabled user with the right password (R70).
+        /// not enabled for a disabled user with the right password (R70), waiting for a waiting sign-up (R69).
         /// </summary>
         public async Task<SignInCheck> Check(string email, string password)
         {
@@ -39,7 +39,7 @@ namespace UtubeRest.Accounts
                 return SignInCheck.Refused;
             // Only someone who knows the password learns that the account is disabled (R70).
             if (!user.Enabled)
-                return SignInCheck.NotEnabled;
+                return user.Waiting ? SignInCheck.WaitingSignUp : SignInCheck.NotEnabled;
 
             return new SignInCheck(Principal(user, account.SecurityStamp));
         }
@@ -56,12 +56,16 @@ namespace UtubeRest.Accounts
                 Scheme));
     }
 
-    /// <summary>What a sign-in check found: the session's user, or none, telling a disabled account apart (R70).</summary>
-    internal sealed record SignInCheck(ClaimsPrincipal? User, bool Disabled = false)
+    /// <summary>
+    /// What a sign-in check found: the session's user, or none, telling a disabled account (R70) and a waiting sign-up (R69) apart.
+    /// </summary>
+    internal sealed record SignInCheck(ClaimsPrincipal? User, bool Disabled = false, bool Waiting = false)
     {
         public static readonly SignInCheck Refused = new((ClaimsPrincipal?)null);
 
         public static readonly SignInCheck NotEnabled = new(null, Disabled: true);
+
+        public static readonly SignInCheck WaitingSignUp = new(null, Disabled: true, Waiting: true);
     }
 
     /// <summary>
