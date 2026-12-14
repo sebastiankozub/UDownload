@@ -5,7 +5,7 @@
       "name": "front",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["start"],
-      "cwd": "UtubeFront",
+      "cwd": "ReelNest.Web",
       "port": 64100
     }
   ]

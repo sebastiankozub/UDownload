@@ -61,7 +61,7 @@
     "deny": [
       "Read(./cookies/**)",
       "Edit(./cookies/**)",
-      "Read(./UtubeFront/node_modules/**)"
+      "Read(./ReelNest.Web/node_modules/**)"
     ],
     "ask": [
       "Bash(docker compose down:*)",

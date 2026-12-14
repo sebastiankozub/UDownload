@@ -26,7 +26,7 @@ services:
     image: ${DOCKER_REGISTRY-}reelnest-api
     build:
       context: .
-      dockerfile: UtubeRest/Dockerfile
+      dockerfile: ReelNest.Api/Dockerfile
     user: "${PUID:-1654}:${PGID:-1654}"
     restart: unless-stopped
     depends_on:
@@ -63,7 +63,7 @@ services:
   web:
     image: ${DOCKER_REGISTRY-}reelnest-web
     build:
-      context: UtubeFront
+      context: ReelNest.Web
       dockerfile: Dockerfile
     restart: unless-stopped
     # The proxy: the browser reaches the API only through it, at <BASE_PATH>/api.
@@ -78,4 +78,4 @@ services:
       - "${FRONT_PORT:-64200}:80"
       - "${HTTPS_PORT:-64243}:443"
     volumes:
-      - ${CONFIG_DIR:-./config}/tls:/etc/udownload/tls
+      - ${CONFIG_DIR:-./config}/tls:/etc/reelnest/tls

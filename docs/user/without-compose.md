@@ -7,11 +7,11 @@ The same app with plain `docker` (23 or newer, with Buildx). No single image hol
 ## Build and prepare
 
 ```powershell
-docker build -t reelnest-api -f UtubeRest/Dockerfile .
+docker build -t reelnest-api -f ReelNest.Api/Dockerfile .
 ```
 
 ```powershell
-docker build -t reelnest-web UtubeFront
+docker build -t reelnest-web ReelNest.Web
 ```
 
 ```powershell
@@ -35,12 +35,14 @@ docker run -d --name reelnest-api --network reelnest --network-alias reelnest-ap
 The API container must be reachable as `reelnest-api` on the network (its name, and `--network-alias reelnest-api` above): the proxy looks for that name. For a base path or certificate names add `-e BASE_PATH=/reelnest` or `-e CERT_HOSTS=192.168.1.10` to the next command.
 
 ```powershell
-docker run -d --name reelnest-web --network reelnest --restart unless-stopped -p 64200:80 -p 64243:443 -v "${PWD}/config/tls:/etc/udownload/tls" reelnest-web
+docker run -d --name reelnest-web --network reelnest --restart unless-stopped -p 64200:80 -p 64243:443 -v "${PWD}/config/tls:/etc/reelnest/tls" reelnest-web
 ```
 
 Logs: `docker logs -f reelnest-api`. To update: `git pull`, build again, remove the containers and run them again ([update](update.md) applies otherwise).
 
 From before the rename to ReelNest: remove the old containers and network first (`docker rm -f utubefront utuberest`, `docker network rm udownload`), then build and run as above. The old images can go: `docker rmi utubefront utuberest`.
+
+The certificate folder used to be mounted at `/etc/udownload/tls`. A `docker run` that still mounts it there keeps working: the web container uses that folder while `/etc/reelnest/tls` is empty, and its log asks you to move the mount (`-v "${PWD}/config/tls:/etc/reelnest/tls"`).
 
 ## Stop and remove
 

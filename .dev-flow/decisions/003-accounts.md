@@ -5,7 +5,7 @@ Date: 2026-12-08
 
 ## Problem
 
-There is no authentication (`UtubeRest/Program.cs`: `UseAuthorization` is commented out): anyone on the network can search, download and play. Search history (USER-2) and personal folders (decision 004) need to know who the user is.
+There is no authentication (`ReelNest.Api/Program.cs`: `UseAuthorization` is commented out): anyone on the network can search, download and play. Search history (USER-2) and personal folders (decision 004) need to know who the user is.
 
 The homelab may run more self-hosted apps; a sign-in per app means a password store per app. Other installs are one person on a laptop, or a family on one home server with no identity provider.
 
@@ -34,7 +34,7 @@ E. `AUTH_MODE` in `.env` (mapped to `Auth:Mode`) picks one of:
 
 The rules below apply to `local` and `oidc`:
 
-- **Backend-for-frontend**: `UtubeRest` signs in with `AddOpenIdConnect` and keeps the session in its own `HttpOnly` cookie (`AddCookie`). The browser never holds access tokens. Reason (unchanged from the first version): the search stream (`EventSource`) and the player (`<video src>`) cannot send an `Authorization` header.
+- **Backend-for-frontend**: `ReelNest.Api` signs in with `AddOpenIdConnect` and keeps the session in its own `HttpOnly` cookie (`AddCookie`). The browser never holds access tokens. Reason (unchanged from the first version): the search stream (`EventSource`) and the player (`<video src>`) cannot send an `Authorization` header.
 - **Every endpoint requires a signed-in user** (fallback authorization policy); a request without the cookie gets 401, and the frontend sends the user to `/api/Account/signin`.
 - **User identity** is the token's `sub` claim (stable), with `preferred_username` / `name` shown in the top bar. Since decision 005 `sub` is only a login key: it resolves to our own user, and our data is keyed by user and profile, not by `sub`.
 - **User identity** in `local` mode is the Identity user id, put in the same `sub` claim so the rest of the code does not care about the mode.
@@ -61,8 +61,8 @@ Only the registration of the authentication scheme differs per mode; controllers
 The homelab shares one Keycloak between services. Provider configuration only; nothing here goes into the code.
 
 - One realm for the home (for example `home`), not `master`; self-registration on, reachable only from the LAN or VPN. The homelab admin then assigns roles.
-- One client per service; for this app `udownload`, confidential, used by the backend.
-- Client roles `user` and `admin` on `udownload`. Groups such as `family` can grant roles of several services at once.
+- One client per service; for this app `reelnest`, confidential, used by the backend.
+- Client roles `user` and `admin` on `reelnest`. Groups such as `family` can grant roles of several services at once.
 - A mapper puts the roles in a `roles` claim of the ID token; by default they sit nested under `resource_access`, which ASP.NET Core does not read.
 - Services without OIDC support can sit behind `oauth2-proxy`.
 

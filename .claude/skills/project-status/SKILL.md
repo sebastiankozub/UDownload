@@ -9,7 +9,7 @@ Use this when you need a quick project-aware summary before coding.
 
 Review the current ReelNest repository and answer using these rules:
 
-1. Treat `UtubeRest` as the main backend and `UtubeFront` as the main frontend.
+1. Treat `ReelNest.Api` as the main backend and `ReelNest.Web` as the main frontend.
 2. Treat `yt-dlp` as the preferred YouTube integration path.
 3. `YoutubeExplode` has been removed; don't suggest bringing it back.
 4. Summarize:

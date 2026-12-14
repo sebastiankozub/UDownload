@@ -9,10 +9,10 @@ References in this folder: `help.txt` (`yt-dlp --help` output) and `upstream-rea
 Run them **inside the backend container**, where `yt-dlp`, `ffmpeg`, Node.js, the cookies and the download volume are:
 
 ```powershell
-docker exec -it UtubeRest bash
+docker exec -it ReelNest.Api bash
 ```
 
-The container name depends on how it was started (`UtubeRest` from the Visual Studio container profile, `reelnest-api-1` from Docker Compose; see `docker ps`).
+The container name depends on how it was started (`ReelNest.Api` from the Visual Studio container profile, `reelnest-api-1` from Docker Compose; see `docker ps`).
 
 Almost every command needs the same prefix. In the examples below it is written as `$YT`:
 

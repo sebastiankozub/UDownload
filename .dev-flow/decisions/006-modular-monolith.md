@@ -5,7 +5,7 @@ Date: 2026-12-09
 
 ## Problem
 
-`UtubeRest` is one project of about 40 files, cut by technical kind (`Controllers/`, `Service/`, `ViewModel/`). Three contexts are named in `domain.md` (Discovery, Acquisition, Library) but the code does not show them:
+`ReelNest.Api` is one project of about 40 files, cut by technical kind (`Controllers/`, `Service/`, `ViewModel/`). Three contexts are named in `domain.md` (Discovery, Acquisition, Library) but the code does not show them:
 
 - `YtService` (about 600 lines) serves all three: search, manifest and download, plus the cookie and shell plumbing;
 - `StreamStorageController` holds Acquisition (`Import`) and Library (`files`, `stream`, `space`, delete);
@@ -41,14 +41,14 @@ C.
 - **Shared parts**, owned by no context:
   - `YtDlp`: running `yt-dlp` (`OsService`, `ShellQuote`, the cookies parameter, `YtDlpOptions`). It is the anti-corruption layer: raw `yt-dlp` output is parsed inside the module that asked for it and never leaves it.
   - `Host`: `Program`, `AppSettings`, `ConfigFolder`, `CorsOrigins`, `StorageOptions`, `ValuesController` (smoke test).
-- **Layout**: `UtubeRest/Modules/<Module>/` and `UtubeRest/YtDlp/`, `UtubeRest/Host/`; namespaces follow folders (`UtubeRest.Discovery`, ...). Tests mirror them in `UtubeRest.Tests`. One project for now.
+- **Layout**: `ReelNest.Api/Modules/<Module>/` and `ReelNest.Api/YtDlp/`, `ReelNest.Api/Host/`; namespaces follow folders (`ReelNest.Api.Discovery`, ...). Tests mirror them in `ReelNest.Api.Tests`. One project for now.
 - **Inside a module**:
   - Discovery, Acquisition, Library: vertical slices, a folder per feature (endpoint, command, parser, rules). No Domain / Application / Infrastructure split.
   - Accounts, Profiles and the folder tree of Library: a small domain model (entities, value objects, invariants) without EF Core, HTTP or files, tested like the parsers are today. EF mapping and endpoints sit beside it in the module.
 - **Boundaries**:
   - A module exposes a small public interface (e.g. `IProfiles`); everything else is `internal` or at least not used from outside. `YtService` is split: each module gets its own `yt-dlp` operations on top of `YtDlp`.
   - Endpoints and routes do not change while moving: `StreamStorageController` becomes two controllers keeping the `api/StreamStorage/...` routes, so the frontend is untouched.
-  - Architecture tests in `UtubeRest.Tests` (NetArchTest or ArchUnitNET) check that no module uses another's internals and that only `YtDlp` starts processes.
+  - Architecture tests in `ReelNest.Api.Tests` (NetArchTest or ArchUnitNET) check that no module uses another's internals and that only `YtDlp` starts processes.
 - **Data** (from INFRA-3 `app-database` on):
   - Each module owns its tables and is the only one writing them: Accounts `app_user`, `user_login` (and Identity tables in `local` mode); Profiles `profile`; Discovery search history; Library folders.
   - One `DbContext` per module on the same database and connection. Tables carry the module's prefix (`accounts_`, `profiles_`, ...), since SQLite has no schemas; the same names on PostgreSQL. Migrations per module.
@@ -69,7 +69,7 @@ C.
 
 | Risk | Experiment or test | Result |
 |---|---|---|
-| A module reaches into another's internals | architecture tests in `UtubeRest.Tests` | open |
+| A module reaches into another's internals | architecture tests in `ReelNest.Api.Tests` | open |
 | Moving files breaks behaviour | the move is a refactor slice: the whole test suite and a smoke test in the container (search, download, play) stay green, no route changes | open |
 | One `DbContext` per module complicates migrations on two providers (decision 005) | in AUTH-9 `postgres`, run each module's migrations on SQLite and PostgreSQL in the same database | open |
 | A transaction spans two modules (e.g. AUTH-8 adds logins while users exist) | keep such work inside one module (logins belong to Accounts); where it cannot be, the event handler is idempotent and can run again | open |

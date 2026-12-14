@@ -38,7 +38,7 @@ B.
 - **Database**, picked in `.env` at `docker compose up`:
   - `none` and `local`: SQLite (default, a file in `data/`) or PostgreSQL (`DB_PROVIDER=postgres` and `COMPOSE_PROFILES=postgres`, which starts the `postgres` service).
   - `oidc`: PostgreSQL only. The bundled Keycloak (`COMPOSE_PROFILES=postgres,keycloak`) uses its own database on the same server.
-  - Optional services use compose profiles; `utuberest` waits for `postgres` with `depends_on: required: false` (Docker Compose 2.20 or newer).
+  - Optional services use compose profiles; `api` waits for `postgres` with `depends_on: required: false` (Docker Compose 2.20 or newer).
   - EF Core with both providers: two migration sets, tests run on both. The API stops with a clear error when `DB_PROVIDER` and the running services disagree, or when `AUTH_MODE=oidc` without PostgreSQL.
   - Moving from SQLite to PostgreSQL (needed before `local` → `oidc`) is a one-time copy command.
 - **Settings** stay in `.env` / `config/appsettings.json`; prebuilt images read them at start.

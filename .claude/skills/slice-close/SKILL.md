@@ -7,7 +7,7 @@ description: Finish the open dev-flow slice - verify, update roadmap, domain and
 
 ## Verify before closing
 
-1. Run the tests and `dotnet build UtubeRest/UtubeRest.csproj`; for frontend changes `npx ng build --configuration development` in `UtubeFront`.
+1. Run the tests and `dotnet build ReelNest.Api/ReelNest.Api.csproj`; for frontend changes `npx ng build --configuration development` in `ReelNest.Web`.
 2. Every example ticked, every manual check confirmed by the user. Do not tick manual checks yourself unless you ran them.
 3. Review the diff of the slice (`/code-review`).
 

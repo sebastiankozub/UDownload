@@ -67,7 +67,7 @@ $env:AUTH_MODE = 'local'; docker compose --env-file .env.dev up --build --force-
 For A and B, the frontend in a second terminal (leave it running across restarts of the API):
 
 ```powershell
-cd UtubeFront; npm start
+cd ReelNest.Web; npm start
 ```
 
 - App: `http://localhost:64100`

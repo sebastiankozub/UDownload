@@ -36,7 +36,7 @@ Open `http://<server>:64200` (or `https://<server>:64243`, self-signed certifica
 
 | Folder | What |
 |---|---|
-| `UtubeRest` | ASP.NET Core 8 API, wraps `yt-dlp` / `ffmpeg`; runs only in its Linux container |
-| `UtubeRest.Tests` | xUnit tests of the API, on saved `yt-dlp` output |
-| `UtubeFront` | Angular 19 web UI (Angular Material), served by nginx, which also proxies the API |
+| `ReelNest.Api` | ASP.NET Core 8 API, wraps `yt-dlp` / `ffmpeg`; runs only in its Linux container |
+| `ReelNest.Api.Tests` | xUnit tests of the API, on saved `yt-dlp` output |
+| `ReelNest.Web` | Angular 19 web UI (Angular Material), served by nginx, which also proxies the API |
 | `.dev-flow` | roadmap, domain, decisions, slices |
