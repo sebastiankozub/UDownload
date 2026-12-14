@@ -1,6 +1,6 @@
 # USER-9: sign-up-approval
 
-Status: in progress
+Status: done
 Roadmap: USER-9 `sign-up-approval` (`.dev-flow/roadmap.md`)
 
 ## Goal
@@ -54,11 +54,13 @@ Examples 1-8 are API tests; 9-10 frontend specs; the whole flow is also a manual
 
 Run B (`local`, `LOCAL_SIGNUP=approval`), private windows, as in `docs/dev/manual-checks.md` section 4.
 
-- [ ] Sign up as `Gus`. Sign in as Gus: "Your account is waiting for an admin's approval."
-- [ ] As the owner, Users: Gus shows "Waiting for approval" and Approve; another user disabled by the admin shows "Disabled" and Enable. Approve Gus: no confirmation, the row becomes a plain enabled member; Gus signs in.
-- [ ] Disable Gus: "Disabled", not waiting. His sign-in: "This account is not enabled. Ask an admin."
-- [ ] Sign up as `Hank` with e-mail `new-owner@udownload.test`; stop B, set `ADMIN_EMAIL=new-owner@udownload.test` in `.env.dev.local`, start B: it starts, the log warns about the removed sign-up, the owner signs in with that e-mail; Hank is gone from Users. Set `ADMIN_EMAIL` back.
-- [ ] Phone width (375 x 812): the Users row with "Waiting for approval" and Approve fits.
+- [x] Sign up as `Gus`. Sign in as Gus: "Your account is waiting for an admin's approval."
+- [x] As the owner, Users: Gus shows "Waiting for approval" and Approve; another user disabled by the admin shows "Disabled" and Enable. Approve Gus: no confirmation, the row becomes a plain enabled member; Gus signs in.
+- [x] Disable Gus: "Disabled", not waiting. His sign-in: "This account is not enabled. Ask an admin."
+- [x] Sign up as `Hank` with e-mail `new-owner@udownload.test`; stop B, set `ADMIN_EMAIL=new-owner@udownload.test` in `.env.dev.local`, start B: it starts, the log warns about the removed sign-up, the owner signs in with that e-mail; Hank is gone from Users. Set `ADMIN_EMAIL` back.
+- [x] Phone width (375 x 812): the Users row with "Waiting for approval" and Approve fits.
+
+2026-12-14, all passed in run B (`local`, `approval`) on a throwaway `ENV_FILE` and `DATA_DIR` (the real `data\udownload.db` untouched); Dan (made by the admin, then disabled) stood for "another user disabled". Sign-ins after the first through the API. Hank's start logged `ADMIN_EMAIL new-owner@udownload.test was held by Hank, a sign-up waiting for approval: removed it`; his old password then gets 401. At 375 px the page has no sideways scroll.
 
 ## Notes
 
@@ -69,3 +71,5 @@ Run B (`local`, `LOCAL_SIGNUP=approval`), private windows, as in `docs/dev/manua
 - Example 2's create half and 4 passed at once in red (nothing was waiting yet); they guard the rule once waiting exists.
 - `AppUser.New` lost its `enabled` parameter: an admin's create is always enabled, a sign-up under `approval` is `AppUser.WaitingSignUp`.
 - Migration `20261214001012_SignUpWaiting`: adds `accounts_user.waiting`, default false (nothing dropped).
+- Close review (2026-12-14, nits only): the sign-up confirmation now says "Your account was created. It is waiting for an admin's approval." (was "An admin has to enable it ..."); `OwnerSeed`'s warning names the user's id, not the self-chosen name (names may hold line breaks). The loud badge colour went to known gaps.
+- Follow-ups in `docs/dev/ideas.md` (Users): reject a waiting sign-up; tell admins that sign-ups wait.

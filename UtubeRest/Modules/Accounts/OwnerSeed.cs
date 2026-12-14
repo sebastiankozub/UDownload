@@ -70,8 +70,9 @@ namespace UtubeRest.Accounts
             db.Logins.Remove(login!);
             db.AppUsers.Remove(user);
             Check(await accounts.DeleteAsync(holder));
-            logger.LogWarning("ADMIN_EMAIL {Email} was held by {Name}, a sign-up waiting for approval: removed it, the e-mail is the owner's",
-                settings.AdminEmail, user.Name);
+            // The id, not the name: a sign-up chooses its name, line breaks included.
+            logger.LogWarning("ADMIN_EMAIL {Email} was held by user {UserId}, a sign-up waiting for approval: removed it, the e-mail is the owner's",
+                settings.AdminEmail, user.Id);
             return true;
         }
 

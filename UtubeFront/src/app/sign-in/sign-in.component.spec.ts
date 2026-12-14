@@ -275,7 +275,7 @@ describe('SignInComponent (AUTH-11)', () => {
       await app.answerSignUp(201, { enabled: false },
         sent => expect(sent).toEqual({ name: 'Eve', email: 'eve@example.com', password: 'secret12' }));
 
-      expect(app.note()).toBe('Your account was created. An admin has to enable it before you can sign in.');
+      expect(app.note()).toBe("Your account was created. It is waiting for an admin's approval.");
       expect(app.page.querySelector('form')).toBeNull();
       expect(app.page.querySelector('.back')).not.toBeNull();
       expect(loads).toEqual([]);

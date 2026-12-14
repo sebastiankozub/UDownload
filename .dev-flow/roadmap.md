@@ -15,7 +15,7 @@ The MVP (M1) is done. One slice at a time. Next, the three auth modes step by st
 
 7. AUTH-2 `local-sign-in` (the API; includes switching from `none` to `local`, done), then AUTH-11 `sign-in-page` (done)
 8. USER-1 `family-admin` (the API, done), then USER-8 `users-page` (done)
-9. AUTH-10 `local-sign-up` (done; manual checks wait in `docs/dev/manual-checks.md`), then USER-9 `sign-up-approval`
+9. AUTH-10 `local-sign-up` (done; manual checks wait in `docs/dev/manual-checks.md`), then USER-9 `sign-up-approval` (done)
 
 Steps 5-6 do not block sign-in and may move after step 9; on 2026-12-09 they were skipped for now and AUTH-2 started. Then AUTH-9 `postgres` (needed by `oidc` and the bundled Keycloak, not by `none` or `local`), M6, the rest of M3 and M4, `theme-admin`, M5, M7. INFRA-2 `modules` may go anywhere: the new modules (Accounts, Profiles) follow decision 006 from the start. M8 and M9 slices may go between any two slices.
 
@@ -32,7 +32,7 @@ Angular Material with switchable dark and light themes, then more themes managed
 | Id | Slice id | The user can ... | Status |
 |---|---|---|---|
 | UI-4 | ui-responsive | use every page comfortably in a tablet and a phone browser | done |
-| UI-5 | more-themes | pick one of several colour themes (each with a dark and a light variant) from the top bar | todo |
+| UI-5 | more-themes | pick one of several colour themes (each with a dark and a light variant) from the top bar | next |
 | UI-6 | theme-admin | as admin, enable and disable themes, set the default theme for everyone, and add an own theme from a few colours | todo |
 | UI-7 | user-theme | set a theme per profile on `/profiles` among the enabled ones (all of them until UI-6; decision 005), applied when switching profiles and before the first render; the dark/light switch stays per browser | todo |
 
@@ -71,7 +71,7 @@ What a user can do, whatever the mode. `profiles` needs `app-database` (INFRA-3)
 |---|---|---|---|
 | USER-1 | family-admin | in `local` mode, as admin, through `/api/Users` (Swagger until USER-8) list users, create users and admins, disable and enable them (also approving sign-ups), reset their passwords, and make or unmake admins, each taking effect on the user's next request; the owner cannot be disabled, lose admin or get a password from the app, so there is always an admin. The page is USER-8 (split on 2026-12-09) | done |
 | USER-8 | users-page | in `local` mode, as admin, do what USER-1 offers on a Users page (in the menu for admins only): the list with role and enabled, create, disable and enable, reset password, make or unmake admin; no buttons that would change the owner. After AUTH-11 | done |
-| USER-9 | sign-up-approval | in `local` mode, as admin, tell sign-ups waiting under `LOCAL_SIGNUP=approval` from users an admin disabled: a waiting state (enabling ends it, disabling never starts it, R69), "Waiting for approval" with Approve on the Users page, and a sign-in that says waiting rather than disabled. Also: the owner's start takes over an `ADMIN_EMAIL` held by a waiting sign-up (today anyone can sign up with an e-mail the owner later wants, and `OwnerSeed` then refuses to start; from the AUTH-10 review, 2026-12-12). Split from AUTH-10 on 2026-12-11 | in progress |
+| USER-9 | sign-up-approval | in `local` mode, as admin, tell sign-ups waiting under `LOCAL_SIGNUP=approval` from users an admin disabled: a waiting state (enabling ends it, disabling never starts it, R69), "Waiting for approval" with Approve on the Users page, and a sign-in that says waiting rather than disabled. Also: the owner's start takes over an `ADMIN_EMAIL` held by a waiting sign-up (today anyone can sign up with an e-mail the owner later wants, and `OwnerSeed` then refuses to start; from the AUTH-10 review, 2026-12-12). Split from AUTH-10 on 2026-12-11 | done |
 | USER-2 | search-history | see and repeat the past searches of the current profile | todo |
 | USER-3 | profiles | (foundation) list, create, rename and delete their profiles through `/api/Profiles`, also in `none` mode (no password: separated for convenience, not protected). A user without profiles gets a first one ("Default") when their profiles are first read; the last profile cannot be deleted; the current profile is the oldest until USER-5. Table `profiles_profile`, the user by id only (decision 006). The screens are USER-7 | done |
 | USER-7 | profiles-page | see the current profile in a dropdown in the top-right corner (left of the theme switch; on a phone the profile's initial) with a "Manage profiles" link, and on `/profiles` create, rename and delete profiles with the rules of USER-3 (split from USER-3 on 2026-12-09) | done |

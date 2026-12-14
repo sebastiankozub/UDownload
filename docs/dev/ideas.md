@@ -54,6 +54,8 @@ What could come next. Remove an item once it is done or has a slice in [the road
 - Play-only role limited to chosen libraries, for children.
 - Admins rename users and change their e-mail; everyone changes their own password (left out of USER-1).
 - Delete a user, once their profiles and data can be handed over or removed (USER-4; left out of USER-1).
+- Reject a sign-up waiting for approval, removing it (it has no profiles or data); today it stays waiting until approved (left out of USER-9).
+- Tell admins that sign-ups are waiting: a count next to Users in the menu, or a notice on Home (left out of USER-9).
 
 ### Several YouTube cookies
 
