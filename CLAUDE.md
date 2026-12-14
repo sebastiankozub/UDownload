@@ -57,3 +57,4 @@ cd UtubeFront; npm test
 - Don't run `yt-dlp` against YouTube on the host: it runs in the container, with the user's cookies.
 - Endpoints or screens change: update `docs/dev/reference.md`, and `docs/user/using.md` if users see it.
 - Commits: Conventional Commits, `<type>(<scope>): <summary>`, lowercase, imperative, no trailing period. Types `feat fix chore docs refactor test perf build ci`; scopes `rest`, `front`, `docker`, `yt-dlp`. Don't rewrite older history.
+- A finished branch goes into `master` with `git merge --no-ff` (a merge commit, never a fast-forward).
