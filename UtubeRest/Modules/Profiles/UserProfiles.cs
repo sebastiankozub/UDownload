@@ -52,6 +52,25 @@ namespace UtubeRest.Profiles
             return profile;
         }
 
+        /// <summary>Null when the user has no such profile (R46); only an enabled theme, or none (R81).</summary>
+        public Profile? SetTheme(Guid id, string? themeId, ThemeCatalogue themes)
+        {
+            var profile = Find(id);
+            if (profile is null)
+                return null;
+
+            if (themeId is not null)
+            {
+                var theme = themes.All.FirstOrDefault(theme => theme.Id == themeId)
+                    ?? throw new ProfileRefused(ProfileRefusal.UnknownTheme, "This theme does not exist");
+                if (!theme.Enabled)
+                    throw new ProfileRefused(ProfileRefusal.DisabledTheme, $"The theme {theme.Name} is disabled");
+            }
+
+            profile.SetTheme(themeId);
+            return profile;
+        }
+
         private Profile? Find(Guid id) => _profiles.Find(profile => profile.Id == id);
 
         private void RefuseTaken(ProfileName name, Profile? except)

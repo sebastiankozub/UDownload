@@ -34,7 +34,7 @@ Angular Material with switchable dark and light themes, then more themes managed
 | UI-4 | ui-responsive | use every page comfortably in a tablet and a phone browser | done |
 | UI-5 | themes | pick one of several colour themes (each with a dark and a light variant) from the top bar; as admin, enable and disable themes, set the default theme for everyone, and add an own theme from two colours (UI-6 merged in on 2026-12-14) | done |
 | UI-6 | theme-admin | merged into UI-5 `themes` on 2026-12-14 | merged |
-| UI-7 | user-theme | set a theme per profile on `/profiles` among the enabled ones (decision 005), applied when switching profiles and before the first render; the dark/light switch stays per browser | next |
+| UI-7 | user-theme | set a theme per profile on `/profiles` among the enabled ones (decision 005), applied when switching profiles and before the first render; the dark/light switch stays per browser | in progress |
 
 ## M3: authentication
 

@@ -346,6 +346,62 @@
         }
       }
     },
+    "/api/Profiles/{id}/theme": {
+      "put": {
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileThemeRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileThemeRequest"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileThemeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileView"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileView"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Search": {
       "get": {
         "parameters": [
@@ -1392,6 +1448,16 @@
         },
         "additionalProperties": false
       },
+      "ProfileThemeRequest": {
+        "type": "object",
+        "properties": {
+          "themeId": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "ProfileView": {
         "type": "object",
         "properties": {
@@ -1405,6 +1471,10 @@
           },
           "current": {
             "type": "boolean"
+          },
+          "themeId": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false

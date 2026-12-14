@@ -7,7 +7,9 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
 import { AppModule } from '../app.module';
 import { BottomBar } from '../bottom-bar';
-import { Profile } from '../service/utube.service';
+import { ColourTheme, Profile } from '../service/utube.service';
+import { ColourThemes } from '../themes/colour-themes';
+import { applyColours, shownColoursKey } from '../theme';
 import { ProfileList } from './profile-list';
 import { ProfilesComponent } from './profiles.component';
 
@@ -77,10 +79,13 @@ describe('ProfilesComponent', () => {
     await settle();
   };
 
-  async function openPage(profiles: object = [defaultProfile, kids], status = 200) {
+  /** Opens the page and answers its reads: the profiles, then the themes (UI-7). */
+  async function openPage(profiles: object = [defaultProfile, kids], status = 200, themes: ColourTheme[] = []) {
     fixture = TestBed.createComponent(ProfilesComponent);
     await settle();
     await answerList(profiles, status);
+    http.expectOne(request => request.url.endsWith('/Themes')).flush(themes);
+    await settle();
   }
 
   describe('the list', () => {
@@ -342,6 +347,81 @@ describe('ProfilesComponent', () => {
       expect(actionError()).toBe('This profile no longer exists.');
       expect(page().querySelector('input.rename-name')).toBeNull();
       expect(names()).toEqual(['Default']);
+    });
+  });
+  describe('the theme of each profile (UI-7)', () => {
+    const theme = (id: string, name: string, more: Partial<ColourTheme> = {}): ColourTheme =>
+      ({ id, name, primary: '#00ff00', tertiary: '#ff0000', builtIn: true, enabled: true, default: false, ...more });
+    const themes = [
+      theme('azure', 'Azure', { default: true }),
+      theme('green', 'Green'),
+      theme('rose', 'Rose'),
+      theme('violet', 'Violet', { enabled: false }),
+    ];
+    const home: Profile = { id: 'a', name: 'Home', current: true, themeId: 'rose' };
+    const kidsNone: Profile = { id: 'b', name: 'Kids', current: false, themeId: null };
+    const choice = (row: number) => rows()[row].querySelector<HTMLSelectElement>('select.theme-choice')!;
+    const options = (row: number) => Array.from(choice(row).options).map(option => option.textContent?.trim());
+    const chosen = (row: number) => choice(row).selectedOptions[0]?.textContent?.trim();
+    const choose = async (row: number, label: string) => {
+      const select = choice(row);
+      select.value = Array.from(select.options).find(option => option.textContent?.trim() === label)!.value;
+      select.dispatchEvent(new Event('change'));
+      await settle();
+    };
+    const expectThemePut = (id: string) =>
+      http.expectOne(request => request.method === 'PUT' && request.url.endsWith(`/Profiles/${id}/theme`));
+
+    const openWithThemes = (profiles: Profile[]) => openPage(profiles, 200, themes);
+
+    afterEach(() => {
+      localStorage.removeItem(shownColoursKey);
+      applyColours(null, document.documentElement.style);
+    });
+
+    it('example 9: offers Default and the enabled themes on every row, each on its profile\'s theme', async () => {
+      await openWithThemes([home, kidsNone]);
+
+      expect(options(0)).toEqual(['Default', 'Azure', 'Green', 'Rose']);
+      expect(options(1)).toEqual(['Default', 'Azure', 'Green', 'Rose']);
+      expect(chosen(0)).toBe('Rose');
+      expect(chosen(1)).toBe('Default');
+    });
+
+    it('example 9: a profile naming a disabled theme shows Default', async () => {
+      await openWithThemes([{ ...home, themeId: 'violet' }]);
+
+      expect(chosen(0)).toBe('Default');
+    });
+
+    it('example 10: choosing a theme for another profile sets it and reads the list again; the shown theme stays', async () => {
+      await openWithThemes([home, kidsNone]);
+      const colourThemes = TestBed.inject(ColourThemes);
+      expect(colourThemes.shown()).toBe('rose');
+
+      await choose(1, 'Green');
+      const put = expectThemePut('b');
+      expect(put.request.body).toEqual({ themeId: 'green' });
+      put.flush({ ...kidsNone, themeId: 'green' });
+      await settle();
+      await answerList([home, { ...kidsNone, themeId: 'green' }]);
+
+      expect(chosen(1)).toBe('Green');
+      expect(colourThemes.shown()).toBe('rose');
+    });
+
+    it('example 10: Default on the current profile clears its theme, and the default theme shows', async () => {
+      await openWithThemes([home, kidsNone]);
+
+      await choose(0, 'Default');
+      const put = expectThemePut('a');
+      expect(put.request.body).toEqual({ themeId: null });
+      put.flush({ ...home, themeId: null });
+      await settle();
+      await answerList([{ ...home, themeId: null }, kidsNone]);
+
+      expect(chosen(0)).toBe('Default');
+      expect(TestBed.inject(ColourThemes).shown()).toBe('azure');
     });
   });
 });

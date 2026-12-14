@@ -17,6 +17,9 @@ namespace UtubeRest.Profiles
         /// <summary>UTC; the order of a user's profiles, oldest first (R47).</summary>
         public DateTime CreatedAt { get; private set; }
 
+        /// <summary>The profile theme's id; null follows the default theme. Kept when that theme is disabled or deleted (R80).</summary>
+        public string? ThemeId { get; private set; }
+
         internal static Profile Create(Guid userId, ProfileName name, DateTime createdAt)
         {
             var profile = new Profile { Id = Guid.NewGuid(), UserId = userId, CreatedAt = createdAt };
@@ -29,5 +32,7 @@ namespace UtubeRest.Profiles
             Name = name.Value;
             NameKey = name.Key;
         }
+
+        internal void SetTheme(string? themeId) => ThemeId = themeId;
     }
 }

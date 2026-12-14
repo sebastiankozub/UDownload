@@ -37,7 +37,7 @@
         @if (diskSpace(); as space) {
           <span class="disk-space" [title]="space.used">{{ space.text }}</span>
         }
-        @if (colourThemes.enabled().length > 0) {
+        @if (colourThemes.enabled().length > 0 && profiles.current()) {
           <button mat-icon-button type="button" class="colour-theme-button" [matMenuTriggerFor]="colourThemeMenu"
             [attr.aria-label]="'Colour theme ' + (colourThemes.shownTheme()?.name ?? '')"
             [title]="'Colour theme: ' + (colourThemes.shownTheme()?.name ?? '')"><span class="swatch current-swatch" [style.background]="colourThemes.shownTheme()?.primary"></span></button>

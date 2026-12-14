@@ -39,6 +39,8 @@ export interface Profile {
   id: string;
   name: string;
   current: boolean;
+  /** The profile theme; null (or missing) follows the default theme (R80). */
+  themeId?: string | null;
 }
 
 /** `LOCAL_SIGNUP`, as `Account/signup` answers it (R67). */
@@ -253,6 +255,11 @@ export class UtubeApiService {
   /** Makes this profile the browser's current one: the API answers with the profile cookie (R47, R50). */
   switchProfile(id: string): Observable<void> {
     return this.http.put<void>(`${this.baseUrl}/Profiles/current`, { id });
+  }
+
+  /** Sets a profile's theme; null follows the default (R81). */
+  setProfileTheme(id: string, themeId: string | null): Observable<Profile> {
+    return this.http.put<Profile>(`${this.baseUrl}/Profiles/${encodeURIComponent(id)}/theme`, { themeId });
   }
 
   addProfile(name: string): Observable<Profile> {

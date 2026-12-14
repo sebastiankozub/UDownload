@@ -38,6 +38,13 @@
       @if (profile.current) {
         <span class="current-mark">Current</span>
       }
+      <select class="theme-choice" [attr.aria-label]="'Theme of ' + profile.name"
+        [value]="themeChoice(profile)" (change)="setTheme(profile, $any($event.target).value)">
+        <option value="" [selected]="themeChoice(profile) === ''">Default</option>
+        @for (theme of colourThemes.enabled(); track theme.id) {
+          <option [value]="theme.id" [selected]="themeChoice(profile) === theme.id">{{ theme.name }}</option>
+        }
+      </select>
       <span class="actions">
         @if (renamingId !== profile.id) {
           <button mat-stroked-button type="button" class="rename" (click)="startRename(profile)">Rename</button>

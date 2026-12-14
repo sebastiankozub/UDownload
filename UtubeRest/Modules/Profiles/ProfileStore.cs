@@ -50,6 +50,17 @@ namespace UtubeRest.Profiles
                 return (profiles, renamed);
             }, cancellationToken);
 
+        /// <summary>Null when the user has no such profile (R46); the theme is checked against the themes in the same transaction (R81).</summary>
+        public Task<(UserProfiles Profiles, Profile? Changed)> SetThemeAsync(Guid userId, Guid? preferredId, Guid id, string? themeId, CancellationToken cancellationToken) =>
+            WriteAsync(async () =>
+            {
+                var profiles = await ReadAsync(userId, preferredId, cancellationToken);
+                var themes = new ThemeCatalogue(await db.Themes.ToListAsync(cancellationToken), setting: null);
+                var changed = profiles.SetTheme(id, themeId, themes);
+                await db.SaveChangesAsync(cancellationToken);
+                return (profiles, changed);
+            }, cancellationToken);
+
         /// <summary>False when the user has no such profile (R46); the last one is refused (R45).</summary>
         public Task<bool> RemoveAsync(Guid userId, Guid? preferredId, Guid id, CancellationToken cancellationToken) =>
             WriteAsync(async () =>

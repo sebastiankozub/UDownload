@@ -291,7 +291,7 @@ describe('AppComponent', () => {
     });
   });
 
-  describe('colour themes (UI-5)', () => {
+  describe('colour themes (UI-5, UI-7)', () => {
     const theme = (id: string, name: string, primary: string, more: Partial<ColourTheme> = {}): ColourTheme =>
       ({ id, name, primary, tertiary: '#ff0000', builtIn: true, enabled: true, default: false, ...more });
     const themes = [
@@ -316,36 +316,88 @@ describe('AppComponent', () => {
       applyColours(null, document.documentElement.style);
     });
 
-    it('example 10: lists the enabled themes with the picked one ticked; picking another applies and keeps it, dark/light unchanged', async () => {
-      localStorage.setItem(colourThemeKey, 'green');
-      const app = await openApp();
-      app.answerThemes(withDefault('azure'));
-      const scheme = document.documentElement.style.colorScheme;
-      expect(primaryShown()).toBe(primaryOf(themes[1]));
-
-      await openMenu(app);
-      expect(menuItems().map(item => item.textContent?.trim())).toEqual(['Azure', '✓ Green', 'Rose']);
-      menuItems()[2].click();
+    const profile = (id: string, name: string, current: boolean, themeId: string | null = null) => ({ id, name, current, themeId });
+    const tick = async (app: Awaited<ReturnType<typeof openApp>>) => {
       await app.fixture.whenStable();
       app.fixture.detectChanges();
+    };
+
+    it('UI-7 example 5: shows the current profile\'s theme and saves its seeds for the next start', async () => {
+      const app = await openApp();
+      app.answerThemes(withDefault('green'));
+      app.answerProfiles([profile('a', 'Home', true, 'rose'), profile('b', 'Kids', false, 'azure')]);
 
       expect(primaryShown()).toBe(primaryOf(themes[2]));
-      expect(localStorage.getItem(colourThemeKey)).toBe('rose');
       expect(JSON.parse(localStorage.getItem(shownColoursKey)!)).toEqual({ primary: '#ff0080', tertiary: '#ff0000' });
+    });
+
+    for (const [themeId, why] of [[null, 'none'], ['violet', 'a disabled theme'], ['deleted-own', 'a deleted theme']] as const) {
+      it(`UI-7 example 5: a profile with ${why} shows the default theme, ticked in the menu`, async () => {
+        const app = await openApp();
+        app.answerProfiles([profile('a', 'Home', true, themeId)]);
+        app.answerThemes(withDefault('green'));
+
+        expect(primaryShown()).toBe(primaryOf(themes[1]));
+        await openMenu(app);
+        expect(menuItems().map(item => item.textContent?.trim())).toEqual(['Azure', '✓ Green', 'Rose']);
+      });
+    }
+
+    it('UI-7 example 6: picking in the menu sets the current profile\'s theme, then shows what the API answers', async () => {
+      const app = await openApp();
+      app.answerThemes(withDefault('green'));
+      app.answerProfiles([profile('a', 'Home', true)]);
+      const scheme = document.documentElement.style.colorScheme;
+
+      await openMenu(app);
+      menuItems()[2].click();
+      await tick(app);
+      const put = app.http.expectOne(request => request.method === 'PUT' && request.url.endsWith('/Profiles/a/theme'));
+      expect(put.request.body).toEqual({ themeId: 'rose' });
+      put.flush(profile('a', 'Home', true, 'rose'));
+      app.fixture.detectChanges();
+      app.answerProfiles([profile('a', 'Home', true, 'rose')]);
+
+      expect(primaryShown()).toBe(primaryOf(themes[2]));
       expect(document.documentElement.style.colorScheme).toBe(scheme);
-      expect(app.http.match(request => request.method !== 'GET').length).withContext('a pick stays in the browser').toBe(0);
+      expect(localStorage.getItem(colourThemeKey)).withContext('the pick is the profile\'s, not the browser\'s').toBeNull();
       await openMenu(app);
       expect(menuItems().map(item => item.textContent?.trim())).toEqual(['Azure', 'Green', '✓ Rose']);
     });
 
-    it('example 11: a pick an admin disabled since gives the default, and the pick is cleared', async () => {
-      localStorage.setItem(colourThemeKey, 'violet');
+    it('UI-7 example 6: a refused pick reads the profiles again and shows the API\'s theme', async () => {
+      spyOn(console, 'error');
       const app = await openApp();
-
       app.answerThemes(withDefault('green'));
+      app.answerProfiles([profile('a', 'Home', true)]);
+
+      await openMenu(app);
+      menuItems()[2].click();
+      await tick(app);
+      app.http.expectOne(request => request.method === 'PUT').flush({}, { status: 409, statusText: 'Conflict' });
+      app.fixture.detectChanges();
+      app.answerProfiles([profile('a', 'Home', true)]);
 
       expect(primaryShown()).toBe(primaryOf(themes[1]));
-      expect(localStorage.getItem(colourThemeKey)).toBeNull();
+    });
+
+    it('UI-7 example 7: switching profile shows the new profile\'s theme without a reload', async () => {
+      const app = await openApp();
+      app.answerThemes(withDefault('azure'));
+      app.answerProfiles([profile('a', 'Home', true, 'rose'), profile('b', 'Kids', false, 'green')]);
+      expect(primaryShown()).toBe(primaryOf(themes[2]));
+
+      app.profile()!.click();
+      await tick(app);
+      Array.from(document.querySelectorAll<HTMLElement>('.profile-menu [mat-menu-item]')).find(item => item.textContent?.includes('Kids'))!.click();
+      await tick(app);
+      app.http.expectOne(request => request.method === 'PUT' && request.url.endsWith('/Profiles/current'))
+        .flush(null, { status: 204, statusText: 'No Content' });
+      app.fixture.detectChanges();
+      app.answerProfiles([profile('a', 'Home', false, 'rose'), profile('b', 'Kids', true, 'green')]);
+
+      expect(primaryShown()).toBe(primaryOf(themes[1]));
+      expect(loads).withContext('no page reload').toEqual([]);
     });
 
     it('shows no theme menu when the themes cannot be read, and keeps the colours shown', async () => {
