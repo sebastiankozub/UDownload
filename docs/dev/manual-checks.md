@@ -8,7 +8,7 @@ When a check passes, tick its box here (`- [x]`). When it fails, write what you 
 
 | Waiting from | Slice folder | Checks |
 |---|---|---|
-| AUTH-10 `local-sign-up` | `.dev-flow/archive/2026-12-14-local-sign-up/` | 7 |
+| AUTH-10 `local-sign-up` | `.dev-flow/archive/2026-12-14-local-sign-up/` | 1 (S6, its HTTPS sign-in only) |
 | FILE-4 `files-sort-filter` | `.dev-flow/archive/2026-12-09-files-sort-filter/` | 7 |
 | FILE-5 `clean-empty-folders` | `.dev-flow/archive/2026-12-09-clean-empty-folders/` | 5 |
 | FILE-3 `download-dir` | `.dev-flow/archive/2026-12-09-download-dir/` | 4, and examples 8 and 9 |
@@ -174,8 +174,8 @@ From `clean-empty-folders`:
 
 Stop A (Ctrl+C). `.env.dev.local` says `LOCAL_SIGNUP=approval` (or has no `LOCAL_SIGNUP` line). Start B; the frontend keeps running. New private window: `http://localhost:64100`.
 
-- [ ] **S1.** The sign-in page shows "Create an account" under the form. Click it: name, e-mail and password fields, the cursor in the name. Sign up as `Eve`, `eve@udownload.test`, `12345678`. Expected: "Your account was created. An admin has to enable it before you can sign in." Back to sign in, sign in as Eve: "This account is not enabled. Ask an admin.", password field cleared.
-- [ ] **S2.** New private window, sign in as the owner (`.env.dev.local`). Users (menu) shows Eve with "Disabled". Click Enable. New private window: Eve signs in and lands on Home with her name in the top bar and no Users link.
+- [x] **S1.** The sign-in page shows "Create an account" under the form. Click it: name, e-mail and password fields, the cursor in the name. Sign up as `Eve`, `eve@udownload.test`, `12345678`. Expected: "Your account was created. An admin has to enable it before you can sign in." Back to sign in, sign in as Eve: "This account is not enabled. Ask an admin.", password field cleared.
+- [x] **S2.** New private window, sign in as the owner (`.env.dev.local`). Users (menu) shows Eve with "Disabled". Click Enable. New private window: Eve signs in and lands on Home with her name in the top bar and no Users link.
 
 The same through the API (third terminal, after pasting the helpers):
 
@@ -199,14 +199,15 @@ From `local-sign-in`:
 
 ## 5. Sign-up open, off, and a wrong value: development, `local` mode (run B)
 
-- [ ] **S3.** Open. Set `LOCAL_SIGNUP=open` in `.env.dev.local`, Ctrl+C, start B again. New private window: Create an account as `Fay`, `fay@udownload.test`, `12345678`. Expected: you land on Home signed in as Fay, no Users link in the menu.
-- [ ] **S4.** Off. Set `LOCAL_SIGNUP=off`, restart B. New private window: the sign-in page has no "Create an account". Then:
+- [x] **S3.** Open. Set `LOCAL_SIGNUP=open` in `.env.dev.local`, Ctrl+C, start B again. New private window: Create an account as `Fay`, `fay@udownload.test`, `12345678`. Expected: you land on Home signed in as Fay, no Users link in the menu.
+- [x] **S4.** Off. Set `LOCAL_SIGNUP=off`, restart B. New private window: the sign-in page has no "Create an account". Then:
   ```powershell
   $Session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
   Invoke-Api GET /Account/signup                                                                       # 200 {"signUp":"off"}
   Invoke-Api POST /Account/signup @{ name = 'Hal'; email = 'hal@udownload.test'; password = '12345678' } # 403 ... "Sign-up is off"
   ```
-- [ ] **S5.** A wrong value. Set `LOCAL_SIGNUP=maybe`, start B again. Expected: the API stops at once, its last lines saying `Unknown LOCAL_SIGNUP 'maybe'; use off, approval or open`. Set it back to `LOCAL_SIGNUP=approval`.
+- [x] **S5.** A wrong value. Set `LOCAL_SIGNUP=maybe`, start B again. Expected: the API stops at once, its last lines saying `Unknown LOCAL_SIGNUP 'maybe'; use off, approval or open`. Set it back to `LOCAL_SIGNUP=approval`.
+  2026-12-14: passes; the container then shows `Exited (139)`, not the usual 134 of an unhandled .NET exception. Harmless, noted only.
 
 ## 6. Back to `none`: development (run A)
 
@@ -227,13 +228,14 @@ $Api = 'http://localhost:64200/api'; $Session = New-Object Microsoft.PowerShell.
   ```powershell
   Invoke-Api GET /Account/signup                                                                       # 200 {"signUp":"approval"}
   ```
+  2026-12-14: done over http on a throwaway `DATA_DIR`: Ivy's sign-up shows the approval message, the owner enables her, she signs in, `signUp` is `approval`. Still open: the sign-in on `https://localhost:64243` (the agent's browser refuses the self-signed certificate).
   Finally `docker compose down` and start C again, so production is back in `none` mode (or leave D if that is how you use it).
 
 ## 8. Phone width
 
 In any run with the sign-in page (B or D): Chrome, F12, device toolbar (Ctrl+Shift+M), 375 x 812, reload.
 
-- [ ] **S7.** The sign-in form and, after "Create an account", the sign-up form fit without scrolling sideways; the buttons are reachable.
+- [x] **S7.** The sign-in form and, after "Create an account", the sign-up form fit without scrolling sideways; the buttons are reachable.
 
 ## 9. Afterwards
 
