@@ -1,6 +1,6 @@
 # UI-5: themes (more-themes with theme-admin, UI-6 merged in)
 
-Status: in progress
+Status: done
 Roadmap: M2, UI-5 `themes` (UI-6 `theme-admin` merged into it on 2026-12-14)
 
 ## Goal
@@ -90,3 +90,4 @@ Touched: R29 (`DEFAULT_THEME` explained in `.env.example`), R24 (setting order),
 - A pick is kept only in the browser; the API never hears of it. The seeds shown last are kept too (`colourThemeColours`) and applied in `main.ts`, for example 14.
 - Manual run (2026-12-14): the 🎨 emoji in the theme button had no glyph in the test browser (an empty box). The button now shows a dot in the shown theme's primary colour, with the theme's name in its label and tooltip.
 - The production build now warns that the initial bundle (1.01 MB) is 8.35 kB over the 1 MB warning budget; the colour package is the likely cause. Left as is.
+- Review (2026-12-14, `/code-review` medium): fixed a 409 "name exists" for any database error (now only the unique constraint), 404 instead of 400 for `PUT Themes/default` without an id, and the unmatched-setting warning while a default is stored (`ADefaultWithoutAnId_Is400`, `AStoredDefault_SilencesTheUnmatchedSetting`). The bundle budget warning went to the known gaps.

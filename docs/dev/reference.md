@@ -45,10 +45,10 @@ The current user's profiles (USER-3; the profile dropdown and `/profiles`, USER-
 
 The install's colour themes (UI-5, in the Profiles module, table `profiles_theme`). Every signed-in user reads them; only an admin changes them, in every mode (`403` otherwise, R79). Errors are problem details with the reason in `detail`.
 
-- `GET /api/Themes`: `[{ id, name, primary, tertiary, builtIn, enabled, default }]`: the built-ins Azure, Green, Rose, Violet, Orange first (ids `azure`, `green`, ...), then own themes oldest first (ids are GUIDs). `primary` and `tertiary` are seed colours `#rrggbb`; the browser builds the dark and light variants. `default` marks the default theme: the admin's stored choice, otherwise the one `DEFAULT_THEME` names (case ignored), otherwise Azure; an unmatched `DEFAULT_THEME` logs a warning once per start (R78).
+- `GET /api/Themes`: `[{ id, name, primary, tertiary, builtIn, enabled, default }]`: the built-ins Azure, Green, Rose, Violet, Orange first (ids `azure`, `green`, ...), then own themes oldest first (ids are GUIDs). `primary` and `tertiary` are seed colours `#rrggbb`; the browser builds the dark and light variants. `default` marks the default theme: the admin's stored choice, otherwise the one `DEFAULT_THEME` names (case ignored), otherwise Azure; an unmatched `DEFAULT_THEME` logs a warning once per start while no default is stored (R78).
 - `POST /api/Themes` `{ name, primary, tertiary }`: `201` with the new own theme, enabled; `400` for a name not 1-40 characters after trimming or a colour not `#rrggbb`; `409` for a name another theme has (case ignored, R76).
 - `PUT /api/Themes/{id}/enabled` `{ enabled }`: `204`; `409` for disabling the default theme (R77); `404` for an unknown id.
-- `PUT /api/Themes/default` `{ id }`: `204`; stores the default for everyone, winning over `DEFAULT_THEME`; `409` for a disabled theme (R77).
+- `PUT /api/Themes/default` `{ id }`: `204`; stores the default for everyone, winning over `DEFAULT_THEME`; `409` for a disabled theme (R77); `400` without an id; `404` for an unknown one.
 - `DELETE /api/Themes/{id}`: `204`; `409` for a built-in or the default theme (R76, R77); `404` for an unknown id.
 
 ### Product flow (used by the frontend)

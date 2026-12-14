@@ -49,6 +49,11 @@ What could come next. Remove an item once it is done or has a slice in [the road
 - Resume where you stopped, and play the next one in order (a course, a playlist); mark watched. Suggested early.
 - Loop, playback speed, large skip buttons, for busy hands (kitchen, gym).
 
+### Themes
+
+- Edit an own theme (name, colours) instead of deleting and adding it again (UI-5 left it out).
+- Tell a user once that the theme they picked was disabled or deleted, instead of silently showing the default.
+
 ### Users
 
 - Play-only role limited to chosen libraries, for children.

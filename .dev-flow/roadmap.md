@@ -8,7 +8,7 @@ The MVP (M1) is done. One slice at a time. Next, the three auth modes step by st
 2. INFRA-3 `app-database`: SQLite, migrations, a `DbContext` per module
 3. USER-3 `profiles`: profiles in the database and their API, then USER-7 `profiles-page`: the profile dropdown and the Profiles page
 4. USER-5 `profile-switch` (done)
-5. UI-5 `themes` (with UI-6 `theme-admin`), then UI-7 `user-theme`
+5. UI-5 `themes` (with UI-6 `theme-admin`, done), then UI-7 `user-theme`
 6. USER-6 `profile-defaults`
 
 `local` (the owner from `.env` in the database with the Owner's fixed id, so `none`-mode profiles stay theirs):
@@ -32,9 +32,9 @@ Angular Material with switchable dark and light themes, then more themes managed
 | Id | Slice id | The user can ... | Status |
 |---|---|---|---|
 | UI-4 | ui-responsive | use every page comfortably in a tablet and a phone browser | done |
-| UI-5 | themes | pick one of several colour themes (each with a dark and a light variant) from the top bar; as admin, enable and disable themes, set the default theme for everyone, and add an own theme from two colours (UI-6 merged in on 2026-12-14) | in progress |
+| UI-5 | themes | pick one of several colour themes (each with a dark and a light variant) from the top bar; as admin, enable and disable themes, set the default theme for everyone, and add an own theme from two colours (UI-6 merged in on 2026-12-14) | done |
 | UI-6 | theme-admin | merged into UI-5 `themes` on 2026-12-14 | merged |
-| UI-7 | user-theme | set a theme per profile on `/profiles` among the enabled ones (decision 005), applied when switching profiles and before the first render; the dark/light switch stays per browser | todo |
+| UI-7 | user-theme | set a theme per profile on `/profiles` among the enabled ones (decision 005), applied when switching profiles and before the first render; the dark/light switch stays per browser | next |
 
 ## M3: authentication
 
