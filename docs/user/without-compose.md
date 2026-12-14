@@ -7,15 +7,15 @@ The same app with plain `docker` (23 or newer, with Buildx). No single image hol
 ## Build and prepare
 
 ```powershell
-docker build -t utuberest -f UtubeRest/Dockerfile .
+docker build -t reelnest-api -f UtubeRest/Dockerfile .
 ```
 
 ```powershell
-docker build -t utubefront UtubeFront
+docker build -t reelnest-web UtubeFront
 ```
 
 ```powershell
-docker network create udownload
+docker network create reelnest
 ```
 
 Create the folders and give them to the user:
@@ -29,25 +29,27 @@ docker run --rm -v "${PWD}/download:/mnt/downloads" -v "${PWD}/cookies:/mnt/cook
 The API reads `.env`, which passes the sign-in and `YtDlp__*` settings to it.
 
 ```powershell
-docker run -d --name utuberest --network udownload --restart unless-stopped --user 1654:1654 --env-file .env -e HOME=/home/app -e XDG_CACHE_HOME=/home/app/data/cache -v "${PWD}/download:/home/app/downloads" -v "${PWD}/cookies:/home/app/cookies" -v "${PWD}/config:/home/app/config" -v "${PWD}/data:/home/app/data" utuberest
+docker run -d --name reelnest-api --network reelnest --network-alias reelnest-api --restart unless-stopped --user 1654:1654 --env-file .env -e HOME=/home/app -e XDG_CACHE_HOME=/home/app/data/cache -v "${PWD}/download:/home/app/downloads" -v "${PWD}/cookies:/home/app/cookies" -v "${PWD}/config:/home/app/config" -v "${PWD}/data:/home/app/data" reelnest-api
 ```
 
-The API container must be named `utuberest`: the proxy looks for that name. For a base path or certificate names add `-e BASE_PATH=/udownload` or `-e CERT_HOSTS=192.168.1.10` to the next command.
+The API container must be reachable as `reelnest-api` on the network (its name, and `--network-alias reelnest-api` above): the proxy looks for that name. For a base path or certificate names add `-e BASE_PATH=/reelnest` or `-e CERT_HOSTS=192.168.1.10` to the next command.
 
 ```powershell
-docker run -d --name utubefront --network udownload --restart unless-stopped -p 64200:80 -p 64243:443 -v "${PWD}/config/tls:/etc/udownload/tls" utubefront
+docker run -d --name reelnest-web --network reelnest --restart unless-stopped -p 64200:80 -p 64243:443 -v "${PWD}/config/tls:/etc/udownload/tls" reelnest-web
 ```
 
-Logs: `docker logs -f utuberest`. To update: `git pull`, build again, remove the containers and run them again ([update](update.md) applies otherwise).
+Logs: `docker logs -f reelnest-api`. To update: `git pull`, build again, remove the containers and run them again ([update](update.md) applies otherwise).
+
+From before the rename to ReelNest: remove the old containers and network first (`docker rm -f utubefront utuberest`, `docker network rm udownload`), then build and run as above. The old images can go: `docker rmi utubefront utuberest`.
 
 ## Stop and remove
 
 ```powershell
-docker rm -f utubefront utuberest
+docker rm -f reelnest-web reelnest-api
 ```
 
 ```powershell
-docker network rm udownload
+docker network rm reelnest
 ```
 
-Images, if you no longer need them: `docker rmi utubefront utuberest`. Your files stay.
+Images, if you no longer need them: `docker rmi reelnest-web reelnest-api`. Your files stay.

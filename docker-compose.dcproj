@@ -7,7 +7,7 @@
     <ProjectGuid>82b01888-3667-4095-8b79-54ebbff02e46</ProjectGuid>
     <DockerLaunchAction>LaunchBrowser</DockerLaunchAction>
     <DockerServiceUrl>{Scheme}://localhost:{ServicePort}/swagger</DockerServiceUrl>
-    <DockerServiceName>utuberest</DockerServiceName>
+    <DockerServiceName>api</DockerServiceName>
     <AdditionalComposeFilePaths>docker-compose.dev.yml</AdditionalComposeFilePaths>
   </PropertyGroup>
   <ItemGroup>

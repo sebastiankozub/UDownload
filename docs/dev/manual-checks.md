@@ -21,17 +21,21 @@ Older ones not listed here: `deploy-docs` (a fresh install on Windows and Linux,
 
 ## 1. Before you start
 
-1. **One backend at a time.** Development and production use the same container names, ports and `data\udownload.db`. See what runs:
+1. **One backend at a time.** Development and production use the same container names, ports and `data\reelnest.db`. See what runs:
    ```powershell
    docker ps --format '{{.Names}}  {{.Status}}'
    ```
-   Stop anything named `udownload-*`:
+   Stop anything named `reelnest-*`:
    ```powershell
    docker compose down
    ```
+   and anything named `udownload-*`, from before the rename:
+   ```powershell
+   docker compose -p udownload down --remove-orphans
+   ```
 2. **Back up the database.** The checks create a test user (Ivy) that the app cannot delete. With the backend stopped:
    ```powershell
-   Copy-Item data\udownload.db data\udownload.db.before-checks
+   Copy-Item data\reelnest.db data\reelnest.db.before-checks
    ```
    Put it back at the end (section 7).
 3. **Fresh cookies.** Searches and downloads need `cookies\youtube.txt` exported from a private browser window less than ~30 minutes before you start ([cookies](../user/cookies.md)).
@@ -50,13 +54,13 @@ You switch between these during the checks. Each start command runs the API in t
 **A. Development, `none` mode** (no sign-in):
 
 ```powershell
-Remove-Item Env:AUTH_MODE -ErrorAction SilentlyContinue; docker compose --env-file .env.dev up --build --force-recreate utuberest
+Remove-Item Env:AUTH_MODE -ErrorAction SilentlyContinue; docker compose --env-file .env.dev up --build --force-recreate api
 ```
 
 **B. Development, `local` mode** (sign-in; `LOCAL_SIGNUP` from `.env.dev.local`):
 
 ```powershell
-$env:AUTH_MODE = 'local'; docker compose --env-file .env.dev up --build --force-recreate utuberest
+$env:AUTH_MODE = 'local'; docker compose --env-file .env.dev up --build --force-recreate api
 ```
 
 For A and B, the frontend in a second terminal (leave it running across restarts of the API):
@@ -86,7 +90,7 @@ For C and D:
 - App: `http://localhost:64200` and `https://localhost:64243` (self-signed certificate: accept the warning)
 - No Swagger
 - API for commands: `http://localhost:64200/api`
-- Logs: `docker compose logs -f utuberest`
+- Logs: `docker compose logs -f api`
 - Stop: `docker compose down`
 
 Stopping development: Ctrl+C, then `docker compose --env-file .env.dev down`.
@@ -151,7 +155,7 @@ From `download-dir` (D1, one search, is in P1):
   ```
   Expected `202`. After a few seconds:
   ```powershell
-  docker compose --env-file .env.dev logs --tail 20 utuberest; Test-Path download\<id2>
+  docker compose --env-file .env.dev logs --tail 20 api; Test-Path download\<id2>
   ```
   Expected: the log has "Queued download ... failed for <id2>"; `Test-Path` says `False` (or the folder has no `description.md` / `manifest.json`).
 
@@ -217,7 +221,7 @@ $Api = 'http://localhost:64200/api'; $Session = New-Object Microsoft.PowerShell.
    ```
 2. To drop the test users, put the database back (this also undoes profile changes made during the checks):
    ```powershell
-   Copy-Item data\udownload.db.before-checks data\udownload.db -Force; Remove-Item data\udownload.db.before-checks
+   Copy-Item data\reelnest.db.before-checks data\reelnest.db -Force; Remove-Item data\reelnest.db.before-checks
    ```
 3. The test downloads stay in `download\`; delete them on Downloaded files if you do not want them.
 4. Tick what passed above, delete finished sections, and commit this file (`docs: tick manual checks`).

@@ -1,8 +1,8 @@
 # Development only, added by hand or by Visual Studio:
-#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build utuberest
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build api
 # Swagger, the API on its own ports (for `npm start`) and the Visual Studio dev certificate (needs %APPDATA%, Windows).
 services:
-  utuberest:
+  api:
     restart: "no"
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
@@ -15,5 +15,5 @@ services:
     volumes:
       - ${APPDATA}/Microsoft/UserSecrets:/home/app/.microsoft/usersecrets:ro
       - ${APPDATA}/ASP.NET/Https:/home/app/.aspnet/https:ro
-  utubefront:
+  web:
     restart: "no"

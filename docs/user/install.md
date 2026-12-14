@@ -1,6 +1,6 @@
 # Install
 
-The app runs in two containers built from the source on your machine: `utuberest` (the API with `yt-dlp`, `ffmpeg` and Node.js) and `utubefront` (the web page, and the proxy to the API).
+The app runs in two containers built from the source on your machine: `api` (the API with `yt-dlp`, `ffmpeg` and Node.js) and `web` (the web page, and the proxy to the API), shown by Docker as `reelnest-api-1` and `reelnest-web-1`.
 
 Keep it on your own network or behind a VPN (WireGuard, Tailscale). Don't expose it to the internet: it uses your YouTube cookies, and by default it has no sign-in.
 
@@ -15,11 +15,11 @@ Commands work in PowerShell (Windows) and in a Linux shell unless said otherwise
 ## 2. Get the code
 
 ```powershell
-git clone https://github.com/sebastiankozub/UDownload.git
+git clone https://github.com/sebastiankozub/ReelNest.git
 ```
 
 ```powershell
-cd UDownload
+cd ReelNest
 ```
 
 ## 3. Settings (optional)
@@ -44,7 +44,7 @@ The first build takes several minutes. The containers start again after a reboot
 
 ## 6. Check
 
-- Open `http://<server>:64200` or `https://<server>:64243` (`<server>` is `localhost` on the same machine, otherwise the server's address). With `BASE_PATH=/udownload` add the path: `http://<server>:64200/udownload/`.
+- Open `http://<server>:64200` or `https://<server>:64243` (`<server>` is `localhost` on the same machine, otherwise the server's address). With `BASE_PATH=/reelnest` add the path: `http://<server>:64200/reelnest/`.
 - HTTPS uses a self-signed certificate made on first start, so the browser warns. To use your own, see [settings](settings.md#https-certificate).
 - With `AUTH_MODE=local`, sign in with `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
 - Search for something. Results mean the API, `yt-dlp` and the cookies work. Nothing found, or an error: [troubleshooting](troubleshooting.md).
@@ -55,9 +55,9 @@ Next: [using the app](using.md). Keep it current: [update and back up](update.md
 
 | To | Run |
 |---|---|
-| see the API log | `docker compose logs -f utuberest` |
-| see the proxy log | `docker compose logs -f utubefront` |
+| see the API log | `docker compose logs -f api` |
+| see the proxy log | `docker compose logs -f web` |
 | stop and remove the containers (your files stay) | `docker compose down` |
 | start, or apply changes in `.env` / `.env.local` | `docker compose up -d` |
-| apply changes in `config/appsettings.json` | `docker compose restart utuberest` |
-| see the `yt-dlp` version | `docker compose exec utuberest yt-dlp --version` |
+| apply changes in `config/appsettings.json` | `docker compose restart api` |
+| see the `yt-dlp` version | `docker compose exec api yt-dlp --version` |

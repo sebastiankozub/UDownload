@@ -1,13 +1,13 @@
 ---
 name: project-status
-description: Quick project-aware summary of UDownload (endpoints, screens, YouTube access, open roadmap work, tool versions) before coding. Use for "project status", "where are we", "what's next".
+description: Quick project-aware summary of ReelNest (endpoints, screens, YouTube access, open roadmap work, tool versions) before coding. Use for "project status", "where are we", "what's next".
 ---
 
 # Project status
 
 Use this when you need a quick project-aware summary before coding.
 
-Review the current UDownload repository and answer using these rules:
+Review the current ReelNest repository and answer using these rules:
 
 1. Treat `UtubeRest` as the main backend and `UtubeFront` as the main frontend.
 2. Treat `yt-dlp` as the preferred YouTube integration path.

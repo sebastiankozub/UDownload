@@ -2,7 +2,7 @@
 
 ## Before any update or downgrade
 
-1. **Back up** (below), at least the `data` folder. The database `data/udownload.db` holds users and profiles, and every new version may change its structure on its first start. That change cannot be undone by an older version.
+1. **Back up** (below), at least the `data` folder. The database `data/reelnest.db` (`data/udownload.db` before the rename) holds users and profiles, and every new version may change its structure on its first start. That change cannot be undone by an older version.
 2. See what is coming:
    ```powershell
    git fetch
@@ -24,7 +24,32 @@ git pull
 docker compose up -d --build
 ```
 
-Then check the log for errors (`docker compose logs --tail 100 utuberest`) and search for something. Downloads, cookies, config, the database and your `.env` changes are kept.
+Then check the log for errors (`docker compose logs --tail 100 api`) and search for something. Downloads, cookies, config, the database and your `.env` changes are kept.
+
+### From UDownload to ReelNest
+
+The app was renamed to ReelNest. This one update needs a different order, because the containers get new names (`reelnest-api-1`, `reelnest-web-1` instead of `<folder>-utuberest-1`, `<folder>-utubefront-1`):
+
+1. Stop the old app **before** pulling: `docker compose down`.
+2. `git pull`, then `docker compose up -d --build`.
+
+What changes:
+
+- **Kept:** downloads, cookies, config, `.env`, users, profiles, each browser's profile and theme. On the first start the API moves `data/udownload.db` to `data/reelnest.db`; the log says so.
+- **Sign in again** (`local` mode only): every browser asks for the password once.
+- **Commands** name the services `api` and `web`: `docker compose logs api` instead of `... utuberest`.
+- **The repository** is now `https://github.com/sebastiankozub/ReelNest`. GitHub sends the old address there, so `git pull` keeps working; to use the new one: `git remote set-url origin https://github.com/sebastiankozub/ReelNest.git`. Your folder keeps its name.
+- **The old images** can go: `docker rmi utuberest utubefront`.
+
+Pulled first? The old containers still run and hold the ports, so `up` fails. Stop them by their old project name (the folder's name in lower case, usually `udownload`), then start again (`--remove-orphans`: the old services are not in the new compose file, so only that flag removes them):
+
+```powershell
+docker compose -p udownload down --remove-orphans
+```
+
+```powershell
+docker compose up -d --build
+```
 
 Update when searches suddenly find nothing or formats are missing: YouTube changes often and only a new `yt-dlp` follows it. `docker compose up -d --build` installs a newer `yt-dlp` whenever one has been released, even when `git pull` brought no new app code.
 
@@ -54,7 +79,7 @@ Go back to an older version only with the backup made before the update:
 
 1. Stop the app: `docker compose down`.
 2. Pick the version: `git log --oneline`, then `git checkout <commit>`.
-3. Restore the `data` folder from the backup made **before** the update. An older version cannot read a database a newer one has changed; users, profiles and accounts created since that backup are lost.
+3. Restore the `data` folder from the backup made **before** the update. An older version cannot read a database a newer one has changed; users, profiles and accounts created since that backup are lost. Back to a version from before ReelNest: also delete `data/reelnest.db` (with any `reelnest.db-*` files), or the next update keeps that one and ignores the restored `udownload.db`.
 4. `docker compose up -d --build`.
 
 What a downgrade does not undo:

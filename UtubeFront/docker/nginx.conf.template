@@ -15,7 +15,7 @@ __BASE_REDIRECT__
     location __BASE__/api/ {
         # Docker's DNS, asked again every 10 s, so a recreated API container is found.
         resolver 127.0.0.11 valid=10s;
-        set $api http://utuberest:8080;
+        set $api http://reelnest-api:8080;
         rewrite ^__BASE__(/api/.*)$ $1 break;
         proxy_pass $api;
 

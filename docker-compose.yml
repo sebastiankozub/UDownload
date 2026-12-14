@@ -1,4 +1,6 @@
 # `docker compose up -d` runs the whole app; development adds docker-compose.dev.yml.
+# Containers, network and images are called reelnest-*, whatever the folder of the clone is called.
+name: reelnest
 # Every value below can be set in .env (explained in .env.example); without .env the defaults apply.
 services:
   # One-shot: creates the host folders and gives them to the folder owner (PUID:PGID),
@@ -20,8 +22,8 @@ services:
       && chown "$$PUID:$$PGID" /mnt/downloads /mnt/data
       && chown -R "$$PUID:$$PGID" /mnt/cookies /mnt/config /mnt/data/cache'
 
-  utuberest:
-    image: ${DOCKER_REGISTRY-}utuberest
+  api:
+    image: ${DOCKER_REGISTRY-}reelnest-api
     build:
       context: .
       dockerfile: UtubeRest/Dockerfile
@@ -52,16 +54,21 @@ services:
       - ${COOKIES_DIR:-./cookies}:/home/app/cookies:rw
       - ${CONFIG_DIR:-./config}:/home/app/config:rw
       - ${DATA_DIR:-./data}:/home/app/data:rw
+    networks:
+      default:
+        # The proxy's name for the API: unique, so a shared network with another app's `api` cannot answer instead.
+        aliases:
+          - reelnest-api
 
-  utubefront:
-    image: ${DOCKER_REGISTRY-}utubefront
+  web:
+    image: ${DOCKER_REGISTRY-}reelnest-web
     build:
       context: UtubeFront
       dockerfile: Dockerfile
     restart: unless-stopped
     # The proxy: the browser reaches the API only through it, at <BASE_PATH>/api.
     depends_on:
-      - utuberest
+      - api
     environment:
       - BASE_PATH=${BASE_PATH:-}
       - CERT_HOSTS=${CERT_HOSTS:-}
