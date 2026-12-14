@@ -54,6 +54,8 @@ What could come next. Remove an item once it is done or has a slice in [the road
 - Edit an own theme (name, colours) instead of deleting and adding it again (UI-5 left it out).
 - Tell a user once that their profile's theme was disabled or deleted, instead of silently showing the default (still true after UI-7).
 - A "Default" entry in the top-bar theme menu, so a profile can go back to following the default without `/profiles` (UI-7 offers it only there).
+- Download straight from a search result with the current profile's download defaults, without opening the format picker (left out of USER-6).
+- More download defaults per profile: codec (e.g. avoid AV1 on old devices), frame rate, audio language (USER-6 follows YouTube's default track).
 
 ### Users
 

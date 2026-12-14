@@ -1,6 +1,6 @@
 # USER-6: profile-defaults
 
-Status: in progress
+Status: done
 Roadmap: USER-6 `profile-defaults` (split on 2026-12-14: the search pages' defaults went to USER-10 `search-defaults`)
 
 ## Goal
@@ -53,11 +53,11 @@ Formats in examples 6-9 are those of the saved `download/ZKhfKFcL7tg/manifest.js
 
 ## Manual check
 
-- [ ] On `/profiles`, set `merge`, 720p, `mp4` on the current profile; reload: the values stay.
-- [ ] Open Formats for a video: a 720p `mp4` video and an `m4a` audio are selected and named in the bottom bar; Queue downloads them into `download\<id>\merge\...`.
-- [ ] Click the selected video row: it clears; click another: it is selected.
-- [ ] Switch to a profile without defaults, open Formats again: nothing is selected.
-- [ ] Set `audio`, `webm`: only an opus audio is selected.
+- [x] On `/profiles`, set `merge`, 720p, `mp4` on the current profile; reload: the values stay.
+- [x] Open Formats for a video: a 720p `mp4` video and an `m4a` audio are selected and named in the bottom bar; Queue downloads them into `download\<id>\merge\...`.
+- [x] Click the selected video row: it clears; click another: it is selected.
+- [x] Switch to a profile without defaults, open Formats again: nothing is selected.
+- [x] Set `audio`, `webm`: only an opus audio is selected.
 
 ## Notes
 
@@ -68,3 +68,4 @@ Formats in examples 6-9 are those of the saved `download/ZKhfKFcL7tg/manifest.js
 - Muxed formats (e.g. 18) are not on the picker today (`ManifestMapper` keeps audio-only and video-only), so `video` means video without audio.
 - Implementation (2026-12-14): examples 4 and 6 passed when first written (R46's "no such profile" and today's empty selection already did it); the default-language preference in R84 got its own spec, which passed first time because the green step for example 9 already included it. The format picker applies the preselection with `FormatSelection.pick`, so `format-selection.ts` needed no change. The API snapshots (`openapi.json`, `routes.txt`) gained the route and the new fields, with no removals. The frontend's stream fixture `testing/saved-formats.ts` is generated from `manifest-formats-full.json`.
 - The production build's initial bundle is now 19.47 kB over the 1 MB warning budget (8.35 kB after UI-5); updated in `known-gaps-and-bugs.md`, left as is.
+- Close (2026-12-14): the five manual checks passed (run by the user). Review (`/code-review` medium, `master...feat/profile-defaults`) found three nits, left as they are: the picker preselects nothing when the profile list has not been read yet when the formats arrive (moved to `known-gaps-and-bugs.md`); `FormatBitrate` now rounds the float through a double, which in rare halfway cases might change the audio quality label in a folder name by 0.1; `ProfileDefaults.None` is unused.
