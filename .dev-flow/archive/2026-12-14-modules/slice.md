@@ -1,6 +1,6 @@
 # modules: the backend split into modules
 
-Status: in progress (examples approved 2026-12-14)
+Status: done (2026-12-14)
 Roadmap: INFRA-2 `modules` (M9), decision 006
 
 ## Goal
@@ -69,10 +69,10 @@ Context map (goes into `domain.md` at close):
 
 In the main checkout after merging (a worktree has no `download\` or `cookies\`), run A of `docs/dev/manual-checks.md`:
 
-- [ ] `GET /api/Account/me` answers the Owner.
-- [ ] A video search, a playlist search, a channel search and a pasted link stream results.
-- [ ] Formats loads a manifest; Queue download of audio and video: the merged file lands in `download\<id>\merge\...` with its info files.
-- [ ] Downloaded files lists it, it plays, delete and Remove empty folders work, disk space shows.
+- [x] `GET /api/Account/me` answers the Owner.
+- [x] A video search, a playlist search, a channel search and a pasted link stream results.
+- [x] Formats loads a manifest; Queue download of audio and video: the merged file lands in `download\<id>\merge\...` with its info files.
+- [x] Downloaded files lists it, it plays, delete and Remove empty folders work, disk space shows.
 
 ## Notes
 
@@ -97,3 +97,10 @@ Implementation (2026-12-14):
 - `ValuesController` removed with the `OsService` methods only it used (`RunUnixCommand`, both `RunUnixCommandAsync`) and `GetCookiesParameterPublic`; known gap "Old `Values` downloads" and bug row 6 closed.
 - The first process rule passed against the old code: `Process` lives in an assembly ArchUnitNET did not load, so a type filter on it matched nothing. Matching the dependency's name (`NotDependOnAnyTypesThat().HaveFullNameMatching`) made it red first (lesson added).
 - Production image: built the API's Dockerfile under a separate tag (`utuberest:modules-check`, then removed) so the main checkout's `utuberest` image stayed; the frontend did not change.
+
+Manual check, 2026-12-14, run by the agent on `master` at `376e420` (dev, `none` mode, main checkout):
+
+- `Account/me` answered the Owner. Video, playlist and channel searches, a playlist's videos (`playlistCount` 4749), a channel's videos tab and two pasted links (a channel, a video) streamed results through the API.
+- `fetchmanifest/ZKhfKFcL7tg` gave 8 audio and 18 video formats; `Import` of 278 + 249 answered 202, and the file landed in `download/ZKhfKFcL7tg/merge/144p-30fps-vp9-278+low-opus-en-249/` beside `description.md` and `manifest.json`.
+- In the browser pane: Downloaded files listed it as `merge video/webm` without the info files, the player played it, Delete (confirmed) removed it, Remove empty folders said "Removed 2 empty folders" (only the test video's), the top bar showed "383 GB free of 485 GB" at 1280 px. The test video's folder keeps its two info files, as R39 says.
+- The production image was not rebuilt from the main checkout; the API Dockerfile built in the worktree.

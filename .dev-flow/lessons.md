@@ -2,7 +2,7 @@
 
 Read before planning a slice. One entry: what happens, and the rule.
 
-- **`yt-dlp` errors with a fix in CLAUDE.md** (outdated image, expired cookies). Rules beyond it: build every format-reading command so `--js-runtime node` cannot be left out (`--no-warnings` hides the error); export cookies from a private window, one search before a manual check (a browser you keep using kills them in ~30 minutes).
+- **`yt-dlp` errors** (outdated image, expired cookies: fixes in CLAUDE.md). Rules: no format-reading command without `--js-runtime node` (`--no-warnings` hides it); cookies from a private window, used within ~30 minutes.
 - **Visual Studio's Docker mode never runs the Dockerfile**: it runs the DLL built on the host in `utuberest:dev`. Rule: when a change touches projects, files the image copies, or the Dockerfile, also run `docker compose -f docker-compose.yml build`.
 - **Documented `yt-dlp` options may not work** (`ytsearchdate`, date filters in flat mode). Rule: try it in the container, with the exact flags the code builds, before designing on it.
 - **One backend at a time**: dev, production and Visual Studio share ports and `data\udownload.db`; a leftover container wins, blocks `up` or publishes no API ports (ECONNREFUSED). Rule: `docker ps` first, `--force-recreate` after a failed `up`.
@@ -15,4 +15,4 @@ Read before planning a slice. One entry: what happens, and the rule.
 - **http and https on localhost are different sites for cookies** (`profile-switch`: an `https` API cookie stuck to the `http` page). Rule: serve the API on the page's origin (nginx, the `ng serve` proxy); test cookies in a private window.
 - **A worktree has no `download\`, `cookies\` or `node_modules`; Docker runs the main checkout's build** (`clean-empty-folders`). Rule: manual checks in the main checkout; `npm ci` in a worktree.
 - **EF on SQLite stores a Guid as upper-case text; `Guid.ToString()` is lower case** (`family-admin`: a login key joined to an account id in SQL matched nothing, silently). Rule: compare Guids as Guids (`Guid.Parse` the key), never as strings in a query.
-- **An architecture rule about a type from an unloaded assembly passes vacuously** (`modules`: "only YtDlp uses `Process`" was green on the old code). Rule: see every boundary rule red once; match outside types by the dependency's name (`NotDependOnAnyTypesThat()`), not with `Types().That()`.
+- **An architecture rule on a type from an unloaded assembly passes vacuously** (`modules`). Rule: see each rule red once; match outside types with `NotDependOnAnyTypesThat()`.
