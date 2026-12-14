@@ -52,6 +52,125 @@ namespace UtubeRest.Profiles.Migrations
 
                     b.ToTable("profiles_profile", (string)null);
                 });
+
+            modelBuilder.Entity("UtubeRest.Profiles.Theme", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("BuiltIn")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("built_in");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("enabled");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("is_default");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("name");
+
+                    b.Property<string>("NameKey")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("name_key");
+
+                    b.Property<string>("Primary")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("primary_colour");
+
+                    b.Property<string>("Tertiary")
+                        .IsRequired()
+                        .HasMaxLength(7)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("tertiary_colour");
+
+                    b.HasKey("Id")
+                        .HasName("pk_profiles_theme");
+
+                    b.HasIndex("NameKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_profiles_theme_name");
+
+                    b.ToTable("profiles_theme", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = "azure",
+                            BuiltIn = true,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Enabled = true,
+                            IsDefault = false,
+                            Name = "Azure",
+                            NameKey = "azure",
+                            Primary = "#0080ff",
+                            Tertiary = "#0000ff"
+                        },
+                        new
+                        {
+                            Id = "green",
+                            BuiltIn = true,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 1, 0, DateTimeKind.Utc),
+                            Enabled = true,
+                            IsDefault = false,
+                            Name = "Green",
+                            NameKey = "green",
+                            Primary = "#00ff00",
+                            Tertiary = "#00ffff"
+                        },
+                        new
+                        {
+                            Id = "rose",
+                            BuiltIn = true,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 2, 0, DateTimeKind.Utc),
+                            Enabled = true,
+                            IsDefault = false,
+                            Name = "Rose",
+                            NameKey = "rose",
+                            Primary = "#ff0080",
+                            Tertiary = "#ff0000"
+                        },
+                        new
+                        {
+                            Id = "violet",
+                            BuiltIn = true,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 3, 0, DateTimeKind.Utc),
+                            Enabled = true,
+                            IsDefault = false,
+                            Name = "Violet",
+                            NameKey = "violet",
+                            Primary = "#8000ff",
+                            Tertiary = "#ff00ff"
+                        },
+                        new
+                        {
+                            Id = "orange",
+                            BuiltIn = true,
+                            CreatedAt = new DateTime(2026, 1, 1, 0, 0, 4, 0, DateTimeKind.Utc),
+                            Enabled = true,
+                            IsDefault = false,
+                            Name = "Orange",
+                            NameKey = "orange",
+                            Primary = "#ff8000",
+                            Tertiary = "#ffff00"
+                        });
+                });
 #pragma warning restore 612, 618
         }
     }

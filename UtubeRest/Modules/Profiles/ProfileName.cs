@@ -16,14 +16,18 @@ namespace UtubeRest.Profiles
         public string Key => Value.ToLowerInvariant();
 
         /// <summary>Trims the spaces around <paramref name="text"/>; refuses an empty or too long name.</summary>
-        public static ProfileName Parse(string? text)
+        public static ProfileName Parse(string? text) =>
+            TryClean(text, out var value)
+                ? new ProfileName(value)
+                : throw new ProfileRefused(ProfileRefusal.InvalidName, $"A profile name has 1 to {MaxLength} characters");
+
+        /// <summary>The trimmed name in composed form; false when it is empty or too long. Theme names follow it too (R76).</summary>
+        internal static bool TryClean(string? text, out string value)
         {
             // Composed form, so "e" + accent and the one-piece letter are the same name; length counts what the user sees.
-            var value = text?.Trim().Normalize(NormalizationForm.FormC) ?? "";
+            value = text?.Trim().Normalize(NormalizationForm.FormC) ?? "";
             var length = new StringInfo(value).LengthInTextElements;
-            if (length is 0 or > MaxLength)
-                throw new ProfileRefused(ProfileRefusal.InvalidName, $"A profile name has 1 to {MaxLength} characters");
-            return new ProfileName(value);
+            return length is > 0 and <= MaxLength;
         }
     }
 

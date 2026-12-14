@@ -8,7 +8,7 @@
 | **Acquisition** | turn a chosen format selection into files | `Modules/Acquisition/`: `ImportController` (`api/StreamStorage/Import`), `StreamDownloadQueue`, `StreamDownloadBackgroundService`, `DownloadService` (output layout); contract `InfoFiles`, `FolderKind` |
 | **Storage** | list, play and delete the stored files, empty folders, disk space (was called Library; a user's own library, M7, is another context and goes to Profiles or Accounts, decided with M7) | `Modules/Storage/`: `StorageController` (`api/StreamStorage` files, stream, delete, empty folders, space), `LibraryPath`, `LibraryDelete`, `EmptyFolders` |
 | **Accounts** (M3) | users, logins, auth modes, roles | `Modules/Accounts/`: auth mode, `none` scheme, `ICurrentUser`, `Account/me`; `local` mode: `AccountsDbContext` (`accounts_*`), `OwnerSeed`, `LocalSignIn`, session cookie checked per request (`SessionCheck`), `Account/signin`, `signout` and `signup` (`SignUpMode`); the family's users: `UserRules`, `UserAdmin`, `Users` |
-| **Profiles** (M4) | profiles and their themes | `Modules/Profiles/`: `ProfileName`, `UserProfiles` (rules), `ProfileStore`, `ProfilesController` (`api/Profiles`), table `profiles_profile`; frontend `ProfileList` (the shared list), the profile dropdown in `AppComponent`, `ProfilesComponent` (`/profiles`) |
+| **Profiles** (M4) | profiles and their themes; the install's themes (UI-5) | `Modules/Profiles/`: `ProfileName`, `UserProfiles` (rules), `ProfileStore`, `ProfilesController` (`api/Profiles`), table `profiles_profile`; frontend `ProfileList` (the shared list), the profile dropdown in `AppComponent`, `ProfilesComponent` (`/profiles`) |
 
 `yt-dlp` and `ffmpeg` are external systems behind the first three. Each context becomes a module of the backend, owns its tables and refers to others by id only ([decision 006](decisions/006-modular-monolith.md)); 
 
@@ -93,6 +93,12 @@ A user's own library and personal folders (M7) are not Storage: they go to Profi
 | Profile cookie | `udownload_profile`, set by the API when the user switches profile: one profile id, HttpOnly, kept a year, per browser. A hint, never a permission: checked against the current user's profiles on every request | a login cookie, a setting |
 | Profile dropdown | the button in the top bar right of the user's name, showing the current profile's name (on a phone its initial); its menu shows the current profile ticked and "Manage profiles" (`/profiles`) | the page menu on a phone |
 | Profile defaults | what a profile's search pages and format picker start with: download kind, maximum height, container, sort order and source filters; named fields, never `yt-dlp` arguments | the install-wide `yt-dlp` settings (`YtDlp` section, `.env`) |
+| Theme | a colour look of the whole app: a name and two seed colours, primary and tertiary, from which its dark and light variants are generated (R76; UI-5) | the dark/light switch; fonts or layout |
+| Built-in theme | one of the themes the app ships: Azure, Green, Rose, Violet, Orange; can be disabled, never deleted | an own theme |
+| Own theme | a theme an admin added from two colours; can be deleted unless it is the default | a built-in theme |
+| Default theme | the theme a browser without a pick shows: the admin's stored choice, otherwise the theme setting's, otherwise Azure; always enabled (R77, R78) | the theme a browser picked |
+| Theme setting | `DEFAULT_THEME` in `.env` (`Themes:Default`): a theme's name, the default until an admin stores one | the stored default |
+| Theme pick | the theme a browser picked from the top bar, kept in that browser (`localStorage`) until UI-7 moves it onto the profile; applies while that theme is enabled (R80) | the default theme |
 
 ## Rules
 
@@ -173,3 +179,8 @@ A user's own library and personal folders (M7) are not Storage: they go to Profi
 | R73 | A module uses another module only through that module's contract (`UtubeRest.<Module>.Contracts`) | module contracts (INFRA-2) | yes (`ArchitectureTests`) |
 | R74 | Only `YtDlp` starts processes | `OsService` (INFRA-2) | yes (`ArchitectureTests`) |
 | R75 | `YtDlp` depends on no module; `Host` only wires the modules up and holds no module rule | `YtDlp`, `Host` (INFRA-2) | `YtDlp` part yes (`ArchitectureTests`); `Host` by review |
+| R76 | A theme is a name and two seed colours, primary and tertiary (`#rrggbb`). Built-in: Azure, Green, Rose, Violet, Orange, never deleted. An own theme's name is 1 to 40 characters after trimming (as R44) and unique among all themes ignoring case | `ThemeName`, `SeedColour`, `ThemeCatalogue`; unique index `ix_profiles_theme_name` | yes (`ThemesEndpointTests`) |
+| R77 | The default theme is always enabled: disabling or deleting it, and making a disabled theme the default, are refused (409) | `ThemeCatalogue`; `ThemesComponent` offers no Disable or Delete on the default | yes (`ThemesEndpointTests`, `themes.component.spec.ts`) |
+| R78 | The default theme is the admin's stored choice; without one, the theme the theme setting names (case ignored); otherwise Azure, with a warning when the setting names no enabled theme | `ThemeCatalogue`, `ThemeSetting` | yes (`DefaultThemeTests`, `ThemesEndpointTests`) |
+| R79 | Every user reads the themes; only an admin changes them (403 otherwise), in every mode | `ThemesController` (`ICurrentUser.IsAdmin`); the menu entry "Themes" only for admins | yes (`ThemesEndpointTests`, `app.component.spec.ts`) |
+| R80 | A browser's theme pick applies while it names an enabled theme, otherwise the default theme; the dark/light switch stays separate and per browser | `shownTheme` (`theme.ts`), `ColourThemes` | yes (`theme.spec.ts`, `app.component.spec.ts`) |

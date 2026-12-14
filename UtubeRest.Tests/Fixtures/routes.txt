@@ -1,6 +1,7 @@
 DELETE api/Profiles/{id:guid}
 DELETE api/StreamStorage/empty-folders
 DELETE api/StreamStorage/files
+DELETE api/Themes/{id}
 GET api/Account/me
 GET api/Account/signup
 GET api/Profiles
@@ -13,15 +14,19 @@ GET api/Search/url/stream
 GET api/StreamStorage/files
 GET api/StreamStorage/space
 GET api/StreamStorage/stream
+GET api/Themes
 GET api/Users
 POST api/Account/signin
 POST api/Account/signout
 POST api/Account/signup
 POST api/Profiles
 POST api/StreamStorage/Import
+POST api/Themes
 POST api/Users
 PUT api/Profiles/current
 PUT api/Profiles/{id:guid}
+PUT api/Themes/default
+PUT api/Themes/{id}/enabled
 PUT api/Users/{id:guid}/enabled
 PUT api/Users/{id:guid}/password
 PUT api/Users/{id:guid}/role

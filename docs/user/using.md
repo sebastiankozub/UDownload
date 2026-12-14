@@ -38,7 +38,13 @@ Anyone who can use the app can delete files.
 
 ## Profiles
 
-A profile is a named set of preferences for one person or use (e.g. "Kids"). Pick the current one from the profile button in the top bar; the browser remembers it. **Manage profiles** in the same menu adds, renames and deletes them. Today profiles hold no settings yet: they prepare for themes and defaults per profile.
+A profile is a named set of preferences for one person or use (e.g. "Kids"). Pick the current one from the profile button in the top bar; the browser remembers it. **Manage profiles** in the same menu adds, renames and deletes them. Today profiles hold no settings yet: they prepare for a theme and defaults per profile.
+
+## Themes
+
+The 🎨 button in the top bar picks a colour theme (Azure, Green, Rose, Violet, Orange, and any an admin added); the ☀/☾ button next to it still switches between dark and light. The browser remembers the pick. A browser that has not picked one shows the default theme.
+
+**Themes** (menu, admins only, also without sign-in): enable and disable themes, make one the default for everyone, add an own theme from a name and two colours, delete own themes. The default theme can be neither disabled nor deleted. A browser whose theme was disabled or deleted shows the default.
 
 ## Sign-in and users
 

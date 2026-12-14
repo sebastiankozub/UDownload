@@ -11,6 +11,9 @@ import { AppComponent } from './app.component';
 import { DiskSpaceRefresh } from './disk-space-refresh';
 import { fakeScreenSize } from './testing/fake-screen-size';
 import { PAGE_LOAD } from './page-load';
+import { ColourTheme } from './service/utube.service';
+import { applyColours, colourThemeKey, shownColoursKey } from './theme';
+import { themeColours } from './theme-colours';
 
 const total = 520874881024;
 const free = 421308223488;
@@ -61,9 +64,14 @@ describe('AppComponent', () => {
         .flush(body, { status, statusText: String(status) });
       fixture.detectChanges();
     };
+    const answerThemes = (body: object, status = 200) => {
+      http.expectOne(request => request.url.endsWith('/Themes'))
+        .flush(body, { status, statusText: String(status) });
+      fixture.detectChanges();
+    };
     await goTo(page);
     return {
-      fixture, shell, goTo, answer, answerMe, answerProfiles, http,
+      fixture, shell, goTo, answer, answerMe, answerProfiles, answerThemes, http,
       space: () => shell.querySelector<HTMLElement>('.top-bar .disk-space'),
       user: () => shell.querySelector<HTMLElement>('.top-bar .current-user'),
       profile: () => shell.querySelector<HTMLButtonElement>('.top-bar .profile-button'),
@@ -221,13 +229,12 @@ describe('AppComponent', () => {
 
       app.answerMe({ id: 'a', name: 'Ann', admin: true, mode: 'local' });
 
-      expect(links(app).map(a => a.textContent?.trim())).toEqual([...pages, 'Users']);
-      expect(links(app)[pages.length].getAttribute('href')).toBe('/users');
+      expect(links(app).map(a => a.textContent?.trim())).toEqual([...pages, 'Themes', 'Users']);
+      expect(links(app)[pages.length + 1].getAttribute('href')).toBe('/users');
     });
 
     const others: [string, object, number][] = [
       ['a member in local mode', { id: 'b', name: 'Bob', admin: false, mode: 'local' }, 200],
-      ['the Owner in none mode', { id: '00000000-0000-0000-0000-000000000001', name: 'Owner', admin: true, mode: 'none' }, 200],
       ['an unknown user (the call fails)', {}, 500],
     ];
     for (const [who, me, status] of others) {
@@ -250,7 +257,110 @@ describe('AppComponent', () => {
       app.fixture.detectChanges();
 
       expect(Array.from(document.querySelectorAll('.page-menu a[mat-menu-item]'), a => a.textContent?.trim()))
-        .toEqual([...pages, 'Users']);
+        .toEqual([...pages, 'Themes', 'Users']);
+    });
+  });
+
+  describe('the Themes link (UI-5)', () => {
+    const links = (app: Awaited<ReturnType<typeof openApp>>) =>
+      Array.from(app.shell.querySelectorAll<HTMLAnchorElement>('.top-bar nav a'), a => [a.textContent?.trim(), a.getAttribute('href')]);
+    const pageLinks = pages.map(page => jasmine.arrayContaining([page]));
+
+    it('example 13: shows Themes for the Owner in none mode, without Users', async () => {
+      const app = await openApp();
+
+      app.answerMe({ id: '00000000-0000-0000-0000-000000000001', name: 'Owner', admin: true, mode: 'none' });
+
+      expect(links(app)).toEqual([...pageLinks, ['Themes', '/themes']]);
+    });
+
+    it('example 13: shows Themes before Users for an admin in local mode', async () => {
+      const app = await openApp();
+
+      app.answerMe({ id: 'a', name: 'Ann', admin: true, mode: 'local' });
+
+      expect(links(app).slice(pages.length)).toEqual([['Themes', '/themes'], ['Users', '/users']]);
+    });
+
+    it('example 13: shows no Themes for a member', async () => {
+      const app = await openApp();
+
+      app.answerMe({ id: 'b', name: 'Bob', admin: false, mode: 'local' });
+
+      expect(links(app).length).toBe(pages.length);
+    });
+  });
+
+  describe('colour themes (UI-5)', () => {
+    const theme = (id: string, name: string, primary: string, more: Partial<ColourTheme> = {}): ColourTheme =>
+      ({ id, name, primary, tertiary: '#ff0000', builtIn: true, enabled: true, default: false, ...more });
+    const themes = [
+      theme('azure', 'Azure', '#0080ff'),
+      theme('green', 'Green', '#00ff00'),
+      theme('rose', 'Rose', '#ff0080'),
+      theme('violet', 'Violet', '#8000ff', { enabled: false }),
+    ];
+    const withDefault = (id: string) => themes.map(t => ({ ...t, default: t.id === id }));
+    const primaryShown = () => document.documentElement.style.getPropertyValue('--mat-sys-primary');
+    const primaryOf = (t: ColourTheme) => themeColours(t.primary, t.tertiary)['--mat-sys-primary'];
+    const menuItems = () => Array.from(document.querySelectorAll<HTMLButtonElement>('.colour-theme-menu [mat-menu-item]'));
+    const openMenu = async (app: Awaited<ReturnType<typeof openApp>>) => {
+      app.shell.querySelector<HTMLButtonElement>('.top-bar .colour-theme-button')!.click();
+      await app.fixture.whenStable();
+      app.fixture.detectChanges();
+    };
+
+    afterEach(() => {
+      localStorage.removeItem(colourThemeKey);
+      localStorage.removeItem(shownColoursKey);
+      applyColours(null, document.documentElement.style);
+    });
+
+    it('example 10: lists the enabled themes with the picked one ticked; picking another applies and keeps it, dark/light unchanged', async () => {
+      localStorage.setItem(colourThemeKey, 'green');
+      const app = await openApp();
+      app.answerThemes(withDefault('azure'));
+      const scheme = document.documentElement.style.colorScheme;
+      expect(primaryShown()).toBe(primaryOf(themes[1]));
+
+      await openMenu(app);
+      expect(menuItems().map(item => item.textContent?.trim())).toEqual(['Azure', '✓ Green', 'Rose']);
+      menuItems()[2].click();
+      await app.fixture.whenStable();
+      app.fixture.detectChanges();
+
+      expect(primaryShown()).toBe(primaryOf(themes[2]));
+      expect(localStorage.getItem(colourThemeKey)).toBe('rose');
+      expect(JSON.parse(localStorage.getItem(shownColoursKey)!)).toEqual({ primary: '#ff0080', tertiary: '#ff0000' });
+      expect(document.documentElement.style.colorScheme).toBe(scheme);
+      expect(app.http.match(request => request.method !== 'GET').length).withContext('a pick stays in the browser').toBe(0);
+      await openMenu(app);
+      expect(menuItems().map(item => item.textContent?.trim())).toEqual(['Azure', 'Green', '✓ Rose']);
+    });
+
+    it('example 11: a pick an admin disabled since gives the default, and the pick is cleared', async () => {
+      localStorage.setItem(colourThemeKey, 'violet');
+      const app = await openApp();
+
+      app.answerThemes(withDefault('green'));
+
+      expect(primaryShown()).toBe(primaryOf(themes[1]));
+      expect(localStorage.getItem(colourThemeKey)).toBeNull();
+    });
+
+    it('shows no theme menu when the themes cannot be read, and keeps the colours shown', async () => {
+      const app = await openApp();
+
+      app.answerThemes({}, 500);
+
+      expect(app.shell.querySelector('.top-bar .colour-theme-button')).toBeNull();
+      expect(app.shell.querySelector('.top-bar .theme-switch')).not.toBeNull();
+    });
+
+    it('asks nothing on the sign-in page', async () => {
+      await openApp('/sign-in');
+
+      expect(TestBed.inject(HttpTestingController).match(request => request.url.endsWith('/Themes')).length).toBe(0);
     });
   });
 
@@ -403,7 +513,7 @@ describe('AppComponent', () => {
     expect(profileMenuItems().map(item => item.textContent?.trim())).toEqual(['Manage profiles']);
     expect(app.user()?.textContent?.trim()).toBe('Owner');
     expect(app.space()).not.toBeNull();
-    expect(app.shell.querySelectorAll('.top-bar nav a').length).toBe(8);
+    expect(app.shell.querySelectorAll('.top-bar nav a').length).withContext('the pages and Themes (an admin)').toBe(pages.length + 1);
     expect(app.shell.querySelector('.top-bar button.theme-switch')).not.toBeNull();
   });
 

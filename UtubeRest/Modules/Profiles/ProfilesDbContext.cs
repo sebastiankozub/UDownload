@@ -9,6 +9,9 @@ namespace UtubeRest.Profiles
 
         public DbSet<Profile> Profiles => Set<Profile>();
 
+        /// <summary>The install's themes, built-in and own (R76).</summary>
+        public DbSet<Theme> Themes => Set<Theme>();
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Profile>(profile =>
@@ -22,6 +25,25 @@ namespace UtubeRest.Profiles
                 profile.Property(p => p.CreatedAt).HasColumnName("created_at");
                 // A name once per user (R44); also keeps a second "Default" out when two first reads race (R45).
                 profile.HasIndex(p => new { p.UserId, p.NameKey }).IsUnique().HasDatabaseName("ix_" + Prefix + "profile_user_name");
+            });
+
+            modelBuilder.Entity<Theme>(theme =>
+            {
+                theme.ToTable(Prefix + "theme");
+                theme.HasKey(t => t.Id).HasName("pk_" + Prefix + "theme");
+                theme.Property(t => t.Id).HasColumnName("id").HasMaxLength(64).ValueGeneratedNever();
+                theme.Property(t => t.Name).HasColumnName("name").HasMaxLength(ProfileName.MaxLength);
+                theme.Property(t => t.NameKey).HasColumnName("name_key").HasMaxLength(ProfileName.MaxLength);
+                theme.Property(t => t.Primary).HasColumnName("primary_colour").HasMaxLength(7);
+                theme.Property(t => t.Tertiary).HasColumnName("tertiary_colour").HasMaxLength(7);
+                theme.Property(t => t.BuiltIn).HasColumnName("built_in");
+                theme.Property(t => t.Enabled).HasColumnName("enabled");
+                theme.Property(t => t.IsDefault).HasColumnName("is_default");
+                theme.Property(t => t.CreatedAt).HasColumnName("created_at");
+                // A name once among all themes, built-in or own (R76); also keeps out a second add racing the first.
+                theme.HasIndex(t => t.NameKey).IsUnique().HasDatabaseName("ix_" + Prefix + "theme_name");
+                // The built-ins are rows from the start, so disabling one or making it the default is a plain update.
+                theme.HasData(BuiltInThemes.Create());
             });
         }
     }
