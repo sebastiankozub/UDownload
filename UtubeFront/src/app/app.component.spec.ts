@@ -85,7 +85,7 @@ describe('AppComponent', () => {
     const shell: HTMLElement = fixture.nativeElement;
 
     const topBar = shell.querySelector('.top-bar')!;
-    expect(topBar.textContent).toContain('UDownload');
+    expect(topBar.querySelector('.app-name')?.textContent?.trim()).toBe('ReelNest');
     expect(Array.from(topBar.querySelectorAll('a'), a => a.textContent?.trim()))
       .toEqual(pages);
     expect(topBar.querySelectorAll('a')[1].getAttribute('href')).toBe('/video-search');
@@ -193,7 +193,7 @@ describe('AppComponent', () => {
       expect(app.space()).toBeNull();
       expect(app.user()).toBeNull();
       expect(app.signOut()).toBeNull();
-      expect(app.shell.querySelector('.top-bar .app-name')?.textContent).toContain('UDownload');
+      expect(app.shell.querySelector('.top-bar .app-name')?.textContent).toContain('ReelNest');
       expect(app.shell.querySelector('.top-bar button.theme-switch')).not.toBeNull();
     });
 

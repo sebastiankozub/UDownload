@@ -162,14 +162,102 @@ public sealed class ProfilesEndpointTests
         }
     }
 
-    private const string Cookie = "udownload_profile";
+    private const string Cookie = "reelnest_profile";
+    private const string OldCookie = "udownload_profile";
 
     /// <summary>The attributes of the profile cookie in a response, lower case, e.g. <c>httponly</c>, <c>samesite=lax</c>.</summary>
-    private static string[]? CookieAttributes(HttpResponseMessage response)
+    private static string[]? CookieAttributes(HttpResponseMessage response, string name = Cookie)
     {
         var header = response.Headers.TryGetValues("Set-Cookie", out var values)
-            ? values.FirstOrDefault(value => value.StartsWith(Cookie + "=")) : null;
+            ? values.FirstOrDefault(value => value.StartsWith(name + "=")) : null;
         return header?.Split("; ").Select(part => part.ToLowerInvariant()).ToArray();
+    }
+
+    private static HttpRequestMessage ListWithCookies(string cookies) =>
+        new(HttpMethod.Get, "/api/Profiles") { Headers = { { "Cookie", cookies } } };
+
+    /// <summary>The response deletes the cookie <paramref name="name"/>: empty and expired.</summary>
+    private static void AssertDeleted(HttpResponseMessage response, string name)
+    {
+        var attributes = CookieAttributes(response, name);
+        Assert.NotNull(attributes);
+        Assert.Contains($"{name}=", attributes);
+        Assert.Contains(attributes, part => part.StartsWith("expires=thu, 01 jan 1970"));
+    }
+
+    // INFRA-4 example 5 (R88).
+    [Fact]
+    public async Task OldProfileCookie_IsCurrentAndMoved()
+    {
+        using var app = new TestApp();
+        using var client = app.CreateClient(new() { HandleCookies = false });
+        var kids = await (await client.PostAsJsonAsync("/api/Profiles", new { name = "Kids" })).Content.ReadFromJsonAsync<ProfileView>();
+
+        var answer = await client.SendAsync(ListWithCookies($"{OldCookie}={kids!.Id}"));
+
+        var marks = (await answer.Content.ReadFromJsonAsync<List<ProfileView>>())!;
+        Assert.Equal(kids.Id, Assert.Single(marks, profile => profile.Current).Id);
+        var attributes = CookieAttributes(answer)!;
+        Assert.Contains($"{Cookie}={kids.Id}", attributes);
+        Assert.Contains("max-age=31536000", attributes);
+        Assert.Contains("httponly", attributes);
+        AssertDeleted(answer, OldCookie);
+    }
+
+    // INFRA-4 example 5 with a switch: the switch's cookie is the only one sent (R88).
+    [Fact]
+    public async Task OldProfileCookie_ThenSwitch_SendsOnlyTheSwitchedCookie()
+    {
+        using var app = new TestApp();
+        using var client = app.CreateClient(new() { HandleCookies = false });
+        var oldest = Assert.Single((await List(client))!);
+        var kids = await (await client.PostAsJsonAsync("/api/Profiles", new { name = "Kids" })).Content.ReadFromJsonAsync<ProfileView>();
+
+        var answer = await client.SendAsync(new HttpRequestMessage(HttpMethod.Put, "/api/Profiles/current")
+        {
+            Headers = { { "Cookie", $"{OldCookie}={oldest.Id}" } },
+            Content = JsonContent.Create(new { id = kids!.Id }),
+        });
+
+        Assert.Equal(HttpStatusCode.NoContent, answer.StatusCode);
+        var written = answer.Headers.GetValues("Set-Cookie").Where(value => value.StartsWith(Cookie + "="));
+        Assert.Equal($"{Cookie}={kids.Id}", Assert.Single(written).Split(';')[0]);
+        AssertDeleted(answer, OldCookie);
+    }
+
+    // INFRA-4 example 6 (R88).
+    [Fact]
+    public async Task BothProfileCookies_NewOneWins()
+    {
+        using var app = new TestApp();
+        using var client = app.CreateClient(new() { HandleCookies = false });
+        var oldest = Assert.Single((await List(client))!);
+        var kids = await (await client.PostAsJsonAsync("/api/Profiles", new { name = "Kids" })).Content.ReadFromJsonAsync<ProfileView>();
+
+        var answer = await client.SendAsync(ListWithCookies($"{OldCookie}={oldest.Id}; {Cookie}={kids!.Id}"));
+
+        var marks = (await answer.Content.ReadFromJsonAsync<List<ProfileView>>())!;
+        Assert.Equal(kids.Id, Assert.Single(marks, profile => profile.Current).Id);
+        Assert.Null(CookieAttributes(answer));
+        AssertDeleted(answer, OldCookie);
+    }
+
+    // INFRA-4 example 7 (R88 with R47, R50).
+    [Fact]
+    public async Task OldProfileCookie_OfAnotherUser_IsIgnored()
+    {
+        using var app = TestUsers.App();
+        using var owner = app.CreateClient(new() { HandleCookies = false });
+        using var other = app.CreateClient();
+        other.DefaultRequestHeaders.Add(TestUsers.Header, Guid.NewGuid().ToString());
+        var oldest = Assert.Single((await List(owner))!);
+        var othersProfile = Assert.Single((await List(other))!);
+
+        var answer = await owner.SendAsync(ListWithCookies($"{OldCookie}={othersProfile.Id}"));
+
+        var marks = (await answer.Content.ReadFromJsonAsync<List<ProfileView>>())!;
+        Assert.Equal(oldest.Id, Assert.Single(marks, profile => profile.Current).Id);
+        AssertDeleted(answer, OldCookie);
     }
 
     private static Task<HttpResponseMessage> Switch(HttpClient client, object body) =>

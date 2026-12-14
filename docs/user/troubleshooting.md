@@ -3,7 +3,7 @@
 Start with the log:
 
 ```powershell
-docker compose logs --tail 100 utuberest
+docker compose logs --tail 100 api
 ```
 
 | You see | Fix |

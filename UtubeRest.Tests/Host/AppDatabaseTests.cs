@@ -14,7 +14,7 @@ public sealed class AppDatabaseTests
         using var client = app.CreateClient();
         var prefixes = app.Services.GetServices<ModuleDatabase>().Select(module => module.Prefix).ToList();
 
-        var tables = Tables(Path.Combine(app.DataFolder, "udownload.db"));
+        var tables = Tables(Path.Combine(app.DataFolder, "reelnest.db"));
 
         Assert.Contains("profiles_migrations", tables);
         Assert.Empty(tables.Where(table => !prefixes.Any(table.StartsWith)));

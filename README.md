@@ -1,4 +1,4 @@
-# udownload
+# ReelNest
 
 A self-hosted YouTube helper for a **homelab**: search YouTube, pick the audio/video formats you want, download them with [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) onto a local disk, then browse and play them from your own server in the browser.
 
@@ -15,11 +15,11 @@ One Docker host on your network (mini PC, NAS, home server) runs two containers:
 Needs Docker (with Compose) and git.
 
 ```powershell
-git clone https://github.com/sebastiankozub/UDownload.git
+git clone https://github.com/sebastiankozub/ReelNest.git
 ```
 
 ```powershell
-cd UDownload
+cd ReelNest
 ```
 
 ```powershell

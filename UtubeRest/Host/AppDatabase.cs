@@ -45,10 +45,12 @@ namespace UtubeRest.Host
         /// </summary>
         public static void Migrate(IServiceProvider services)
         {
-            var file = services.GetRequiredService<IOptions<StorageOptions>>().Value.DatabaseFile;
+            var storage = services.GetRequiredService<IOptions<StorageOptions>>().Value;
+            var file = storage.DatabaseFile;
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                MoveOldDatabase(storage.OldDatabaseFile, file, services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(AppDatabase)));
                 using var scope = services.CreateScope();
                 foreach (var module in scope.ServiceProvider.GetServices<ModuleDatabase>())
                     ((DbContext)scope.ServiceProvider.GetRequiredService(module.Context)).Database.Migrate();
@@ -57,6 +59,44 @@ namespace UtubeRest.Host
             {
                 throw new InvalidOperationException($"Cannot open the app database {file}: {error.Message}", error);
             }
+        }
+
+        /// <summary>
+        /// Gives the database of an install from before the rename its new name (R87, planned by <see cref="AppDatabaseMove"/>):
+        /// the old database is opened once, so SQLite folds its WAL or journal back in and removes them, then renamed in one step.
+        /// </summary>
+        private static void MoveOldDatabase(string oldFile, string newFile, ILogger logger)
+        {
+            var plan = AppDatabaseMove.Plan(oldFile, newFile, File.Exists);
+            if (plan.KeepBoth)
+                logger.LogWarning("Both {OldFile} and {NewFile} exist: the new one is used, the old one is left as it is. Once the app shows your users and profiles, delete or move the old file to end this warning.", oldFile, newFile);
+            if (!plan.Move)
+                return;
+            try
+            {
+                Settle(oldFile);
+                var left = AppDatabaseMove.Sidecars.Select(suffix => oldFile + suffix).Where(File.Exists).ToList();
+                if (left.Count > 0)
+                    throw new IOException($"{string.Join(", ", left)} could not be folded into the database");
+                foreach (var stale in plan.Delete)
+                    File.Delete(stale);
+                File.Move(oldFile, newFile);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or SqliteException)
+            {
+                throw new IOException($"Cannot move {oldFile} to {newFile}: {error.Message}", error);
+            }
+            logger.LogInformation("Moved the app database {OldFile} to {NewFile}.", oldFile, newFile);
+        }
+
+        /// <summary>Opens the database alone and closes it: a hot journal is rolled back, the WAL written into the file and removed.</summary>
+        private static void Settle(string file)
+        {
+            using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = file, Pooling = false }.ToString());
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = "SELECT count(*) FROM sqlite_master; PRAGMA wal_checkpoint(TRUNCATE);";
+            command.ExecuteNonQuery();
         }
     }
 

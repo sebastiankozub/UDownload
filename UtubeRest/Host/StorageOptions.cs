@@ -24,6 +24,11 @@ namespace UtubeRest.Host
         /// <summary>The app database: one SQLite file in the data folder, shared by every module.</summary>
         public string DatabaseFile => $"{DataRoot}/{DatabaseFileName}";
 
-        public const string DatabaseFileName = "udownload.db";
+        public const string DatabaseFileName = "reelnest.db";
+
+        /// <summary>The app database's file before the app was called ReelNest; moved to <see cref="DatabaseFile"/> on start (R87).</summary>
+        public string OldDatabaseFile => $"{DataRoot}/{OldDatabaseFileName}";
+
+        public const string OldDatabaseFileName = "udownload.db";
     }
 }

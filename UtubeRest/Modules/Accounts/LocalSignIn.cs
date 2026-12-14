@@ -109,16 +109,31 @@ namespace UtubeRest.Accounts
     /// <summary>The session cookie travels as <see cref="BrowserCookie"/> says, like the profile cookie.</summary>
     internal sealed class SessionCookieManager : ICookieManager
     {
-        public const string Name = "udownload_session";
+        public const string Name = "reelnest_session";
+
+        /// <summary>The session cookie's name before the app was called ReelNest: never read, deleted whenever the session cookie is written or deleted.</summary>
+        public const string OldName = "udownload_session";
 
         private readonly ChunkingCookieManager _inner = new();
 
         public string? GetRequestCookie(HttpContext context, string key) => _inner.GetRequestCookie(context, key);
 
-        public void AppendResponseCookie(HttpContext context, string key, string? value, CookieOptions options) =>
+        public void AppendResponseCookie(HttpContext context, string key, string? value, CookieOptions options)
+        {
+            DeleteOldCookie(context);
             _inner.AppendResponseCookie(context, key, value, BrowserCookie.Apply(options, context.Request));
+        }
 
-        public void DeleteCookie(HttpContext context, string key, CookieOptions options) =>
+        public void DeleteCookie(HttpContext context, string key, CookieOptions options)
+        {
+            DeleteOldCookie(context);
             _inner.DeleteCookie(context, key, BrowserCookie.Apply(options, context.Request));
+        }
+
+        private void DeleteOldCookie(HttpContext context)
+        {
+            if (context.Request.Cookies.ContainsKey(OldName))
+                _inner.DeleteCookie(context, OldName, BrowserCookie.Apply(new CookieOptions(), context.Request));
+        }
     }
 }

@@ -8,6 +8,7 @@ When a check passes, tick its box here (`- [x]`). When it fails, write what you 
 
 | Waiting from | Slice folder | Checks |
 |---|---|---|
+| INFRA-4 `rename` | `.dev-flow/archive/2026-12-14-rename/` | 6 (R1-R6, example 10 among them) |
 | USER-10 `search-defaults` | `.dev-flow/archive/2026-12-14-search-defaults/` | 5 |
 | AUTH-10 `local-sign-up` | `.dev-flow/archive/2026-12-14-local-sign-up/` | 1 (S6, its HTTPS sign-in only) |
 | FILE-4 `files-sort-filter` | `.dev-flow/archive/2026-12-09-files-sort-filter/` | 6 |
@@ -21,19 +22,23 @@ Older ones not listed here: `deploy-docs` (a fresh install on Windows and Linux,
 
 ## 1. Before you start
 
-1. **One backend at a time.** Development and production use the same container names, ports and `data\udownload.db`. See what runs:
+1. **One backend at a time.** Development and production use the same container names, ports and `data\reelnest.db`. See what runs:
    ```powershell
    docker ps --format '{{.Names}}  {{.Status}}'
    ```
-   Stop anything named `udownload-*`:
+   Stop anything named `reelnest-*`:
    ```powershell
    docker compose down
    ```
+   and anything named `udownload-*`, from before the rename:
+   ```powershell
+   docker compose -p udownload down --remove-orphans
+   ```
 2. **Back up the database.** The checks create a test user (Ivy) that the app cannot delete. With the backend stopped:
    ```powershell
-   Copy-Item data\udownload.db data\udownload.db.before-checks
+   Copy-Item data\reelnest.db data\reelnest.db.before-checks
    ```
-   Put it back at the end (section 7).
+   Put it back at the end (section 8).
 3. **Fresh cookies.** Searches and downloads need `cookies\youtube.txt` exported from a private browser window less than ~30 minutes before you start ([cookies](../user/cookies.md)).
 4. **Test accounts.** `local` mode needs the owner's e-mail and password. Development reads them from `.env.dev.local`, production from `.env.local`; git ignores both. They should hold:
    ```
@@ -50,13 +55,13 @@ You switch between these during the checks. Each start command runs the API in t
 **A. Development, `none` mode** (no sign-in):
 
 ```powershell
-Remove-Item Env:AUTH_MODE -ErrorAction SilentlyContinue; docker compose --env-file .env.dev up --build --force-recreate utuberest
+Remove-Item Env:AUTH_MODE -ErrorAction SilentlyContinue; docker compose --env-file .env.dev up --build --force-recreate api
 ```
 
 **B. Development, `local` mode** (sign-in; `LOCAL_SIGNUP` from `.env.dev.local`):
 
 ```powershell
-$env:AUTH_MODE = 'local'; docker compose --env-file .env.dev up --build --force-recreate utuberest
+$env:AUTH_MODE = 'local'; docker compose --env-file .env.dev up --build --force-recreate api
 ```
 
 For A and B, the frontend in a second terminal (leave it running across restarts of the API):
@@ -86,7 +91,7 @@ For C and D:
 - App: `http://localhost:64200` and `https://localhost:64243` (self-signed certificate: accept the warning)
 - No Swagger
 - API for commands: `http://localhost:64200/api`
-- Logs: `docker compose logs -f utuberest`
+- Logs: `docker compose logs -f api`
 - Stop: `docker compose down`
 
 Stopping development: Ctrl+C, then `docker compose --env-file .env.dev down`.
@@ -151,7 +156,7 @@ From `download-dir` (D1, one search, is in P1):
   ```
   Expected `202`. After a few seconds:
   ```powershell
-  docker compose --env-file .env.dev logs --tail 20 utuberest; Test-Path download\<id2>
+  docker compose --env-file .env.dev logs --tail 20 api; Test-Path download\<id2>
   ```
   Expected: the log has "Queued download ... failed for <id2>"; `Test-Path` says `False` (or the folder has no `description.md` / `manifest.json`).
 
@@ -209,7 +214,26 @@ $Api = 'http://localhost:64200/api'; $Session = New-Object Microsoft.PowerShell.
   2026-12-14: done over http on a throwaway `DATA_DIR`: Ivy's sign-up shows the approval message, the owner enables her, she signs in, `signUp` is `approval`. Still open: the sign-in on `https://localhost:64243` (the agent's browser refuses the self-signed certificate).
   Finally `docker compose down` and start C again, so production is back in `none` mode (or leave D if that is how you use it).
 
-## 7. Afterwards
+## 7. Update from UDownload (run E)
+
+From `rename` (INFRA-4). This run starts from the version before the rename, so do it with a clean working tree and with every backend stopped (section 1). The old version is `e7354af`, the last commit before the rename; the new one is `master` (or `feat/rename` until it is merged). Back up first:
+
+```powershell
+Copy-Item data data.before-rename -Recurse
+```
+
+- [ ] **R1.** Old version, `none` mode: `git checkout e7354af`, then `Remove-Item Env:AUTH_MODE -ErrorAction SilentlyContinue; docker compose up -d --build`. At `http://localhost:64200`, add a second profile, pick it and set a theme on it. Then follow `docs/user/update.md`, "From UDownload to ReelNest", step by step (`docker compose down`, `git checkout master` in place of `git pull`, `docker compose up -d --build`). Reload the page: the tab and top bar say ReelNest; the same profile is picked with its theme; the downloads list is the same. `docker compose logs api` says `Moved the app database ... udownload.db to ... reelnest.db`.
+- [ ] **R2.** The same as R1 in `local` mode (`$env:AUTH_MODE = 'local'` before each `up`, owner from `.env.local`): after the update the browser asks for the password once, then shows the same profile as before.
+- [ ] **R3.** After R1 or R2:
+  ```powershell
+  docker ps -a --format '{{.Names}}'   # reelnest-api-1, reelnest-web-1, reelnest-init-1; no udownload-*
+  docker images --format '{{.Repository}}' | Select-String 'reelnest|utube'   # reelnest-api, reelnest-web (utuberest, utubefront until removed)
+  ```
+- [ ] **R4.** Production (run C) and development (run A) both start on the new version; `Invoke-RestMethod https://localhost:7101/api/Account/me -SkipCertificateCheck` answers in A.
+- [ ] **R5.** Visual Studio: the `Docker Compose` launch profile still starts the API (service `api`) and opens Swagger.
+- [ ] **R6.** Downgrade as `docs/user/update.md` says: `docker compose down`, `git checkout e7354af`, put back `data.before-rename` (`Remove-Item data -Recurse -Force; Copy-Item data.before-rename data -Recurse`), `docker compose up -d --build`. The old app starts on its `udownload.db` with the profiles from before R1. Then `docker compose down`, `git checkout master`, and remove the backup when you are done.
+
+## 8. Afterwards
 
 1. Stop everything:
    ```powershell
@@ -217,7 +241,7 @@ $Api = 'http://localhost:64200/api'; $Session = New-Object Microsoft.PowerShell.
    ```
 2. To drop the test users, put the database back (this also undoes profile changes made during the checks):
    ```powershell
-   Copy-Item data\udownload.db.before-checks data\udownload.db -Force; Remove-Item data\udownload.db.before-checks
+   Copy-Item data\reelnest.db.before-checks data\reelnest.db -Force; Remove-Item data\reelnest.db.before-checks
    ```
 3. The test downloads stay in `download\`; delete them on Downloaded files if you do not want them.
 4. Tick what passed above, delete finished sections, and commit this file (`docs: tick manual checks`).

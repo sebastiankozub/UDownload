@@ -17,7 +17,7 @@ YouTube changes the session cookies while you keep using a session, so cookies e
 Save it as `youtube.txt` in the `cookies` folder of the app. On a server, copy it there, for example:
 
 ```powershell
-scp youtube.txt user@server:UDownload/cookies/youtube.txt
+scp youtube.txt user@server:ReelNest/cookies/youtube.txt
 ```
 
 No restart is needed. `yt-dlp` writes refreshed cookies back to the file, so it must stay writable by the app. On Linux, set `PUID` and `PGID` ([settings](settings.md#folders-and-their-owner)) to replace it without `sudo`.

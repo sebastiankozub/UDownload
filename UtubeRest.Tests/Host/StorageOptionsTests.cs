@@ -43,12 +43,12 @@ public class StorageOptionsTests
     [InlineData("  ")]
     public void DatabaseFile_UnsetOrBlank_IsInTheContainerDataFolder(string? path)
     {
-        Assert.Equal("/home/app/data/udownload.db", new StorageOptions { DataPath = path }.DatabaseFile);
+        Assert.Equal("/home/app/data/reelnest.db", new StorageOptions { DataPath = path }.DatabaseFile);
     }
 
     [Fact]
     public void DatabaseFile_IsInTheConfiguredDataFolder()
     {
-        Assert.Equal("/srv/data/udownload.db", new StorageOptions { DataPath = " /srv/data/ " }.DatabaseFile);
+        Assert.Equal("/srv/data/reelnest.db", new StorageOptions { DataPath = " /srv/data/ " }.DatabaseFile);
     }
 }

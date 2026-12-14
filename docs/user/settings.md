@@ -13,7 +13,7 @@ Order for API settings: `.env.local`, then `.env`, then `config/appsettings.json
 Apply changes:
 
 - `.env` or `.env.local`: `docker compose up -d`
-- `config/appsettings.json`: `docker compose restart utuberest`
+- `config/appsettings.json`: `docker compose restart api`
 
 `.env` is part of the code, so an update may change it too: see [update](update.md#if-git-pull-stops).
 
@@ -23,15 +23,19 @@ Apply changes:
 
 `FRONT_PORT=8080` (HTTP, default 64200), `HTTPS_PORT=8443` (HTTPS, default 64243). `80` and `443` drop the port from the address.
 
+### A second install on the same machine
+
+Every clone is the Compose project `reelnest`, whatever its folder is called, so `docker compose up -d` in a second clone would replace the first one's containers. Give the second clone its own name and ports in its `.env`: `COMPOSE_PROJECT_NAME=reelnest-test`, plus `FRONT_PORT` and `HTTPS_PORT` that are free.
+
 ### Address under a path
 
-`BASE_PATH=/udownload` serves the app at `http://<server>:64200/udownload/`, e.g. behind another reverse proxy.
+`BASE_PATH=/reelnest` serves the app at `http://<server>:64200/reelnest/`, e.g. behind another reverse proxy.
 
 ### HTTPS certificate
 
 On first start the app makes a self-signed certificate in `config/tls/` for `localhost`, `127.0.0.1` and the names in `CERT_HOSTS` (comma separated, e.g. `CERT_HOSTS=192.168.1.10,nas.local`). After changing `CERT_HOSTS`, delete `config/tls/server.crt` and `server.key` and run `docker compose up -d`.
 
-Your own certificate: put `server.crt` and `server.key` in `config/tls/`, then `docker compose restart utubefront`.
+Your own certificate: put `server.crt` and `server.key` in `config/tls/`, then `docker compose restart web`.
 
 ### Folders and their owner
 
@@ -40,7 +44,7 @@ Your own certificate: put `server.crt` and `server.key` in `config/tls/`, then `
 | `DOWNLOADS_DIR` | `./download` | the downloaded media |
 | `COOKIES_DIR` | `./cookies` | `youtube.txt`, your YouTube cookies |
 | `CONFIG_DIR` | `./config` | `appsettings.json`, `tls/` |
-| `DATA_DIR` | `./data` | the database `udownload.db` (users, profiles) and the `yt-dlp` cache |
+| `DATA_DIR` | `./data` | the database `reelnest.db` (users, profiles; `udownload.db` before the rename, moved on start) and the `yt-dlp` cache |
 
 On Windows write paths with forward slashes: `DOWNLOADS_DIR=D:/media/youtube`. Files already downloaded are not moved when you change a folder: move them yourself while the app is stopped.
 

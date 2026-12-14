@@ -20,7 +20,7 @@ Never run the backend with `dotnet run`: `yt-dlp`, `ffmpeg` and Node.js live onl
 
 1. Backend (also runs the one-shot `init` service that prepares the folders):
    ```powershell
-   docker compose --env-file .env.dev up --build utuberest
+   docker compose --env-file .env.dev up --build api
    ```
    Swagger: `https://localhost:7101/swagger`, API also on `http://localhost:5101`, both bound to this computer only. Ctrl+C stops it; `docker compose --env-file .env.dev down` removes it. Use `--build` after every backend change: the container runs the built image, not your source.
 2. Frontend, in a second terminal:
@@ -31,7 +31,7 @@ Never run the backend with `dotnet run`: `yt-dlp`, `ffmpeg` and Node.js live onl
 
 `.env.dev` (committed, no secrets) picks both compose files and the dev ports; `.env` is not read. Secrets for development (`ADMIN_EMAIL`, `ADMIN_PASSWORD` with `AUTH_MODE=local`) go in `.env.dev.local`, which git ignores.
 
-Development and production share container names, ports and `data\udownload.db`: run one at a time (`docker ps` first; `--force-recreate` after a failed `up`).
+Development and production share container names, ports and `data\reelnest.db`: run one at a time (`docker ps` first; `--force-recreate` after a failed `up`).
 
 Smoke test: `GET https://localhost:7101/api/Account/me`.
 
@@ -72,14 +72,14 @@ Open `UDownload.sln`. Two launch profiles run the API in a container:
 - **Docker Compose** (the `docker-compose` project): the same compose files as above; reads `.env`, not `.env.dev`.
 - **Container (Dockerfile)** (`UtubeRest` project): its own mounts of `cookies`, `download` and `data` at `/home/app/...` (`UtubeRest/Properties/launchSettings.json`), ignores `.env`, runs in `none` auth mode, ports 7101/5101.
 
-Both run the DLL built on the host inside `utuberest:dev`, not the Dockerfile's build stages: after changes to project files, files the image copies or the Dockerfile, also run `docker compose -f docker-compose.yml build`.
+Both run the DLL built on the host inside `reelnest-api:dev`, not the Dockerfile's build stages: after changes to project files, files the image copies or the Dockerfile, also run `docker compose -f docker-compose.yml build`.
 
-Mount problems: check Docker Desktop shares the drive (Settings > Resources > File sharing) and look at `docker inspect utuberest` for the mounts.
+Mount problems: check Docker Desktop shares the drive (Settings > Resources > File sharing) and look at `docker inspect` on the API container (`docker ps` shows its name) for the mounts.
 
 ## Without Compose (development)
 
 PowerShell on Windows, after the build and prepare steps of [without Compose](../user/without-compose.md); remove the production containers first. Ctrl+C stops and removes it.
 
 ```powershell
-docker run --rm -it --name utuberest --network udownload --user 1654:1654 --env-file .env.dev -e HOME=/home/app -e XDG_CACHE_HOME=/home/app/data/cache -e ASPNETCORE_ENVIRONMENT=Development -e ASPNETCORE_HTTP_PORTS=8080 -e ASPNETCORE_HTTPS_PORTS=8081 -p 127.0.0.1:5101:8080 -p 127.0.0.1:7101:8081 -v "${PWD}/download:/home/app/downloads" -v "${PWD}/cookies:/home/app/cookies" -v "${PWD}/config:/home/app/config" -v "${PWD}/data:/home/app/data" -v "${env:APPDATA}/Microsoft/UserSecrets:/home/app/.microsoft/usersecrets:ro" -v "${env:APPDATA}/ASP.NET/Https:/home/app/.aspnet/https:ro" utuberest
+docker run --rm -it --name reelnest-api --network reelnest --network-alias reelnest-api --user 1654:1654 --env-file .env.dev -e HOME=/home/app -e XDG_CACHE_HOME=/home/app/data/cache -e ASPNETCORE_ENVIRONMENT=Development -e ASPNETCORE_HTTP_PORTS=8080 -e ASPNETCORE_HTTPS_PORTS=8081 -p 127.0.0.1:5101:8080 -p 127.0.0.1:7101:8081 -v "${PWD}/download:/home/app/downloads" -v "${PWD}/cookies:/home/app/cookies" -v "${PWD}/config:/home/app/config" -v "${PWD}/data:/home/app/data" -v "${env:APPDATA}/Microsoft/UserSecrets:/home/app/.microsoft/usersecrets:ro" -v "${env:APPDATA}/ASP.NET/Https:/home/app/.aspnet/https:ro" reelnest-api
 ```

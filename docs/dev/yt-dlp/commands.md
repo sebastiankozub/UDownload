@@ -12,7 +12,7 @@ Run them **inside the backend container**, where `yt-dlp`, `ffmpeg`, Node.js, th
 docker exec -it UtubeRest bash
 ```
 
-The container name depends on how it was started (`UtubeRest` from the Visual Studio container profile, `*-utuberest-1` from Docker Compose; see `docker ps`).
+The container name depends on how it was started (`UtubeRest` from the Visual Studio container profile, `reelnest-api-1` from Docker Compose; see `docker ps`).
 
 Almost every command needs the same prefix. In the examples below it is written as `$YT`:
 

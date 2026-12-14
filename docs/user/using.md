@@ -19,7 +19,7 @@ Results stay when you switch pages; a reload clears them. Stop ends a running se
 2. The Formats page lists the video's downloadable audio and video streams with quality, codec and size. Click a row to pick it, click again to clear it. Pick one video stream, one audio stream, or one of each (they are merged into one file). If the current profile has download defaults (see Profiles), some rows are already picked when the page opens; change them as you like.
 3. **Queue download** in the bottom bar. The download runs in the background on the server; you can leave the page.
 
-There is no progress display yet. A finished download appears under Downloaded files; a failed one shows only in the API log (`docker compose logs utuberest`).
+There is no progress display yet. A finished download appears under Downloaded files; a failed one shows only in the API log (`docker compose logs api`).
 
 Files land in the download folder as:
 
