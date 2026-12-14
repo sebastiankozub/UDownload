@@ -1,7 +1,7 @@
 # UI-7: user-theme
 
-Status: in progress
-Roadmap: | UI-7 | user-theme | set a theme per profile on `/profiles` among the enabled ones (decision 005), applied when switching profiles and before the first render; the dark/light switch stays per browser | in progress |
+Status: done
+Roadmap: | UI-7 | user-theme | set a theme per profile on `/profiles` among the enabled ones (decision 005), applied when switching profiles and before the first render; the dark/light switch stays per browser | done |
 
 ## Goal
 
@@ -71,3 +71,4 @@ Docs: `docs/dev/reference.md` (endpoint, `/profiles`), `docs/user/using.md`, `.d
 - Before the first render the colours come from `colourThemeColours` (UI-5, `main.ts`): it holds the seeds shown last in this browser, so a reload shows the profile's theme. A different browser or a profile switch shows the last-shown theme until the profiles are read; accepted.
 - Own theme ids are Guids, so a profile naming a deleted theme just follows the default; nothing is cleared on delete.
 - 2026-12-14 manual checks, `none` mode on a throwaway data folder: (4) an old pick `orange` went onto Home and the key was removed; (1) switching Home (Rose) to Kids (Green) changed the colours without a reload, dark stayed; (2) recorded in an iframe from the first frame, dark and light: no style, then Rose before Angular rendered, never another colour; (3) `127.0.0.1` as a second browser with its storage cleared showed Rose from the profile; (5) at 375 px `scrollWidth` 375, the choice wraps beside the name.
+- 2026-12-14 code review (high): fixed a refused theme change leaving the select on the unsaved choice and showing no reason (`ProfilesComponent.setTheme` puts it back and shows the `detail`), the choice shown as Default while the themes cannot be read (now hidden), and picking the ticked theme in the top bar pinning the default onto the profile (now sends nothing). Skipped: two quick changes may commit out of order (known gap 14, as switching profile).

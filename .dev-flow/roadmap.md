@@ -8,7 +8,7 @@ The MVP (M1) is done. One slice at a time. Next, the three auth modes step by st
 2. INFRA-3 `app-database`: SQLite, migrations, a `DbContext` per module
 3. USER-3 `profiles`: profiles in the database and their API, then USER-7 `profiles-page`: the profile dropdown and the Profiles page
 4. USER-5 `profile-switch` (done)
-5. UI-5 `themes` (with UI-6 `theme-admin`, done), then UI-7 `user-theme`
+5. UI-5 `themes` (with UI-6 `theme-admin`, done), then UI-7 `user-theme` (done)
 6. USER-6 `profile-defaults`
 
 `local` (the owner from `.env` in the database with the Owner's fixed id, so `none`-mode profiles stay theirs):
@@ -34,7 +34,7 @@ Angular Material with switchable dark and light themes, then more themes managed
 | UI-4 | ui-responsive | use every page comfortably in a tablet and a phone browser | done |
 | UI-5 | themes | pick one of several colour themes (each with a dark and a light variant) from the top bar; as admin, enable and disable themes, set the default theme for everyone, and add an own theme from two colours (UI-6 merged in on 2026-12-14) | done |
 | UI-6 | theme-admin | merged into UI-5 `themes` on 2026-12-14 | merged |
-| UI-7 | user-theme | set a theme per profile on `/profiles` among the enabled ones (decision 005), applied when switching profiles and before the first render; the dark/light switch stays per browser | in progress |
+| UI-7 | user-theme | set a theme per profile on `/profiles` among the enabled ones (decision 005), applied when switching profiles and before the first render; the dark/light switch stays per browser | done |
 
 ## M3: authentication
 
@@ -76,7 +76,7 @@ What a user can do, whatever the mode. `profiles` needs `app-database` (INFRA-3)
 | USER-3 | profiles | (foundation) list, create, rename and delete their profiles through `/api/Profiles`, also in `none` mode (no password: separated for convenience, not protected). A user without profiles gets a first one ("Default") when their profiles are first read; the last profile cannot be deleted; the current profile is the oldest until USER-5. Table `profiles_profile`, the user by id only (decision 006). The screens are USER-7 | done |
 | USER-7 | profiles-page | see the current profile in a dropdown in the top-right corner (left of the theme switch; on a phone the profile's initial) with a "Manage profiles" link, and on `/profiles` create, rename and delete profiles with the rules of USER-3 (split from USER-3 on 2026-12-09) | done |
 | USER-5 | profile-switch | pick another profile from the top-right dropdown (all the user's profiles, the current one ticked); the current profile is remembered per browser in a cookie and checked on every request: a missing profile or one of another user falls back to the user's first profile | done |
-| USER-6 | profile-defaults | set on `/profiles` what the search pages and the format picker start with for this profile: download kind (audio only, video, merged), maximum height, preferred container, and the sort order and source filters of each search page; the format picker preselects a video and an audio format from them, still changeable. Named fields only, never free `yt-dlp` arguments (R4); cookies, rate limit, sleeps, retries, user agent, extractor args and timeouts stay install-wide (`.env`) | todo |
+| USER-6 | profile-defaults | set on `/profiles` what the search pages and the format picker start with for this profile: download kind (audio only, video, merged), maximum height, preferred container, and the sort order and source filters of each search page; the format picker preselects a video and an audio format from them, still changeable. Named fields only, never free `yt-dlp` arguments (R4); cookies, rate limit, sleeps, retries, user agent, extractor args and timeouts stay install-wide (`.env`) | next |
 | USER-4 | profile-handover | as admin, move one of their profiles to a member (e.g. after switching from `none` to `local`), with its theme, library and history | todo |
 
 ## M5: files (admin) and download
