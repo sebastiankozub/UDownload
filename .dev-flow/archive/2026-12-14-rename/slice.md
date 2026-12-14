@@ -1,6 +1,6 @@
 # infra-4: rename
 
-Status: in progress
+Status: done (2026-12-14, closed with example 10 and the manual checks open)
 Roadmap: INFRA-4 `rename` (M9); the code's names follow in INFRA-5 `rename-code`
 
 ## Goal
@@ -74,3 +74,5 @@ The user finds the app called ReelNest in the browser, the docs and Docker. An e
   - The fixed project name merges a second clone into the first one. `settings.md` and `.env` now explain `COMPOSE_PROJECT_NAME`.
   - The failed-move test relied on Windows file locks. It now puts a folder where the new file goes.
 - Open: the README and install guide clone `sebastiankozub/ReelNest`, which exists only after the owner renames the GitHub repo. Rename it before pushing this.
+- Second review (`/code-review high`, 2026-12-14), fixed: `update.md` warns that a second clone needs its own `COMPOSE_PROJECT_NAME`; the both-databases warning says what to do; a test for the old session cookie on sign-out; stale names in `reference.md` and `lessons.md`. Left as is: an old profile cookie naming a deleted profile is still moved (harmless, R47 ignores it).
+- Closed 2026-12-14 at the owner's word with example 10 and every manual check unconfirmed; they wait in `docs/dev/manual-checks.md` (section 7 "Update from UDownload", run E). The GitHub repo rename is still open too.
