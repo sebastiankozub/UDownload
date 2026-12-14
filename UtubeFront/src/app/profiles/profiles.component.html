@@ -47,6 +47,29 @@
           }
         </select>
       }
+      @let defaults = defaultsOf(profile);
+      <span class="download-defaults">
+        <select #kindSelect class="kind-choice" [attr.aria-label]="'Download kind of ' + profile.name"
+          (change)="setDefaults(profile, kindSelect, heightSelect, containerSelect)">
+          <option value="" [selected]="defaults.downloadKind === null">No preselection</option>
+          <option value="audio" [selected]="defaults.downloadKind === 'audio'">Audio only</option>
+          <option value="video" [selected]="defaults.downloadKind === 'video'">Video only</option>
+          <option value="merge" [selected]="defaults.downloadKind === 'merge'">Video + audio</option>
+        </select>
+        <select #heightSelect class="height-choice" [attr.aria-label]="'Maximum height of ' + profile.name"
+          (change)="setDefaults(profile, kindSelect, heightSelect, containerSelect)">
+          <option value="" [selected]="defaults.maxHeight === null">Any height</option>
+          @for (height of maxHeights; track height) {
+            <option [value]="height" [selected]="defaults.maxHeight === height">{{ height }}p</option>
+          }
+        </select>
+        <select #containerSelect class="container-choice" [attr.aria-label]="'Container of ' + profile.name"
+          (change)="setDefaults(profile, kindSelect, heightSelect, containerSelect)">
+          <option value="" [selected]="defaults.container === null">Any container</option>
+          <option value="mp4" [selected]="defaults.container === 'mp4'">MP4</option>
+          <option value="webm" [selected]="defaults.container === 'webm'">WebM</option>
+        </select>
+      </span>
       <span class="actions">
         @if (renamingId !== profile.id) {
           <button mat-stroked-button type="button" class="rename" (click)="startRename(profile)">Rename</button>

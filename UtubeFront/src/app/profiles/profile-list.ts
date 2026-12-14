@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Subscription, finalize } from 'rxjs';
-import { Profile, UtubeApiService } from '../service/utube.service';
+import { Profile, ProfileDefaults, UtubeApiService } from '../service/utube.service';
 
 /**
  * The current user's profiles as the API last answered, shared by the top bar and `/profiles`:
@@ -34,6 +34,16 @@ export class ProfileList {
     this.api.setProfileTheme(profileId, themeId).pipe(finalize(() => this.reload())).subscribe({
       error: error => {
         console.error('Failed to set the profile theme:', error);
+        refused?.(error);
+      },
+    });
+  }
+
+  /** Sets a profile's download defaults, then reads the list again whatever the answer (R49, R83); `refused` hears a failure. */
+  setDefaults(profileId: string, defaults: ProfileDefaults, refused?: (error: unknown) => void): void {
+    this.api.setProfileDefaults(profileId, defaults).pipe(finalize(() => this.reload())).subscribe({
+      error: error => {
+        console.error('Failed to set the profile defaults:', error);
         refused?.(error);
       },
     });

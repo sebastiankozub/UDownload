@@ -346,6 +346,62 @@
         }
       }
     },
+    "/api/Profiles/{id}/defaults": {
+      "put": {
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileDefaultsRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileDefaultsRequest"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileDefaultsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileView"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileView"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Profiles/{id}/theme": {
       "put": {
         "parameters": [
@@ -1190,6 +1246,15 @@
             "type": "string",
             "nullable": true
           },
+          "ext": {
+            "type": "string",
+            "nullable": true
+          },
+          "bitrateKbps": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
           "isAudioStream": {
             "type": "boolean",
             "readOnly": true
@@ -1438,6 +1503,44 @@
         },
         "additionalProperties": {}
       },
+      "ProfileDefaults": {
+        "type": "object",
+        "properties": {
+          "downloadKind": {
+            "type": "string",
+            "nullable": true
+          },
+          "maxHeight": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "container": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProfileDefaultsRequest": {
+        "type": "object",
+        "properties": {
+          "downloadKind": {
+            "type": "string",
+            "nullable": true
+          },
+          "maxHeight": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "container": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "ProfileRequest": {
         "type": "object",
         "properties": {
@@ -1475,6 +1578,9 @@
           "themeId": {
             "type": "string",
             "nullable": true
+          },
+          "defaults": {
+            "$ref": "#/components/schemas/ProfileDefaults"
           }
         },
         "additionalProperties": false
@@ -1757,6 +1863,15 @@
             "type": "string",
             "nullable": true
           },
+          "ext": {
+            "type": "string",
+            "nullable": true
+          },
+          "bitrateKbps": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
           "isAudioStream": {
             "type": "boolean",
             "readOnly": true
@@ -1775,6 +1890,11 @@
           },
           "videoResolution": {
             "type": "string",
+            "nullable": true
+          },
+          "height": {
+            "type": "integer",
+            "format": "int32",
             "nullable": true
           }
         },

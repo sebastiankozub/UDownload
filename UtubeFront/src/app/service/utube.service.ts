@@ -41,7 +41,25 @@ export interface Profile {
   current: boolean;
   /** The profile theme; null (or missing) follows the default theme (R80). */
   themeId?: string | null;
+  /** The profile defaults (R83); missing on an older API. */
+  defaults?: ProfileDefaults | null;
 }
+
+/** What a profile's format picker starts with (USER-6); a null field is unset. */
+export interface ProfileDefaults {
+  downloadKind: DownloadKind | null;
+  maxHeight: number | null;
+  container: PreferredContainer | null;
+}
+
+/** The words of the folder kind (R37): one audio, one video, or one of each merged. */
+export type DownloadKind = 'audio' | 'video' | 'merge';
+
+/** Matched on a format's `ext` (R84). */
+export type PreferredContainer = 'mp4' | 'webm';
+
+/** The heights a profile may stop at (R83). */
+export const maxHeights = [144, 240, 360, 480, 720, 1080, 1440, 2160] as const;
 
 /** `LOCAL_SIGNUP`, as `Account/signup` answers it (R67). */
 export interface SignUpSetting {
@@ -260,6 +278,11 @@ export class UtubeApiService {
   /** Sets a profile's theme; null follows the default (R81). */
   setProfileTheme(id: string, themeId: string | null): Observable<Profile> {
     return this.http.put<Profile>(`${this.baseUrl}/Profiles/${encodeURIComponent(id)}/theme`, { themeId });
+  }
+
+  /** Stores a profile's download defaults; all null clears them (R83). */
+  setProfileDefaults(id: string, defaults: ProfileDefaults): Observable<Profile> {
+    return this.http.put<Profile>(`${this.baseUrl}/Profiles/${encodeURIComponent(id)}/defaults`, defaults);
   }
 
   addProfile(name: string): Observable<Profile> {

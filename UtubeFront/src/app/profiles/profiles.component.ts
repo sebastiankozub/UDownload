@@ -3,13 +3,13 @@ import { CdkPortal } from '@angular/cdk/portal';
 import { MatDialog } from '@angular/material/dialog';
 import { finalize } from 'rxjs';
 import { BottomBar } from '../bottom-bar';
-import { Profile, UtubeApiService } from '../service/utube.service';
+import { DownloadKind, maxHeights, PreferredContainer, Profile, ProfileDefaults, UtubeApiService } from '../service/utube.service';
 import { ConfirmDeleteProfileDialogComponent } from './confirm-delete-profile-dialog.component';
 import { ProfileList } from './profile-list';
 import { ColourThemes } from '../themes/colour-themes';
 import { refusal } from '../refusal';
 
-/** `/profiles`: the current user's profiles, to add, rename, delete and give a theme; the list is the API's (R49). */
+/** `/profiles`: the current user's profiles, to add, rename, delete and give a theme and download defaults; the list is the API's (R49). */
 @Component({
   selector: 'app-profiles',
   standalone: false,
@@ -25,6 +25,7 @@ export class ProfilesComponent implements OnInit, OnDestroy {
   private readonly dialog = inject(MatDialog);
   readonly list = inject(ProfileList);
   readonly colourThemes = inject(ColourThemes);
+  readonly maxHeights = maxHeights;
 
   /** The user's only profile cannot be deleted (R45). */
   readonly onlyOne = computed(() => (this.list.profiles()?.length ?? 0) <= 1);
@@ -162,6 +163,33 @@ export class ProfilesComponent implements OnInit, OnDestroy {
       this.actionError = (error as { status?: number })?.status === 404
         ? gone
         : refusal(error, `Could not change the theme of ${profile.name}.`);
+    });
+  }
+
+  /** The profile's download defaults; unset ones (or none from an older API) are null (R83). */
+  defaultsOf(profile: Profile): ProfileDefaults {
+    return { downloadKind: null, maxHeight: null, container: null, ...profile.defaults };
+  }
+
+  /**
+   * Sends the three download defaults of a row ("" is unset); the list is read again either way (R49, R83).
+   * A refused change shows why and puts the stored defaults back, as `setTheme` does.
+   */
+  setDefaults(profile: Profile, kind: HTMLSelectElement, height: HTMLSelectElement, container: HTMLSelectElement): void {
+    this.actionError = null;
+    const defaults: ProfileDefaults = {
+      downloadKind: (kind.value || null) as DownloadKind | null,
+      maxHeight: height.value ? Number(height.value) : null,
+      container: (container.value || null) as PreferredContainer | null,
+    };
+    this.list.setDefaults(profile.id, defaults, error => {
+      const stored = this.defaultsOf(profile);
+      kind.value = stored.downloadKind ?? '';
+      height.value = stored.maxHeight?.toString() ?? '';
+      container.value = stored.container ?? '';
+      this.actionError = (error as { status?: number })?.status === 404
+        ? gone
+        : refusal(error, `Could not change the download defaults of ${profile.name}.`);
     });
   }
 

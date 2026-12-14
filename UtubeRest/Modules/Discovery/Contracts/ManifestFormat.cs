@@ -11,34 +11,39 @@ namespace UtubeRest.Discovery.Contracts
             return string.IsNullOrWhiteSpace(codec) || string.Equals(codec, "none", StringComparison.OrdinalIgnoreCase);
         }
 
-        public static string FormatBitrate(float? primary, object? fallback)
+        public static string FormatBitrate(float? primary, object? fallback) =>
+            BitrateKbps(primary, fallback) is { } kbps ? $"{kbps:0.#} kbps" : string.Empty;
+
+        /// <summary>kbit/s: <paramref name="primary"/> (<c>vbr</c>, <c>abr</c>) when above 0, otherwise <paramref name="fallback"/> (<c>tbr</c>); null when neither is known.</summary>
+        public static double? BitrateKbps(float? primary, object? fallback)
         {
             if (primary.HasValue && primary.Value > 0)
             {
-                return $"{primary.Value:0.#} kbps";
+                // A float read from JSON: rounded back to the digits yt-dlp wrote.
+                return Math.Round((double)primary.Value, 3);
             }
 
             if (fallback is JsonElement jsonElement && jsonElement.ValueKind == JsonValueKind.Number && jsonElement.TryGetDouble(out var doubleValue))
             {
-                return $"{doubleValue:0.#} kbps";
+                return doubleValue;
             }
 
             if (fallback is double fallbackDouble && fallbackDouble > 0)
             {
-                return $"{fallbackDouble:0.#} kbps";
+                return fallbackDouble;
             }
 
             if (fallback is float fallbackFloat && fallbackFloat > 0)
             {
-                return $"{fallbackFloat:0.#} kbps";
+                return Math.Round((double)fallbackFloat, 3);
             }
 
             if (fallback is string fallbackString && double.TryParse(fallbackString, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed))
             {
-                return $"{parsed:0.#} kbps";
+                return parsed;
             }
 
-            return string.Empty;
+            return null;
         }
 
         public static string BuildResolution(int? width, int? height)

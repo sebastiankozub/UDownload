@@ -16,7 +16,7 @@ Results stay when you switch pages; a reload clears them. Stop ends a running se
 ## Download
 
 1. Click a video's title in any result list, or open **Formats** and paste a video id or link.
-2. The Formats page lists the video's downloadable audio and video streams with quality, codec and size. Click a row to pick it, click again to clear it. Pick one video stream, one audio stream, or one of each (they are merged into one file).
+2. The Formats page lists the video's downloadable audio and video streams with quality, codec and size. Click a row to pick it, click again to clear it. Pick one video stream, one audio stream, or one of each (they are merged into one file). If the current profile has download defaults (see Profiles), some rows are already picked when the page opens; change them as you like.
 3. **Queue download** in the bottom bar. The download runs in the background on the server; you can leave the page.
 
 There is no progress display yet. A finished download appears under Downloaded files; a failed one shows only in the API log (`docker compose logs utuberest`).
@@ -38,7 +38,9 @@ Anyone who can use the app can delete files.
 
 ## Profiles
 
-A profile is a named set of preferences for one person or use (e.g. "Kids"). Pick the current one from the profile button in the top bar; the browser remembers it. **Manage profiles** in the same menu adds, renames and deletes them. Each profile has its own colour theme (see below); defaults per profile come later.
+A profile is a named set of preferences for one person or use (e.g. "Kids"). Pick the current one from the profile button in the top bar; the browser remembers it. **Manage profiles** in the same menu adds, renames and deletes them. Each profile has its own colour theme (see below) and its own download defaults.
+
+On **Manage profiles** each profile can say what the Formats page picks for you: **Audio only**, **Video only** or **Video + audio**; a maximum height (e.g. 720p: the best video up to 720p, or the smallest one above if the video has nothing that low); and **MP4** or **WebM** (an MP4 video comes with an M4A audio, which plays almost everywhere). **No preselection** picks nothing, as before. Search defaults per profile come later.
 
 ## Themes
 

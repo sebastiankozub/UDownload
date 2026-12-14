@@ -39,6 +39,9 @@ namespace UtubeRest.Profiles
         LastProfile,
         UnknownTheme,
         DisabledTheme,
+        InvalidDownloadKind,
+        InvalidMaxHeight,
+        InvalidContainer,
     }
 
     /// <summary>A change the profile rules do not allow; the message is for the user.</summary>
