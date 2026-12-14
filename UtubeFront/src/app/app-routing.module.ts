@@ -11,6 +11,7 @@ import { PasteUrlComponent } from './paste-url/paste-url.component';
 import { ProfilesComponent } from './profiles/profiles.component';
 import { SignInComponent } from './sign-in/sign-in.component';
 import { UsersComponent } from './users/users.component';
+import { ThemesComponent } from './themes/themes.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -24,6 +25,7 @@ const routes: Routes = [
   { path: 'downloads', component: DownloadsListComponent },
   { path: 'video-display', component: VideoDisplayComponent },
   { path: 'profiles', component: ProfilesComponent },
+  { path: 'themes', component: ThemesComponent },
   { path: 'users', component: UsersComponent },
   { path: 'sign-in', component: SignInComponent }
 ];

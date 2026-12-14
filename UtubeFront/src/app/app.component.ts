@@ -12,6 +12,7 @@ import { UtubeApiService } from './service/utube.service';
 import { ScreenSize } from './screen-size';
 import { isSignInPath, signInPath } from './sign-in/sign-in-return';
 import { Theme, startTheme, switchTheme, themeStorageKey } from './theme';
+import { ColourThemes } from './themes/colour-themes';
 
 /** Zero bytes is a real figure here, not an unknown one. */
 const size = (bytes: number) => bytes > 0 ? formatFileSize(bytes) : '0 B';
@@ -44,6 +45,8 @@ export class AppComponent {
   readonly profileFallback = { name: 'Profiles' };
   /** Read once here; `/profiles` reads it again after each change (R49). Hidden when the read fails. */
   readonly profiles = inject(ProfileList);
+  /** Read once here; `/themes` reads them again after each change. The menu hides while they cannot be read. */
+  readonly colourThemes = inject(ColourThemes);
   private readonly api = inject(UtubeApiService);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
@@ -74,19 +77,26 @@ export class AppComponent {
       local: me.mode === 'local',
       /** Only an admin in `local` mode manages the family's users (R65). */
       managesUsers: me.mode === 'local' && me.admin,
+      /** An admin manages the themes in every mode (R79). */
+      managesThemes: me.admin,
       title: me.name + (me.admin ? ', admin' : '') + (me.mode === 'none' ? '; no sign-in in none mode' : ''),
     })),
     catchError(() => of(null))));
 
-  /** The page links; Users only for an admin in `local` mode (R65). */
-  readonly pages = computed(() => this.currentUser()?.managesUsers
-    ? [...this.allPages, { path: '/users', label: 'Users' }]
-    : this.allPages);
+  /** The page links; Themes only for an admin (R79), Users only for an admin in `local` mode and last (R65). */
+  readonly pages = computed(() => [
+    ...this.allPages,
+    ...(this.currentUser()?.managesThemes ? [{ path: '/themes', label: 'Themes' }] : []),
+    ...(this.currentUser()?.managesUsers ? [{ path: '/users', label: 'Users' }] : []),
+  ]);
 
   constructor(readonly bottomBar: BottomBar) {
     this.applyTheme();
     // Read once, on the first page that is not the sign-in page.
-    this.pageChosen.pipe(filter(() => !this.isSignInPage()), first()).subscribe(() => this.profiles.reload());
+    this.pageChosen.pipe(filter(() => !this.isSignInPage()), first()).subscribe(() => {
+      this.profiles.reload();
+      this.colourThemes.reload();
+    });
   }
 
   /** Signs out, then loads the sign-in page afresh (R64), also when the call fails: the next call would get 401 anyway. */

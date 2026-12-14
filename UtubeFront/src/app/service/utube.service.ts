@@ -67,6 +67,20 @@ export interface AppUser {
 
 export type UserRole = 'admin' | 'user';
 
+/**
+ * A colour theme as `api/Themes` answers (R76): two seed colours `#rrggbb` the browser builds the dark and light
+ * variants from; `default` marks the default theme (R78), which is always enabled (R77).
+ */
+export interface ColourTheme {
+  id: string;
+  name: string;
+  primary: string;
+  tertiary: string;
+  builtIn: boolean;
+  enabled: boolean;
+  default: boolean;
+}
+
 /** A new user as `POST api/Users` takes it (R57). */
 export interface NewUser {
   name: string;
@@ -209,6 +223,31 @@ export class UtubeApiService {
   /** The current user's profiles, oldest first; a user without profiles gets `Default` (R45). */
   getProfiles(): Observable<Profile[]> {
     return this.http.get<Profile[]>(`${this.baseUrl}/Profiles`);
+  }
+
+  /** Every theme, built-ins first, the default marked (R76-R78); every user may read them. */
+  getThemes(): Observable<ColourTheme[]> {
+    return this.http.get<ColourTheme[]>(`${this.baseUrl}/Themes`);
+  }
+
+  /** Adds an own theme (admins, R76, R79): 400 for a name or colour refused, 409 for a taken name. */
+  addTheme(name: string, primary: string, tertiary: string): Observable<ColourTheme> {
+    return this.http.post<ColourTheme>(`${this.baseUrl}/Themes`, { name, primary, tertiary });
+  }
+
+  /** 409 for a built-in or the default theme (R76, R77). */
+  deleteTheme(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/Themes/${encodeURIComponent(id)}`);
+  }
+
+  /** 409 when disabling the default theme (R77). */
+  setThemeEnabled(id: string, enabled: boolean): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/Themes/${encodeURIComponent(id)}/enabled`, { enabled });
+  }
+
+  /** The default for everyone, winning over `DEFAULT_THEME` (R78); 409 for a disabled theme (R77). */
+  setDefaultTheme(id: string): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/Themes/default`, { id });
   }
 
   /** Makes this profile the browser's current one: the API answers with the profile cookie (R47, R50). */

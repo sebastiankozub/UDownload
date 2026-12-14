@@ -1,0 +1,105 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 960px;
+}
+
+.error {
+  margin: 0;
+  color: var(--mat-sys-error);
+}
+
+.add-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 16px;
+}
+
+.add-form mat-form-field {
+  flex: 1 1 200px;
+}
+
+/* The colour pickers and the button sit level with the outlined field, whose box is 56 px high. */
+.add-form button {
+  margin-top: 10px;
+}
+
+.colour {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 56px;
+  font: var(--mat-sys-label-large);
+}
+
+.colour input {
+  width: 40px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--mat-sys-outline);
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+}
+
+.add-error {
+  flex-basis: 100%;
+}
+
+.themes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.theme {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.swatches {
+  display: flex;
+  gap: 4px;
+}
+
+.swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--mat-sys-outline-variant);
+}
+
+.name {
+  font: var(--mat-sys-body-large);
+  word-break: break-word;
+}
+
+.mark {
+  font: var(--mat-sys-label-medium);
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
+.disabled-mark {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.status {
+  flex: 1;
+}

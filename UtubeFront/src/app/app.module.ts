@@ -40,6 +40,7 @@ import { ProfilesComponent } from './profiles/profiles.component';
 import { ConfirmDeleteProfileDialogComponent } from './profiles/confirm-delete-profile-dialog.component';
 import { UsersComponent } from './users/users.component';
 import { ConfirmUserChangeDialogComponent } from './users/confirm-user-change-dialog.component';
+import { ThemesComponent } from './themes/themes.component';
 
 
 
@@ -61,6 +62,7 @@ import { ConfirmUserChangeDialogComponent } from './users/confirm-user-change-di
     ConfirmDeleteProfileDialogComponent,
     UsersComponent,
     ConfirmUserChangeDialogComponent,
+    ThemesComponent,
     SignInComponent
   ],
   imports: [

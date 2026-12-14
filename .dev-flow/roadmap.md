@@ -8,7 +8,7 @@ The MVP (M1) is done. One slice at a time. Next, the three auth modes step by st
 2. INFRA-3 `app-database`: SQLite, migrations, a `DbContext` per module
 3. USER-3 `profiles`: profiles in the database and their API, then USER-7 `profiles-page`: the profile dropdown and the Profiles page
 4. USER-5 `profile-switch` (done)
-5. UI-5 `more-themes`, then UI-7 `user-theme`
+5. UI-5 `themes` (with UI-6 `theme-admin`), then UI-7 `user-theme`
 6. USER-6 `profile-defaults`
 
 `local` (the owner from `.env` in the database with the Owner's fixed id, so `none`-mode profiles stay theirs):
@@ -17,7 +17,7 @@ The MVP (M1) is done. One slice at a time. Next, the three auth modes step by st
 8. USER-1 `family-admin` (the API, done), then USER-8 `users-page` (done)
 9. AUTH-10 `local-sign-up` (done; manual checks wait in `docs/dev/manual-checks.md`), then USER-9 `sign-up-approval` (done)
 
-Steps 5-6 do not block sign-in and may move after step 9; on 2026-12-09 they were skipped for now and AUTH-2 started. Then AUTH-9 `postgres` (needed by `oidc` and the bundled Keycloak, not by `none` or `local`), M6, the rest of M3 and M4, `theme-admin`, M5, M7. INFRA-2 `modules` may go anywhere: the new modules (Accounts, Profiles) follow decision 006 from the start. M8 and M9 slices may go between any two slices.
+Steps 5-6 do not block sign-in and may move after step 9; on 2026-12-09 they were skipped for now and AUTH-2 started. Then AUTH-9 `postgres` (needed by `oidc` and the bundled Keycloak, not by `none` or `local`), M6, the rest of M3 and M4, M5, M7. INFRA-2 `modules` may go anywhere: the new modules (Accounts, Profiles) follow decision 006 from the start. M8 and M9 slices may go between any two slices.
 
 Slice ids are the area and a number (`UI-4`, `AUTH-1`); numbers are never reused.
 
@@ -32,9 +32,9 @@ Angular Material with switchable dark and light themes, then more themes managed
 | Id | Slice id | The user can ... | Status |
 |---|---|---|---|
 | UI-4 | ui-responsive | use every page comfortably in a tablet and a phone browser | done |
-| UI-5 | more-themes | pick one of several colour themes (each with a dark and a light variant) from the top bar | next |
-| UI-6 | theme-admin | as admin, enable and disable themes, set the default theme for everyone, and add an own theme from a few colours | todo |
-| UI-7 | user-theme | set a theme per profile on `/profiles` among the enabled ones (all of them until UI-6; decision 005), applied when switching profiles and before the first render; the dark/light switch stays per browser | todo |
+| UI-5 | themes | pick one of several colour themes (each with a dark and a light variant) from the top bar; as admin, enable and disable themes, set the default theme for everyone, and add an own theme from two colours (UI-6 merged in on 2026-12-14) | in progress |
+| UI-6 | theme-admin | merged into UI-5 `themes` on 2026-12-14 | merged |
+| UI-7 | user-theme | set a theme per profile on `/profiles` among the enabled ones (decision 005), applied when switching profiles and before the first render; the dark/light switch stays per browser | todo |
 
 ## M3: authentication
 

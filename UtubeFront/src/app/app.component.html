@@ -37,6 +37,11 @@
         @if (diskSpace(); as space) {
           <span class="disk-space" [title]="space.used">{{ space.text }}</span>
         }
+        @if (colourThemes.enabled().length > 0) {
+          <button mat-icon-button type="button" class="colour-theme-button" [matMenuTriggerFor]="colourThemeMenu"
+            [attr.aria-label]="'Colour theme ' + (colourThemes.shownTheme()?.name ?? '')"
+            [title]="'Colour theme: ' + (colourThemes.shownTheme()?.name ?? '')"><span class="swatch current-swatch" [style.background]="colourThemes.shownTheme()?.primary"></span></button>
+        }
       }
       <button
         mat-icon-button
@@ -56,6 +61,12 @@
             [class.current-profile]="profile.current" (click)="profiles.switchTo(profile)">{{ profile.current ? '✓ ' : '' }}{{ profile.name }}</button>
         }
         <a mat-menu-item routerLink="/profiles">Manage profiles</a>
+      </mat-menu>
+      <mat-menu #colourThemeMenu="matMenu" class="colour-theme-menu">
+        @for (theme of colourThemes.enabled(); track theme.id) {
+          <button mat-menu-item type="button" role="menuitemradio" [attr.aria-checked]="theme.id === colourThemes.shown()"
+            (click)="colourThemes.pick(theme)"><span class="swatch" aria-hidden="true" [style.background]="theme.primary"></span>{{ theme.id === colourThemes.shown() ? '✓ ' : '' }}{{ theme.name }}</button>
+        }
       </mat-menu>
     </mat-toolbar>
   </header>

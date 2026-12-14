@@ -7,6 +7,8 @@ namespace UtubeRest.Profiles
     {
         public static IServiceCollection AddProfiles(this IServiceCollection services) =>
             services.AddModuleDatabase<ProfilesDbContext>(ProfilesDbContext.Prefix)
-                .AddScoped<ProfileStore>();
+                .AddScoped<ProfileStore>()
+                .AddScoped<ThemeStore>()
+                .AddSingleton<ThemeSetting>();
     }
 }

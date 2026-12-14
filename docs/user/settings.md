@@ -65,6 +65,10 @@ They are read at every start: changing them and running `docker compose up -d` c
 
 `LOCAL_SIGNUP` says whether people can create their own account on the sign-in page: `approval` (default: the new account waits until an admin approves it on the Users page), `open` (usable at once; trusted networks only) or `off` (only admins add users). No e-mail is ever sent.
 
+### Default theme
+
+`DEFAULT_THEME=green` makes Green the colour theme for browsers that have not picked one (any theme's name, case ignored). Once an admin sets the default on the Themes page, that choice wins. A name that matches no enabled theme gives Azure and a warning in the log.
+
 ### yt-dlp
 
 `YtDlp__*` lines in `.env`, all explained there. The ones most often changed:

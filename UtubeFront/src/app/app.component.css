@@ -129,3 +129,22 @@ nav a.active {
     padding-inline: 8px;
   }
 }
+
+/* The colour theme button shows a dot of the shown theme's primary seed (an emoji may have no glyph); the menu one per theme. */
+.current-swatch,
+::ng-deep .colour-theme-menu .swatch {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: 0.6em;
+  border-radius: 50%;
+  vertical-align: -0.1em;
+  border: 1px solid var(--mat-sys-outline-variant);
+}
+
+.current-swatch {
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0;
+  vertical-align: middle;
+}
