@@ -28,7 +28,14 @@ namespace UtubeRest.Profiles
                 profile.Property(p => p.DownloadKind).HasColumnName("download_kind").HasMaxLength(8);
                 profile.Property(p => p.MaxHeight).HasColumnName("max_height");
                 profile.Property(p => p.Container).HasColumnName("container").HasMaxLength(8);
+                profile.Property(p => p.SearchUploaded).HasColumnName("search_uploaded").HasMaxLength(8);
+                profile.Property(p => p.SearchLength).HasColumnName("search_length").HasMaxLength(8);
+                profile.Property(p => p.SearchFeatures).HasColumnName("search_features").HasMaxLength(64);
+                profile.Property(p => p.SearchOrder).HasColumnName("search_order").HasMaxLength(8);
+                profile.Property(p => p.SortKey).HasColumnName("sort_key").HasMaxLength(16);
+                profile.Property(p => p.SortDirection).HasColumnName("sort_direction").HasMaxLength(4);
                 profile.Ignore(p => p.Defaults);
+                profile.Ignore(p => p.SearchDefaults);
                 // A name once per user (R44); also keeps a second "Default" out when two first reads race (R45).
                 profile.HasIndex(p => new { p.UserId, p.NameKey }).IsUnique().HasDatabaseName("ix_" + Prefix + "profile_user_name");
             });

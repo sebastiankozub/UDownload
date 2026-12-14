@@ -99,6 +99,22 @@ namespace UtubeRest.Profiles
             }
         }
 
+        /// <summary>The profile with its new search defaults; all null clears them. 400 for a value R85 refuses, 404 for a profile the user does not have.</summary>
+        [HttpPut("{id:guid}/search-defaults")]
+        public async Task<ActionResult<ProfileView>> SetSearchDefaults(Guid id, SearchDefaultsRequest request, CancellationToken cancellationToken)
+        {
+            try
+            {
+                var defaults = SearchDefaults.Parse(request.Uploaded, request.Length, request.Features, request.Order, request.Sort, request.SortDirection);
+                var (profiles, changed) = await store.SetSearchDefaultsAsync(currentUser.UserId, Preferred, id, defaults, cancellationToken);
+                return changed is null ? NotFound() : View(profiles, changed);
+            }
+            catch (ProfileRefused refused)
+            {
+                return Refusal(refused);
+            }
+        }
+
         /// <summary>204; 409 for the last profile (R45), 404 for a profile the user does not have.</summary>
         [HttpDelete("{id:guid}")]
         public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
@@ -114,7 +130,7 @@ namespace UtubeRest.Profiles
         }
 
         private static ProfileView View(UserProfiles profiles, Profile profile) =>
-            new(profile.Id, profile.Name, profile == profiles.Current, profile.ThemeId, profile.Defaults);
+            new(profile.Id, profile.Name, profile == profiles.Current, profile.ThemeId, profile.Defaults, profile.SearchDefaults);
 
         private ObjectResult Refusal(ProfileRefused refused) => Problem(
             detail: refused.Message,
@@ -123,8 +139,8 @@ namespace UtubeRest.Profiles
                 : StatusCodes.Status400BadRequest);
     }
 
-    /// <summary><paramref name="ThemeId"/>: the profile theme, null follows the default (R80). <paramref name="Defaults"/>: the profile defaults (R83).</summary>
-    public sealed record ProfileView(Guid Id, string Name, bool Current, string? ThemeId, ProfileDefaults Defaults);
+    /// <summary><paramref name="ThemeId"/>: the profile theme, null follows the default (R80). <paramref name="Defaults"/>: the profile defaults (R83), <paramref name="SearchDefaults"/> their search part (R85).</summary>
+    public sealed record ProfileView(Guid Id, string Name, bool Current, string? ThemeId, ProfileDefaults Defaults, SearchDefaults SearchDefaults);
 
     public sealed record ProfileRequest(string? Name);
 
@@ -135,4 +151,7 @@ namespace UtubeRest.Profiles
 
     /// <summary>The profile defaults to store (R83); a null field is unset.</summary>
     public sealed record ProfileDefaultsRequest(string? DownloadKind, int? MaxHeight, string? Container);
+
+    /// <summary>The search defaults to store (R85); a null field is unset, no features is none.</summary>
+    public sealed record SearchDefaultsRequest(string? Uploaded, string? Length, IReadOnlyList<string>? Features, string? Order, string? Sort, string? SortDirection);
 }

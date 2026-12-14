@@ -53,6 +53,36 @@ namespace UtubeRest.Profiles.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("name_key");
 
+                    b.Property<string>("SearchFeatures")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("search_features");
+
+                    b.Property<string>("SearchLength")
+                        .HasMaxLength(8)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("search_length");
+
+                    b.Property<string>("SearchOrder")
+                        .HasMaxLength(8)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("search_order");
+
+                    b.Property<string>("SearchUploaded")
+                        .HasMaxLength(8)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("search_uploaded");
+
+                    b.Property<string>("SortDirection")
+                        .HasMaxLength(4)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("sort_direction");
+
+                    b.Property<string>("SortKey")
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("sort_key");
+
                     b.Property<string>("ThemeId")
                         .HasMaxLength(64)
                         .HasColumnType("TEXT")

@@ -70,6 +70,43 @@
           <option value="webm" [selected]="defaults.container === 'webm'">WebM</option>
         </select>
       </span>
+      @let search = searchDefaultsOf(profile);
+      <details #searchPart class="search-defaults">
+        <summary>Search defaults</summary>
+        <div class="search-choices">
+          <select class="uploaded-choice" [attr.aria-label]="'Uploaded, search default of ' + profile.name"
+            (change)="setSearchDefaults(profile, searchPart)">
+            @for (choice of uploadedChoices; track choice.value) {
+              <option [value]="choice.value" [selected]="(search.uploaded ?? '') === choice.value">{{ choice.label }}</option>
+            }
+          </select>
+          <select class="length-choice" [attr.aria-label]="'Length, search default of ' + profile.name"
+            (change)="setSearchDefaults(profile, searchPart)">
+            @for (choice of lengthChoices; track choice.value) {
+              <option [value]="choice.value" [selected]="(search.length ?? '') === choice.value">{{ choice.label }}</option>
+            }
+          </select>
+          <select class="order-choice" [attr.aria-label]="'Order, search default of ' + profile.name"
+            (change)="setSearchDefaults(profile, searchPart)">
+            @for (choice of orderChoices; track choice.value) {
+              <option [value]="choice.value" [selected]="(search.order ?? '') === choice.value">{{ choice.label }}</option>
+            }
+          </select>
+          @for (feature of featureChoices; track feature.value) {
+            <label class="feature">
+              <input type="checkbox" class="feature-choice" [value]="feature.value" [checked]="search.features.includes(feature.value)"
+                (change)="setSearchDefaults(profile, searchPart)">
+              {{ feature.label }}
+            </label>
+          }
+          <select class="sort-choice" [attr.aria-label]="'Sort of the video lists, search default of ' + profile.name"
+            (change)="setSearchDefaults(profile, searchPart)">
+            @for (choice of sortChoices; track choice.value) {
+              <option [value]="choice.value" [selected]="sortChoice(search) === choice.value">{{ choice.label }}</option>
+            }
+          </select>
+        </div>
+      </details>
       <span class="actions">
         @if (renamingId !== profile.id) {
           <button mat-stroked-button type="button" class="rename" (click)="startRename(profile)">Rename</button>

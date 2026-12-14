@@ -38,9 +38,11 @@ Anyone who can use the app can delete files.
 
 ## Profiles
 
-A profile is a named set of preferences for one person or use (e.g. "Kids"). Pick the current one from the profile button in the top bar; the browser remembers it. **Manage profiles** in the same menu adds, renames and deletes them. Each profile has its own colour theme (see below) and its own download defaults.
+A profile is a named set of preferences for one person or use (e.g. "Kids"). Pick the current one from the profile button in the top bar; the browser remembers it. **Manage profiles** in the same menu adds, renames and deletes them. Each profile has its own colour theme (see below), its own download defaults and its own search defaults.
 
-On **Manage profiles** each profile can say what the Formats page picks for you: **Audio only**, **Video only** or **Video + audio**; a maximum height (e.g. 720p: the best video up to 720p, or the smallest one above if the video has nothing that low); and **MP4** or **WebM** (an MP4 video comes with an M4A audio, which plays almost everywhere). **No preselection** picks nothing, as before. Search defaults per profile come later.
+On **Manage profiles** each profile can say what the Formats page picks for you: **Audio only**, **Video only** or **Video + audio**; a maximum height (e.g. 720p: the best video up to 720p, or the smallest one above if the video has nothing that low); and **MP4** or **WebM** (an MP4 video comes with an M4A audio, which plays almost everywhere). **No preselection** picks nothing, as before.
+
+Under **Search defaults** each profile can also say what Video search starts with: when uploaded, the length, the order and the features (Live, HD, Subtitles, 4K), and how the video lists are sorted (also the videos of a playlist or a channel), e.g. newest first. They are put on the page when you open the app and when you switch profile; filters you change by hand stay until then. Live cannot go together with a length.
 
 ## Themes
 

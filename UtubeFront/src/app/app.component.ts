@@ -13,6 +13,7 @@ import { ScreenSize } from './screen-size';
 import { isSignInPath, signInPath } from './sign-in/sign-in-return';
 import { Theme, startTheme, switchTheme, themeStorageKey } from './theme';
 import { ColourThemes } from './themes/colour-themes';
+import { SearchDefaultsOnPages } from './video-search/search-defaults';
 
 /** Zero bytes is a real figure here, not an unknown one. */
 const size = (bytes: number) => bytes > 0 ? formatFileSize(bytes) : '0 B';
@@ -47,6 +48,8 @@ export class AppComponent {
   readonly profiles = inject(ProfileList);
   /** Read once here; `/themes` reads them again after each change. The menu hides while they cannot be read. */
   readonly colourThemes = inject(ColourThemes);
+  /** Puts the current profile's search defaults on the search pages as the profiles are read (R86). */
+  private readonly searchDefaults = inject(SearchDefaultsOnPages);
   private readonly api = inject(UtubeApiService);
   private readonly router = inject(Router);
   private readonly location = inject(Location);

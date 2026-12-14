@@ -26,30 +26,27 @@
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>Uploaded</mat-label>
       <mat-select [(ngModel)]="session.uploaded">
-        <mat-option value="">any time</mat-option>
-        <mat-option value="hour">last hour</mat-option>
-        <mat-option value="today">today</mat-option>
-        <mat-option value="week">this week</mat-option>
-        <mat-option value="month">this month</mat-option>
-        <mat-option value="year">this year</mat-option>
+        @for (choice of uploadedChoices; track choice.value) {
+          <mat-option [value]="choice.value">{{ choice.label }}</mat-option>
+        }
       </mat-select>
     </mat-form-field>
 
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>Length</mat-label>
       <mat-select [(ngModel)]="session.length">
-        <mat-option value="">any</mat-option>
-        <mat-option value="short">short (under 4 min)</mat-option>
-        <mat-option value="medium">medium (4–20 min)</mat-option>
-        <mat-option value="long">long (over 20 min)</mat-option>
+        @for (choice of lengthChoices; track choice.value) {
+          <mat-option [value]="choice.value">{{ choice.label }}</mat-option>
+        }
       </mat-select>
     </mat-form-field>
 
     <mat-form-field appearance="outline" subscriptSizing="dynamic">
       <mat-label>Order</mat-label>
       <mat-select [(ngModel)]="session.order">
-        <mat-option value="">relevance</mat-option>
-        <mat-option value="views">most viewed (rough)</mat-option>
+        @for (choice of orderChoices; track choice.value) {
+          <mat-option [value]="choice.value">{{ choice.label }}</mat-option>
+        }
       </mat-select>
     </mat-form-field>
 
