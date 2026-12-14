@@ -410,6 +410,30 @@ describe('ProfilesComponent', () => {
       expect(colourThemes.shown()).toBe('rose');
     });
 
+    it('a refused change shows the reason and puts the choice back on the stored theme', async () => {
+      await openWithThemes([home, kidsNone]);
+
+      await choose(0, 'Green');
+      expectThemePut('a').flush({ detail: 'The theme Green is disabled' }, { status: 409, statusText: 'Conflict' });
+      await settle();
+      await answerList([home, kidsNone]);
+
+      expect(page().querySelector('.action-error')?.textContent?.trim()).toBe('The theme Green is disabled');
+      expect(chosen(0)).toBe('Rose');
+    });
+
+    it('offers no theme choice while the themes cannot be read', async () => {
+      spyOn(console, 'error');
+      fixture = TestBed.createComponent(ProfilesComponent);
+      await settle();
+      await answerList([home, kidsNone]);
+      http.expectOne(request => request.url.endsWith('/Themes')).flush({}, { status: 500, statusText: 'Error' });
+      await settle();
+
+      expect(page().querySelector('select.theme-choice')).toBeNull();
+      expect(names()).toEqual(['Home', 'Kids']);
+    });
+
     it('example 10: Default on the current profile clears its theme, and the default theme shows', async () => {
       await openWithThemes([home, kidsNone]);
 

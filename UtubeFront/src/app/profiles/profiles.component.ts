@@ -151,9 +151,18 @@ export class ProfilesComponent implements OnInit, OnDestroy {
     return this.colourThemes.enabled().some(theme => theme.id === profile.themeId) ? profile.themeId! : '';
   }
 
-  /** "" clears the theme; the list is read again either way (R49, R81). */
-  setTheme(profile: Profile, themeId: string): void {
-    this.list.setTheme(profile.id, themeId || null);
+  /**
+   * "" clears the theme; the list is read again either way (R49, R81). A refused change shows why and puts the
+   * choice back: the re-read list may be unchanged, and then nothing would rewrite the select.
+   */
+  setTheme(profile: Profile, select: HTMLSelectElement): void {
+    this.actionError = null;
+    this.list.setTheme(profile.id, select.value || null, error => {
+      select.value = this.themeChoice(profile);
+      this.actionError = (error as { status?: number })?.status === 404
+        ? gone
+        : refusal(error, `Could not change the theme of ${profile.name}.`);
+    });
   }
 
   /** Deletes after the user confirms (R48); the list is read again either way, so the current mark follows R47 (R49). */

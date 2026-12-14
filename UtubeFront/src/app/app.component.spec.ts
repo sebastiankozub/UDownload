@@ -365,6 +365,18 @@ describe('AppComponent', () => {
       expect(menuItems().map(item => item.textContent?.trim())).toEqual(['Azure', 'Green', '✓ Rose']);
     });
 
+    it('UI-7: picking the theme already shown sends nothing, so a profile without one keeps following the default', async () => {
+      const app = await openApp();
+      app.answerThemes(withDefault('green'));
+      app.answerProfiles([profile('a', 'Home', true)]);
+
+      await openMenu(app);
+      menuItems()[1].click();
+      await tick(app);
+
+      expect(app.http.match(request => request.method === 'PUT').length).toBe(0);
+    });
+
     it('UI-7 example 6: a refused pick reads the profiles again and shows the API\'s theme', async () => {
       spyOn(console, 'error');
       const app = await openApp();

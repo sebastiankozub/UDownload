@@ -29,10 +29,13 @@ export class ProfileList {
     });
   }
 
-  /** Sets a profile's theme (null: the default), then reads the list again whatever the answer (R49, R81). */
-  setTheme(profileId: string, themeId: string | null): void {
+  /** Sets a profile's theme (null: the default), then reads the list again whatever the answer (R49, R81); `refused` hears a failure. */
+  setTheme(profileId: string, themeId: string | null, refused?: (error: unknown) => void): void {
     this.api.setProfileTheme(profileId, themeId).pipe(finalize(() => this.reload())).subscribe({
-      error: error => console.error('Failed to set the profile theme:', error),
+      error: error => {
+        console.error('Failed to set the profile theme:', error);
+        refused?.(error);
+      },
     });
   }
 

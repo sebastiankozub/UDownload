@@ -64,10 +64,10 @@ export class ColourThemes {
     });
   }
 
-  /** Sets the current profile's theme; it shows once the profiles are read again. */
+  /** Sets the current profile's theme; it shows once the profiles are read again. The theme shown already sends nothing, so a profile following the default keeps doing so. */
   pick(theme: ColourTheme): void {
     const current = this.profiles.current();
-    if (current) {
+    if (current && theme.id !== this.shown()) {
       this.profiles.setTheme(current.id, theme.id);
     }
   }
