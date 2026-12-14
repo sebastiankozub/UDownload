@@ -53,6 +53,27 @@ public sealed class SignInEndpointTests
         Assert.Contains(cookies, cookie => cookie.StartsWith("reelnest_session="));
     }
 
+    // INFRA-4 (R88): signing out deletes the old session cookie too.
+    [Fact]
+    public async Task SignOut_DeletesTheOldSessionCookie()
+    {
+        await using var app = TestApp.Local();
+        using var client = app.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+        var signIn = await SignIn(client, TestApp.OwnerEmail, TestApp.OwnerPassword);
+        var session = signIn.Headers.GetValues("Set-Cookie").Single(cookie => cookie.StartsWith("reelnest_session=")).Split(';')[0];
+
+        var response = await client.SendAsync(new HttpRequestMessage(HttpMethod.Post, "/api/Account/signout")
+        {
+            Headers = { { "Cookie", $"{session}; udownload_session=chunks-2; udownload_sessionC1=a; udownload_sessionC2=b" } },
+            Content = JsonContent.Create(new { }),
+        });
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var cookies = response.Headers.GetValues("Set-Cookie").ToList();
+        foreach (var name in new[] { "udownload_session", "udownload_sessionC1", "udownload_sessionC2", "reelnest_session" })
+            Assert.Contains(cookies, cookie => cookie.StartsWith(name + "=;") && cookie.Contains("expires=Thu, 01 Jan 1970"));
+    }
+
     // The dev frontend calls the API from another origin over https (as the profile cookie, USER-5).
     [Fact]
     public async Task OverHttps_TheSessionCookieMayCrossOrigins()

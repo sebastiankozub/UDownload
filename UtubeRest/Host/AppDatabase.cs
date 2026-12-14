@@ -69,7 +69,7 @@ namespace UtubeRest.Host
         {
             var plan = AppDatabaseMove.Plan(oldFile, newFile, File.Exists);
             if (plan.KeepBoth)
-                logger.LogWarning("Both {OldFile} and {NewFile} exist: the new one is used, the old one is left as it is.", oldFile, newFile);
+                logger.LogWarning("Both {OldFile} and {NewFile} exist: the new one is used, the old one is left as it is. Once the app shows your users and profiles, delete or move the old file to end this warning.", oldFile, newFile);
             if (!plan.Move)
                 return;
             try

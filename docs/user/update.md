@@ -33,6 +33,8 @@ The app was renamed to ReelNest. This one update needs a different order, becaus
 1. Stop the old app **before** pulling: `docker compose down`.
 2. `git pull`, then `docker compose up -d --build`.
 
+**More than one clone on this machine** (e.g. a test install): every clone is now the Compose project `reelnest`, whatever its folder is called, so starting the second one would replace the first one's containers. Before `up` in each extra clone, give it its own name and free ports in its `.env` (`COMPOSE_PROJECT_NAME=reelnest-test`, `FRONT_PORT`, `HTTPS_PORT`; see [settings](settings.md)).
+
 What changes:
 
 - **Kept:** downloads, cookies, config, `.env`, users, profiles, each browser's profile and theme. On the first start the API moves `data/udownload.db` to `data/reelnest.db`; the log says so.

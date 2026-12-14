@@ -3,7 +3,7 @@
 Read before planning a slice. One entry: what happens, and the rule.
 
 - **`yt-dlp` errors** (outdated image, expired cookies: fixes in CLAUDE.md). Rules: no format-reading command without `--js-runtime node` (`--no-warnings` hides it); cookies from a private window, used within ~30 minutes.
-- **Visual Studio's Docker mode never runs the Dockerfile**: it runs the DLL built on the host in `utuberest:dev`. Rule: when a change touches projects, files the image copies, or the Dockerfile, also run `docker compose -f docker-compose.yml build`.
+- **Visual Studio's Docker mode never runs the Dockerfile**: it runs the DLL built on the host in `reelnest-api:dev`. Rule: when a change touches projects, files the image copies, or the Dockerfile, also run `docker compose -f docker-compose.yml build`.
 - **Documented `yt-dlp` options may not work** (`ytsearchdate`, date filters in flat mode). Rule: try it in the container, with the exact flags the code builds, before designing on it.
 - **One backend at a time**: dev, production and Visual Studio share ports and `data\reelnest.db`; a leftover container blocks `up` or publishes no ports. Rule: `docker ps` first, `--force-recreate` after a failed `up`.
 - **A CDK virtual scroll viewport created with its page measures 0 px** (`keep-results`). Rule: when a viewport can appear with data in it, call `checkViewportSize()` after layout, as `VideoListComponent` does.
