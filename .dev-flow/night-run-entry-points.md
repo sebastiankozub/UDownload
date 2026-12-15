@@ -120,6 +120,41 @@ A subagent (also a workflow agent) gets no SessionStart. The workflow puts the s
 | `nightctl gate -Web` | green: 618 backend tests, 323 frontend tests, no new warning, `diff.patch` with new files; 1 min 24 s |
 | `nightctl start`, `fail`, `finish` on a throwaway branch | baseline of 7 warnings recorded; `fail` parked an untracked file on `failed/selftest-...` and returned to a clean tree; `finish` switched night mode off (both branches deleted afterwards) |
 
+## Trial run: `/night-slices M5 1` (2026-12-15)
+
+The first real run, started as the typed command (not `/night`, not `night.ps1`): `/night-slices M5 1 night/m5-trial`, in a separate session in its own worktree cut from `devflow/night-milestone`. That session ran in `auto` permission mode.
+
+**Outcome:** FILE-6 `download-timeout` was committed as `6effa12` on `night/m5-trial`:
+- 1 try, 12 agents, 8 minutes, about 331K subagent tokens.
+- 4 gates, all green: 619 backend tests, no new warning. Frontend and Docker didn't run because they were unchanged.
+- Both reviewers passed with no findings. No `BLOCKED.md`, no `failed/...` branch.
+- The typed `"M5 1 night/m5-trial"` was parsed correctly.
+
+The planner picked FILE-6 by table order. Its row was stale: the fix had landed as `3fdfa03` on 2026-12-12. `slice-new` noticed and cut the slice down to the missing piece: the commented `DownloadTimeoutSeconds` line in the config template, its test, and rule R90. It also left a `Decided overnight` note and two open manual checks (T1, T2). The commit was checked by hand afterwards, and the branch was moved to the main checkout with 619 tests green.
+
+### What you do yourself with `/night-slices`
+
+| Before the run | `/night M5` | `/night-slices M5 1` | `night.ps1 -Milestone M5` |
+|---|---|---|---|
+| Prepare the milestone (`/night-prep`) | the skill asks whether it was done | **nobody asks.** M5 had no prep, and a prep pass would probably have caught the stale FILE-6 row; this time `slice-new` did | nobody asks |
+| Clean tree | listed by the skill | `nightctl start` refuses | `nightctl start` refuses |
+| In a fresh worktree: `npm ci` in `ReelNest.Web` | yourself | **yourself** (55 s); the gate's frontend step needs it | yourself |
+| Permissions | the session's mode | **the session's mode.** In `auto` there was no prompt at all; in a stricter mode the Workflow call and the agents' commands may ask, which stalls an unattended run | `--permission-mode acceptEdits` and `--allowedTools`, no prompts |
+
+| After the run | `/night M5` | `/night-slices M5 1` | `night.ps1` |
+|---|---|---|---|
+| Report | the skill writes it | **none.** Only the result JSON: rebuild the report from it, `.claude/night/night.log` and the archived `slice.md` | `.claude/night/report.md` |
+| Reviewers' notes | as returned | **partly stale.** The result's `notes` are the reviewers' notes from before close; the archived `slice.md` has the ones still true | from `review-*.md` |
+| Cost | none | **none:** the session shows tokens, not dollars, and the 6 routine steps each used a Haiku agent | `cost.csv`, capped by `-MaxCost` |
+| Read the commit, do the manual checks (`docs/dev/manual-checks.md`), `git merge --no-ff` the night branch | you | you | you |
+
+### Defects the trial found (not fixed yet)
+
+- `.claude/workflows/night.js`: when the implement agent returns `blocked`, the slice is parked as "not green and reviewed after N tries" instead of "blocked in implement".
+- `.claude/workflows/night.js`: the result's `notes` are the reviewers' notes from before close, so some are already done or out of date when they reach the report.
+- `.claude/workflows/night.js`: each slice runs 4 gates where 2 would do. The implement agent and `slice-close` each run the gate, then the runner runs it again straight after. That is about 40 s per extra gate, and about 1.5 min when the frontend changed.
+- A new worktree gets a copy of the main checkout's `.claude/night/` (ignored by git, but copied anyway). `nightctl start` overwrites what matters (`start.json`, the warnings baseline), but `night.log` starts with the old lines.
+
 ## Starting by itself
 
 The model can call `night-slices` but not `night`. This was left as it is (2026-12-15):
@@ -132,8 +167,8 @@ The only check it skips is `/night`'s question about whether the milestone was p
 
 ## Not tested yet
 
-- A real (non-probe) run through any of the five ways. Without `/night`, only `probe` and the bare command were run. After its arguments are read, `/night-slices M5` runs exactly the code that `/night M5` runs (the parsing was checked with a node test), but nothing from `nightctl start` onwards has run inside the workflow yet, whoever starts it.
-- A real night run of a milestone, through either flow: the agents' slice work, the reviews, the parking of a failed slice in a real run, and how much a slice costs here.
+- A real run through `/night`, `night.ps1` or `claude -p`. Only `/night-slices` has had one (see the trial above). After its arguments are read, `/night M5` runs the same workflow code.
+- A whole milestone, or a slice that fails, blocks or needs a retry, through either flow: the agents' slice work, the reviews, the parking of a failed slice in a real run, and how much a slice costs here.
 - Whether `-ShortCache` (`CLAUDE_CODE_PROMPT_CACHE_TTL=5m`) saves anything.
 
 ## Rerun
