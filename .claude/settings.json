@@ -56,7 +56,9 @@
       "PowerShell(git show:*)",
       "PowerShell(git branch:*)",
       "PowerShell(docker ps:*)",
-      "PowerShell(docker exec:*)"
+      "PowerShell(docker exec:*)",
+      "Bash(pwsh -NoProfile -File scripts/night/nightctl.ps1:*)",
+      "PowerShell(pwsh -NoProfile -File scripts/night/nightctl.ps1:*)"
     ],
     "deny": [
       "Read(./cookies/**)",

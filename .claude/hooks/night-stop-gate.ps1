@@ -1,0 +1,39 @@
+# Stop hook of the night-builder agent (.claude/agents/night-builder.md; in the /night workflow it fires
+# as the subagent's stop): during a night run, a builder that changed code cannot finish while the gate is
+# red (a new backend warning, a red test, a red frontend build or test). Exit 2 sends the failures back and
+# the agent keeps working; exit 0 lets it stop. Skips when no code changed; nightctl gate
+# reuses the last green result while nothing but docs changed since, so a builder that ran the gate itself
+# pays nothing here. Gives up after 3 refusals in a row (the runner's own gate then catches it), so it never
+# loops forever.
+$ErrorActionPreference = 'Stop'
+$root = if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else { (Resolve-Path "$PSScriptRoot/../..").Path }
+$night = Join-Path $root '.claude/night'
+if (-not (Test-Path (Join-Path $night 'active'))) { exit 0 }
+Set-Location $root
+
+$hookInput = [Console]::In.ReadToEnd() | ConvertFrom-Json
+$tries = Join-Path $night 'stop-tries'
+
+$code = @('ReelNest.Api', 'ReelNest.Api.Tests', 'ReelNest.Web/src', 'ReelNest.Web/*.json', 'ReelNest.sln')
+$changed = git status --porcelain -- $code
+if (-not $changed) { exit 0 }
+
+$count = if (Test-Path $tries) { [int](Get-Content $tries -Raw) } else { 0 }
+if ($hookInput.stop_hook_active -and $count -ge 3) {
+    Remove-Item -Force $tries
+    exit 0
+}
+
+$result = & pwsh -NoProfile -File (Join-Path $root 'scripts/night/nightctl.ps1') gate | Select-Object -Last 1 | ConvertFrom-Json
+if ($result.green) {
+    Remove-Item -Force -ErrorAction SilentlyContinue $tries
+    exit 0
+}
+
+Set-Content -Path $tries -Value ($count + 1) -Encoding utf8
+[Console]::Error.WriteLine(@"
+Night gate: not done yet. No new backend warning, every test green, frontend build and tests green when it changed (try $($count + 1) of 3).
+$($result.summary)
+Full output: .claude/night/gate.txt. Fix the code, not the tests.
+"@)
+exit 2

@@ -32,6 +32,38 @@ Claude Code skills in `.claude/skills/` drive it: `/slice-new` (steps 1-2), `/sl
 5. **Review** the diff (`/code-review`).
 6. **Close**: tick the slice in `roadmap.md`, record lessons, move the folder to `archive/`.
 
+## Night run: a whole milestone unattended
+
+The same loop, run by agents with nobody at the keyboard, one slice after another until a milestone is done. Each step is a fresh agent; they hand over through `slices/<id>/slice.md` and `.claude/night/` (scratch, not in git). `.claude/autonomous.md` replaces every "ask the owner" step: what an agent may decide (and notes as `Decided overnight`), when it blocks (`.claude/night/BLOCKED.md`), and what it never does.
+
+1. **Prepare** (day, with the owner): `/night-prep M5` asks only the questions the docs leave open (shape-first rows, roles, settings, too-big rows to split) and commits the answers into the roadmap rows.
+2. **Run**, one of two ways; both do the same steps:
+
+   | | `/night M5` | `pwsh scripts/night/night.ps1 -Milestone M5` |
+   |---|---|---|
+   | Loop | `.claude/workflows/night.js` in this Claude session | PowerShell, a fresh `claude -p` per step |
+   | Routine steps (start, next, gate, commit) | a Haiku agent runs `nightctl.ps1` | run directly, no tokens |
+   | Cost | read the session's usage afterwards | per step in `.claude/night/cost.csv`; stops at `-MaxCost` (default $60) |
+   | Extra limits | max slices, tries | also `-Until 07:00`, `-MaxTurns`, `-ShortCache`, `-Push` |
+   | Watch | `/workflows` | `.claude/night/night.log`, `report.md` |
+
+   The workflow is also the command `/night-slices M5 [max slices] [branch]` (or `all`, or `probe`): the same run (`nightctl start` still refuses a dirty tree and `master`) without `/night`'s check that the milestone was prepared and its morning report, so prefer `/night`. Bare `/night-slices` starts nothing. The model can start `/night-slices` but not `/night`. From a terminal (`claude -p "/night M5"`), a workflow needs `CLAUDE_CODE_WORKFLOWS=1` in the environment: without it `claude -p` has no Workflow tool, and the model imitates the workflow by hand instead.
+
+   Per slice: `nightctl next` lists the open rows (a planner agent picks one only when it is not obvious) → `slice-new` → `slice-implement all` → gate → two reviewers (correctness, scope and conventions) → back to implement with their findings, up to 3 tries → `slice-close` → gate → one commit. A failed or blocked slice is parked on `failed/<id>-<stamp>` and the run stops.
+3. **Morning**: read the report, the `Decided overnight` notes and anything **added overnight**; do the manual checks (`docs/dev/manual-checks.md`); merge the night branch into `master` with `git merge --no-ff`. Nothing is pushed unless `-Push`.
+
+`scripts/night/nightctl.ps1` owns git and the gate: `start` (clean tree, branch `night/m5-<date>`, the backend's warnings as baseline), `next`, `gate` (no new backend warning, `dotnet test`; `ng build` and `ng test` in ChromeHeadless when `ReelNest.Web` changed; `docker compose build` when a Dockerfile or compose file changed and Docker runs; a green result is reused while nothing but docs changed), `commit`, `fail`, `finish`. The hooks live in the frontmatter of the `night-*` agents (`.claude/agents/`), not in `.claude/settings.json`, so ordinary sessions never run them (each one starts `pwsh`, about 0.6 s per tool call). They act only while `.claude/night/active` exists. Every night agent has `night-guard.ps1`, which refuses git, starting or stopping containers, `yt-dlp` on the host, the owner's files, switched-off tests and edits to the run's own setup. `night-builder` also has `night-stop-gate.ps1`, which keeps it working until the gate is green, and `night-session-start.ps1`, which tells it where the run stands (with `--agent` in `night.ps1` only: a workflow subagent gets no SessionStart, its prompt says the same). Night agents have no Agent tool, since a subagent would not carry the guard. `pwsh scripts/night/test-hooks.ps1` checks where the hooks are and what the guard refuses; with `-Live` (a few cents) the `night-hook-probe` test agent shows that Claude Code still runs frontmatter hooks both ways. `/night probe` (or `/night-slices probe`) runs the same check through the workflow and changes nothing. Run them after a Claude Code update. The ways to start a run, how they differ and what was tested: [`night-run-entry-points.md`](night-run-entry-points.md).
+
+Cost choices (from the first milestone runs in another project, about $9 a slice; none measured here yet):
+
+- A red gate after close runs once more before the slice is parked, and every red gate is kept as `gate-red-<stamp>.txt` (one flaky test ended a night there).
+- One full gate per slice: `nightctl gate` reuses its last green result while HEAD and every change outside `.dev-flow`, `docs` and `*.md` are the same, so the builder's own gate, its Stop hook, the runner's gate and the gate after close don't each run the tests again (the trial ran 4 full gates for one slice).
+- One agent type per role (`.claude/agents/night-*.md`) with only the tools it needs; no MCP servers in `night.ps1`.
+- Models per step: Haiku for routine steps, Sonnet for the planner, `slice-close` and the scope reviewer, Opus for `slice-new`, implement and the correctness reviewer. A row the planner marks low risk (docs, settings, names) is implemented on Sonnet first, Opus on a retry. Effort: low for routine steps and the planner, medium for implement and close, high for `slice-new` and reviews.
+- The planner reads `nightctl next`'s short list, not the whole roadmap; the reviewers read one `diff.patch` written by the green gate; a retry review checks only the earlier findings and the code changed for them.
+- Agents search before reading and run single test classes while working (`autonomous.md`, "Reading").
+- Not done: resuming the builder's session on a retry (carries the old context, may cost more), `--bare` (skips the guard hook).
+
 ## Big architecture change
 
 Use this path instead of a single slice if any answer is yes:

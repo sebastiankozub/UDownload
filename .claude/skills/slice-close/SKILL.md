@@ -25,3 +25,16 @@ Anything failing or unconfirmed: list it and stop. Close anyway only if the user
 8. `git mv` the folder to `.dev-flow/archive/<yyyy-mm-dd>-<id>/` (plain `mv` if untracked).
 
 Then offer one commit for the close.
+
+## Night run
+
+While `.claude/night/active` exists, follow `.claude/autonomous.md`:
+
+- Verify step 1 with `pwsh -NoProfile -File scripts/night/nightctl.ps1 gate`. Step 2: manual checks you could
+  not run stay open under **Notes** (`Open manual check (overnight): ...`), go to `docs/dev/manual-checks.md`
+  as in "Close anyway", and do not stop the close. Step 3: the runner has already reviewed the diff, so skip it.
+- Anything else failing: block instead of closing.
+- In `roadmap.md` set the row `done`; set a next row `next` only outside the milestone being run.
+- Do not commit. Write the commit message to `.claude/night/commit-msg.txt`: a Conventional Commit
+  (`feat(rest): ...`, `fix(front): ...`; scopes in `CLAUDE.md`), lowercase, imperative, no trailing period,
+  saying what the slice delivered, then a body with the roadmap id and the details. The runner commits.
