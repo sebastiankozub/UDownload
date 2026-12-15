@@ -20,7 +20,7 @@ ReelNest (UDownload before INFRA-4): self-hosted YouTube helper (search, inspect
 | before writing code | `.dev-flow/lessons.md` (short) |
 | domain words and rules; plans | `.dev-flow/domain.md`, `.dev-flow/roadmap.md`, `docs/dev/ideas.md`: search by keyword, don't read whole. Read `ideas.md` and `roadmap.md` before proposing features |
 
-Work follows `.dev-flow/README.md` (slices, TDD, light DDD) via the `slice-new`, `slice-implement`, `slice-close` skills. Doc upkeep table: `docs/dev/README.md`.
+Work follows `.dev-flow/README.md` (slices, TDD, light DDD) via the `slice-new`, `slice-implement`, `slice-close` skills. A whole milestone runs unattended with `/night-prep M5`, then `/night M5` or `pwsh scripts/night/night.ps1 -Milestone M5` (`.dev-flow/README.md`, "Night run"; rules in `.claude/autonomous.md`). Doc upkeep table: `docs/dev/README.md`.
 
 ## Technical rules
 

@@ -381,3 +381,6 @@ data/*
 # Untracked overrides of .env / .env.dev (passwords): see docker-compose.yml.
 .env.local
 .env.dev.local
+
+# Night run scratch (scripts/night, /night): logs, gate output, hand-over files
+.claude/night/
