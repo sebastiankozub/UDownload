@@ -18,6 +18,9 @@ $testFile = '(ReelNest\.Api\.Tests[\\/][^|;&]*\.cs|\.spec\.ts)\b'
 # The repository's own cookies/, download/ and data/ folders, relative or under the root; not /home/app/... in the container.
 $rootPattern = [regex]::Escape(($root -replace '\\', '/')) -replace '/', '[\\/]'
 $ownerFiles = "(^|[\s""'=(])(\.[\\/]|$rootPattern[\\/])?(cookies|download|data)[\\/]"
+# nightctl's own records under .claude/night: the last green gate (reused while nothing but docs changed),
+# the warnings baseline, the start commit and the night-mode flag.
+$gateRecords = '\b(last-green\.json|warnings-baseline\.txt|start\.json)\b|\.claude[\\/]night[\\/]active\b'
 
 if ($tool -in 'Bash', 'PowerShell') {
     $c = [string]$in.command
@@ -35,6 +38,7 @@ if ($tool -in 'Bash', 'PowerShell') {
         '\bdocker\s+(stop|start|restart|rm|kill|run)\b'    = 'Containers are never started or stopped in a night run.'
         '(^|[;&|(]\s*|\bnpx\s+)yt-dlp\b'                   = 'yt-dlp never runs on the host; use docker exec into a running reelnest-api container.'
         "$ownerFiles"                                      = 'cookies/, download/ and data/ are the owner''s files.'
+        "$gateRecords"                                     = 'The gate''s records are written by nightctl only: a green gate is reused while its key matches.'
     }
     foreach ($pattern in $rules.Keys) {
         if ($c -match $pattern) { Deny $rules[$pattern] }
@@ -56,6 +60,7 @@ if ($tool -in 'Edit', 'Write', 'MultiEdit', 'NotebookEdit') {
         Deny "$rel is part of the night run's own setup."
     }
     if ($rel -match '^(cookies|download|data)/') { Deny "$rel is the owner's file." }
+    if ($rel -match '^\.claude/night/(last-green\.json|warnings-baseline\.txt|start\.json|active)$') { Deny "$rel is written by nightctl only." }
     if ($rel -match '^ReelNest\.Api\.Tests/.*\.cs$' -or $rel -match '\.spec\.ts$') {
         $text = @($in.new_string, $in.content) + @($in.edits | ForEach-Object { $_.new_string }) -join "`n"
         if ($text -match '\[\s*(Fact|Theory)\s*\([^\]]*\bSkip\s*=' -or $text -match '\b(xit|xdescribe|fit|fdescribe)\s*\(') {

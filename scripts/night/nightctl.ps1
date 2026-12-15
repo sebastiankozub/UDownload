@@ -12,13 +12,17 @@
                                        in progress), of one milestone or of all, with the roadmap's intro
                                        (the suggested order). Each row says whether it was in the roadmap
                                        when the run started (planned). Reads only; no tokens needed.
-  gate    [-Web] [-Docker]             Backend: dotnet build of ReelNest.Api.Tests (no new warning against
+  gate    [-Web] [-Docker] [-Fresh]    Backend: dotnet build of ReelNest.Api.Tests (no new warning against
                                        the start's baseline) and dotnet test. Frontend, when ReelNest.Web
                                        changed or with -Web: ng build and ng test in ChromeHeadless. Docker,
                                        when a Dockerfile, compose file or ReelNest.Web/docker changed or with
                                        -Docker: docker compose build (skipped, not red, when Docker is down).
                                        Writes .claude/night/gate.txt; a red gate is also kept as
                                        gate-red-<stamp>.txt; a green one writes diff.patch for the reviewers.
+                                       A green gate is reused while nothing but docs changed (same HEAD, same
+                                       change outside .dev-flow, docs and *.md): the builder's own gate, its
+                                       Stop hook, the runner's gate and the gate after close then cost one
+                                       full run per slice, not four. -Fresh, -Web or -Docker always run it.
   commit  -Slice id                    Commit everything as the slice's one commit (message from
                                        .claude/night/commit-msg.txt).
   fail    -Slice id -Reason r          Park the attempt on failed/<id>-<stamp>, go back to the night branch.
@@ -34,7 +38,8 @@ param(
     [string]$Slice,
     [string]$Reason = 'stopped',
     [switch]$Web,
-    [switch]$Docker
+    [switch]$Docker,
+    [switch]$Fresh
 )
 
 $ErrorActionPreference = 'Stop'
@@ -56,6 +61,25 @@ function Out-Result([bool]$Ok, [hashtable]$Data) {
     $Data.ok = $Ok
     $Data | ConvertTo-Json -Compress -Depth 6
     if ($Ok) { exit 0 } else { exit 1 }
+}
+
+# What a gate's result depends on: HEAD and every change outside the docs (.dev-flow, docs, *.md), which no
+# build or test reads. Same key, same result, so a green gate is reused instead of run again.
+function Get-GateKey {
+    $spec = @('.', ':(exclude).dev-flow', ':(exclude)docs', ':(exclude,glob)**/*.md')
+    $files = @(git ls-files --others --exclude-standard -- $spec)
+    $hashes = if ($files) { @(git hash-object -- $files) } else { @() }
+    $untracked = for ($i = 0; $i -lt $files.Count; $i++) { "$($files[$i]) $($hashes[$i])" }
+    $state = (@(git rev-parse HEAD) + @(git diff HEAD -- $spec 2>$null) + @($untracked)) -join "`n"
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    [Convert]::ToHexString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($state)))
+}
+
+# One copy of the change for the reviewers, new files included.
+function Write-DiffPatch {
+    $patch = git diff HEAD 2>$null | Out-String
+    foreach ($file in git ls-files --others --exclude-standard) { $patch += git diff --no-index -- /dev/null $file 2>$null | Out-String }
+    Set-Content -Path (Join-Path $night 'diff.patch') -Value $patch -Encoding utf8
 }
 
 function Get-Branch { (git rev-parse --abbrev-ref HEAD).Trim() }
@@ -106,8 +130,8 @@ switch ($Verb) {
             if ($LASTEXITCODE -eq 0) { git switch -q $Branch } else { git switch -q -c $Branch }
             if ($LASTEXITCODE -ne 0) { Out-Result $false @{ message = "Could not switch to $Branch." } }
         }
-        foreach ($f in 'BLOCKED.md', 'review.md', 'review-1.md', 'review-2.md', 'commit-msg.txt', 'last-green',
-            'stop-tries', 'diff.patch', 'next.json') {
+        foreach ($f in 'BLOCKED.md', 'review.md', 'review-1.md', 'review-2.md', 'commit-msg.txt', 'last-green.json',
+            'stop-tries', 'diff.patch', 'next.json', 'close-notes.md') {
             Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $night $f)
         }
         $build = Invoke-BackendBuild
@@ -140,6 +164,17 @@ switch ($Verb) {
 
     'gate' {
         $out = Join-Path $night 'gate.txt'
+        $key = Get-GateKey
+        $greenFile = Join-Path $night 'last-green.json'
+        if (-not ($Fresh -or $Web -or $Docker) -and (Test-Path $greenFile)) {
+            $last = Get-Content $greenFile -Raw | ConvertFrom-Json
+            if ($last.key -eq $key) {
+                Write-DiffPatch
+                Write-NightLog "GATE reused (no code changed since the last green gate) web=$($last.web) docker=$($last.docker)"
+                Out-Result $true @{ green = $true; reused = $true; warnings = 0; web = $last.web; docker = $last.docker
+                    summary = "$($last.summary) (reused: no code changed since the last green gate)"; log = '.claude/night/gate.txt' }
+            }
+        }
         $sections = [ordered]@{}
         $problems = @()
 
@@ -206,15 +241,13 @@ switch ($Verb) {
             (@($problems) + @($detail)) -join "`n"
         }
         if ($green) {
-            # One copy of the change for the reviewers, new files included.
-            $patch = git diff HEAD 2>$null | Out-String
-            foreach ($file in git ls-files --others --exclude-standard) { $patch += git diff --no-index -- /dev/null $file 2>$null | Out-String }
-            Set-Content -Path (Join-Path $night 'diff.patch') -Value $patch -Encoding utf8
+            Write-DiffPatch
+            @{ key = $key; web = $webState; docker = $dockerState; summary = $summary } | ConvertTo-Json -Compress | Set-Content -Path $greenFile -Encoding utf8
         } else {
             Copy-Item $out (Join-Path $night "gate-red-$(Get-Date -Format 'yyyyMMdd-HHmmss').txt")
         }
         Write-NightLog "GATE green=$green newWarnings=$($newWarnings.Count) web=$webState docker=$dockerState $counts"
-        Out-Result $green @{ green = $green; warnings = $newWarnings.Count; web = $webState; docker = $dockerState; summary = $summary; log = '.claude/night/gate.txt' }
+        Out-Result $green @{ green = $green; reused = $false; warnings = $newWarnings.Count; web = $webState; docker = $dockerState; summary = $summary; log = '.claude/night/gate.txt' }
     }
 
     'commit' {
@@ -231,7 +264,7 @@ switch ($Verb) {
         git commit -q -F $tmp
         if ($LASTEXITCODE -ne 0) { Out-Result $false @{ message = 'git commit failed.' } }
         $sha = (git rev-parse --short HEAD).Trim()
-        foreach ($f in $msgFile, $tmp, 'review.md', 'review-1.md', 'review-2.md', 'diff.patch', 'last-green', 'stop-tries') {
+        foreach ($f in $msgFile, $tmp, 'review.md', 'review-1.md', 'review-2.md', 'diff.patch', 'last-green.json', 'stop-tries', 'close-notes.md') {
             Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $night (Split-Path $f -Leaf))
         }
         Write-NightLog "COMMIT $Slice $sha"

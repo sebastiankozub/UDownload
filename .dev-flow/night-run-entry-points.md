@@ -96,11 +96,12 @@ A subagent (also a workflow agent) gets no SessionStart. The workflow puts the s
 | `--max-turns` accepted (missing from `claude --help`) | yes |
 | `--output-format json` gives `total_cost_usd` (for `cost.csv` and `-MaxCost`) | yes ($0.0004 for one probe run) |
 | Bare `/night-slices` in a session (no arguments) | stopped at once with "nothing started", no agent started; `args` came in as `null` |
+| Probe from a session whose folder had moved into another worktree | `seen: []`, yet the hooks fired: they wrote to the session's first folder (`CLAUDE_PROJECT_DIR`), and the report step read the worktree's empty file. Run the probe from the checkout the session started in |
 | `/night-slices` typed arguments | before the fix, the string was read as "no milestone", so `/night-slices M5` would have run every milestone. Now `M5 3 night/m5`, `all` and `probe` are parsed in any order. A bare `/night-slices` starts nothing |
 
 ### Guard decisions
 
-`scripts/night/test-hooks.ps1` runs these against a scratch folder in night mode. Exit 2 means refused, 0 means allowed; all 31 cases gave the expected exit code.
+`scripts/night/test-hooks.ps1` runs these against a scratch folder in night mode. Exit 2 means refused, 0 means allowed; all 35 cases gave the expected exit code.
 
 | Refused (2) | Allowed (0) |
 |---|---|
@@ -111,6 +112,7 @@ A subagent (also a workflow agent) gets no SessionStart. The workflow puts the s
 | deleting a test (`rm ...Tests.cs`, `Remove-Item ...spec.ts`), `rm -rf ReelNest.Api` | `rm -rf ReelNest.Web/dist` |
 | Write to `.claude/skills/`, `scripts/night/` | Write `.claude/night/BLOCKED.md`, `ReelNest.Api/X.cs`, a normal spec |
 | `[Fact(Skip = ...)]`, `xit`, `fdescribe`, an emptied test file | `pwsh -NoProfile -File scripts/night/nightctl.ps1 gate` |
+| Write `.claude/night/last-green.json`, `Set-Content .claude/night/last-green.json`, `rm .claude/night/active` | Write `.claude/night/close-notes.md` |
 
 ### Runner verbs
 
@@ -118,6 +120,8 @@ A subagent (also a workflow agent) gets no SessionStart. The workflow puts the s
 |---|---|
 | `nightctl next -Milestone M5` | the 7 open M5 rows (FILE-6 to FILE-12), each `planned: true`, and the roadmap's intro. An unknown milestone is refused |
 | `nightctl gate -Web` | green: 618 backend tests, 323 frontend tests, no new warning, `diff.patch` with new files; 1 min 24 s |
+| `nightctl gate` reuse (2026-12-15, backend only) | full 41 s; same tree again: reused, 2 s; after a `.dev-flow` edit: reused, 1 s; after a one-line `.cs` edit: full, 33 s; `-Fresh`: full, 32 s |
+| Stop hook with night mode on and a code change | first call ran a full gate (28 s, green, exit 0); the second reused it (2 s, exit 0) |
 | `nightctl start`, `fail`, `finish` on a throwaway branch | baseline of 7 warnings recorded; `fail` parked an untracked file on `failed/selftest-...` and returned to a clean tree; `finish` switched night mode off (both branches deleted afterwards) |
 
 ## Trial run: `/night-slices M5 1` (2026-12-15)
@@ -144,15 +148,18 @@ The planner picked FILE-6 by table order. Its row was stale: the fix had landed 
 | After the run | `/night M5` | `/night-slices M5 1` | `night.ps1` |
 |---|---|---|---|
 | Report | the skill writes it | **none.** Only the result JSON: rebuild the report from it, `.claude/night/night.log` and the archived `slice.md` | `.claude/night/report.md` |
-| Reviewers' notes | as returned | **partly stale.** The result's `notes` are the reviewers' notes from before close; the archived `slice.md` has the ones still true | from `review-*.md` |
+| Reviewers' notes | as returned | the ones `slice-close` kept in `slice.md` (they were partly stale in the trial; fixed since, see below) | the ones `slice-close` kept, from `close-notes.md` |
 | Cost | none | **none:** the session shows tokens, not dollars, and the 6 routine steps each used a Haiku agent | `cost.csv`, capped by `-MaxCost` |
 | Read the commit, do the manual checks (`docs/dev/manual-checks.md`), `git merge --no-ff` the night branch | you | you | you |
 
-### Defects the trial found (not fixed yet)
+### Defects the trial found
 
-- `.claude/workflows/night.js`: when the implement agent returns `blocked`, the slice is parked as "not green and reviewed after N tries" instead of "blocked in implement".
-- `.claude/workflows/night.js`: the result's `notes` are the reviewers' notes from before close, so some are already done or out of date when they reach the report.
-- `.claude/workflows/night.js`: each slice runs 4 gates where 2 would do. The implement agent and `slice-close` each run the gate, then the runner runs it again straight after. That is about 40 s per extra gate, and about 1.5 min when the frontend changed.
+Fixed on 2026-12-15, in both `night.js` and `night.ps1` where they applied:
+- **Blocked in implement, parked with the wrong reason.** In `night.js` a `blocked` implement result was parked as "not green and reviewed after N tries". It is now parked as "blocked in slice-implement" (or "the implement agent gave no result on try N"). `night.ps1` already parked it as "blocked"; it now says "blocked in slice-implement" too.
+- **Stale reviewer notes.** The result passed on the reviewers' notes from before close, so some were already done or out of date. Now `slice-close` returns the ones it recorded in `slice.md` (`notesKept` in the workflow, `.claude/night/close-notes.md` for `night.ps1`), and only those reach the result and `report.md`.
+- **4 gates per slice.** The implement agent, its Stop hook, the runner and the gate after close each ran a full gate: about 40 s each, about 1.5 min when the frontend changed. Now `nightctl gate` keeps the last green result in `.claude/night/last-green.json` under a key: HEAD plus every change outside `.dev-flow`, `docs` and `*.md`. While the key matches, the gate is reused in 1 to 2 s. So a slice costs one full gate, plus one more only when `slice-close` touches code. A red gate is never reused, so the second try after a red close is a real run. `-Fresh`, `-Web` or `-Docker` always run it. The guard refuses any agent edit or command touching `last-green.json`, the warnings baseline, `start.json` or `.claude/night/active`, so an agent can't fake a green gate. The Stop hook no longer keeps its own fingerprint; it calls `nightctl gate` and gets the same reuse.
+
+Still open:
 - A new worktree gets a copy of the main checkout's `.claude/night/` (ignored by git, but copied anyway). `nightctl start` overwrites what matters (`start.json`, the warnings baseline), but `night.log` starts with the old lines.
 
 ## Starting by itself
@@ -177,7 +184,7 @@ The only check it skips is `/night`'s question about whether the milestone was p
 pwsh scripts/night/test-hooks.ps1
 ```
 
-This is free. It checks where the hooks are and runs the 31 guard cases.
+This is free. It checks where the hooks are and runs the 35 guard cases.
 
 ```powershell
 pwsh scripts/night/test-hooks.ps1 -Live

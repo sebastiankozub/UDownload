@@ -80,6 +80,16 @@ const STEP = {
   },
   required: ['blocked', 'summary'],
 }
+// slice-close also says which reviewers' notes it kept: the reviewers wrote theirs before close, and some
+// stop being true once close has updated the docs.
+const CLOSE = {
+  type: 'object',
+  properties: {
+    ...STEP.properties,
+    notesKept: { type: 'array', items: { type: 'string' }, description: "the reviewers' notes you recorded under Notes in slice.md, as written there; none if you dropped them all" },
+  },
+  required: ['blocked', 'summary', 'notesKept'],
+}
 const REVIEW = {
   type: 'object',
   properties: {
@@ -96,6 +106,9 @@ const ctl = (verb, label, phase) => agent(
   { schema: CTL_RESULT, label, phase, effort: 'low', model: 'haiku', agentType: 'night-runner' })
 
 // A red gate after close is run once more before the slice is parked: one flaky test must not end the night (cost note 1).
+// nightctl gate reuses the last green result while nothing but docs changed, so the builder's own gate, its
+// Stop hook, the runner's gate after implement and the gate after close cost one full run per slice; only a
+// close that touched code runs it again. A red result is never reused, so the second try here is a real one.
 const gateTwice = async (label) => {
   let gate = await ctl('gate', label, 'Slices')
   if (!gate || !gate.green) {
@@ -178,7 +191,7 @@ ${JSON.stringify({ openFolders: folders, candidates: rows, order: list.order })}
     if (!shaped || shaped.blocked) { await park(id, 'blocked in slice-new'); break }
   }
 
-  let passed = false, feedback = '', earlier = '', notes = [], tries = 0
+  let passed = false, feedback = '', earlier = '', notes = [], tries = 0, stoppedIn = ''
   for (let t = 1; t <= MAX_TRIES && !passed; t++) {
     tries = t
     const built = await agent(
@@ -187,7 +200,8 @@ ${JSON.stringify({ openFolders: folders, candidates: rows, order: list.order })}
       `\nBefore you finish, run: ${CTL} gate (allow it 10 minutes). It must report green.`,
       { schema: STEP, label: `implement ${id} #${t}`, phase: 'Slices', effort: 'medium',
         model: next.risk === 'low' && t === 1 ? 'sonnet' : 'opus', agentType: 'night-builder' })
-    if (!built || built.blocked) break
+    if (!built) { stoppedIn = `the implement agent gave no result on try ${t}`; break }
+    if (built.blocked) { stoppedIn = 'blocked in slice-implement'; break }
 
     const gate = await ctl('gate', `gate ${id} #${t}`, 'Slices')
     if (!gate || !gate.green) {
@@ -219,12 +233,12 @@ pass is false only for findings that must be fixed before the slice closes; put 
       if (must.length) earlier = `\nAn earlier review failed with the findings below. Check that each is fixed and review the code changed to fix them; do not review the rest again.\n${feedback}`
     }
   }
-  if (!passed) { await park(id, `not green and reviewed after ${tries} tries`); break }
+  if (!passed) { await park(id, stoppedIn || `not green and reviewed after ${tries} tries`); break }
 
   const closed = await agent(
     `${NIGHT}\nRead .claude/skills/slice-close/SKILL.md and follow it for slice ${id}, including its "Night run" section (write the commit message to .claude/night/commit-msg.txt; do not commit).` +
-    (notes.length ? `\nReviewers' notes for the owner; record the ones still true under Notes in slice.md before archiving:\n${notes.map(x => `- ${x}`).join('\n')}` : ''),
-    { schema: STEP, label: `slice-close ${id}`, phase: 'Slices', effort: 'medium', model: 'sonnet', agentType: 'night-builder' })
+    (notes.length ? `\nReviewers' notes for the owner; record the ones still true under Notes in slice.md before archiving, and return those, as recorded, in notesKept:\n${notes.map(x => `- ${x}`).join('\n')}` : ''),
+    { schema: CLOSE, label: `slice-close ${id}`, phase: 'Slices', effort: 'medium', model: 'sonnet', agentType: 'night-builder' })
   if (!closed || closed.blocked) { await park(id, 'blocked in slice-close'); break }
 
   const gate = await gateTwice(`gate ${id} after close`)
@@ -232,7 +246,7 @@ pass is false only for findings that must be fixed before the slice closes; put 
   const commit = await ctl(`commit -Slice ${id}`, `commit ${id}`, 'Slices')
   if (!commit || !commit.ok) { await park(id, `commit failed: ${commit && commit.message}`); break }
 
-  done.push({ id: next.id, slice: id, milestone: next.milestone, addedOvernight: added, sha: commit.sha, tries, web: gate.web, docker: gate.docker, openManualChecks: closed.openManualChecks || [], notes })
+  done.push({ id: next.id, slice: id, milestone: next.milestone, addedOvernight: added, sha: commit.sha, tries, web: gate.web, docker: gate.docker, openManualChecks: closed.openManualChecks || [], notes: closed.notesKept || [] })
   log(`${id} done as ${commit.sha}${added ? ' (added overnight: the owner reviews the decision that filed it)' : ''}`)
 }
 

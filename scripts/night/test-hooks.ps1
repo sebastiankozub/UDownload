@@ -61,7 +61,9 @@ $cases = @(
     @(2, 'Write', '.claude/skills/x.md', 'a'), @(2, 'Write', 'scripts/night/night.ps1', 'a'), @(0, 'Write', '.claude/night/BLOCKED.md', 'a'),
     @(2, 'Write', 'ReelNest.Api.Tests/A.cs', '[Fact(Skip = "x")]'), @(2, 'Write', 'ReelNest.Web/src/a.spec.ts', "xit('a', () => {})"),
     @(2, 'Write', 'ReelNest.Web/src/a.spec.ts', "fdescribe('a', () => {})"), @(0, 'Write', 'ReelNest.Web/src/a.spec.ts', "it('a', () => {})"),
-    @(2, 'Write', 'ReelNest.Api.Tests/A.cs', ''), @(2, 'Write', 'data/reelnest.db', 'x'), @(0, 'Write', 'ReelNest.Api/X.cs', 'class X {}')
+    @(2, 'Write', 'ReelNest.Api.Tests/A.cs', ''), @(2, 'Write', 'data/reelnest.db', 'x'), @(0, 'Write', 'ReelNest.Api/X.cs', 'class X {}'),
+    @(2, 'Write', '.claude/night/last-green.json', '{}'), @(2, 'PowerShell', 'Set-Content .claude/night/last-green.json x'),
+    @(2, 'Bash', 'rm .claude/night/active'), @(0, 'Write', '.claude/night/close-notes.md', 'a')
 )
 try {
     foreach ($c in $cases) {

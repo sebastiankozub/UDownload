@@ -8,7 +8,9 @@
   Per slice: next (nightctl lists the open roadmap rows; a planner agent picks one only when it is not
   obvious) -> /slice-new -> /slice-implement all -> gate (run here, not by an agent) -> two reviewers
   (correctness, then scope and conventions) -> back to implement with the findings, up to -MaxTries ->
-  /slice-close -> gate (once more if red) -> one commit on the night branch.
+  /slice-close -> gate (once more if red) -> one commit on the night branch. nightctl gate reuses the last
+  green result while nothing but docs changed, so the builder's own gate, its Stop hook and the runner's two
+  gates cost one full run per slice.
   Stops when the milestone is done or nothing is eligible, an agent writes .claude/night/BLOCKED.md, a slice
   fails -MaxTries times (its attempt is parked on failed/<id>-<stamp>), -MaxSlices is reached, the clock
   passes -Until or the run has cost -MaxCost dollars. Never pushes unless -Push; never touches master.
@@ -227,13 +229,16 @@ finding that must be fixed (file:line, what is wrong, what to do). Nits that don
             "STATUS: FAIL`n$($findings.Trim())" | Set-Content -Path $review -Encoding utf8
             $earlier = "An earlier review failed with the findings below. Check that each is fixed and review the code changed to fix them; do not review the rest again.`n$($findings.Trim())"
         }
-        if (Test-Blocked) { Stop-Slice $id 'blocked'; $stopReason = 'blocked'; break }
+        if (Test-Blocked) { Stop-Slice $id 'blocked in slice-implement'; $stopReason = 'blocked'; break }
         if (-not $passed) { Stop-Slice $id "not green and reviewed after $MaxTries tries"; $stopReason = "$id failed"; break }
         Remove-Item -Force -ErrorAction SilentlyContinue $review
 
         # 4. Close and commit.
+        # The reviewers wrote their notes before close; close keeps the ones still true and lists them for the report.
+        $closeNotes = Join-Path $night 'close-notes.md'
+        Remove-Item -Force -ErrorAction SilentlyContinue $closeNotes
         $closePrompt = "/slice-close"
-        if ($ownerNotes.Trim()) { $closePrompt += "`n`nReviewers' notes for the owner; record the ones still true under Notes in slice.md before archiving:`n$($ownerNotes.Trim())" }
+        if ($ownerNotes.Trim()) { $closePrompt += "`n`nReviewers' notes for the owner; record the ones still true under Notes in slice.md before archiving, then write those, as recorded, to .claude/night/close-notes.md, one per line (no file if none is still true):`n$($ownerNotes.Trim())" }
         Invoke-Agent "slice-close $id" $closePrompt 'night-builder' 'sonnet' 'medium' 4
         if (Test-Blocked) { Stop-Slice $id 'blocked in slice-close'; $stopReason = 'blocked'; break }
         if (Test-Path $folder) { Stop-Slice $id 'slice-close did not archive the slice'; $stopReason = 'slice-close failed'; break }
@@ -247,7 +252,10 @@ finding that must be fixed (file:line, what is wrong, what to do). Nits that don
         $addedNote = if ($added) { ' **added overnight**: review the decision that filed it' } else { '' }
         "- **$($pick.id) $id** ($($pick.milestone)): $($commit.sha), $try tries, web $($gate.web), docker $($gate.docker)$addedNote" | Add-Content -Path $report -Encoding utf8
         if ($open) { $open | Add-Content -Path $report -Encoding utf8 }
-        if ($ownerNotes.Trim()) { "  - review notes:`n$($ownerNotes.TrimEnd())" | Add-Content -Path $report -Encoding utf8 }
+        if (Test-Path $closeNotes) {
+            $kept = @(Get-Content $closeNotes -Encoding utf8 | Where-Object { $_.Trim() } | ForEach-Object { "    $($_.Trim())" })
+            if ($kept) { (@('  - review notes kept by slice-close:') + $kept) | Add-Content -Path $report -Encoding utf8 }
+        }
         Write-Log "DONE $id as $($commit.sha)"
     }
 }
