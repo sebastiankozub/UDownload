@@ -30,5 +30,12 @@ namespace ReelNest.Api.Host
         public string OldDatabaseFile => $"{DataRoot}/{OldDatabaseFileName}";
 
         public const string OldDatabaseFileName = "udownload.db";
+
+        /// <summary>
+        /// Reuse SQLite connections (on unless set to false). The tests switch it off: when one thread returns a connection while
+        /// another calls <c>SqliteConnection.ClearAllPools</c>, Microsoft.Data.Sqlite 8 can keep that connection open in a pool
+        /// nothing clears any more, and Windows then cannot delete the file.
+        /// </summary>
+        public bool PoolConnections { get; set; } = true;
     }
 }

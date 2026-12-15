@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Data.Sqlite;
 using ReelNest.Api.Host;
 
 namespace ReelNest.Api.Tests;
@@ -33,6 +32,8 @@ public sealed class TestApp(Action<IWebHostBuilder>? configure = null, TestDataF
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("Storage:DataPath", DataFolder);
+        // No pooled connection may outlive a test: a pool cleared by another test at the wrong moment keeps it open (StorageOptions).
+        builder.UseSetting("Storage:PoolConnections", "false");
         configure?.Invoke(builder);
     }
 
@@ -50,8 +51,6 @@ public sealed class TestDataFolder : IDisposable
 
     public void Dispose()
     {
-        // Pooled connections keep the database file open on Windows.
-        SqliteConnection.ClearAllPools();
         if (Directory.Exists(Path))
             Directory.Delete(Path, recursive: true);
     }

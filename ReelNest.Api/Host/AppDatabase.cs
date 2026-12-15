@@ -37,7 +37,7 @@ namespace ReelNest.Api.Host
             options.UseSqlite(connection, sqlite => sqlite.MigrationsHistoryTable(module.HistoryTable));
 
         public static string ConnectionString(StorageOptions storage) =>
-            new SqliteConnectionStringBuilder { DataSource = storage.DatabaseFile }.ToString();
+            new SqliteConnectionStringBuilder { DataSource = storage.DatabaseFile, Pooling = storage.PoolConnections }.ToString();
 
         /// <summary>
         /// Creates the data folder when missing and applies every module's migrations (R43):

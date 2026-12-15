@@ -1,6 +1,8 @@
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using ReelNest.Api.Host;
+using ReelNest.Api.Profiles;
 
 namespace ReelNest.Api.Tests.Host;
 
@@ -20,9 +22,26 @@ public sealed class AppDatabaseTests
         Assert.Empty(tables.Where(table => !prefixes.Any(table.StartsWith)));
     }
 
+    [Fact]
+    public void Connections_ArePooledByDefault()
+    {
+        Assert.True(new SqliteConnectionStringBuilder(AppDatabase.ConnectionString(new StorageOptions())).Pooling);
+    }
+
+    [Fact]
+    public void TestApi_DoesNotPoolConnections()
+    {
+        using var app = new TestApp();
+        using var scope = app.Services.CreateScope();
+
+        var connection = scope.ServiceProvider.GetRequiredService<ProfilesDbContext>().Database.GetConnectionString();
+
+        Assert.False(new SqliteConnectionStringBuilder(connection).Pooling);
+    }
+
     private static List<string> Tables(string file)
     {
-        using var connection = new SqliteConnection($"Data Source={file}");
+        using var connection = new SqliteConnection($"Data Source={file};Pooling=False");
         connection.Open();
         using var command = connection.CreateCommand();
         command.CommandText = "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'";
