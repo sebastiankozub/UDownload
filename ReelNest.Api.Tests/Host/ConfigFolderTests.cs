@@ -30,6 +30,22 @@ public sealed class ConfigFolderTests : IDisposable
     }
 
     [Fact]
+    public void TemplateListsTheDownloadTimeLimit()
+    {
+        ConfigFolder.EnsureDefaults(_folder);
+
+        var file = Path.Combine(_folder, ConfigFolder.FileName);
+        var text = File.ReadAllText(file);
+
+        // Listed in the YtDlp section, commented out like the search's limit (R24).
+        Assert.Contains("//   \"SearchTimeoutSeconds\": 600,", text);
+        Assert.Contains("//   \"DownloadTimeoutSeconds\": 7200", text);
+
+        var settings = new ConfigurationBuilder().AddJsonFile(file).Build();
+        Assert.Null(settings["YtDlp:DownloadTimeoutSeconds"]);
+    }
+
+    [Fact]
     public void NeverOverwritesAnExistingFile()
     {
         var file = Path.Combine(_folder, ConfigFolder.FileName);

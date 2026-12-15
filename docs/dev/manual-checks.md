@@ -8,6 +8,7 @@ When a check passes, tick its box here (`- [x]`). When it fails, write what you 
 
 | Waiting from | Slice folder | Checks |
 |---|---|---|
+| FILE-6 `download-timeout` | `.dev-flow/archive/2026-12-15-download-timeout/` | 2 (rows 8 and 9, section 3) |
 | INFRA-4 `rename` | `.dev-flow/archive/2026-12-14-rename/` | 5 (R1-R3, R5, R6; example 10 among them) |
 | USER-10 `search-defaults` | `.dev-flow/archive/2026-12-14-search-defaults/` | 5 |
 | AUTH-10 `local-sign-up` | `.dev-flow/archive/2026-12-14-local-sign-up/` | 1 (S6, its HTTPS sign-in only) |
@@ -177,6 +178,26 @@ From `clean-empty-folders`:
   ```
 - [ ] **C2.** Remove empty folders, then Cancel: the command above shows the same as before. Open the dialog again in the dark theme and in the light theme (switch in the top bar) and at phone width (where the button is called "Clean folders"): it looks right.
 - [ ] **C3.** Remove empty folders, confirm: `download\<id>\` holds only `description.md` and `manifest.json`; the bottom bar says "Removed n empty folders"; other videos are untouched. Click it again: "No empty folders" (this was C4).
+
+From `download-timeout` (FILE-6):
+
+API settings for these two checks go in `.env.dev.local` (git ignores it; Compose passes it to the API, a variable in your terminal does not reach it). Add a line, Ctrl+C, start A again; afterwards remove the line and start A again. For example:
+
+```powershell
+Add-Content .env.dev.local 'YtDlp__DownloadTimeoutSeconds=120'
+(Get-Content .env.dev.local) | Where-Object { $_ -notmatch '^YtDlp__DownloadTimeoutSeconds=' } | Set-Content .env.dev.local
+```
+
+- [ ] **T1.** (row 8) Pick a video with a format over about 1.2 GB at `2M`, or put `YtDlp__RateLimit=500K` in `.env.dev.local` and pick a few hundred MB. Formats, paste its id, select that row, Queue download. Wait more than 10 minutes, then:
+  ```powershell
+  docker compose --env-file .env.dev logs --tail 30 api
+  ```
+  Expected: "Completed queued download", no timeout; the file is complete in Downloaded files and plays to the end. Remove `YtDlp__RateLimit` again if you added it.
+- [ ] **T2.** (row 9) Put `YtDlp__DownloadTimeoutSeconds=120` in `.env.dev.local` (first line above), start A again and queue a download that needs longer than 2 minutes. After about 2 minutes the log has "timed out after 2 minutes; raise YtDlp:DownloadTimeoutSeconds or YtDlp:RateLimit". Then:
+  ```powershell
+  Get-Content cookies\youtube.txt -TotalCount 1
+  ```
+  Expected: `# Netscape HTTP Cookie File`, and a search lists results. Remove the line (second line above) and start A again.
 
 ## 4. The owner's password: development, `local` mode (run B)
 

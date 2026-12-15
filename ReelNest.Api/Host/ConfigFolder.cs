@@ -32,7 +32,8 @@ namespace ReelNest.Api.Host
               //   "ExtractorArgs": "",
               //   "Retries": 6,
               //   "FragmentRetries": 6,
-              //   "SearchTimeoutSeconds": 600
+              //   "SearchTimeoutSeconds": 600,
+              //   "DownloadTimeoutSeconds": 7200
               // }
             }
 
