@@ -42,6 +42,8 @@ Ways 1-4 run the same script, so they do the same steps with the same models and
 | Watch, stop, resume | `/workflows`; resume with `resumeFromRunId` | same as 1 | only the final answer; no resume | `night.log`, `agents.log`; Ctrl+C switches night mode off, and the unfinished work stays in the tree (commit or park it: a new run needs a clean tree) |
 | Needs | an open Claude session | an open Claude session | `CLAUDE_CODE_WORKFLOWS=1`, or the model imitates the workflow by hand | `claude` on PATH, `pwsh` |
 
+The workflow's own description (`meta` in `night.js`, shown when `/night-slices` is picked in the text box) names `/night-slices M5`, `all` and `probe` as ways to run it, and points to `/night` for the preparation check and the report.
+
 Which to use:
 - **`/night`** when you start it from a session and want the checks and the report.
 - **`night.ps1`** for an unattended night from a terminal or scheduled task: no session to keep open, cost logged and capped, no tokens for routine steps.

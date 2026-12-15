@@ -1,7 +1,7 @@
 export const meta = {
   name: 'night-slices',
-  description: 'Run ReelNest dev-flow slices unattended, a whole milestone at a time: plan, slice-new, implement, gate, two reviewers, close, commit; stop on a block',
-  whenToUse: 'Started by the /night skill for an unattended run of the slice flow',
+  description: 'Run ReelNest dev-flow slices unattended, a whole milestone at a time: plan, slice-new, implement, gate, two reviewers, close, commit; stop on a block. Arguments: M5 [max slices] [branch], all, or probe',
+  whenToUse: 'Run a milestone unattended: /night-slices M5 [max slices] [branch], all (every milestone) or probe (check the hooks only); a bare /night-slices starts nothing. /night runs the same workflow and also checks that the milestone was prepared (/night-prep) and writes the morning report. See .dev-flow/night-run-entry-points.md',
   phases: [
     { title: 'Start', detail: 'nightctl start: clean tree, night branch, warnings baseline, night mode on' },
     { title: 'Slices', detail: 'per slice: plan, slice-new, implement, gate, review, close, commit' },
