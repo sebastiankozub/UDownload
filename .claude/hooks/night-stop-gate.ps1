@@ -1,15 +1,12 @@
-# Stop hook: during a night run, an agent that changed code cannot finish while the gate is red (a new
-# backend warning, a red test, a red frontend build or test). Exit 2 sends the failures back and the agent
-# keeps working; exit 0 lets it stop. Skips when no code changed since the last green gate, and gives up
-# after 3 refusals in a row (the runner's own gate then catches it), so it never loops forever.
+# Stop hook of the night-builder agent (.claude/agents/night-builder.md; in the /night workflow it fires
+# as the subagent's stop): during a night run, a builder that changed code cannot finish while the gate is
+# red (a new backend warning, a red test, a red frontend build or test). Exit 2 sends the failures back and
+# the agent keeps working; exit 0 lets it stop. Skips when no code changed since the last green gate, and
+# gives up after 3 refusals in a row (the runner's own gate then catches it), so it never loops forever.
 $ErrorActionPreference = 'Stop'
 $root = if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else { (Resolve-Path "$PSScriptRoot/../..").Path }
 $night = Join-Path $root '.claude/night'
 if (-not (Test-Path (Join-Path $night 'active'))) { exit 0 }
-# Only claude -p processes started by night.ps1 (which sets CLAUDE_NIGHT_GATE=1). In the /night workflow the
-# Stop hook would fire in the main session and build while agents are editing; there each agent runs the
-# gate itself and the workflow runs it again.
-if ($env:CLAUDE_NIGHT_GATE -ne "1") { exit 0 }
 Set-Location $root
 
 $hookInput = [Console]::In.ReadToEnd() | ConvertFrom-Json

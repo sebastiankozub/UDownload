@@ -1,5 +1,7 @@
-# SessionStart hook: during a night run, tell each fresh agent where the run stands, so it doesn't have to
-# find out. What this prints goes into the agent's context. Outside a night run it prints nothing.
+# SessionStart hook of the night-builder agent when night.ps1 starts it with --agent (a subagent in the
+# /night workflow gets no SessionStart; its prompt carries the same facts): during a night run, tell the
+# fresh agent where the run stands, so it doesn't have to find out. What this prints goes into the agent's
+# context. Outside a night run it prints nothing.
 $ErrorActionPreference = 'Stop'
 $root = if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else { (Resolve-Path "$PSScriptRoot/../..").Path }
 $night = Join-Path $root '.claude/night'

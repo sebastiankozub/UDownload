@@ -42,9 +42,9 @@ $agentLog = Join-Path $night 'agents.log'
 if ($MaxSlices -le 0) { $MaxSlices = if ($Milestone) { 12 } else { 4 } }
 $deadline = if ($Until) { $d = [datetime]::Today.Add([timespan]::Parse($Until)); if ($d -lt (Get-Date)) { $d.AddDays(1) } else { $d } }
 
-# Shell is allowed whole: the PreToolUse guard (.claude/hooks/night-guard.ps1) is what limits it.
-# No web, no MCP tools (--strict-mcp-config).
-$tools = 'Read,Edit,Write,MultiEdit,Glob,Grep,Bash,PowerShell,Skill,Agent,TodoWrite'
+# Shell is allowed whole: the guard hook in each night-* agent's frontmatter is what limits it. No Agent
+# tool (a subagent would not carry the guard), no web, no MCP tools (--strict-mcp-config).
+$tools = 'Read,Edit,Write,MultiEdit,Glob,Grep,Bash,PowerShell,Skill,TodoWrite'
 $night1 = 'This is a night run: nobody is at the keyboard. Follow .claude/autonomous.md in place of asking the owner. The runner owns git: never commit, switch branches, merge or push.'
 
 function Write-Log([string]$Text) {
@@ -113,7 +113,6 @@ function Get-Status([string]$Path) {
 
 if (-not (Get-Command claude -ErrorAction SilentlyContinue)) { throw 'claude is not on PATH.' }
 New-Item -ItemType Directory -Force $night | Out-Null
-$env:CLAUDE_NIGHT_GATE = '1'   # switches on the Stop hook gate in the claude processes started below
 if ($ShortCache) { $env:CLAUDE_CODE_PROMPT_CACHE_TTL = '5m' }
 
 $startArgs = @('start')

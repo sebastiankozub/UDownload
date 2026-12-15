@@ -1,6 +1,6 @@
-# PreToolUse hook: during a night run (.claude/night/active exists), refuse the commands and edits the
-# rules in .claude/autonomous.md forbid. Exit 2 refuses the call and tells the agent why; exit 0 allows it.
-# Outside a night run it does nothing, so day sessions can push, merge and edit as usual.
+# PreToolUse hook of the night-* agents (.claude/agents/), not of ordinary sessions: during a night run
+# (.claude/night/active exists), refuse the commands and edits the rules in .claude/autonomous.md forbid.
+# Exit 2 refuses the call and tells the agent why; exit 0 allows it. Test: scripts/night/test-hooks.ps1.
 $ErrorActionPreference = 'Stop'
 $root = if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else { (Resolve-Path "$PSScriptRoot/../..").Path }
 if (-not (Test-Path (Join-Path $root '.claude/night/active'))) { exit 0 }
