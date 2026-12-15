@@ -181,16 +181,23 @@ From `clean-empty-folders`:
 
 From `download-timeout` (FILE-6):
 
-- [ ] **T1.** (row 8) Pick a video with a format over about 1.2 GB at `2M` (or set `YtDlp__RateLimit=500K` for the check and pick a few hundred MB). Formats, paste its id, select that row, Queue download. Wait more than 10 minutes, then:
+API settings for these two checks go in `.env.dev.local` (git ignores it; Compose passes it to the API, a variable in your terminal does not reach it). Add a line, Ctrl+C, start A again; afterwards remove the line and start A again. For example:
+
+```powershell
+Add-Content .env.dev.local 'YtDlp__DownloadTimeoutSeconds=120'
+(Get-Content .env.dev.local) | Where-Object { $_ -notmatch '^YtDlp__DownloadTimeoutSeconds=' } | Set-Content .env.dev.local
+```
+
+- [ ] **T1.** (row 8) Pick a video with a format over about 1.2 GB at `2M`, or put `YtDlp__RateLimit=500K` in `.env.dev.local` and pick a few hundred MB. Formats, paste its id, select that row, Queue download. Wait more than 10 minutes, then:
   ```powershell
   docker compose --env-file .env.dev logs --tail 30 api
   ```
-  Expected: "Completed queued download", no timeout; the file is complete in Downloaded files and plays to the end.
-- [ ] **T2.** (row 9) Set `YtDlp__DownloadTimeoutSeconds=120` for this check only (in your terminal as `$env:YtDlp__DownloadTimeoutSeconds = '120'` if the compose file passes it on, otherwise temporarily in `.env.dev`, which is committed: undo it afterwards), start A again and queue a download that needs longer. After about 2 minutes the log has "timed out after 2 minutes; raise YtDlp:DownloadTimeoutSeconds or YtDlp:RateLimit". Then:
+  Expected: "Completed queued download", no timeout; the file is complete in Downloaded files and plays to the end. Remove `YtDlp__RateLimit` again if you added it.
+- [ ] **T2.** (row 9) Put `YtDlp__DownloadTimeoutSeconds=120` in `.env.dev.local` (first line above), start A again and queue a download that needs longer than 2 minutes. After about 2 minutes the log has "timed out after 2 minutes; raise YtDlp:DownloadTimeoutSeconds or YtDlp:RateLimit". Then:
   ```powershell
   Get-Content cookies\youtube.txt -TotalCount 1
   ```
-  Expected: `# Netscape HTTP Cookie File`, and a search lists results. Remove the setting and start A again.
+  Expected: `# Netscape HTTP Cookie File`, and a search lists results. Remove the line (second line above) and start A again.
 
 ## 4. The owner's password: development, `local` mode (run B)
 
