@@ -36,7 +36,7 @@ Ways 1-4 run the same script, so they do the same steps with the same models and
 | Morning report | the skill writes it from the result and `night.log` | the raw workflow result only | the final answer | `.claude/night/report.md` |
 | Routine steps (start, next, gate, commit, finish) | a Haiku `night-runner` agent runs each `nightctl` command (a few cents each) | same as 1 | same as 1 | run by the script, no agent, no tokens |
 | SessionStart hook for the builder | no (workflow agents are subagents); the prompt carries the facts | no | no | yes |
-| Review hand-over | findings passed in the next prompt | same as 1 | same as 1 | through `.claude/night/review*.md` |
+| Review hand-over | findings passed in the next prompt | same as 1 | same as 1 | through `.claude/night/review.md`, named in the retry's prompt (and by the SessionStart hook) |
 | Cost per step, cap | no; read the session's usage afterwards | no | no | `cost.csv`, `-MaxCost` (default $60), `--max-budget-usd` per step |
 | Other limits | max slices, tries | same as 1 | same as 1 | also `-Until 07:00`, `-MaxTurns`, `-ShortCache`, `-Push` |
 | Watch, stop, resume | `/workflows`; resume with `resumeFromRunId` | same as 1 | only the final answer; no resume | `night.log`, `agents.log`; Ctrl+C switches night mode off, and the unfinished work stays in the tree (commit or park it: a new run needs a clean tree) |
@@ -81,7 +81,7 @@ The test agent `night-hook-probe` has a hook for each event. Each hook appends t
 | `/night-slices probe` | `claude -p "/night-slices probe"` with `CLAUDE_CODE_WORKFLOWS=1` | no | fired | fired | ok |
 | `/night probe` | `claude -p "/night probe"` with `CLAUDE_CODE_WORKFLOWS=1` | no | fired | fired | ok (args came in as an object) |
 
-A subagent (also a workflow agent) gets no SessionStart. The workflow puts the same facts in each agent's prompt: the slice, the findings to fix, and the gate command.
+A subagent (also a workflow agent) gets no SessionStart. The workflow puts the same facts in each agent's prompt: the slice, the findings to fix, and the gate command. In `night.ps1` the hook only adds context too: a retry's implement prompt names `.claude/night/review.md` itself, so the findings reach the builder even if SessionStart stops firing. Nothing depends on the hook; it is not a safety check (the guard and the stop gate are).
 
 ### Other checks
 
