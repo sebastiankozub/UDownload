@@ -57,7 +57,6 @@ public sealed class AppDatabaseStartupTests
         }
         finally
         {
-            SqliteConnection.ClearAllPools();
             if (Directory.Exists(folder))
                 Directory.Delete(folder, recursive: true);
         }
@@ -87,7 +86,6 @@ public sealed class AppDatabaseStartupTests
         using var folder = new TestDataFolder();
         StartAndStop(folder.Path);
         Execute(folder.Path, "CREATE TABLE test_marker (x INTEGER); INSERT INTO test_marker VALUES (42);");
-        SqliteConnection.ClearAllPools();
         File.Move(DatabaseFile(folder.Path), OldFile(folder.Path));
         File.WriteAllBytes(OldFile(folder.Path) + "-wal", []);
         File.WriteAllBytes(OldFile(folder.Path) + "-shm", []);
@@ -104,10 +102,8 @@ public sealed class AppDatabaseStartupTests
         using var folder = new TestDataFolder();
         StartAndStop(folder.Path);
         Execute(folder.Path, "CREATE TABLE test_marker (x INTEGER); INSERT INTO test_marker VALUES (1);");
-        SqliteConnection.ClearAllPools();
         File.Copy(DatabaseFile(folder.Path), OldFile(folder.Path));
         Execute(folder.Path, "UPDATE test_marker SET x = 2;");
-        SqliteConnection.ClearAllPools();
         var old = File.ReadAllBytes(OldFile(folder.Path));
         var logs = new LogLines();
 
@@ -115,7 +111,6 @@ public sealed class AppDatabaseStartupTests
         using (app.CreateClient()) { }
 
         Assert.Equal(2L, Scalar(folder.Path, "SELECT x FROM test_marker"));
-        SqliteConnection.ClearAllPools();
         Assert.Equal(old, File.ReadAllBytes(OldFile(folder.Path)));
         Assert.Contains(logs.Warnings, line => line.Contains("udownload.db") && line.Contains("reelnest.db"));
     }
@@ -126,7 +121,6 @@ public sealed class AppDatabaseStartupTests
         using var folder = new TestDataFolder();
         StartAndStop(folder.Path);
         Execute(folder.Path, "CREATE TABLE test_marker (x INTEGER);");
-        SqliteConnection.ClearAllPools();
         // A copy taken while a connection still holds the newest row in the WAL, as a killed API leaves it.
         var source = new TestDataFolder();
         try
@@ -162,7 +156,6 @@ public sealed class AppDatabaseStartupTests
         using var folder = new TestDataFolder();
         StartAndStop(folder.Path);
         Execute(folder.Path, "CREATE TABLE test_marker (x INTEGER); INSERT INTO test_marker VALUES (42);");
-        SqliteConnection.ClearAllPools();
         File.Move(DatabaseFile(folder.Path), OldFile(folder.Path));
         File.WriteAllBytes(OldFile(folder.Path) + "-wal", []);
         File.WriteAllText(DatabaseFile(folder.Path) + "-wal", "not a WAL of this database");
@@ -178,7 +171,6 @@ public sealed class AppDatabaseStartupTests
     {
         using var folder = new TestDataFolder();
         StartAndStop(folder.Path);
-        SqliteConnection.ClearAllPools();
         File.Move(DatabaseFile(folder.Path), OldFile(folder.Path));
         var old = File.ReadAllBytes(OldFile(folder.Path));
         // A folder where the new file should go: the move fails on every system.
@@ -191,7 +183,6 @@ public sealed class AppDatabaseStartupTests
             Assert.Contains("udownload.db", error.Message);
             Assert.Contains("reelnest.db", error.Message);
         }
-        SqliteConnection.ClearAllPools();
         Assert.Equal(old, File.ReadAllBytes(OldFile(folder.Path)));
     }
 
@@ -230,7 +221,7 @@ public sealed class AppDatabaseStartupTests
 
     private static void Execute(string folder, string sql)
     {
-        using var connection = new SqliteConnection($"Data Source={DatabaseFile(folder)}");
+        using var connection = new SqliteConnection($"Data Source={DatabaseFile(folder)};Pooling=False");
         connection.Open();
         using var command = connection.CreateCommand();
         command.CommandText = sql;
@@ -239,7 +230,7 @@ public sealed class AppDatabaseStartupTests
 
     private static object? Scalar(string folder, string sql)
     {
-        using var connection = new SqliteConnection($"Data Source={DatabaseFile(folder)}");
+        using var connection = new SqliteConnection($"Data Source={DatabaseFile(folder)};Pooling=False");
         connection.Open();
         using var command = connection.CreateCommand();
         command.CommandText = sql;
