@@ -9,12 +9,31 @@ export const meta = {
   ],
 }
 
-// args: { milestone?, maxSlices?, maxTries?, branch? }
+// args: { milestone?, maxSlices?, maxTries?, branch?, probe? } from /night, or the words typed after
+// /night-slices, in any order: "M5 3 night/m5" (milestone, max slices, branch), "all 4" (every milestone in
+// the roadmap's order) or "probe". Typed words must name a milestone, "all" or "probe", so a bare
+// /night-slices never starts a run.
 // The same flow as scripts/night/night.ps1; keep the two in step (.dev-flow/README.md, "Night run").
-const MILESTONE = (args && args.milestone) || ''
-const MAX_SLICES = (args && args.maxSlices) || (MILESTONE ? 12 : 4)
-const MAX_TRIES = (args && args.maxTries) || 3
-const BRANCH = (args && args.branch) || ''
+const ARGS = (() => {
+  if (args && typeof args === 'object' && !Array.isArray(args)) return args
+  const words = Array.isArray(args) ? args.map(String) : String(args || '').split(/\s+/).filter(Boolean)
+  const parsed = { typed: true }
+  for (const w of words) {
+    if (/^probe$/i.test(w)) parsed.probe = true
+    else if (/^all$/i.test(w)) parsed.all = true
+    else if (/^M\d+$/i.test(w)) parsed.milestone = w.toUpperCase()
+    else if (/^\d+$/.test(w)) parsed.maxSlices = Number(w)
+    else parsed.branch = w
+  }
+  return parsed
+})()
+if (ARGS.typed && !ARGS.probe && !ARGS.milestone && !ARGS.all) {
+  return { stopped: 'nothing started: give a milestone (/night-slices M5), "all" or "probe"; /night also checks the tree and the milestone\'s prep first', argsReceived: args === undefined ? null : args }
+}
+const MILESTONE = ARGS.milestone || ''
+const MAX_SLICES = ARGS.maxSlices || (MILESTONE ? 12 : 4)
+const MAX_TRIES = ARGS.maxTries || 3
+const BRANCH = ARGS.branch || ''
 
 const NIGHT = 'This is a night run: nobody is at the keyboard. Follow .claude/autonomous.md in place of asking the owner. ' +
   'The runner owns git: never commit, switch branches, merge or push.'
@@ -84,6 +103,22 @@ const gateTwice = async (label) => {
     gate = await ctl('gate', `${label}, again`, 'Slices')
   }
   return gate
+}
+
+// Probe: check that the night agents' frontmatter hooks run in this flow, and touch nothing else (no branch,
+// no night mode). scripts/night/test-hooks.ps1 -Live and "/night probe" use it.
+if (ARGS.probe) {
+  phase('Start')
+  const SEEN = { type: 'object', properties: { ok: { type: 'boolean' }, seen: { type: 'array', items: { type: 'string' } } }, required: ['ok'] }
+  const run = (flag) => `Run exactly this command from the repository root and return the JSON object on its last line of output, unchanged:\npwsh -NoProfile -File scripts/night/hook-probe.ps1 ${flag}\nDo nothing else.`
+  await agent(run('-Reset'), { schema: SEEN, label: 'probe reset', phase: 'Start', effort: 'low', model: 'haiku', agentType: 'night-runner' })
+  const answer = await agent('Run this Bash command and return its output: echo probe',
+    { label: 'night-hook-probe', phase: 'Start', effort: 'low', model: 'haiku', agentType: 'night-hook-probe' })
+  const report = await agent(run('-Report'), { schema: SEEN, label: 'probe report', phase: 'Start', effort: 'low', model: 'haiku', agentType: 'night-runner' })
+  const seen = (report && report.seen) || []
+  const expected = ['PreToolUse', 'Stop']
+  return { probe: true, argsReceived: { type: Array.isArray(args) ? 'array' : typeof args, value: args === undefined ? null : args },
+    answer, seen, expected, ok: expected.every(e => seen.includes(e)) }
 }
 
 phase('Start')

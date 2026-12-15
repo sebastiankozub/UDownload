@@ -1,7 +1,7 @@
 ---
 name: night
 description: Run the dev-flow unattended as a workflow, a whole milestone at a time - pick the next slice, slice-new, slice-implement, gate, two reviewers, slice-close, one commit per slice on a night branch - until the milestone is done, a slice blocks or the cap is reached. Only when the user types /night.
-argument-hint: "[milestone, e.g. M5] [max slices] [branch]"
+argument-hint: "[milestone, e.g. M5] [max slices] [branch] | probe"
 disable-model-invocation: true
 ---
 
@@ -13,6 +13,13 @@ is done), a number of slices (default 12 with a milestone, else 4) and a branch 
 
 The same flow runs from a terminal without this session: `pwsh scripts/night/night.ps1 -Milestone M5`
 (it also logs the cost of each step and stops at `-MaxCost`). `.dev-flow/README.md`, "Night run", compares them.
+
+The Workflow tool is missing in `claude -p` unless `CLAUDE_CODE_WORKFLOWS=1` is set. Without it, say so and
+stop; never imitate the workflow by hand.
+
+`/night probe` only checks the hooks in this flow: call the Workflow tool with
+`scriptPath: ".claude/workflows/night.js"` and `args: { probe: true }`, wait for it, and report `seen`
+against `expected` and `ok`. It changes nothing; skip the steps below.
 
 1. Check `git status --porcelain` is empty. If not, list the files and stop: the run needs a clean tree
    (finish or commit the open work first).

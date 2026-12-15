@@ -9,10 +9,12 @@
     - every night-* agent carries the guard; night-builder also the session-start and stop-gate hooks,
     - the guard refuses and allows the sample tool calls below, against a scratch folder in night mode
       (this repository's .claude/night/active is never touched).
-  With -Live (two short Haiku runs, a few cents): the night-hook-probe agent shows which frontmatter hooks
-  Claude Code runs, started as the session's agent (--agent, as night.ps1 does) and as a subagent (as the
-  /night workflow does). Expected: SessionStart, PreToolUse and Stop with --agent; PreToolUse and Stop as a
-  subagent (a subagent gets no SessionStart). Run it after a Claude Code update.
+  With -Live (four short runs, Haiku agents, well under a dollar): the night-hook-probe agent shows which
+  frontmatter hooks Claude Code runs, started as the session's agent (--agent, as night.ps1 does) and as a
+  subagent. Expected: SessionStart, PreToolUse and Stop with --agent; PreToolUse and Stop as a subagent
+  (a subagent gets no SessionStart). Then the workflow's probe mode from claude -p, started as
+  "/night-slices probe" and as "/night probe": its agents must see PreToolUse and Stop.
+  Run it after a Claude Code update.
   Exits 1 when anything differs.
 
 .EXAMPLE
@@ -89,12 +91,33 @@ if ($Live) {
     Write-Host 'Frontmatter hooks in a live run (night-hook-probe, Haiku)'
     foreach ($run in $runs) {
         Remove-Item -Force -ErrorAction SilentlyContinue $probe
-        $answer = (& claude @($run.args) 2>&1 | Out-String).Trim()
+        $answer = ($null | & claude @($run.args) 2>&1 | Out-String).Trim()
         $seen = if (Test-Path $probe) { @(Get-Content $probe | Where-Object { $_ } | Select-Object -Unique) } else { @() }
         $missing = @($run.expect | Where-Object { $_ -notin $seen })
         Test-That "$($run.name): $($seen -join ', ')" (-not $missing -and $answer -match 'probe') "(missing: $($missing -join ', '); answer: $answer)"
     }
     Remove-Item -Force -ErrorAction SilentlyContinue $probe
+
+    # The workflow's probe mode, started the ways a person starts a night run from claude -p. Its result
+    # (seen, ok) comes back in the answer; the workflow's agents get the permission mode below. claude -p has
+    # no Workflow tool unless CLAUDE_CODE_WORKFLOWS=1: without it the model imitates the workflow by hand.
+    $env:CLAUDE_CODE_WORKFLOWS = '1'
+    $wf = @('--model', 'sonnet', '--strict-mcp-config', '--max-turns', '12', '--permission-mode', 'acceptEdits',
+        '--allowedTools', 'Workflow,Skill,Bash,PowerShell,Read')
+    $tail = ' When it has finished, reply with its result JSON only.'
+    $flows = @(
+        @{ name = 'workflow command: claude -p "/night-slices probe"'; prompt = "/night-slices probe" },
+        @{ name = 'skill: claude -p "/night probe"'; prompt = "/night probe" }
+    )
+    # No plain-prompt case: asked in words to check the hooks, the model runs this script, which recurses.
+    Write-Host 'The night workflow in probe mode, from claude -p (Sonnet main loop, Haiku agents)'
+    foreach ($flow in $flows) {
+        $answer = ($null | & claude -p "$($flow.prompt)`n`n$tail" @wf 2>&1 | Out-String).Trim()
+        $ok = $answer -match '"ok"\s*:\s*true' -and $answer -match 'PreToolUse' -and $answer -match 'Stop'
+        $short = ($answer -replace '\s+', ' ')
+        Test-That "$($flow.name)" $ok "(answer: $($short.Substring(0, [Math]::Min(400, $short.Length))))"
+    }
+    Remove-Item Env:CLAUDE_CODE_WORKFLOWS
 }
 
 if ($failed) { Write-Host "$failed failed" -ForegroundColor Red; exit 1 }
