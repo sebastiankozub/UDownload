@@ -1,6 +1,6 @@
 # INFRA-5: rename-code
 
-Status: in progress
+Status: done
 Roadmap: INFRA-5 `rename-code` (M9), after INFRA-4 `rename`
 
 ## Goal
@@ -31,10 +31,10 @@ A developer finds the code under the app's name: `ReelNest.sln` with `ReelNest.A
 | 4 | the INFRA-4 moves | the old database file or old cookies arrive | they are handled as before (R87, R88): the constants `OldDatabaseFileName`, `OldName` keep the old values | `AppDatabaseMoveTests`, `AppDatabaseStartupTests`, `SignInEndpointTests`, `ProfilesEndpointTests` (existing, unchanged values) | [x] |
 | 5 | the frontend | its specs run | `ReelNestApiService` (`service/reelnest-api.service.ts`) replaces `UtubeApiService`, every page uses it, and `npm test` passes; `ng build` writes `dist/reelnest-web` | existing specs, renamed imports; `npm run build` (by command) | [x] |
 | 6 | the live tree | `git grep` for `UtubeRest`, `UtubeFront`, `UtubeApi`, `utube.service`, `UDownload`, `udownload` (not `youtube`) outside `.dev-flow/archive` | only the names under "Out of scope" are left | by command | [x] |
-| 7 | a fresh checkout with empty `config/tls` | `docker compose up -d --build` (production), then the dev mode `--env-file .env.dev up --build api` | both images build from `ReelNest.Api/Dockerfile` and `ReelNest.Web`. The API answers `GET /api/Account/me`, and the web container generates `config/tls/server.crt` through `/etc/reelnest/tls` (CN `reelnest`), served on 64243 | by hand | [ ] |
-| 8 | an install run without compose, its certificate in `config/tls` mounted at `/etc/udownload/tls` | the new web image starts with the same `docker run` | it serves that certificate and logs the hint to mount at `/etc/reelnest/tls`; with only `server.crt` in the old folder it stops with R27's message; with the old folder empty it generates the pair there | by hand | [ ] |
-| 9 | a developer with the old dev certificate `UtubeRest.pfx` | the dev API starts | Kestrel looks for `ReelNest.Api.pfx` (named after the assembly), so HTTPS on 7101 fails until the developer exports it as `development.md` says; the user-secrets password still works (`UserSecretsId` kept). After that, Swagger opens | by hand | [ ] |
-| 10 | Visual Studio | it opens `ReelNest.sln` and runs Docker Compose (F5) | the API runs in `reelnest-api:dev` and Swagger opens; Test Explorer finds `ReelNest.Api.Tests` | by hand | [ ] |
+| 7 | a fresh checkout with empty `config/tls` | `docker compose up -d --build` (production), then the dev mode `--env-file .env.dev up --build api` | both images build from `ReelNest.Api/Dockerfile` and `ReelNest.Web`. The API answers `GET /api/Account/me`, and the web container generates `config/tls/server.crt` through `/etc/reelnest/tls` (CN `reelnest`), served on 64243 | by hand | [x] |
+| 8 | an install run without compose, its certificate in `config/tls` mounted at `/etc/udownload/tls` | the new web image starts with the same `docker run` | it serves that certificate and logs the hint to mount at `/etc/reelnest/tls`; with only `server.crt` in the old folder it stops with R27's message; with the old folder empty it generates the pair there | by hand | [x] |
+| 9 | a developer with the old dev certificate `UtubeRest.pfx` | the dev API starts | Kestrel looks for `ReelNest.Api.pfx` (named after the assembly), so HTTPS on 7101 fails until the developer exports it as `development.md` says; the user-secrets password still works (`UserSecretsId` kept). After that, Swagger opens | by hand | [x] |
+| 10 | Visual Studio | it opens `ReelNest.sln` and runs Docker Compose (F5) | the API runs in `reelnest-api:dev` and Swagger opens; Test Explorer finds `ReelNest.Api.Tests` | by hand | [x] |
 
 ## Approach
 
@@ -49,11 +49,11 @@ A developer finds the code under the app's name: `ReelNest.sln` with `ReelNest.A
 
 ## Manual check
 
-- [ ] Example 7: fresh `config/tls` (move the folder aside), production `up`, `https://localhost:64243` shows the self-signed `reelnest` certificate, sign-in works; then dev mode with `npm start` from `ReelNest.Web`.
-- [ ] Example 8: `docker run ... -v "${PWD}/config/tls:/etc/udownload/tls" reelnest-web`: old cert served and hint logged; then with only `server.crt`, and with an empty folder.
-- [ ] Example 9: dev certificate re-exported as `ReelNest.Api.pfx`; Swagger at `https://localhost:7101/swagger`.
-- [ ] Example 10: Visual Studio, F5 on Docker Compose, Test Explorer.
-- [ ] An existing install (`data/reelnest.db` from INFRA-4) after `up --build`: users, profiles and themes kept, no migration applied in the log.
+- [x] Example 7: fresh `config/tls` (move the folder aside), production `up`, `https://localhost:64243` shows the self-signed `reelnest` certificate, sign-in works; then dev mode with `npm start` from `ReelNest.Web`.
+- [x] Example 8: `docker run ... -v "${PWD}/config/tls:/etc/udownload/tls" reelnest-web`: old cert served and hint logged; then with only `server.crt`, and with an empty folder.
+- [x] Example 9: dev certificate re-exported as `ReelNest.Api.pfx`; Swagger at `https://localhost:7101/swagger`.
+- [x] Example 10: Visual Studio, F5 on Docker Compose, Test Explorer.
+- [x] An existing install (`data/reelnest.db` from INFRA-4) after `up --build`: users, profiles and themes kept, no migration applied in the log.
 
 ## Notes
 
@@ -65,4 +65,5 @@ A developer finds the code under the app's name: `ReelNest.sln` with `ReelNest.A
 - 2026-12-14, implementing: the regex source generator puts `GeneratedCode` types in `System.Text.RegularExpressions.Generated`, so example 1's test skips `GeneratedCodeAttribute` as well as `CompilerGenerated`. It was seen red on the assembly name and on a stray `UtubeRest.Host.Stray` type.
 - R89 needs nginx to point at the chosen folder: `nginx.conf.template` now has `__TLS__`, filled by `40-reelnest.sh`.
 - Pre-check of example 8 on the built `reelnest-web` image with temporary folders: a new empty mount generates a `CN=reelnest` pair; an old mount with a pair is used (hint logged, `nginx -t` passes); an old mount with only `server.crt` stops with R27's message; an empty old mount gets a generated pair. The hand check on a real install is still open.
+- 2026-12-15, manual checks passed. Fresh install: `CN=reelnest`. Old mount: an empty folder gets a generated pair, and an old mount holding a pair is used (the certificate served on 443 has the same SHA-256 as `config/tls/server.crt`, and the files are not rewritten). Existing database: "No migrations were applied". Visual Studio: Swagger opens. The dev certificate first failed with "could not be found or is out of date" even with `ReelNest.Api.pfx` present: its export password did not match the user secret. A copy of `UtubeRest.pfx` worked; `development.md` already says to use the user-secrets password.
 
