@@ -95,6 +95,7 @@ A subagent (also a workflow agent) gets no SessionStart. The workflow puts the s
 | `claude -p` waits for a background workflow before it exits | yes, both `/night-slices probe` and `/night probe` returned the workflow's result |
 | `--max-turns` accepted (missing from `claude --help`) | yes |
 | `--output-format json` gives `total_cost_usd` (for `cost.csv` and `-MaxCost`) | yes ($0.0004 for one probe run) |
+| Bare `/night-slices` in a session (no arguments) | stopped at once with "nothing started", no agent started; `args` came in as `null` |
 | `/night-slices` typed arguments | before the fix, the string was read as "no milestone", so `/night-slices M5` would have run every milestone. Now `M5 3 night/m5`, `all` and `probe` are parsed in any order. A bare `/night-slices` starts nothing |
 
 ### Guard decisions
@@ -131,6 +132,7 @@ The only check it skips is `/night`'s question about whether the milestone was p
 
 ## Not tested yet
 
+- A real (non-probe) run through any of the five ways. Without `/night`, only `probe` and the bare command were run. After its arguments are read, `/night-slices M5` runs exactly the code that `/night M5` runs (the parsing was checked with a node test), but nothing from `nightctl start` onwards has run inside the workflow yet, whoever starts it.
 - A real night run of a milestone, through either flow: the agents' slice work, the reviews, the parking of a failed slice in a real run, and how much a slice costs here.
 - Whether `-ShortCache` (`CLAUDE_CODE_PROMPT_CACHE_TTL=5m`) saves anything.
 
