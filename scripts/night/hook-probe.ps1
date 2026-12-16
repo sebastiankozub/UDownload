@@ -16,6 +16,14 @@ if ($Report) {
     @{ ok = $true; seen = $seen } | ConvertTo-Json -Compress
     exit 0
 }
-$null = [Console]::In.ReadToEnd()
+$hookInput = [Console]::In.ReadToEnd()
 Add-Content -Path $file -Value $HookEvent -Encoding utf8
+# Also keep which session and agent the event came from (hook-probe-events.jsonl, never cleared here), so a
+# test can show whether a run had a session of its own.
+try {
+    $j = $hookInput | ConvertFrom-Json
+    [ordered]@{ event = $HookEvent; session = $j.session_id; source = $j.source; agent = $j.agent_type; agentId = $j.agent_id
+        entrypoint = $env:CLAUDE_CODE_ENTRYPOINT; transcript = $j.transcript_path } |
+        ConvertTo-Json -Compress | Add-Content -Path (Join-Path $dir 'hook-probe-events.jsonl') -Encoding utf8
+} catch { }
 exit 0

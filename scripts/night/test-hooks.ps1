@@ -6,7 +6,9 @@
 .DESCRIPTION
   Without -Live (free, a few seconds):
     - .claude/settings.json has no hooks,
-    - every night-* agent carries the guard; night-builder also the session-start and stop-gate hooks,
+    - every night-* agent carries the guard and no SessionStart hook (what an agent needs goes in its
+      prompt: a SessionStart hook would fire only where the agent is the session's main agent);
+      night-builder also the stop gate,
     - the guard refuses and allows the sample tool calls below, against a scratch folder in night mode
       (this repository's .claude/night/active is never touched).
   With -Live (four short runs, Haiku agents, well under a dollar): the night-hook-probe agent shows which
@@ -38,10 +40,10 @@ Test-That 'settings.json has no hooks (no cost in ordinary sessions)' (-not $set
 foreach ($agent in Get-ChildItem .claude/agents -Filter 'night-*.md' | Where-Object Name -ne 'night-hook-probe.md') {
     $text = Get-Content $agent.FullName -Raw
     Test-That "$($agent.BaseName) has the guard" ($text -match 'PreToolUse:[\s\S]*night-guard\.ps1')
+    Test-That "$($agent.BaseName) has no SessionStart hook" ($text -notmatch '(?m)^\s*SessionStart:')
     Test-That "$($agent.BaseName) has no Agent tool (a subagent would not carry the guard)" ($text -notmatch '(?m)^tools:.*\bAgent\b')
 }
 $builder = Get-Content .claude/agents/night-builder.md -Raw
-Test-That 'night-builder has the session-start hook' ($builder -match 'SessionStart:[\s\S]*night-session-start\.ps1')
 Test-That 'night-builder has the stop gate' ($builder -match 'Stop:[\s\S]*night-stop-gate\.ps1')
 
 Write-Host 'Guard decisions (2 = refused, 0 = allowed)'

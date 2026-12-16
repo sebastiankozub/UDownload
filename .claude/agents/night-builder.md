@@ -3,11 +3,6 @@ name: night-builder
 description: Night run only. Shapes, implements or closes one slice of a night run (slice-new, slice-implement, slice-close).
 tools: Read, Edit, Write, MultiEdit, Grep, Glob, Bash, PowerShell, Skill, TodoWrite
 hooks:
-  SessionStart:
-    - hooks:
-        - type: command
-          command: 'pwsh -NoProfile -File "$CLAUDE_PROJECT_DIR/.claude/hooks/night-session-start.ps1"'
-          timeout: 30
   PreToolUse:
     - matcher: "Bash|PowerShell|Edit|Write|MultiEdit|NotebookEdit"
       hooks:
