@@ -255,6 +255,15 @@ switch ($Verb) {
         if ((Get-Branch) -in 'master', 'main') { Out-Result $false @{ message = 'Refusing to commit on master.' } }
         $private = git status --porcelain --untracked-files=all | Where-Object { $_ -match '^.. "?(cookies|download|data)/' -or $_ -match '^.. "?\.env\.(dev\.)?local' }
         if ($private) { Out-Result $false @{ message = "Refusing to commit private files:`n$($private -join "`n")" } }
+        # The slice is archived by now: its roadmap row must read done, or the planner picks it again
+        # (2026-12-16: a close reported the row done while it still read "in progress").
+        $roadmap = Join-Path $root '.dev-flow/roadmap.md'
+        $rmText = [IO.File]::ReadAllText($roadmap)
+        $rowRx = '(?m)^(\|\s*[A-Z]+-\d+\s*\|\s*' + [regex]::Escape($Slice) + '\s*\|.*\|\s*)(todo|next|in progress)(\s*\|\s*)$'
+        if ([regex]::IsMatch($rmText, $rowRx)) {
+            [IO.File]::WriteAllText($roadmap, [regex]::Replace($rmText, $rowRx, '${1}done${3}'))
+            Write-NightLog "ROW $Slice was still open after slice-close; set to done by the runner"
+        }
         $msgFile = Join-Path $night 'commit-msg.txt'
         $msg = if (Test-Path $msgFile) { (Get-Content $msgFile -Raw).Trim() } else { "feat: close $Slice" }
         if ($msg -notmatch [regex]::Escape($trailer)) { $msg = "$msg`n`n$trailer" }

@@ -34,7 +34,9 @@ While `.night/active` exists, follow `.claude/autonomous.md`:
   not run stay open under **Notes** (`Open manual check (overnight): ...`), go to `docs/dev/manual-checks.md`
   as in "Close anyway", and do not stop the close. Step 3: the runner has already reviewed the diff, so skip it.
 - Anything else failing: block instead of closing.
-- In `roadmap.md` set the row `done`; set a next row `next` only outside the milestone being run.
+- In `roadmap.md` set the row `done`; set a next row `next` only outside the milestone being run. Then read the
+  row back (`Select-String`) and report its status as it reads, not as you meant it to; the runner sets it
+  `done` anyway if it is still open.
 - Do not commit. Write the commit message to `.night/commit-msg.txt`: a Conventional Commit
   (`feat(rest): ...`, `fix(front): ...`; scopes in `CLAUDE.md`), lowercase, imperative, no trailing period,
   saying what the slice delivered, then a body with the roadmap id and the details. The runner commits.
