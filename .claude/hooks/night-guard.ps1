@@ -1,16 +1,16 @@
 # PreToolUse hook of the night-* agents (.claude/agents/), not of ordinary sessions: during a night run
-# (.claude/night/active exists), refuse the commands and edits the rules in .claude/autonomous.md forbid.
+# (.night/active exists), refuse the commands and edits the rules in .claude/autonomous.md forbid.
 # Exit 2 refuses the call and tells the agent why; exit 0 allows it. Test: scripts/night/test-hooks.ps1.
 $ErrorActionPreference = 'Stop'
 $root = if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else { (Resolve-Path "$PSScriptRoot/../..").Path }
-if (-not (Test-Path (Join-Path $root '.claude/night/active'))) { exit 0 }
+if (-not (Test-Path (Join-Path $root '.night/active'))) { exit 0 }
 
 $hookInput = [Console]::In.ReadToEnd() | ConvertFrom-Json
 $tool = $hookInput.tool_name
 $in = $hookInput.tool_input
 
 function Deny([string]$Why) {
-    [Console]::Error.WriteLine("Night guard refused this: $Why See .claude/autonomous.md. If you cannot go on without it, write .claude/night/BLOCKED.md.")
+    [Console]::Error.WriteLine("Night guard refused this: $Why See .claude/autonomous.md. If you cannot go on without it, write .night/BLOCKED.md.")
     exit 2
 }
 
@@ -18,9 +18,9 @@ $testFile = '(ReelNest\.Api\.Tests[\\/][^|;&]*\.cs|\.spec\.ts)\b'
 # The repository's own cookies/, download/ and data/ folders, relative or under the root; not /home/app/... in the container.
 $rootPattern = [regex]::Escape(($root -replace '\\', '/')) -replace '/', '[\\/]'
 $ownerFiles = "(^|[\s""'=(])(\.[\\/]|$rootPattern[\\/])?(cookies|download|data)[\\/]"
-# nightctl's own records under .claude/night: the last green gate (reused while nothing but docs changed),
+# nightctl's own records under .night: the last green gate (reused while nothing but docs changed),
 # the warnings baseline, the start commit and the night-mode flag.
-$gateRecords = '\b(last-green\.json|warnings-baseline\.txt|start\.json)\b|\.claude[\\/]night[\\/]active\b'
+$gateRecords = '\b(last-green\.json|warnings-baseline\.txt|start\.json)\b|\.night[\\/]active\b'
 
 if ($tool -in 'Bash', 'PowerShell') {
     $c = [string]$in.command
@@ -44,8 +44,8 @@ if ($tool -in 'Bash', 'PowerShell') {
         if ($c -match $pattern) { Deny $rules[$pattern] }
     }
     $recursiveDelete = $c -match '\brm\s+-[a-zA-Z]*r|\brm\s+-[a-zA-Z]*f[a-zA-Z]*r|Remove-Item\b[^|;&]*-Recurse|\brmdir\b|\brd\s+/s'
-    if ($recursiveDelete -and $c -notmatch '([\\/](bin|obj|TestResults|dist|\.angular)\b|[\\/]Temp[\\/]|scratch|\.claude[\\/]night)') {
-        Deny 'Recursive deletes are only allowed in bin, obj, TestResults, dist, .angular, temp or .claude/night.'
+    if ($recursiveDelete -and $c -notmatch '([\\/](bin|obj|TestResults|dist|\.angular)\b|[\\/]Temp[\\/]|scratch|\.night)') {
+        Deny 'Recursive deletes are only allowed in bin, obj, TestResults, dist, .angular, temp or .night.'
     }
     exit 0
 }
@@ -56,11 +56,11 @@ if ($tool -in 'Edit', 'Write', 'MultiEdit', 'NotebookEdit') {
     $rootSlash = ($root -replace '\\', '/').TrimEnd('/') + '/'
     if ($rel.StartsWith($rootSlash, [StringComparison]::OrdinalIgnoreCase)) { $rel = $rel.Substring($rootSlash.Length) }
 
-    if ($rel -match '^\.claude/(?!night/)' -or $rel -match '^\.github/' -or $rel -match '^scripts/night/') {
+    if ($rel -match '^\.claude/' -or $rel -match '^\.github/' -or $rel -match '^scripts/night/') {
         Deny "$rel is part of the night run's own setup."
     }
     if ($rel -match '^(cookies|download|data)/') { Deny "$rel is the owner's file." }
-    if ($rel -match '^\.claude/night/(last-green\.json|warnings-baseline\.txt|start\.json|active)$') { Deny "$rel is written by nightctl only." }
+    if ($rel -match '^\.night/(last-green\.json|warnings-baseline\.txt|start\.json|active)$') { Deny "$rel is written by nightctl only." }
     if ($rel -match '^ReelNest\.Api\.Tests/.*\.cs$' -or $rel -match '\.spec\.ts$') {
         $text = @($in.new_string, $in.content) + @($in.edits | ForEach-Object { $_.new_string }) -join "`n"
         if ($text -match '\[\s*(Fact|Theory)\s*\([^\]]*\bSkip\s*=' -or $text -match '\b(xit|xdescribe|fit|fdescribe)\s*\(') {

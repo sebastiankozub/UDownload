@@ -383,4 +383,4 @@ data/*
 .env.dev.local
 
 # Night run scratch (scripts/night, /night): logs, gate output, hand-over files
-.claude/night/
+.night/

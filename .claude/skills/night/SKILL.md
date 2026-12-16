@@ -28,13 +28,13 @@ against `expected` and `ok`. It changes nothing; skip the steps below.
 3. Call the Workflow tool with `scriptPath: ".claude/workflows/night.js"` and
    `args: { milestone: "<M# or empty>", maxSlices: <n or omit>, maxTries: 3, branch: "<branch or empty>" }`.
    Tell the user it runs in the background and that `/workflows` shows it live.
-4. When it returns, report from its result and from `.claude/night/night.log`:
+4. When it returns, report from its result and from `.night/night.log`:
    - each slice done: roadmap id, slice id, commit, tries, web and docker gate states, open manual checks,
      reviewers' notes; mark a slice with `addedOvernight` as **added overnight**, so the owner reviews the
      decision that filed it and not only its code,
-   - why it stopped; if `.claude/night/BLOCKED.md` exists, quote its question for the owner,
+   - why it stopped; if `.night/BLOCKED.md` exists, quote its question for the owner,
    - the branch, that nothing was pushed or merged, and that it goes into `master` with `git merge --no-ff`
      once the owner has read it and done the manual checks (`docs/dev/manual-checks.md`).
-5. If the workflow dies midway, `.claude/night/active` may be left behind: run
+5. If the workflow dies midway, `.night/active` may be left behind: run
    `pwsh -NoProfile -File scripts/night/nightctl.ps1 finish` to switch night mode off, then offer to resume
    the workflow with `resumeFromRunId`.

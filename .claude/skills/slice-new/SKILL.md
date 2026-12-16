@@ -38,7 +38,7 @@ Do not write production code or tests in this skill. A slice with more than abou
 
 ## Night run
 
-While `.claude/night/active` exists, follow `.claude/autonomous.md` instead of asking:
+While `.night/active` exists, follow `.claude/autonomous.md` instead of asking:
 
 - An open slice folder: do not stop; the runner continues it with `slice-implement`.
 - Step 3: check `yt-dlp` only with `docker exec` in an already running `reelnest-api` container; otherwise
