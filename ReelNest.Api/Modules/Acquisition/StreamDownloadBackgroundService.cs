@@ -5,15 +5,18 @@ namespace ReelNest.Api.Acquisition;
 public sealed class StreamDownloadBackgroundService : BackgroundService
 {
     private readonly IStreamDownloadQueue _streamDownloadQueue;
+    private readonly DownloadJobs _downloadJobs;
     private readonly IServiceScopeFactory _serviceScopeFactory;
     private readonly ILogger<StreamDownloadBackgroundService> _logger;
 
     public StreamDownloadBackgroundService(
         IStreamDownloadQueue streamDownloadQueue,
+        DownloadJobs downloadJobs,
         IServiceScopeFactory serviceScopeFactory,
         ILogger<StreamDownloadBackgroundService> logger)
     {
         _streamDownloadQueue = streamDownloadQueue;
+        _downloadJobs = downloadJobs;
         _serviceScopeFactory = serviceScopeFactory;
         _logger = logger;
     }
@@ -45,6 +48,7 @@ public sealed class StreamDownloadBackgroundService : BackgroundService
                     request.VideoFormatId,
                     request.AudioFormatId);
 
+                _downloadJobs.Started(request.JobId);
                 await ytService.DownloadSelectedStreamsAsync(
                     request.JobId,
                     request.VideoId,
@@ -52,6 +56,7 @@ public sealed class StreamDownloadBackgroundService : BackgroundService
                     request.AudioFormatId,
                     stoppingToken);
 
+                _downloadJobs.Finished(request.JobId);
                 _logger.LogInformation(
                     "Completed queued download {JobId} for {VideoId}.",
                     request.JobId,
@@ -63,6 +68,7 @@ public sealed class StreamDownloadBackgroundService : BackgroundService
             }
             catch (Exception ex)
             {
+                _downloadJobs.Failed(request.JobId, ex.Message);
                 _logger.LogError(
                     ex,
                     "Queued download {JobId} failed for {VideoId}. Selected audio format {AudioFormatId}, video format {VideoFormatId}.",

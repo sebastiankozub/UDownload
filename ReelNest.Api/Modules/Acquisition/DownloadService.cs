@@ -14,14 +14,17 @@ namespace ReelNest.Api.Acquisition
         private readonly YtDlpOptions _ytDlpOptions;
         private readonly StorageOptions _storageOptions;
         private readonly IVideoManifests _manifests;
+        private readonly DownloadJobs _downloadJobs;
         private readonly ILogger<DownloadService> _logger;
 
         public DownloadService(
-            IOptions<YtDlpOptions> ytDlpOptions, IOptions<StorageOptions> storageOptions, IVideoManifests manifests, ILogger<DownloadService> logger)
+            IOptions<YtDlpOptions> ytDlpOptions, IOptions<StorageOptions> storageOptions, IVideoManifests manifests, DownloadJobs downloadJobs,
+            ILogger<DownloadService> logger)
         {
             _ytDlpOptions = ytDlpOptions.Value;
             _storageOptions = storageOptions.Value;
             _manifests = manifests;
+            _downloadJobs = downloadJobs;
             _logger = logger;
         }
 
@@ -48,10 +51,14 @@ namespace ReelNest.Api.Acquisition
             _logger.LogInformation("Running yt-dlp for download {JobId}: {Command}", jobId, command);
 
             // Streamed so a timeout or a cancel interrupts yt-dlp first and it can save its cookies (R21),
-            // and so the log follows the download line by line (R94).
+            // and so the log and the job's progress follow the download line by line (R94, R96).
             var outcome = await OsService.RunUnixCommandStreamingAsync(
                 command,
-                line => LogLine(jobId, line, logLines.Output(line)),
+                line =>
+                {
+                    _downloadJobs.Output(jobId, line);
+                    return LogLine(jobId, line, logLines.Output(line));
+                },
                 line => LogLine(jobId, line, logLines.Error(line)),
                 cancellationToken,
                 timeLimit);

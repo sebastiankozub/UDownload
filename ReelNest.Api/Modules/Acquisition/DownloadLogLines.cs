@@ -13,8 +13,6 @@ namespace ReelNest.Api.Acquisition
         private static readonly Regex ProgressLine = new(
             @"^\[download\]\s+(?<percent>\d+(?:\.\d+)?)% of .* ETA ", RegexOptions.CultureInvariant);
 
-        private const string DestinationLine = "[download] Destination: ";
-
         private readonly object _gate = new();
         private double _nextPercent = Step;
 
@@ -24,7 +22,7 @@ namespace ReelNest.Api.Acquisition
             var match = ProgressLine.Match(line);
             if (!match.Success)
             {
-                if (line.StartsWith(DestinationLine, StringComparison.Ordinal))
+                if (DownloadProgress.IsDestination(line))
                 {
                     // A new file: count its progress from 0 again.
                     lock (_gate)

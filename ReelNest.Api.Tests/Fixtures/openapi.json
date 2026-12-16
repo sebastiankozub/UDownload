@@ -166,6 +166,50 @@
         }
       }
     },
+    "/api/Downloads": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DownloadJob"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DownloadJob"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DownloadJob"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Downloads/stream": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/Profiles": {
       "get": {
         "responses": {
@@ -1538,6 +1582,65 @@
           }
         },
         "additionalProperties": false
+      },
+      "DownloadJob": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "nullable": true
+          },
+          "videoId": {
+            "type": "string",
+            "nullable": true
+          },
+          "videoFormatId": {
+            "type": "string",
+            "nullable": true
+          },
+          "audioFormatId": {
+            "type": "string",
+            "nullable": true
+          },
+          "state": {
+            "$ref": "#/components/schemas/DownloadJobState"
+          },
+          "file": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "percent": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "size": {
+            "type": "string",
+            "nullable": true
+          },
+          "speed": {
+            "type": "string",
+            "nullable": true
+          },
+          "eta": {
+            "type": "string",
+            "nullable": true
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DownloadJobState": {
+        "enum": [
+          "queued",
+          "running",
+          "finished",
+          "failed"
+        ],
+        "type": "string"
       },
       "DownloadedFileItem": {
         "type": "object",

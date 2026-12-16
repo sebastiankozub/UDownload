@@ -245,6 +245,14 @@ From `download-log-lines` (run A going, a short video not yet downloaded):
   Expected: first `Running yt-dlp for download <job id>: yt-dlp --js-runtime node ... --newline ...`; then `yt-dlp <job id>: ...` lines while the download runs (not in one block at the end): `[youtube]` and `[info]` lines, `Destination`, progress at about every 10 % and the `100% ... in ...` line for each file, then `[Merger]`.
 - [ ] **L2.** Make a download fail (a format id that no longer exists, or a copy of the cookies made invalid). Expected: its `ERROR:` line appears at error level with the job id, as it comes.
 
+## 4e. Download jobs stream: development, `none` mode (run A)
+
+From `download-progress` (run A going):
+
+- [ ] **P1.** Queue a merge download (video + audio), then `curl -kN -b <session cookie> https://localhost:7101/api/Downloads/stream`. Expected: the jobs first, then the running job's percent moves for file 1, again from 0 for file 2, then `finished`, then `event: done`.
+- [ ] **P2.** `GET https://localhost:7101/api/Downloads` afterwards lists the job `finished`; a download made to time out (`YtDlp:DownloadTimeoutSeconds` small) is listed `failed` with the timeout message.
+- [ ] **P3.** Compare the parser with a real log of a fragment download (HLS-only format or live replay) showing `~` sizes, `Unknown` speed or `(frag N/M)`. Expected: fields null or parsed, never a wrong percent (today such lines give no match, so the percent stays 0).
+
 ## 5. Back to `none`: development (run A)
 
 From `local-sign-in`:

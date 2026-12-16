@@ -6,9 +6,10 @@ namespace ReelNest.Api.Acquisition;
 /// <summary>Queues a download of a format selection. Keeps the <c>api/StreamStorage/Import</c> route it had beside the stored files.</summary>
 [Route("api/StreamStorage")]
 [ApiController]
-public class ImportController(IStreamDownloadQueue streamDownloadQueue) : ControllerBase
+public class ImportController(IStreamDownloadQueue streamDownloadQueue, DownloadJobs downloadJobs) : ControllerBase
 {
     private readonly IStreamDownloadQueue _streamDownloadQueue = streamDownloadQueue;
+    private readonly DownloadJobs _downloadJobs = downloadJobs;
 
     // POST api/StreamStorage/Import
     [HttpPost("Import")]
@@ -46,13 +47,15 @@ public class ImportController(IStreamDownloadQueue streamDownloadQueue) : Contro
 
         var jobId = Guid.NewGuid().ToString("N");
 
-        await _streamDownloadQueue.QueueAsync(
-            new QueuedStreamDownloadRequest(
-                jobId,
-                videoId,
-                request.AudioFormatIds.FirstOrDefault(),
-                request.VideoFormatIds.FirstOrDefault()),
-            cancellationToken);
+        var queued = new QueuedStreamDownloadRequest(
+            jobId,
+            videoId,
+            request.AudioFormatIds.FirstOrDefault(),
+            request.VideoFormatIds.FirstOrDefault());
+
+        // Listed before the background service can take it, so it is never running before it was queued (R95).
+        _downloadJobs.Queued(queued);
+        await _streamDownloadQueue.QueueAsync(queued, cancellationToken);
 
         return Accepted(new
         {

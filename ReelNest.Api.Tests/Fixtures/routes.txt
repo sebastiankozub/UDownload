@@ -4,6 +4,8 @@ DELETE api/StreamStorage/files
 DELETE api/Themes/{id}
 GET api/Account/me
 GET api/Account/signup
+GET api/Downloads
+GET api/Downloads/stream
 GET api/Profiles
 GET api/Search
 GET api/Search/channel/stream
