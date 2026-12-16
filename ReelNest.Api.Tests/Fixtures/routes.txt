@@ -1,3 +1,4 @@
+DELETE api/Downloads/queued
 DELETE api/Profiles/{id:guid}
 DELETE api/StreamStorage/empty-folders
 DELETE api/StreamStorage/files

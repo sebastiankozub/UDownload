@@ -419,6 +419,18 @@ describe('DownloadsListComponent', () => {
       expect(fixture.nativeElement.querySelector('.jobs .job')!.getAttribute('title')).toBe('ERROR: video unavailable');
     });
 
+    it('drops a job the stream says was dropped from the queue (R98)', async () => {
+      await open();
+      await send(running('a', 16.3), job('b', 'queued'));
+
+      stream().event('dropped', { id: 'b' });
+      stream().event('dropped', { id: 'unknown' });
+      await settle();
+
+      expect(jobLines()).toEqual(['a 160+140 file 1 of 2 · 16.3% of 190.70KiB at 1.86MiB/s · 00:00 left']);
+      expect(status()).toBe('3 files · 1 downloading');
+    });
+
     it('sums up the jobs in the bottom bar', async () => {
       await open();
 

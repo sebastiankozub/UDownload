@@ -37,6 +37,11 @@
         @if (diskSpace(); as space) {
           <span class="disk-space" [title]="space.used">{{ space.text }}</span>
         }
+        <!-- Only for an admin, once the waiting count is known (R98). -->
+        @if (waitingDownloads() !== null) {
+          <button mat-button type="button" class="clear-queue" [disabled]="!waitingDownloads()" (click)="clearQueue()"
+            [title]="waitingDownloads() ? 'Drop the waiting downloads; the one downloading now finishes' : 'No download waits'">Clear queue</button>
+        }
         @if (colourThemes.enabled().length > 0 && profiles.current()) {
           <button mat-icon-button type="button" class="colour-theme-button" [matMenuTriggerFor]="colourThemeMenu"
             [attr.aria-label]="'Colour theme ' + (colourThemes.shownTheme()?.name ?? '')"

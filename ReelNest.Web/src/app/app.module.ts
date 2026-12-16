@@ -32,6 +32,7 @@ import { VideoDisplayComponent } from './video-display/video-display.component';
 import { DownloadsListComponent } from './downloads-list/downloads-list.component';
 import { ConfirmDeleteDialogComponent } from './downloads-list/confirm-delete-dialog.component';
 import { ConfirmRemoveEmptyFoldersDialogComponent } from './downloads-list/confirm-remove-empty-folders-dialog.component';
+import { ConfirmClearQueueDialogComponent } from './confirm-clear-queue-dialog.component';
 import { VideoListComponent } from './video-list/video-list.component';
 import { PlaylistSearchComponent } from './playlist-search/playlist-search.component';
 import { ChannelSearchComponent } from './channel-search/channel-search.component';
@@ -54,6 +55,7 @@ import { ThemesComponent } from './themes/themes.component';
     DownloadsListComponent,
     ConfirmDeleteDialogComponent,
     ConfirmRemoveEmptyFoldersDialogComponent,
+    ConfirmClearQueueDialogComponent,
     VideoListComponent,
     PlaylistSearchComponent,
     ChannelSearchComponent,

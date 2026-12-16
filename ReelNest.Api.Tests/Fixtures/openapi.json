@@ -201,6 +201,32 @@
         }
       }
     },
+    "/api/Downloads/queued": {
+      "delete": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadQueueCleared"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadQueueCleared"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadQueueCleared"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Downloads/stream": {
       "get": {
         "responses": {
@@ -1641,6 +1667,16 @@
           "failed"
         ],
         "type": "string"
+      },
+      "DownloadQueueCleared": {
+        "type": "object",
+        "properties": {
+          "dropped": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
       },
       "DownloadedFileItem": {
         "type": "object",

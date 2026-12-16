@@ -15,4 +15,16 @@ describe('DownloadJobs', () => {
 
     expect(jobs.rows().map(row => row.id)).toEqual(['C', 'D', 'E', 'B', 'A']);
   });
+
+  it('drops a job', () => {
+    const jobs = new DownloadJobs();
+    jobs.receive(job('a', 'running'));
+    jobs.receive(job('b', 'queued'));
+
+    jobs.drop('b');
+    jobs.drop('unknown');
+
+    expect(jobs.rows().map(row => row.id)).toEqual(['a']);
+    expect(jobs.summary()).toBe('1 downloading');
+  });
 });

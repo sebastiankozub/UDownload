@@ -1,7 +1,11 @@
 using System.Text.Json;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ReelNest.Api.Acquisition;
+
+/// <summary>How many waiting downloads clearing the queue dropped (R98).</summary>
+public sealed record DownloadQueueCleared(int Dropped);
 
 /// <summary>The download jobs and their progress, the same for every signed-in user (R95, R96).</summary>
 [Route("api/Downloads")]
@@ -15,10 +19,16 @@ public class DownloadsController(DownloadJobs downloadJobs) : ControllerBase
     [HttpGet]
     public ActionResult<IReadOnlyList<DownloadJob>> Get() => Ok(_downloadJobs.List());
 
+    // DELETE api/Downloads/queued
+    /// <summary>Clears the queue: the waiting jobs leave the list and never start; the running one finishes (R98).</summary>
+    [HttpDelete("queued")]
+    [Authorize(Roles = "admin")]
+    public ActionResult<DownloadQueueCleared> ClearQueue() => Ok(new DownloadQueueCleared(_downloadJobs.DropQueued().Count));
+
     // GET api/Downloads/stream
     /// <summary>
-    /// Server-sent events: each job as a message, then each change of a job as one, then <c>event: done</c>
-    /// once nothing is queued or running.
+    /// Server-sent events: each job as a message, then each change of a job as one (<c>event: dropped</c> with
+    /// <c>{ "id" }</c> for a job dropped from the queue), then <c>event: done</c> once nothing is queued or running.
     /// </summary>
     [HttpGet("stream")]
     public async Task Stream(CancellationToken cancellationToken)
@@ -36,8 +46,16 @@ public class DownloadsController(DownloadJobs downloadJobs) : ControllerBase
         while (going.Count > 0)
         {
             var change = await subscription.Changes.ReadAsync(cancellationToken);
-            Follow(going, change);
-            await WriteJobAsync(change, cancellationToken);
+            if (change.Job is { } job)
+            {
+                Follow(going, job);
+                await WriteJobAsync(job, cancellationToken);
+            }
+            else if (change.DroppedId is { } id)
+            {
+                going.Remove(id);
+                await WriteSseMessageAsync(JsonSerializer.Serialize(new { id }, SseJsonOptions), cancellationToken, "dropped");
+            }
         }
 
         await WriteSseMessageAsync("{}", cancellationToken, "done");

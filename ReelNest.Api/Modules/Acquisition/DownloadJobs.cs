@@ -37,13 +37,21 @@ namespace ReelNest.Api.Acquisition
         public bool HasEnded => State is DownloadJobState.Finished or DownloadJobState.Failed;
     }
 
+    /// <summary>What a subscriber hears: a job that changed, or the id of a waiting job dropped by clearing the queue (R98).</summary>
+    public sealed record DownloadJobChange(DownloadJob? Job, string? DroppedId)
+    {
+        public static DownloadJobChange Changed(DownloadJob job) => new(job, null);
+
+        public static DownloadJobChange Dropped(string id) => new(null, id);
+    }
+
     /// <summary>The jobs at the moment of subscribing and every later change, with none falling between them.</summary>
-    public sealed class DownloadJobSubscription(IReadOnlyList<DownloadJob> jobs, ChannelReader<DownloadJob> changes, Action unsubscribe)
+    public sealed class DownloadJobSubscription(IReadOnlyList<DownloadJob> jobs, ChannelReader<DownloadJobChange> changes, Action unsubscribe)
         : IDisposable
     {
         public IReadOnlyList<DownloadJob> Jobs { get; } = jobs;
 
-        public ChannelReader<DownloadJob> Changes { get; } = changes;
+        public ChannelReader<DownloadJobChange> Changes { get; } = changes;
 
         public void Dispose() => unsubscribe();
     }
@@ -59,7 +67,7 @@ namespace ReelNest.Api.Acquisition
         private readonly object _gate = new();
         private readonly List<DownloadJob> _jobs = [];
         private readonly Queue<string> _ended = new();
-        private readonly List<Channel<DownloadJob>> _subscribers = [];
+        private readonly List<Channel<DownloadJobChange>> _subscribers = [];
 
         public void Queued(QueuedStreamDownloadRequest request)
         {
@@ -73,7 +81,28 @@ namespace ReelNest.Api.Acquisition
             }
         }
 
-        public void Started(string id) => Change(id, job => job with { State = DownloadJobState.Running });
+        /// <summary>A waiting job starts running; false when it is no longer listed or no longer waiting (dropped, R98).</summary>
+        public bool Started(string id) =>
+            Change(id, job => job.State == DownloadJobState.Queued ? job with { State = DownloadJobState.Running } : job);
+
+        /// <summary>
+        /// Clears the queue (R98): the waiting jobs leave the list and never start; running and ended jobs stay.
+        /// Each subscriber hears a drop per job. Returns the dropped ids, in queue order.
+        /// </summary>
+        public IReadOnlyList<string> DropQueued()
+        {
+            lock (_gate)
+            {
+                var dropped = _jobs.Where(job => job.State == DownloadJobState.Queued).Select(job => job.Id).ToList();
+                _jobs.RemoveAll(job => job.State == DownloadJobState.Queued);
+                foreach (var id in dropped)
+                {
+                    Send(DownloadJobChange.Dropped(id));
+                }
+
+                return dropped;
+            }
+        }
 
         /// <summary>A stdout line of the job's <c>yt-dlp</c>: a next file or a moved whole percent changes the job (R96).</summary>
         public void Output(string id, string line)
@@ -108,7 +137,7 @@ namespace ReelNest.Api.Acquisition
 
         public DownloadJobSubscription Subscribe()
         {
-            var channel = Channel.CreateUnbounded<DownloadJob>(new UnboundedChannelOptions { SingleReader = true });
+            var channel = Channel.CreateUnbounded<DownloadJobChange>(new UnboundedChannelOptions { SingleReader = true });
             lock (_gate)
             {
                 _subscribers.Add(channel);
@@ -116,7 +145,7 @@ namespace ReelNest.Api.Acquisition
             }
         }
 
-        private void Unsubscribe(Channel<DownloadJob> channel)
+        private void Unsubscribe(Channel<DownloadJobChange> channel)
         {
             lock (_gate)
             {
@@ -167,11 +196,13 @@ namespace ReelNest.Api.Acquisition
             }
         }
 
-        private void Send(DownloadJob job)
+        private void Send(DownloadJob job) => Send(DownloadJobChange.Changed(job));
+
+        private void Send(DownloadJobChange change)
         {
             foreach (var subscriber in _subscribers)
             {
-                subscriber.Writer.TryWrite(job);
+                subscriber.Writer.TryWrite(change);
             }
         }
     }

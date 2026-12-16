@@ -36,6 +36,15 @@ public sealed class StreamDownloadBackgroundService : BackgroundService
                 break;
             }
 
+            if (!_downloadJobs.Started(request.JobId))
+            {
+                _logger.LogInformation(
+                    "Skipping download {JobId} for {VideoId}: it was dropped from the queue.",
+                    request.JobId,
+                    request.VideoId);
+                continue;
+            }
+
             try
             {
                 using var scope = _serviceScopeFactory.CreateScope();
@@ -48,7 +57,6 @@ public sealed class StreamDownloadBackgroundService : BackgroundService
                     request.VideoFormatId,
                     request.AudioFormatId);
 
-                _downloadJobs.Started(request.JobId);
                 await ytService.DownloadSelectedStreamsAsync(
                     request.JobId,
                     request.VideoId,

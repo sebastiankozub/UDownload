@@ -28,6 +28,11 @@ export class DownloadJobs {
     return job.state === 'finished' && (before.state === 'queued' || before.state === 'running');
   }
 
+  /** A job dropped from the queue leaves the list (R98); an unknown id changes nothing. */
+  drop(id: string): void {
+    this.jobs = this.jobs.filter(job => job.id !== id);
+  }
+
   /** R97: the running job first, then the queued ones in queue order, then the ended ones, the last queued first. */
   rows(): DownloadJob[] {
     const inState = (...states: DownloadJob['state'][]) => this.jobs.filter(job => states.includes(job.state));

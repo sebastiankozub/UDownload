@@ -158,6 +158,29 @@ public class DownloadsEndpointTests
     }
 
     [Fact]
+    public async Task Stream_sends_each_dropped_job_then_done()
+    {
+        await using var app = TestApp.Local();
+        var jobs = app.Services.GetRequiredService<DownloadJobs>();
+        jobs.Queued(Request("b"));
+        jobs.Queued(Request("c"));
+        using var owner = await Family.Owner(app);
+
+        using var response = await owner.GetAsync("/api/Downloads/stream", HttpCompletionOption.ResponseHeadersRead);
+        using var reader = new StreamReader(await response.Content.ReadAsStreamAsync());
+        var b = Job(await NextMessage(reader));
+        var c = Job(await NextMessage(reader));
+        Assert.Equal([("b", "queued"), ("c", "queued")], [(b.Id, b.State), (c.Id, c.State)]);
+
+        jobs.DropQueued();
+
+        Assert.Equal(new SseMessage("dropped", """{"id":"b"}"""), await NextMessage(reader));
+        Assert.Equal(new SseMessage("dropped", """{"id":"c"}"""), await NextMessage(reader));
+        Assert.Equal(new SseMessage("done", "{}"), await NextMessage(reader));
+        Assert.Null(await NextMessage(reader));
+    }
+
+    [Fact]
     public async Task Stream_ends_at_once_when_there_are_no_jobs()
     {
         await using var app = TestApp.Local();

@@ -25,7 +25,10 @@ export class DownloadsListSession {
       { running: 'Following downloads...', name: 'Downloads', items: 'job(s)' }, ngZone, openStream, '');
   }
 
-  /** Opens the downloads stream again (closing the last one) and shows only its jobs; `onFinished` when one this stream saw queued or running finishes. */
+  /**
+   * Opens the downloads stream again (closing the last one) and shows only its jobs; `onFinished` when one this stream
+   * saw queued or running finishes. A job dropped from the queue leaves the rows (R98).
+   */
   followJobs(onFinished: () => void): void {
     this.jobs.clear();
     this.following = true;
@@ -39,7 +42,8 @@ export class DownloadsListSession {
       () => {
         this.following = false;
         return '';
-      });
+      },
+      { dropped: data => this.jobs.drop((JSON.parse(data) as { id: string }).id) });
   }
 
   stopJobs(): void {

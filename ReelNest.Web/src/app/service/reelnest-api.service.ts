@@ -221,6 +221,11 @@ export interface DownloadedFileItem {
   folderKind: string;
 }
 
+/** Answer of `DELETE Downloads/queued` (FILE-8, R98): how many waiting jobs were dropped. */
+export interface DownloadQueueCleared {
+  dropped: number;
+}
+
 /**
  * A download job and its progress (FILE-12, R95, R96): size, speed and ETA as `yt-dlp` prints them;
  * `file` is 1, or 2 for the audio of a merge, 0 before the first progress line.
@@ -394,6 +399,16 @@ export class ReelNestApiService {
 
   fetchManifest(videoId: string): Observable<any> {
     return this.http.get(`${this.baseUrl}/Search/fetchmanifest/${encodeURIComponent(videoId)}`);
+  }
+
+  /** The download jobs, in queue order (R95). */
+  getDownloads(): Observable<DownloadJob[]> {
+    return this.http.get<DownloadJob[]>(`${this.baseUrl}/Downloads`);
+  }
+
+  /** Admin only: drops every waiting download; the running one finishes (R98). */
+  clearDownloadQueue(): Observable<DownloadQueueCleared> {
+    return this.http.delete<DownloadQueueCleared>(`${this.baseUrl}/Downloads/queued`);
   }
 
   /** The download jobs now and every later change, then `done` once none is queued or running (R95, R96). */

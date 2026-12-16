@@ -10,9 +10,9 @@ public class DownloadJobsTests
     private static QueuedStreamDownloadRequest Request(string id) =>
         new(id, "jNQXAC9IVRw", AudioFormatId: "140", VideoFormatId: "160");
 
-    private static List<DownloadJob> Drain(DownloadJobSubscription subscription)
+    private static List<DownloadJobChange> Drain(DownloadJobSubscription subscription)
     {
-        var changes = new List<DownloadJob>();
+        var changes = new List<DownloadJobChange>();
         while (subscription.Changes.TryRead(out var change))
         {
             changes.Add(change);
@@ -99,7 +99,7 @@ public class DownloadJobsTests
 
         jobs.Output("unknown", Output[15]);
 
-        var changes = Drain(subscription);
+        var changes = Drain(subscription).Select(change => change.Job!).ToList();
         Assert.Equal([0, 1.6, 3.7, 7.9, 16.3, 33.0, 66.6, 100.0], changes.Select(change => change.Percent!.Value));
         Assert.All(changes, change => Assert.Equal(("j1", 1), (change.Id, change.File)));
     }
@@ -135,5 +135,62 @@ public class DownloadJobsTests
         var listed = jobs.List().Select(job => job.Id).ToList();
 
         Assert.Equal(["running", .. ended[..50], "queued"], listed);
+    }
+
+    [Fact]
+    public void Drops_only_the_waiting_jobs()
+    {
+        var jobs = new DownloadJobs();
+        foreach (var id in new[] { "a", "b", "c", "d" })
+        {
+            jobs.Queued(Request(id));
+        }
+
+        jobs.Started("d");
+        jobs.Finished("d");
+        jobs.Started("a");
+        using var first = jobs.Subscribe();
+        using var second = jobs.Subscribe();
+
+        var dropped = jobs.DropQueued();
+
+        Assert.Equal(["b", "c"], dropped);
+        Assert.Equal([("a", DownloadJobState.Running), ("d", DownloadJobState.Finished)], jobs.List().Select(job => (job.Id, job.State)));
+        Assert.Equal([DownloadJobChange.Dropped("b"), DownloadJobChange.Dropped("c")], Drain(first));
+        Assert.Equal([DownloadJobChange.Dropped("b"), DownloadJobChange.Dropped("c")], Drain(second));
+    }
+
+    [Fact]
+    public void Dropping_with_nothing_waiting_changes_nothing()
+    {
+        var jobs = new DownloadJobs();
+        jobs.Queued(Request("running"));
+        jobs.Queued(Request("failed"));
+        jobs.Started("failed");
+        jobs.Failed("failed", "failed");
+        jobs.Started("running");
+        var before = jobs.List();
+        using var subscription = jobs.Subscribe();
+
+        var dropped = jobs.DropQueued();
+
+        Assert.Empty(dropped);
+        Assert.Equal(before, jobs.List());
+        Assert.Empty(Drain(subscription));
+    }
+
+    [Fact]
+    public void A_dropped_job_never_starts()
+    {
+        var jobs = new DownloadJobs();
+        jobs.Queued(Request("b"));
+        jobs.DropQueued();
+        using var subscription = jobs.Subscribe();
+
+        var started = jobs.Started("b");
+
+        Assert.False(started);
+        Assert.Empty(jobs.List());
+        Assert.Empty(Drain(subscription));
     }
 }

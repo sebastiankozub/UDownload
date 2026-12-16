@@ -263,6 +263,15 @@ From `download-progress-page` (run A going, real downloads):
 - [ ] **J3.** A failing download (e.g. `YtDlp:DownloadTimeoutSeconds` small). Expected: the row shows `failed: ...` with the full error in its tooltip; the file list is not read again.
 - [ ] **J4.** On a phone: the Downloads section fits (rows wrap, nothing cut).
 
+## 4g. Clear the download queue: development, `none` mode (run A), one check in `local` mode (run B)
+
+From `clear-download-queue` (run A going, real downloads):
+
+- [ ] **Q1.** Queue three short downloads. Expected: Clear queue next to the disk space is enabled; click it, the dialog says "Drop 2 waiting downloads? The one downloading now finishes." (3 if none started yet). Drop: the running one finishes; "Downloaded files" (open in another tab) drops the waiting rows at once and its stream ends after the running one; the button turns disabled.
+- [ ] **Q2.** Cancel in the dialog leaves the queue as it was.
+- [ ] **Q3.** (run B) Signed in as a member (`user`): no Clear queue button.
+- [ ] **Q4.** On a phone width the button still fits in the top bar.
+
 ## 5. Back to `none`: development (run A)
 
 From `local-sign-in`:

@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CdkPortal } from '@angular/cdk/portal';
 import { BottomBar } from '../bottom-bar';
+import { DiskSpaceRefresh } from '../disk-space-refresh';
 import { formatDuration, formatViews } from '../formatting';
 import { ReelNestApiService } from '../service/reelnest-api.service';
 import { ProfileList } from '../profiles/profile-list';
@@ -84,7 +85,8 @@ export class FileQualityPickerComponent implements OnInit, OnDestroy {
     private api: ReelNestApiService,
     private route: ActivatedRoute,
     private bottomBar: BottomBar,
-    private profileList: ProfileList) {}
+    private profileList: ProfileList,
+    private diskSpaceRefresh: DiskSpaceRefresh) {}
 
   ngOnInit(): void {
     this.bottomBar.show(this.bottomBarContent);
@@ -178,6 +180,8 @@ export class FileQualityPickerComponent implements OnInit, OnDestroy {
       next: () => {
         this.queueing = false;
         this.queued = true;
+        // The top bar reads its counts again: Clear queue follows the waiting downloads (R98).
+        this.diskSpaceRefresh.request();
       },
       error: error => {
         this.queueing = false;

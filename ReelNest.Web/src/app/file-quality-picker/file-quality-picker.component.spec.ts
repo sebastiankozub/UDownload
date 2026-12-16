@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
 import { AppModule } from '../app.module';
+import { DiskSpaceRefresh } from '../disk-space-refresh';
 import { ProfileList } from '../profiles/profile-list';
 import { Profile, StreamImportRequest, ReelNestApiService } from '../service/reelnest-api.service';
 import { savedAudioStreams, savedVideoStreams } from '../testing/saved-formats';
@@ -66,5 +67,17 @@ describe('FileQualityPickerComponent', () => {
     component.downloadStreams();
 
     expect(queued).toEqual([{ videoId: manifest.id, audioFormatIds: ['251'], videoFormatIds: [] }]);
+  });
+
+  it('queueing refreshes the top bar, so Clear queue follows the waiting downloads (R98)', () => {
+    useProfile({ id: 'a', name: 'Default', current: true });
+    open();
+    const refresh = spyOn(TestBed.inject(DiskSpaceRefresh), 'request');
+    component.pick('audio', '251');
+
+    component.downloadStreams();
+
+    expect(queued.length).toBe(1);
+    expect(refresh).toHaveBeenCalledTimes(1);
   });
 });
