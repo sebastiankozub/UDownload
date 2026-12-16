@@ -1,0 +1,34 @@
+[youtube] Extracting URL: https://www.youtube.com/watch?v=jNQXAC9IVRw
+[youtube] jNQXAC9IVRw: Downloading webpage
+[youtube] Sleeping 1.0 seconds ...
+[youtube] jNQXAC9IVRw: Downloading tv downgraded client config
+[youtube] Sleeping 1.0 seconds ...
+[youtube] jNQXAC9IVRw: Downloading player fa0822aa-tcl
+[youtube] Sleeping 1.0 seconds ...
+[youtube] jNQXAC9IVRw: Downloading tv downgraded player API JSON
+[youtube] [jsc:node] Solving JS challenges using node
+[info] jNQXAC9IVRw: Downloading 1 format(s): 160+140
+[download] Destination: /tmp/reelnest-file11/Me at the zoo.[jNQXAC9IVRw].f160.mp4
+[download]   0.5% of  190.70KiB at  361.89KiB/s ETA 00:00
+[download]   1.6% of  190.70KiB at  850.25KiB/s ETA 00:00
+[download]   3.7% of  190.70KiB at    1.60MiB/s ETA 00:00
+[download]   7.9% of  190.70KiB at    1.77MiB/s ETA 00:00
+[download]  16.3% of  190.70KiB at    1.86MiB/s ETA 00:00
+[download]  33.0% of  190.70KiB at    1.22MiB/s ETA 00:00
+[download]  66.6% of  190.70KiB at    1.44MiB/s ETA 00:00
+[download] 100.0% of  190.70KiB at    1.97MiB/s ETA 00:00
+[download] 100% of  190.70KiB in 00:00:00 at 252.45KiB/s
+[download] Destination: /tmp/reelnest-file11/Me at the zoo.[jNQXAC9IVRw].f140.m4a
+[download]   0.3% of  302.04KiB at  173.88KiB/s ETA 00:01
+[download]   1.0% of  302.04KiB at  479.70KiB/s ETA 00:00
+[download]   2.3% of  302.04KiB at  996.88KiB/s ETA 00:00
+[download]   5.0% of  302.04KiB at    1.84MiB/s ETA 00:00
+[download]  10.3% of  302.04KiB at    1.84MiB/s ETA 00:00
+[download]  20.9% of  302.04KiB at    1.93MiB/s ETA 00:00
+[download]  42.0% of  302.04KiB at    1.96MiB/s ETA 00:00
+[download]  84.4% of  302.04KiB at    1.93MiB/s ETA 00:00
+[download] 100.0% of  302.04KiB at    1.98MiB/s ETA 00:00
+[download] 100% of  302.04KiB in 00:00:00 at 1.41MiB/s
+[Merger] Merging formats into "/tmp/reelnest-file11/Me at the zoo.[jNQXAC9IVRw].mp4"
+Deleting original file /tmp/reelnest-file11/Me at the zoo.[jNQXAC9IVRw].f160.mp4 (pass -k to keep)
+Deleting original file /tmp/reelnest-file11/Me at the zoo.[jNQXAC9IVRw].f140.m4a (pass -k to keep)

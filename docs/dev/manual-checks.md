@@ -8,6 +8,7 @@ When a check passes, tick its box here (`- [x]`). When it fails, write what you 
 
 | Waiting from | Slice folder | Checks |
 |---|---|---|
+| FILE-11 `download-log-lines` | `.dev-flow/archive/2026-12-16-download-log-lines/` | 2 (section 4d) |
 | FILE-9 `files-by-video` | `.dev-flow/archive/2026-12-16-files-by-video/` | 5 (section 4c) |
 | FILE-6 `download-timeout` | `.dev-flow/archive/2026-12-15-download-timeout/` | 2 (rows 8 and 9, section 3) |
 | INFRA-4 `rename` | `.dev-flow/archive/2026-12-14-rename/` | 5 (R1-R3, R5, R6; example 10 among them) |
@@ -232,6 +233,17 @@ From `files-by-video` (run A and the frontend going, some videos already downloa
 - [ ] **G3.** Reload the page: still grouped. Switch to another profile in the top bar: the box follows that profile (unticked). Switch back: grouped again.
 - [ ] **G4.** Sort by size and filter by type: groups reorder by their first file, empty ones disappear, header sizes stay the folder's.
 - [ ] **G5.** On a phone width the header rows fit.
+
+## 4d. Download log lines: development, `none` mode (run A)
+
+From `download-log-lines` (run A going, a short video not yet downloaded):
+
+- [ ] **L1.** Queue a short download from the format picker, then follow it:
+  ```powershell
+  docker compose --env-file .env.dev logs -f api
+  ```
+  Expected: first `Running yt-dlp for download <job id>: yt-dlp --js-runtime node ... --newline ...`; then `yt-dlp <job id>: ...` lines while the download runs (not in one block at the end): `[youtube]` and `[info]` lines, `Destination`, progress at about every 10 % and the `100% ... in ...` line for each file, then `[Merger]`.
+- [ ] **L2.** Make a download fail (a format id that no longer exists, or a copy of the cookies made invalid). Expected: its `ERROR:` line appears at error level with the job id, as it comes.
 
 ## 5. Back to `none`: development (run A)
 

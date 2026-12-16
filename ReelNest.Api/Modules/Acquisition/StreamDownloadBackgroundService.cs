@@ -46,6 +46,7 @@ public sealed class StreamDownloadBackgroundService : BackgroundService
                     request.AudioFormatId);
 
                 await ytService.DownloadSelectedStreamsAsync(
+                    request.JobId,
                     request.VideoId,
                     request.VideoFormatId,
                     request.AudioFormatId,
