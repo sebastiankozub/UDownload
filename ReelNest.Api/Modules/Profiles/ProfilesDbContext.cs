@@ -34,8 +34,10 @@ namespace ReelNest.Api.Profiles
                 profile.Property(p => p.SearchOrder).HasColumnName("search_order").HasMaxLength(8);
                 profile.Property(p => p.SortKey).HasColumnName("sort_key").HasMaxLength(16);
                 profile.Property(p => p.SortDirection).HasColumnName("sort_direction").HasMaxLength(4);
+                profile.Property(p => p.LibraryByVideo).HasColumnName("library_by_video");
                 profile.Ignore(p => p.Defaults);
                 profile.Ignore(p => p.SearchDefaults);
+                profile.Ignore(p => p.LibraryGrouping);
                 // A name once per user (R44); also keeps a second "Default" out when two first reads race (R45).
                 profile.HasIndex(p => new { p.UserId, p.NameKey }).IsUnique().HasDatabaseName("ix_" + Prefix + "profile_user_name");
             });

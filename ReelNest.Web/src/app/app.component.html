@@ -10,6 +10,11 @@
             @for (page of pages(); track page.path) {
               <a mat-menu-item [routerLink]="page.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: page.path === '/' }">{{ page.label }}</a>
             }
+            <!-- A phone's top bar has no room for it next to the profile, the themes and Sign out (R98). -->
+            @if (waitingDownloads() !== null) {
+              <button mat-menu-item type="button" class="clear-queue" [disabled]="!waitingDownloads()" (click)="clearQueue()"
+                [title]="clearQueueTitle()">Clear queue</button>
+            }
           </mat-menu>
         } @else {
           <nav>
@@ -36,6 +41,11 @@
         }
         @if (diskSpace(); as space) {
           <span class="disk-space" [title]="space.used">{{ space.text }}</span>
+        }
+        <!-- Only for an admin, once the waiting count is known (R98); on a phone it is in the page menu. -->
+        @if (waitingDownloads() !== null && screen.size() !== 'phone') {
+          <button mat-button type="button" class="clear-queue" [disabled]="!waitingDownloads()" (click)="clearQueue()"
+            [title]="clearQueueTitle()">Clear queue</button>
         }
         @if (colourThemes.enabled().length > 0 && profiles.current()) {
           <button mat-icon-button type="button" class="colour-theme-button" [matMenuTriggerFor]="colourThemeMenu"

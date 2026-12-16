@@ -8,11 +8,15 @@ When a check passes, tick its box here (`- [x]`). When it fails, write what you 
 
 | Waiting from | Slice folder | Checks |
 |---|---|---|
+| FILE-13 `download-progress-page` | `.dev-flow/archive/2026-12-16-download-progress-page/` | 4 (section 4f) |
+| FILE-11 `download-log-lines` | `.dev-flow/archive/2026-12-16-download-log-lines/` | 2 (section 4d) |
+| FILE-9 `files-by-video` | `.dev-flow/archive/2026-12-16-files-by-video/` | 5 (section 4c) |
 | FILE-6 `download-timeout` | `.dev-flow/archive/2026-12-15-download-timeout/` | 2 (rows 8 and 9, section 3) |
 | INFRA-4 `rename` | `.dev-flow/archive/2026-12-14-rename/` | 5 (R1-R3, R5, R6; example 10 among them) |
 | USER-10 `search-defaults` | `.dev-flow/archive/2026-12-14-search-defaults/` | 5 |
 | AUTH-10 `local-sign-up` | `.dev-flow/archive/2026-12-14-local-sign-up/` | 1 (S6, its HTTPS sign-in only) |
 | FILE-4 `files-sort-filter` | `.dev-flow/archive/2026-12-09-files-sort-filter/` | 6 |
+| FILE-10 `admin-only-files` | `.dev-flow/archive/2026-12-16-admin-only-files/` | 3 (section 4b, `local` mode) |
 | FILE-5 `clean-empty-folders` | `.dev-flow/archive/2026-12-09-clean-empty-folders/` | 4 |
 | FILE-3 `download-dir` | `.dev-flow/archive/2026-12-09-download-dir/` | 4 (examples 8 and 9 among them) |
 | AUTH-2 `local-sign-in` | `.dev-flow/archive/2026-12-09-local-sign-in/` | 2 (also covered by tests) |
@@ -212,6 +216,61 @@ From `local-sign-in`:
   Invoke-Api POST /Account/signin (Get-OwnerSignIn)                                                    # 204
   ```
   The old password gets 401, the new one 204. You may keep the new password.
+
+## 4b. Only an admin deletes files: development, `local` mode (run B)
+
+From `admin-only-files` (with run B going, as in section 4):
+
+- [ ] **F1.** Sign in as a member (`user`), open "Downloaded files": files list and play, no Delete and no Remove empty folders, also at phone width.
+- [ ] **F2.** Same browser, sign in as the owner: Delete and Remove empty folders are there and work as before (R30, R39).
+- [ ] **F3.** Start A (`none` mode): the page looks and works as before, both buttons there.
+
+## 4c. Group by video: development, `none` mode (run A)
+
+From `files-by-video` (run A and the frontend going, some videos already downloaded):
+
+- [ ] **G1.** Open Downloaded files: the list is as before and "Group by video" is unticked.
+- [ ] **G2.** Tick it: each video folder becomes a header row (id, file count, size) with its files below; files directly in the downloads folder come last under "Other files". Compare one folder's size with `Get-ChildItem <downloads folder>\<id> -Recurse -File | Measure-Object Length -Sum` (info files included).
+- [ ] **G3.** Reload the page: still grouped. Switch to another profile in the top bar: the box follows that profile (unticked). Switch back: grouped again.
+- [ ] **G4.** Sort by size and filter by type: groups reorder by their first file, empty ones disappear, header sizes stay the folder's.
+- [ ] **G5.** On a phone width the header rows fit.
+
+## 4d. Download log lines: development, `none` mode (run A)
+
+From `download-log-lines` (run A going, a short video not yet downloaded):
+
+- [ ] **L1.** Queue a short download from the format picker, then follow it:
+  ```powershell
+  docker compose --env-file .env.dev logs -f api
+  ```
+  Expected: first `Running yt-dlp for download <job id>: yt-dlp --js-runtime node ... --newline ...`; then `yt-dlp <job id>: ...` lines while the download runs (not in one block at the end): `[youtube]` and `[info]` lines, `Destination`, progress at about every 10 % and the `100% ... in ...` line for each file, then `[Merger]`.
+- [ ] **L2.** Make a download fail (a format id that no longer exists, or a copy of the cookies made invalid). Expected: its `ERROR:` line appears at error level with the job id, as it comes.
+
+## 4e. Download jobs stream: development, `none` mode (run A)
+
+From `download-progress` (run A going):
+
+- [ ] **P1.** Queue a merge download (video + audio), then `curl -kN -b <session cookie> https://localhost:7101/api/Downloads/stream`. Expected: the jobs first, then the running job's percent moves for file 1, again from 0 for file 2, then `finished`, then `event: done`.
+- [ ] **P2.** `GET https://localhost:7101/api/Downloads` afterwards lists the job `finished`; a download made to time out (`YtDlp:DownloadTimeoutSeconds` small) is listed `failed` with the timeout message.
+- [ ] **P3.** Compare the parser with a real log of a fragment download (HLS-only format or live replay) showing `~` sizes, `Unknown` speed or `(frag N/M)`. Expected: fields null or parsed, never a wrong percent (today such lines give no match, so the percent stays 0).
+
+## 4f. Download progress on "Downloaded files": development, `none` mode (run A)
+
+From `download-progress-page` (run A going, real downloads):
+
+- [ ] **J1.** Queue a merge download (video + audio) from Video search, open "Downloaded files". Expected: the job row shows `file 1 of 2 · N% of ... at ... · ... left` moving live, then `file 2 of 2`, then `finished`; the new file appears in the list without Refresh, the disk space in the top bar changes; the bottom bar shows `... · 1 downloading`, then only the file count.
+- [ ] **J2.** Queue two downloads. Expected: the second shows `waiting` under the running one.
+- [ ] **J3.** A failing download (e.g. `YtDlp:DownloadTimeoutSeconds` small). Expected: the row shows `failed: ...` with the full error in its tooltip; the file list is not read again.
+- [ ] **J4.** On a phone: the Downloads section fits (rows wrap, nothing cut).
+
+## 4g. Clear the download queue: development, `none` mode (run A), one check in `local` mode (run B)
+
+From `clear-download-queue` (run A going, real downloads):
+
+- [ ] **Q1.** Queue three short downloads. Expected: Clear queue next to the disk space is enabled; click it, the dialog says "Drop 2 waiting downloads? The one downloading now finishes." (3 if none started yet). Drop: the running one finishes; "Downloaded files" (open in another tab) drops the waiting rows at once and its stream ends after the running one; the button turns disabled.
+- [ ] **Q2.** Cancel in the dialog leaves the queue as it was.
+- [ ] **Q3.** (run B) Signed in as a member (`user`): no Clear queue button.
+- [ ] **Q4.** On a phone width Clear queue is the last item of the page menu (not in the top bar), and the top bar fits without scrolling sideways.
 
 ## 5. Back to `none`: development (run A)
 

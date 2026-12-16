@@ -1,9 +1,12 @@
+DELETE api/Downloads/queued
 DELETE api/Profiles/{id:guid}
 DELETE api/StreamStorage/empty-folders
 DELETE api/StreamStorage/files
 DELETE api/Themes/{id}
 GET api/Account/me
 GET api/Account/signup
+GET api/Downloads
+GET api/Downloads/stream
 GET api/Profiles
 GET api/Search
 GET api/Search/channel/stream
@@ -12,6 +15,7 @@ GET api/Search/playlist/stream
 GET api/Search/stream
 GET api/Search/url/stream
 GET api/StreamStorage/files
+GET api/StreamStorage/folders
 GET api/StreamStorage/space
 GET api/StreamStorage/stream
 GET api/Themes
@@ -26,6 +30,7 @@ POST api/Users
 PUT api/Profiles/current
 PUT api/Profiles/{id:guid}
 PUT api/Profiles/{id:guid}/defaults
+PUT api/Profiles/{id:guid}/library-grouping
 PUT api/Profiles/{id:guid}/search-defaults
 PUT api/Profiles/{id:guid}/theme
 PUT api/Themes/default

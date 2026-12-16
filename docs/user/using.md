@@ -19,7 +19,9 @@ Results stay when you switch pages; a reload clears them. Stop ends a running se
 2. The Formats page lists the video's downloadable audio and video streams with quality, codec and size. Click a row to pick it, click again to clear it. Pick one video stream, one audio stream, or one of each (they are merged into one file). If the current profile has download defaults (see Profiles), some rows are already picked when the page opens; change them as you like.
 3. **Queue download** in the bottom bar. The download runs in the background on the server; you can leave the page.
 
-There is no progress display yet. A finished download appears under Downloaded files; a failed one shows only in the API log (`docker compose logs api`).
+Open **Downloaded files** to follow your downloads: a Downloads section lists each queued, running, finished or failed download, with the running one's percent, size, speed and time left (for a video + audio download, `file 1 of 2` is the video and `file 2 of 2` the audio). A failed download shows the first line of its error; hover it for the whole error. When a download finishes, the file list refreshes by itself. A download queued in another tab while the page is open shows after **Refresh**.
+
+An admin can drop every waiting download at once with **Clear queue** in the top bar, next to the disk space (on a phone, at the end of the page menu). It asks first ("Drop 2 waiting downloads? The one downloading now finishes."); the download running now still finishes, and the dropped ones leave the Downloads section. The button is greyed out while nothing waits.
 
 Files land in the download folder as:
 
@@ -31,10 +33,10 @@ Files land in the download folder as:
 
 ## Play and manage files
 
-- **Downloaded files** lists every file in the download folder, newest first. Sort by clicking a header; filter by type, size and download dates. **Play** opens the player, **Delete** removes one file after asking. **Remove empty folders** (bottom bar) cleans up folders left empty by deletes.
+- **Downloaded files** lists every file in the download folder, newest first. Sort by clicking a header; filter by type, size and download dates. **Play** opens the player, **Delete** removes one file after asking. **Remove empty folders** (bottom bar) cleans up folders left empty by deletes. Only an admin sees Delete and Remove empty folders; every user lists and plays. Tick **Group by video** to see the files under each video folder, with the size of the whole folder (info files included); files outside a video folder come last under "Other files". The choice is saved on your current profile.
 - **Player** plays video or audio from the server in the browser, with seeking.
 
-Anyone who can use the app can delete files.
+Only an admin can delete files or remove empty folders.
 
 ## Profiles
 

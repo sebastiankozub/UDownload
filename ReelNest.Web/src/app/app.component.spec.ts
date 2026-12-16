@@ -6,12 +6,14 @@ import { PortalModule } from '@angular/cdk/portal';
 import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatMenuModule } from '@angular/material/menu';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { AppComponent } from './app.component';
+import { ConfirmClearQueueDialogComponent } from './confirm-clear-queue-dialog.component';
 import { DiskSpaceRefresh } from './disk-space-refresh';
 import { fakeScreenSize } from './testing/fake-screen-size';
 import { PAGE_LOAD } from './page-load';
-import { ColourTheme } from './service/reelnest-api.service';
+import { ColourTheme, DownloadJob } from './service/reelnest-api.service';
 import { applyColours, colourThemeKey, shownColoursKey } from './theme';
 import { themeColours } from './theme-colours';
 
@@ -30,9 +32,9 @@ describe('AppComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         RouterModule.forRoot([{ path: '', children: [] }, { path: 'downloads', children: [] }, { path: 'profiles', children: [] }, { path: 'sign-in', children: [] }]),
-        PortalModule, MatToolbarModule, MatButtonModule, MatMenuModule,
+        PortalModule, MatToolbarModule, MatButtonModule, MatMenuModule, MatDialogModule,
       ],
-      declarations: [AppComponent],
+      declarations: [AppComponent, ConfirmClearQueueDialogComponent],
       providers: [
         provideHttpClient(), provideHttpClientTesting(), provideNoopAnimations(), screen.provider,
         { provide: PAGE_LOAD, useValue: (url: string) => loads.push(url) },
@@ -590,6 +592,136 @@ describe('AppComponent', () => {
       expect(app.shell.querySelector('.top-bar .menu-button')).toBeNull();
     });
   }
+
+  describe('clearing the download queue (FILE-8, R98)', () => {
+    type App = Awaited<ReturnType<typeof openApp>>;
+    const job = (id: string, state: DownloadJob['state']): DownloadJob => ({
+      id, videoId: id, videoFormatId: '18', audioFormatId: null, state,
+      file: 0, percent: null, size: null, speed: null, eta: null, error: null,
+    });
+    const running = job('a', 'running');
+    const waiting = (count: number) => ['b', 'c', 'd'].slice(0, count).map(id => job(id, 'queued'));
+    const answerDownloads = (app: App, jobs: DownloadJob[]) => {
+      app.http.expectOne(request => request.method === 'GET' && request.url.endsWith('/Downloads')).flush(jobs);
+      app.fixture.detectChanges();
+    };
+    const clearQueue = (app: App) => app.shell.querySelector<HTMLButtonElement>('.top-bar button.clear-queue');
+    const dialog = () => document.querySelector<HTMLElement>('mat-dialog-container');
+    const settle = async (app: App) => {
+      await app.fixture.whenStable();
+      app.fixture.detectChanges();
+    };
+    const clears = (app: App) => app.http.match(request => request.method === 'DELETE' && request.url.endsWith('/Downloads/queued'));
+    /** An admin's top bar with the disk space and the jobs answered. */
+    const openAsAdmin = async (jobs: DownloadJob[]) => {
+      const app = await openApp();
+      app.answerMe(owner);
+      app.answer({ totalBytes: total, freeBytes: free });
+      answerDownloads(app, jobs);
+      return app;
+    };
+    const press = async (app: App, label: string) => {
+      Array.from(dialog()!.querySelectorAll('button')).find(button => button.textContent!.trim() === label)!.click();
+      await settle(app);
+    };
+
+    afterEach(() => TestBed.inject(MatDialog).closeAll());
+
+    it('clear queue button: next to the disk space for an admin, enabled while downloads wait, read again with the disk space', async () => {
+      const app = await openAsAdmin([running, ...waiting(2)]);
+
+      expect(clearQueue(app)?.textContent?.trim()).toBe('Clear queue');
+      expect(app.space()?.nextElementSibling).toBe(clearQueue(app));
+      expect(clearQueue(app)!.disabled).toBeFalse();
+
+      TestBed.inject(DiskSpaceRefresh).request();
+      app.answer({ totalBytes: total, freeBytes: free });
+      answerDownloads(app, [running]);
+
+      expect(clearQueue(app)!.disabled).toBeTrue();
+    });
+
+    it('clear queue button: none for a member, and api/Downloads not read for it', async () => {
+      const app = await openApp();
+
+      app.answerMe({ id: 'b', name: 'Bob', admin: false, mode: 'local' });
+      app.answer({ totalBytes: total, freeBytes: free });
+
+      expect(clearQueue(app)).toBeNull();
+      expect(app.http.match(request => request.url.endsWith('/Downloads')).length).toBe(0);
+    });
+
+    for (const [count, question] of [
+      [2, 'Drop 2 waiting downloads? The one downloading now finishes.'],
+      [1, 'Drop 1 waiting download? The one downloading now finishes.'],
+    ] as const) {
+      it(`clear queue asks first: "${question}", then Drop clears the queue and reads the count again`, async () => {
+        const app = await openAsAdmin([running, ...waiting(3)]);
+
+        clearQueue(app)!.click();
+        answerDownloads(app, [running, ...waiting(count)]);
+        await settle(app);
+
+        expect(dialog()?.textContent).toContain(question);
+        expect(clears(app).length).withContext('not before Drop').toBe(0);
+
+        await press(app, 'Drop');
+        const clear = clears(app);
+        expect(clear.length).toBe(1);
+        clear[0].flush({ dropped: count });
+        app.fixture.detectChanges();
+        answerDownloads(app, [running]);
+
+        expect(dialog()).toBeNull();
+        expect(clearQueue(app)!.disabled).toBeTrue();
+      });
+    }
+
+    it('clear queue asks first: Cancel sends nothing', async () => {
+      const app = await openAsAdmin([running, ...waiting(2)]);
+      clearQueue(app)!.click();
+      answerDownloads(app, [running, ...waiting(2)]);
+      await settle(app);
+
+      await press(app, 'Cancel');
+
+      expect(dialog()).toBeNull();
+      expect(clears(app).length).toBe(0);
+      expect(clearQueue(app)!.disabled).toBeFalse();
+    });
+
+    it('clear queue asks first: no dialog once nothing waits any more, and the button turns disabled', async () => {
+      const app = await openAsAdmin([running, ...waiting(2)]);
+
+      clearQueue(app)!.click();
+      answerDownloads(app, [running]);
+      await settle(app);
+
+      expect(dialog()).toBeNull();
+      expect(clears(app).length).toBe(0);
+      expect(clearQueue(app)!.disabled).toBeTrue();
+    });
+
+    it('clear queue on a phone: in the page menu instead of the top bar, asking first as on a wide screen', async () => {
+      screen.set('phone');
+      const app = await openAsAdmin([running, ...waiting(2)]);
+      const menuItem = () => document.querySelector<HTMLButtonElement>('.page-menu button.clear-queue');
+
+      expect(clearQueue(app)).withContext('no top-bar button on a phone').toBeNull();
+
+      app.shell.querySelector<HTMLButtonElement>('.top-bar .menu-button')!.click();
+      await settle(app);
+
+      expect(menuItem()?.textContent?.trim()).toBe('Clear queue');
+      expect(menuItem()!.disabled).toBeFalse();
+
+      menuItem()!.click();
+      answerDownloads(app, [running, ...waiting(2)]);
+      await settle(app);
+
+      expect(dialog()?.textContent).toContain('Drop 2 waiting downloads? The one downloading now finishes.');
+    });
+  });
 
   describe('on a phone', () => {
     beforeEach(() => screen.set('phone'));

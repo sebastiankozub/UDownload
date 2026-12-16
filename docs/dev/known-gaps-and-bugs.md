@@ -4,9 +4,9 @@ What is missing today and defects found in code and not fixed yet. Remove an ent
 
 ## Known gaps
 
-- **Delete is open to everyone**: limit it to the admin (FILE-10 `admin-only-files`). Deleting whole folders or several files at once is not built either.
+- **Deleting folders or several files**: deleting whole folders or several files at once is not built.
 - **Locked or read-only file on delete**: `DELETE StreamStorage/files` answers `500` and the page only says "Could not delete". Answer with a reason instead.
-- **Failed download leaves its folder behind**: a timed-out or failed download leaves its folder (empty, or with a `merge` subfolder). Its status and progress on the page are FILE-12 `download-progress`.
+- **Failed download leaves its folder behind**: a timed-out or failed download leaves its folder (empty, or with a `merge` subfolder). The page shows the failure (FILE-13 `download-progress-page`), not the folder left behind.
 - **Sign-in timing tells which e-mails exist** (`local` mode): `LocalSignIn.Check` answers an unknown e-mail without checking a password hash, so it is measurably faster than a wrong password, although both get the same 401 (R53). Hash a dummy password for an unknown e-mail. Low risk while sign-up is off; with `LOCAL_SIGNUP` on, a sign-up's 409 tells the same more directly (accepted, slice `local-sign-up`).
 - **A session that ends mid-search is not noticed by streams or the player** (`local` mode): `EventSource` and `<video>` cannot see a 401, so a search shows its usual stream error and the player stays empty; the next API call goes to the sign-in page (AUTH-11). Ask `Account/me` when a stream fails and send a 401 there.
 - **Initial bundle over the warning budget**: since UI-5 the production build warns that the initial bundle is over the 1 MB budget in `angular.json` (8.35 kB over after UI-5, 19.47 kB after USER-6, 25.42 kB after USER-10); `@material/material-color-utilities` is loaded eagerly from `main.ts`. Raise the budget or load the colour package after the first render.

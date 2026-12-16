@@ -5,15 +5,18 @@ namespace ReelNest.Api.Acquisition;
 public sealed class StreamDownloadBackgroundService : BackgroundService
 {
     private readonly IStreamDownloadQueue _streamDownloadQueue;
+    private readonly DownloadJobs _downloadJobs;
     private readonly IServiceScopeFactory _serviceScopeFactory;
     private readonly ILogger<StreamDownloadBackgroundService> _logger;
 
     public StreamDownloadBackgroundService(
         IStreamDownloadQueue streamDownloadQueue,
+        DownloadJobs downloadJobs,
         IServiceScopeFactory serviceScopeFactory,
         ILogger<StreamDownloadBackgroundService> logger)
     {
         _streamDownloadQueue = streamDownloadQueue;
+        _downloadJobs = downloadJobs;
         _serviceScopeFactory = serviceScopeFactory;
         _logger = logger;
     }
@@ -33,6 +36,15 @@ public sealed class StreamDownloadBackgroundService : BackgroundService
                 break;
             }
 
+            if (!_downloadJobs.Started(request.JobId))
+            {
+                _logger.LogInformation(
+                    "Skipping download {JobId} for {VideoId}: it was dropped from the queue.",
+                    request.JobId,
+                    request.VideoId);
+                continue;
+            }
+
             try
             {
                 using var scope = _serviceScopeFactory.CreateScope();
@@ -46,11 +58,13 @@ public sealed class StreamDownloadBackgroundService : BackgroundService
                     request.AudioFormatId);
 
                 await ytService.DownloadSelectedStreamsAsync(
+                    request.JobId,
                     request.VideoId,
                     request.VideoFormatId,
                     request.AudioFormatId,
                     stoppingToken);
 
+                _downloadJobs.Finished(request.JobId);
                 _logger.LogInformation(
                     "Completed queued download {JobId} for {VideoId}.",
                     request.JobId,
@@ -62,6 +76,7 @@ public sealed class StreamDownloadBackgroundService : BackgroundService
             }
             catch (Exception ex)
             {
+                _downloadJobs.Failed(request.JobId, ex.Message);
                 _logger.LogError(
                     ex,
                     "Queued download {JobId} failed for {VideoId}. Selected audio format {AudioFormatId}, video format {VideoFormatId}.",

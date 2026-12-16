@@ -81,6 +81,16 @@ namespace ReelNest.Api.Profiles
                 return (profiles, changed);
             }, cancellationToken);
 
+        /// <summary>Null when the user has no such profile (R46, R92).</summary>
+        public Task<(UserProfiles Profiles, Profile? Changed)> SetLibraryGroupingAsync(Guid userId, Guid? preferredId, Guid id, LibraryGrouping grouping, CancellationToken cancellationToken) =>
+            WriteAsync(async () =>
+            {
+                var profiles = await ReadAsync(userId, preferredId, cancellationToken);
+                var changed = profiles.SetLibraryGrouping(id, grouping);
+                await db.SaveChangesAsync(cancellationToken);
+                return (profiles, changed);
+            }, cancellationToken);
+
         /// <summary>False when the user has no such profile (R46); the last one is refused (R45).</summary>
         public Task<bool> RemoveAsync(Guid userId, Guid? preferredId, Guid id, CancellationToken cancellationToken) =>
             WriteAsync(async () =>

@@ -57,6 +57,11 @@ namespace ReelNest.Api.Profiles
             SortKey,
             SortDirection);
 
+        /// <summary>Whether Downloaded files are grouped by video folder (library grouping, R92); off by default.</summary>
+        public bool LibraryByVideo { get; private set; }
+
+        public LibraryGrouping LibraryGrouping => new(LibraryByVideo);
+
         internal static Profile Create(Guid userId, ProfileName name, DateTime createdAt)
         {
             var profile = new Profile { Id = Guid.NewGuid(), UserId = userId, CreatedAt = createdAt };
@@ -88,5 +93,10 @@ namespace ReelNest.Api.Profiles
             SortKey = defaults.Sort;
             SortDirection = defaults.SortDirection;
         }
+
+        internal void SetLibraryGrouping(LibraryGrouping grouping) => LibraryByVideo = grouping.ByVideo;
     }
+
+    /// <summary>A profile's library grouping (R92): <paramref name="ByVideo"/> groups Downloaded files by video folder (R93).</summary>
+    public sealed record LibraryGrouping(bool ByVideo);
 }

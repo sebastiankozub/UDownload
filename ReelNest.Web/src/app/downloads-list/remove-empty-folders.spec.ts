@@ -10,6 +10,8 @@ import { BottomBar } from '../bottom-bar';
 import { DownloadedFileItem } from '../service/reelnest-api.service';
 import { DownloadsListComponent } from './downloads-list.component';
 import { fakeScreenSize } from '../testing/fake-screen-size';
+import { EVENT_SOURCE } from '../search-stream';
+import { FakeStream } from '../testing/fake-stream';
 
 /** The bottom bar, as `AppComponent` shows it. */
 @Component({
@@ -35,7 +37,10 @@ describe('DownloadsListComponent removing empty folders (R39)', () => {
     await TestBed.configureTestingModule({
       imports: [AppModule, PortalModule],
       declarations: [BottomBarHostComponent],
-      providers: [provideNoopAnimations(), provideHttpClientTesting(), screen.provider],
+      providers: [
+        provideNoopAnimations(), provideHttpClientTesting(), screen.provider,
+        { provide: EVENT_SOURCE, useValue: (url: string) => new FakeStream(url) as unknown as EventSource },
+      ],
     }).compileComponents();
 
     http = TestBed.inject(HttpTestingController);
@@ -44,6 +49,7 @@ describe('DownloadsListComponent removing empty folders (R39)', () => {
     fixture = TestBed.createComponent(DownloadsListComponent);
     fixture.detectChanges();
     http.expectOne(request => request.url.endsWith('/StreamStorage/files')).flush([file('a.mp4'), file('b.m4a')]);
+    http.expectOne(request => request.url.endsWith('/Account/me')).flush({ id: 'o', name: 'Owner', admin: true, mode: 'local' });
     fixture.detectChanges();
     bar.detectChanges();
   });

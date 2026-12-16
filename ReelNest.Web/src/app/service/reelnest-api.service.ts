@@ -46,6 +46,19 @@ export interface Profile {
   defaults?: ProfileDefaults | null;
   /** The search defaults (R85); missing on an older API. */
   searchDefaults?: SearchDefaults | null;
+  /** How Downloaded files are grouped (R92); missing on an older API. */
+  libraryGrouping?: LibraryGrouping | null;
+}
+
+/** A profile's library grouping (FILE-9): `byVideo` groups Downloaded files by video folder (R93). */
+export interface LibraryGrouping {
+  byVideo: boolean;
+}
+
+/** A top-level folder of the downloads folder (a video folder) and the bytes of every file below it (R93). */
+export interface FolderSize {
+  name: string;
+  sizeBytes: number;
 }
 
 /** What a profile's search pages start with (USER-10); a null field is unset, no features is none. */
@@ -208,6 +221,29 @@ export interface DownloadedFileItem {
   folderKind: string;
 }
 
+/** Answer of `DELETE Downloads/queued` (FILE-8, R98): how many waiting jobs were dropped. */
+export interface DownloadQueueCleared {
+  dropped: number;
+}
+
+/**
+ * A download job and its progress (FILE-12, R95, R96): size, speed and ETA as `yt-dlp` prints them;
+ * `file` is 1, or 2 for the audio of a merge, 0 before the first progress line.
+ */
+export interface DownloadJob {
+  id: string;
+  videoId: string;
+  videoFormatId: string | null;
+  audioFormatId: string | null;
+  state: 'queued' | 'running' | 'finished' | 'failed';
+  file: number;
+  percent: number | null;
+  size: string | null;
+  speed: string | null;
+  eta: string | null;
+  error: string | null;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -298,6 +334,11 @@ export class ReelNestApiService {
     return this.http.put<Profile>(`${this.baseUrl}/Profiles/${encodeURIComponent(id)}/search-defaults`, defaults);
   }
 
+  /** Stores a profile's library grouping (R92). */
+  setProfileLibraryGrouping(id: string, grouping: LibraryGrouping): Observable<Profile> {
+    return this.http.put<Profile>(`${this.baseUrl}/Profiles/${encodeURIComponent(id)}/library-grouping`, grouping);
+  }
+
   /** Stores a profile's download defaults; all null clears them (R83). */
   setProfileDefaults(id: string, defaults: ProfileDefaults): Observable<Profile> {
     return this.http.put<Profile>(`${this.baseUrl}/Profiles/${encodeURIComponent(id)}/defaults`, defaults);
@@ -343,6 +384,11 @@ export class ReelNestApiService {
     return this.http.get<DiskSpace>(`${this.baseUrl}/StreamStorage/space`);
   }
 
+  /** Each video folder with the size of every file below it, by name (R93). */
+  getFolderSizes(): Observable<FolderSize[]> {
+    return this.http.get<FolderSize[]>(`${this.baseUrl}/StreamStorage/folders`);
+  }
+
   deleteDownloadedFile(path: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/StreamStorage/files?path=${encodeURIComponent(path)}`);
   }
@@ -353,6 +399,21 @@ export class ReelNestApiService {
 
   fetchManifest(videoId: string): Observable<any> {
     return this.http.get(`${this.baseUrl}/Search/fetchmanifest/${encodeURIComponent(videoId)}`);
+  }
+
+  /** The download jobs, in queue order (R95). */
+  getDownloads(): Observable<DownloadJob[]> {
+    return this.http.get<DownloadJob[]>(`${this.baseUrl}/Downloads`);
+  }
+
+  /** Admin only: drops every waiting download; the running one finishes (R98). */
+  clearDownloadQueue(): Observable<DownloadQueueCleared> {
+    return this.http.delete<DownloadQueueCleared>(`${this.baseUrl}/Downloads/queued`);
+  }
+
+  /** The download jobs now and every later change, then `done` once none is queued or running (R95, R96). */
+  getDownloadsStreamUrl(): string {
+    return `${this.baseUrl}/Downloads/stream`;
   }
 
   getStreamUrl(path: string): string {

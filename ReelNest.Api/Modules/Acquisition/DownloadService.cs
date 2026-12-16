@@ -1,4 +1,3 @@
-using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Extensions.Options;
 using ReelNest.Api.Acquisition.Contracts;
@@ -15,18 +14,22 @@ namespace ReelNest.Api.Acquisition
         private readonly YtDlpOptions _ytDlpOptions;
         private readonly StorageOptions _storageOptions;
         private readonly IVideoManifests _manifests;
+        private readonly DownloadJobs _downloadJobs;
         private readonly ILogger<DownloadService> _logger;
 
         public DownloadService(
-            IOptions<YtDlpOptions> ytDlpOptions, IOptions<StorageOptions> storageOptions, IVideoManifests manifests, ILogger<DownloadService> logger)
+            IOptions<YtDlpOptions> ytDlpOptions, IOptions<StorageOptions> storageOptions, IVideoManifests manifests, DownloadJobs downloadJobs,
+            ILogger<DownloadService> logger)
         {
             _ytDlpOptions = ytDlpOptions.Value;
             _storageOptions = storageOptions.Value;
             _manifests = manifests;
+            _downloadJobs = downloadJobs;
             _logger = logger;
         }
 
         public async Task DownloadSelectedStreamsAsync(
+            string jobId,
             string videoIdOrUrl,
             string? videoFormatId,
             string? audioFormatId,
@@ -41,40 +44,41 @@ namespace ReelNest.Api.Acquisition
             var (manifest, rawManifest) = await _manifests.ReadAsync(url);
             var outputTemplate = BuildOutputTemplate(manifest, videoFormatId, audioFormatId);
             var formatSelector = BuildFormatSelector(videoFormatId, audioFormatId);
-            var jsRuntime = "--js-runtime node";
-
-            var command = $"yt-dlp {jsRuntime} {YtDlpArgs.Download(_ytDlpOptions)} -f {YtDlpArgs.ShellQuote(formatSelector)} -o {YtDlpArgs.ShellQuote(outputTemplate)} {YtDlpArgs.ShellQuote(url)}".Trim();
-            var output = new StringBuilder();
+            var command = DownloadCommand.Build(url, formatSelector, outputTemplate, YtDlpArgs.Download(_ytDlpOptions));
+            var logLines = new DownloadLogLines();
             var timeLimit = _ytDlpOptions.DownloadTimeLimit();
 
-            // Streamed so a timeout or a cancel interrupts yt-dlp first and it can save its cookies (R21).
+            _logger.LogInformation("Running yt-dlp for download {JobId}: {Command}", jobId, command);
+
+            // Streamed so a timeout or a cancel interrupts yt-dlp first and it can save its cookies (R21),
+            // and so the log and the job's progress follow the download line by line (R94, R96).
             var outcome = await OsService.RunUnixCommandStreamingAsync(
                 command,
                 line =>
                 {
-                    output.AppendLine(line);
-                    return Task.CompletedTask;
+                    _downloadJobs.Output(jobId, line);
+                    return LogLine(jobId, line, logLines.Output(line));
                 },
-                cancellationToken: cancellationToken,
-                timeout: timeLimit);
+                line => LogLine(jobId, line, logLines.Error(line)),
+                cancellationToken,
+                timeLimit);
 
             if (outcome.TimedOut || outcome.ExitCode != 0)
             {
                 throw DownloadFailure(url, outcome, timeLimit);
             }
 
-            if (output.Length > 0)
+            await WriteInfoFilesAsync(manifest, rawManifest);
+        }
+
+        private Task LogLine(string jobId, string line, LogLevel? level)
+        {
+            if (level is { } logLevel)
             {
-                _logger.LogInformation(
-                    "yt-dlp completed for {VideoIdOrUrl} with video format {VideoFormatId} and audio format {AudioFormatId}:{NewLine}{Output}",
-                    videoIdOrUrl,
-                    videoFormatId,
-                    audioFormatId,
-                    Environment.NewLine,
-                    output.ToString());
+                _logger.Log(logLevel, "yt-dlp {JobId}: {Line}", jobId, line);
             }
 
-            await WriteInfoFilesAsync(manifest, rawManifest);
+            return Task.CompletedTask;
         }
 
         /// <summary>Why a download ended without its file: the time limit (with the setting that raises it) or yt-dlp's own error.</summary>
