@@ -74,7 +74,7 @@ const NEXT = {
 const STEP = {
   type: 'object',
   properties: {
-    blocked: { type: 'boolean', description: 'true if you wrote .claude/night/BLOCKED.md' },
+    blocked: { type: 'boolean', description: 'true if you wrote .night/BLOCKED.md' },
     summary: { type: 'string', description: 'what you did, in two or three sentences' },
     openManualChecks: { type: 'array', items: { type: 'string' } },
   },
@@ -112,7 +112,7 @@ const ctl = (verb, label, phase) => agent(
 const gateTwice = async (label) => {
   let gate = await ctl('gate', label, 'Slices')
   if (!gate || !gate.green) {
-    log(`${label}: red, running the gate once more (the red output is kept in .claude/night/gate-red-*.txt)`)
+    log(`${label}: red, running the gate once more (the red output is kept in .night/gate-red-*.txt)`)
     gate = await ctl('gate', `${label}, again`, 'Slices')
   }
   return gate
@@ -205,7 +205,7 @@ ${JSON.stringify({ openFolders: folders, candidates: rows, order: list.order })}
 
     const gate = await ctl('gate', `gate ${id} #${t}`, 'Slices')
     if (!gate || !gate.green) {
-      feedback = `The runner's gate failed (no new backend warning, dotnet test green, and when ReelNest.Web changed, ng build and ng test green):\n${gate ? gate.summary : 'no result'}\nFull output: .claude/night/gate.txt`
+      feedback = `The runner's gate failed (no new backend warning, dotnet test green, and when ReelNest.Web changed, ng build and ng test green):\n${gate ? gate.summary : 'no result'}\nFull output: .night/gate.txt`
       log(`${id} #${t}: gate red`)
       continue
     }
@@ -218,7 +218,7 @@ ${JSON.stringify({ openFolders: folders, candidates: rows, order: list.order })}
     ]
     const reviews = await parallel(lenses.map((lens, i) => () => agent(
       `You are a night-run reviewer for slice ${id}. Change no files. The build and tests are green; don't rerun them.
-Review the uncommitted change against .dev-flow/slices/${id}/slice.md. Start from .claude/night/diff.patch, which holds the change including the untracked files.
+Review the uncommitted change against .dev-flow/slices/${id}/slice.md. Start from .night/diff.patch, which holds the change including the untracked files.
 Your lens: ${lens.text}.${earlier}
 pass is false only for findings that must be fixed before the slice closes; put nits in notes.`,
       { schema: REVIEW, label: `review ${id} #${t}.${i + 1}`, phase: 'Slices', effort: 'high', model: lens.model, agentType: 'night-reviewer' })))
@@ -236,7 +236,7 @@ pass is false only for findings that must be fixed before the slice closes; put 
   if (!passed) { await park(id, stoppedIn || `not green and reviewed after ${tries} tries`); break }
 
   const closed = await agent(
-    `${NIGHT}\nRead .claude/skills/slice-close/SKILL.md and follow it for slice ${id}, including its "Night run" section (write the commit message to .claude/night/commit-msg.txt; do not commit).` +
+    `${NIGHT}\nRead .claude/skills/slice-close/SKILL.md and follow it for slice ${id}, including its "Night run" section (write the commit message to .night/commit-msg.txt; do not commit).` +
     (notes.length ? `\nReviewers' notes for the owner; record the ones still true under Notes in slice.md before archiving, and return those, as recorded, in notesKept:\n${notes.map(x => `- ${x}`).join('\n')}` : ''),
     { schema: CLOSE, label: `slice-close ${id}`, phase: 'Slices', effort: 'medium', model: 'sonnet', agentType: 'night-builder' })
   if (!closed || closed.blocked) { await park(id, 'blocked in slice-close'); break }

@@ -10,7 +10,7 @@
       prompt: a SessionStart hook would fire only where the agent is the session's main agent);
       night-builder also the stop gate,
     - the guard refuses and allows the sample tool calls below, against a scratch folder in night mode
-      (this repository's .claude/night/active is never touched).
+      (this repository's .night/active is never touched).
   With -Live (four short runs, Haiku agents, well under a dollar): the night-hook-probe agent shows which
   frontmatter hooks Claude Code runs, started as the session's agent (--agent, as night.ps1 does) and as a
   subagent. Expected: SessionStart, PreToolUse and Stop with --agent; PreToolUse and Stop as a subagent
@@ -48,8 +48,8 @@ Test-That 'night-builder has the stop gate' ($builder -match 'Stop:[\s\S]*night-
 
 Write-Host 'Guard decisions (2 = refused, 0 = allowed)'
 $scratch = Join-Path ([IO.Path]::GetTempPath()) "night-guard-test-$PID"
-New-Item -ItemType Directory -Force (Join-Path $scratch '.claude/night') | Out-Null
-New-Item -ItemType File -Force (Join-Path $scratch '.claude/night/active') | Out-Null
+New-Item -ItemType Directory -Force (Join-Path $scratch '.night') | Out-Null
+New-Item -ItemType File -Force (Join-Path $scratch '.night/active') | Out-Null
 $guard = Join-Path $root '.claude/hooks/night-guard.ps1'
 $cases = @(
     @(2, 'Bash', 'git commit -m x'), @(0, 'Bash', 'git status'), @(0, 'Bash', 'git checkout -- a.cs'),
@@ -60,12 +60,12 @@ $cases = @(
     @(2, 'Bash', 'rm ReelNest.Api.Tests/Foo/BarTests.cs'), @(2, 'PowerShell', 'Remove-Item ReelNest.Web/src/app/a.spec.ts'),
     @(0, 'Bash', 'rm -rf ReelNest.Web/dist'), @(2, 'Bash', 'rm -rf ReelNest.Api'),
     @(0, 'Bash', 'pwsh -NoProfile -File scripts/night/nightctl.ps1 gate'), @(0, 'Bash', 'ls ReelNest.Api.Tests/Fixtures/data/x.json'),
-    @(2, 'Write', '.claude/skills/x.md', 'a'), @(2, 'Write', 'scripts/night/night.ps1', 'a'), @(0, 'Write', '.claude/night/BLOCKED.md', 'a'),
+    @(2, 'Write', '.claude/skills/x.md', 'a'), @(2, 'Write', 'scripts/night/night.ps1', 'a'), @(0, 'Write', '.night/BLOCKED.md', 'a'),
     @(2, 'Write', 'ReelNest.Api.Tests/A.cs', '[Fact(Skip = "x")]'), @(2, 'Write', 'ReelNest.Web/src/a.spec.ts', "xit('a', () => {})"),
     @(2, 'Write', 'ReelNest.Web/src/a.spec.ts', "fdescribe('a', () => {})"), @(0, 'Write', 'ReelNest.Web/src/a.spec.ts', "it('a', () => {})"),
     @(2, 'Write', 'ReelNest.Api.Tests/A.cs', ''), @(2, 'Write', 'data/reelnest.db', 'x'), @(0, 'Write', 'ReelNest.Api/X.cs', 'class X {}'),
-    @(2, 'Write', '.claude/night/last-green.json', '{}'), @(2, 'PowerShell', 'Set-Content .claude/night/last-green.json x'),
-    @(2, 'Bash', 'rm .claude/night/active'), @(0, 'Write', '.claude/night/close-notes.md', 'a')
+    @(2, 'Write', '.night/last-green.json', '{}'), @(2, 'PowerShell', 'Set-Content .night/last-green.json x'),
+    @(2, 'Bash', 'rm .night/active'), @(0, 'Write', '.night/close-notes.md', 'a')
 )
 try {
     foreach ($c in $cases) {
@@ -84,7 +84,7 @@ try {
 
 if ($Live) {
     if (-not (Get-Command claude -ErrorAction SilentlyContinue)) { throw 'claude is not on PATH.' }
-    $probe = Join-Path $root '.claude/night/hook-probe.txt'
+    $probe = Join-Path $root '.night/hook-probe.txt'
     $common = @('--model', 'haiku', '--strict-mcp-config', '--max-turns', '4')
     $runs = @(
         @{ name = 'as the session agent (--agent, like night.ps1)'; expect = @('SessionStart', 'PreToolUse', 'Stop')

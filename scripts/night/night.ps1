@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
   Run the dev-flow slices unattended, a whole milestone at a time: each thinking step is a fresh
-  `claude -p` process, and the steps hand over through .dev-flow/slices/<id>/slice.md and .claude/night/.
+  `claude -p` process, and the steps hand over through .dev-flow/slices/<id>/slice.md and .night/.
 
 .DESCRIPTION
   The same flow as the /night workflow (.claude/workflows/night.js); keep the two in step.
@@ -11,10 +11,10 @@
   /slice-close -> gate (once more if red) -> one commit on the night branch. nightctl gate reuses the last
   green result while nothing but docs changed, so the builder's own gate, its Stop hook and the runner's two
   gates cost one full run per slice.
-  Stops when the milestone is done or nothing is eligible, an agent writes .claude/night/BLOCKED.md, a slice
+  Stops when the milestone is done or nothing is eligible, an agent writes .night/BLOCKED.md, a slice
   fails -MaxTries times (its attempt is parked on failed/<id>-<stamp>), -MaxSlices is reached, the clock
   passes -Until or the run has cost -MaxCost dollars. Never pushes unless -Push; never touches master.
-  Each step's cost goes to .claude/night/cost.csv, its output to agents.log, the summary to report.md.
+  Each step's cost goes to .night/cost.csv, its output to agents.log, the summary to report.md.
 
 .EXAMPLE
   pwsh scripts/night/night.ps1 -Milestone M5
@@ -36,7 +36,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot/../..").Path
 Set-Location $root
-$night = Join-Path $root '.claude/night'
+$night = Join-Path $root '.night'
 $ctl = Join-Path $PSScriptRoot 'nightctl.ps1'
 $log = Join-Path $night 'night.log'
 $report = Join-Path $night 'report.md'
@@ -149,14 +149,14 @@ try {
             Remove-Item -Force -ErrorAction SilentlyContinue $next
             $listed = @{ openFolders = $folders; candidates = $rows; order = $list.order } | ConvertTo-Json -Compress -Depth 5
             Invoke-Agent 'plan' @"
-You are the night run's planner. Change no file except .claude/night/next.json.
+You are the night run's planner. Change no file except .night/next.json.
 These are the open slice folders and the roadmap rows still open$(if ($Milestone) { " in milestone $Milestone" }), with the roadmap's intro (its suggested order), as listed by nightctl:
 $listed
 - More than one open folder: action "blocked" (only one slice is open at a time).
 - Otherwise pick the first row, in the intro's order and then the table's, whose dependencies (named in its text: "after X", "needs X") are done. A dependency is done when it is not among these rows; when a dependency outside these rows is unclear, grep .dev-flow/roadmap.md for its id. Action "new".
 - A row that says to "shape first", "decide" or "spike first" without the answer is still fine to pick: slice-new will block if the docs don't answer it.
 - Nothing eligible: action "$(if ($Milestone) { 'blocked' } else { 'none' })", with the reason.
-Write only this JSON to .claude/night/next.json:
+Write only this JSON to .night/next.json:
 {"action":"new|none|blocked","id":"<roadmap id, e.g. FILE-11>","slice":"<slice id, e.g. download-log-lines>","milestone":"<M#>","risk":"low|high","reason":"<one sentence>"}
 risk is "low" only for a slice that changes docs, settings files or names; otherwise "high".
 "@ 'night-planner' 'sonnet' 'low' 1
@@ -188,7 +188,7 @@ risk is "low" only for a slice that changes docs, settings files or names; other
             # A retry names review.md in the prompt: what an agent needs goes in its prompt, not in a hook.
             # Text after a slash command would become its arguments, so a retry names the skill.
             $implement = if (Test-Path $review) {
-                "Read .claude/skills/slice-implement/SKILL.md and follow it with argument `"all`" for the open slice $id, including its `"Night run`" section.`nFirst fix every finding in .claude/night/review.md, from the last gate or review."
+                "Read .claude/skills/slice-implement/SKILL.md and follow it with argument `"all`" for the open slice $id, including its `"Night run`" section.`nFirst fix every finding in .night/review.md, from the last gate or review."
             } else { '/slice-implement all' }
             Invoke-Agent "implement $id #$try" $implement 'night-builder' $buildModel 'medium' 12
             if (Test-Blocked) { break }
@@ -196,7 +196,7 @@ risk is "low" only for a slice that changes docs, settings files or names; other
             $gate = Invoke-Ctl @('gate')
             if (-not $gate.green) {
                 Write-Log "  gate RED"
-                "STATUS: FAIL`nThe runner's gate failed: no new backend warning, dotnet test green, and when ReelNest.Web changed, ng build and ng test green.`n$($gate.summary)`nFull output: .claude/night/gate.txt" |
+                "STATUS: FAIL`nThe runner's gate failed: no new backend warning, dotnet test green, and when ReelNest.Web changed, ng build and ng test green.`n$($gate.summary)`nFull output: .night/gate.txt" |
                     Set-Content -Path $review -Encoding utf8
                 continue
             }
@@ -210,12 +210,12 @@ risk is "low" only for a slice that changes docs, settings files or names; other
                 $file = Join-Path $night "review-$($lens.n).md"
                 Remove-Item -Force -ErrorAction SilentlyContinue $file
                 Invoke-Agent "review $id #$try.$($lens.n)" @"
-You are a night-run reviewer for slice $id. Change no file except .claude/night/review-$($lens.n).md.
-Review the uncommitted change against .dev-flow/slices/$id/slice.md. Start from .claude/night/diff.patch, which holds the change including the untracked files.
+You are a night-run reviewer for slice $id. Change no file except .night/review-$($lens.n).md.
+Review the uncommitted change against .dev-flow/slices/$id/slice.md. Start from .night/diff.patch, which holds the change including the untracked files.
 Your lens: $($lens.text).
 The build and tests are already green; do not rerun them.
 $earlier
-Write .claude/night/review-$($lens.n).md: line 1 is exactly "STATUS: PASS" or "STATUS: FAIL", then one line per
+Write .night/review-$($lens.n).md: line 1 is exactly "STATUS: PASS" or "STATUS: FAIL", then one line per
 finding that must be fixed (file:line, what is wrong, what to do). Nits that don't block: list them under
 "Notes for the owner" and still PASS.
 "@ 'night-reviewer' $lens.model 'high' 5
@@ -243,7 +243,7 @@ finding that must be fixed (file:line, what is wrong, what to do). Nits that don
         $closeNotes = Join-Path $night 'close-notes.md'
         Remove-Item -Force -ErrorAction SilentlyContinue $closeNotes
         $closePrompt = "/slice-close"
-        if ($ownerNotes.Trim()) { $closePrompt += "`n`nReviewers' notes for the owner; record the ones still true under Notes in slice.md before archiving, then write those, as recorded, to .claude/night/close-notes.md, one per line (no file if none is still true):`n$($ownerNotes.Trim())" }
+        if ($ownerNotes.Trim()) { $closePrompt += "`n`nReviewers' notes for the owner; record the ones still true under Notes in slice.md before archiving, then write those, as recorded, to .night/close-notes.md, one per line (no file if none is still true):`n$($ownerNotes.Trim())" }
         Invoke-Agent "slice-close $id" $closePrompt 'night-builder' 'sonnet' 'medium' 4
         if (Test-Blocked) { Stop-Slice $id 'blocked in slice-close'; $stopReason = 'blocked'; break }
         if (Test-Path $folder) { Stop-Slice $id 'slice-close did not archive the slice'; $stopReason = 'slice-close failed'; break }
@@ -266,7 +266,7 @@ finding that must be fixed (file:line, what is wrong, what to do). Nits that don
 }
 finally {
     Invoke-Ctl @('finish') | Out-Null
-    "`nStopped: $stopReason. Cost: `$$('{0:N2}' -f $script:totalCost) (.claude/night/cost.csv). Log: .claude/night/night.log, agent output: .claude/night/agents.log" | Add-Content -Path $report -Encoding utf8
+    "`nStopped: $stopReason. Cost: `$$('{0:N2}' -f $script:totalCost) (.night/cost.csv). Log: .night/night.log, agent output: .night/agents.log" | Add-Content -Path $report -Encoding utf8
     Write-Log "Night run ended: $stopReason"
 }
 

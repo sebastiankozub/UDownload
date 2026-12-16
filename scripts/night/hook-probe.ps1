@@ -6,7 +6,7 @@
 #   hook-probe.ps1 -Report       print {"ok":true,"seen":[...]} as the last line, then forget
 param([string]$HookEvent, [switch]$Reset, [switch]$Report)
 $root = if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else { (Resolve-Path "$PSScriptRoot/../..").Path }
-$dir = Join-Path $root '.claude/night'
+$dir = Join-Path $root '.night'
 $file = Join-Path $dir 'hook-probe.txt'
 New-Item -ItemType Directory -Force $dir | Out-Null
 if ($Reset) { Remove-Item -Force -ErrorAction SilentlyContinue $file; '{"ok":true}'; exit 0 }

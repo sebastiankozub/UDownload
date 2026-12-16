@@ -1,6 +1,6 @@
 # Night run: owner stand-in rules
 
-These rules apply while `.claude/night/active` exists: a night run is going (`scripts/night/night.ps1` or
+These rules apply while `.night/active` exists: a night run is going (`scripts/night/night.ps1` or
 the `/night` workflow) and nobody is at the keyboard. They replace every "ask the user" and "wait for
 approval" step in `slice-new`, `slice-implement` and `slice-close`. Everything else in those skills, in
 `CLAUDE.md` and in `.dev-flow/README.md` still holds.
@@ -15,7 +15,7 @@ approval" step in `slice-new`, `slice-implement` and `slice-close`. Everything e
   warning that was not there when the run started, on a red test, and, when `ReelNest.Web` changed, on a
   red `ng build` or `ng test`.
 - **The agents** do one phase each and hand over through files: `.dev-flow/slices/<id>/slice.md` (the slice
-  itself, as in a day run) and `.claude/night/` (the runner's scratch folder, not in git).
+  itself, as in a day run) and `.night/` (the runner's scratch folder, not in git).
 
 ## Deciding in the owner's place
 
@@ -43,7 +43,7 @@ approval" step in `slice-new`, `slice-implement` and `slice-close`. Everything e
 - Search with Grep first, then read only the lines you need. Do not `cat` whole files; read `domain.md`,
   `roadmap.md`, `reference.md` and `upstream-readme.md` by keyword only.
 - Send independent reads and searches in one turn.
-- Do not print a diff again if you have just made the change; the reviewers start from `.claude/night/diff.patch`.
+- Do not print a diff again if you have just made the change; the reviewers start from `.night/diff.patch`.
 - Run one test class while working (`dotnet test ReelNest.Api.Tests --filter "FullyQualifiedName~<Class>"`),
   the whole gate once at the end.
 
@@ -66,7 +66,7 @@ approval" step in `slice-new`, `slice-implement` and `slice-close`. Everything e
 
 ## Blocking
 
-When you cannot go on without the owner, write `.claude/night/BLOCKED.md` and stop the phase:
+When you cannot go on without the owner, write `.night/BLOCKED.md` and stop the phase:
 
 ```markdown
 # Blocked: <slice id>
@@ -83,5 +83,5 @@ something you can fix: a red test, a warning, a review finding.
 - Change a test only to make it pass, delete a test, or switch one off (`Skip =` in xUnit, `xit`,
   `xdescribe`, `fit`, `fdescribe` in specs).
 - Edit `.claude/` (skills, hooks, settings, agents, workflows, these rules), `.github/` or `scripts/night/`.
-  Only `.claude/night/` is yours to write.
+  Only `.night/` is yours to write.
 - Do anything the slice lists under **Out of scope**, or that the slice doesn't mention.

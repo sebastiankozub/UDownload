@@ -7,7 +7,7 @@
 # loops forever.
 $ErrorActionPreference = 'Stop'
 $root = if ($env:CLAUDE_PROJECT_DIR) { $env:CLAUDE_PROJECT_DIR } else { (Resolve-Path "$PSScriptRoot/../..").Path }
-$night = Join-Path $root '.claude/night'
+$night = Join-Path $root '.night'
 if (-not (Test-Path (Join-Path $night 'active'))) { exit 0 }
 Set-Location $root
 
@@ -34,6 +34,6 @@ Set-Content -Path $tries -Value ($count + 1) -Encoding utf8
 [Console]::Error.WriteLine(@"
 Night gate: not done yet. No new backend warning, every test green, frontend build and tests green when it changed (try $($count + 1) of 3).
 $($result.summary)
-Full output: .claude/night/gate.txt. Fix the code, not the tests.
+Full output: .night/gate.txt. Fix the code, not the tests.
 "@)
 exit 2

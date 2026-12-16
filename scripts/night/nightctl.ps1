@@ -17,14 +17,14 @@
                                        changed or with -Web: ng build and ng test in ChromeHeadless. Docker,
                                        when a Dockerfile, compose file or ReelNest.Web/docker changed or with
                                        -Docker: docker compose build (skipped, not red, when Docker is down).
-                                       Writes .claude/night/gate.txt; a red gate is also kept as
+                                       Writes .night/gate.txt; a red gate is also kept as
                                        gate-red-<stamp>.txt; a green one writes diff.patch for the reviewers.
                                        A green gate is reused while nothing but docs changed (same HEAD, same
                                        change outside .dev-flow, docs and *.md): the builder's own gate, its
                                        Stop hook, the runner's gate and the gate after close then cost one
                                        full run per slice, not four. -Fresh, -Web or -Docker always run it.
   commit  -Slice id                    Commit everything as the slice's one commit (message from
-                                       .claude/night/commit-msg.txt).
+                                       .night/commit-msg.txt).
   fail    -Slice id -Reason r          Park the attempt on failed/<id>-<stamp>, go back to the night branch.
   finish                               Switch night mode off.
   Every verb prints one JSON line last and exits 0 on success, 1 otherwise.
@@ -45,7 +45,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot/../..").Path
 Set-Location $root
-$night = Join-Path $root '.claude/night'
+$night = Join-Path $root '.night'
 New-Item -ItemType Directory -Force $night | Out-Null
 $log = Join-Path $night 'night.log'
 $startFile = Join-Path $night 'start.json'
@@ -172,7 +172,7 @@ switch ($Verb) {
                 Write-DiffPatch
                 Write-NightLog "GATE reused (no code changed since the last green gate) web=$($last.web) docker=$($last.docker)"
                 Out-Result $true @{ green = $true; reused = $true; warnings = 0; web = $last.web; docker = $last.docker
-                    summary = "$($last.summary) (reused: no code changed since the last green gate)"; log = '.claude/night/gate.txt' }
+                    summary = "$($last.summary) (reused: no code changed since the last green gate)"; log = '.night/gate.txt' }
             }
         }
         $sections = [ordered]@{}
@@ -247,7 +247,7 @@ switch ($Verb) {
             Copy-Item $out (Join-Path $night "gate-red-$(Get-Date -Format 'yyyyMMdd-HHmmss').txt")
         }
         Write-NightLog "GATE green=$green newWarnings=$($newWarnings.Count) web=$webState docker=$dockerState $counts"
-        Out-Result $green @{ green = $green; reused = $false; warnings = $newWarnings.Count; web = $webState; docker = $dockerState; summary = $summary; log = '.claude/night/gate.txt' }
+        Out-Result $green @{ green = $green; reused = $false; warnings = $newWarnings.Count; web = $webState; docker = $dockerState; summary = $summary; log = '.night/gate.txt' }
     }
 
     'commit' {
@@ -255,6 +255,15 @@ switch ($Verb) {
         if ((Get-Branch) -in 'master', 'main') { Out-Result $false @{ message = 'Refusing to commit on master.' } }
         $private = git status --porcelain --untracked-files=all | Where-Object { $_ -match '^.. "?(cookies|download|data)/' -or $_ -match '^.. "?\.env\.(dev\.)?local' }
         if ($private) { Out-Result $false @{ message = "Refusing to commit private files:`n$($private -join "`n")" } }
+        # The slice is archived by now: its roadmap row must read done, or the planner picks it again
+        # (2026-12-16: a close reported the row done while it still read "in progress").
+        $roadmap = Join-Path $root '.dev-flow/roadmap.md'
+        $rmText = [IO.File]::ReadAllText($roadmap)
+        $rowRx = '(?m)^(\|\s*[A-Z]+-\d+\s*\|\s*' + [regex]::Escape($Slice) + '\s*\|.*\|\s*)(todo|next|in progress)(\s*\|\s*)$'
+        if ([regex]::IsMatch($rmText, $rowRx)) {
+            [IO.File]::WriteAllText($roadmap, [regex]::Replace($rmText, $rowRx, '${1}done${3}'))
+            Write-NightLog "ROW $Slice was still open after slice-close; set to done by the runner"
+        }
         $msgFile = Join-Path $night 'commit-msg.txt'
         $msg = if (Test-Path $msgFile) { (Get-Content $msgFile -Raw).Trim() } else { "feat: close $Slice" }
         if ($msg -notmatch [regex]::Escape($trailer)) { $msg = "$msg`n`n$trailer" }
