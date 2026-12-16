@@ -8,7 +8,8 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { AppModule } from '../app.module';
 import { BottomBar } from '../bottom-bar';
 import { formatFileSize } from '../formatting';
-import { DownloadedFileItem, Me } from '../service/reelnest-api.service';
+import { DownloadedFileItem, Me, Profile } from '../service/reelnest-api.service';
+import { ProfileList } from '../profiles/profile-list';
 import { DownloadsListComponent } from './downloads-list.component';
 import { fakeScreenSize } from '../testing/fake-screen-size';
 
@@ -216,6 +217,111 @@ describe('DownloadsListComponent', () => {
     expectDelete().flush(null, { status: 500, statusText: 'Error' });
     await settle();
     expect(buttons()).toEqual([false, false]);
+  });
+
+  describe('group by video (R92, R93)', () => {
+    const profile = (byVideo: boolean): Profile => ({ id: 'p1', name: 'Home', current: true, libraryGrouping: { byVideo } });
+    const stored = (path: string, sizeBytes: number, day: number): DownloadedFileItem => ({
+      name: path.split('/').pop()!, path, sizeBytes, modifiedAtUtc: new Date(2026, 11, day, 12).toISOString(),
+      contentType: 'video/mp4', isPlayable: true, folderKind: '',
+    });
+    const library = [
+      stored('abc/merge/720p-22/a.mp4', 100, 4),
+      stored('def/audio/medium-140/d.m4a', 30, 3),
+      stored('loose.mp4', 7, 2),
+      stored('abc/video/720p-247/b.webm', 40, 1),
+    ];
+    const folderSizes = [{ name: 'abc', sizeBytes: 115 }, { name: 'def', sizeBytes: 30 }];
+    const expectFolders = () => http.expectOne(request => request.url.endsWith('/StreamStorage/folders'));
+    const box = () => fixture.nativeElement.querySelector('mat-checkbox input') as HTMLInputElement;
+    const shownRows = () => rows().map(row => row.classList.contains('group-row')
+      ? `[${row.textContent!.replace(/\s+/g, ' ').trim()}]`
+      : row.querySelector('td')!.textContent!.trim());
+
+    /** Opens the page with the current profile grouped or not; folder sizes are not answered yet. */
+    const open = (byVideo: boolean, admin = false) => {
+      TestBed.inject(ProfileList).profiles.set([profile(byVideo)]);
+      fixture.destroy();
+      fixture = TestBed.createComponent(DownloadsListComponent);
+      fixture.detectChanges();
+      http.expectOne(request => request.url.endsWith('/StreamStorage/files')).flush(library);
+      expectMe().flush(me(admin));
+      fixture.detectChanges();
+    };
+
+    it('reads the folder sizes again after a delete, so the header follows the disk', async () => {
+      open(true, true);
+      expectFolders().flush(folderSizes);
+      await settle();
+
+      rows().find(row => row.querySelector('td')?.textContent?.trim() === 'a.mp4')!
+        .querySelector<HTMLButtonElement>('button.delete')!.click();
+      await settle();
+      Array.from(dialog()!.querySelectorAll('button')).find(element => element.textContent!.trim() === 'Delete')!.click();
+      await settle();
+      http.expectOne(request => request.method === 'DELETE').flush(null, { status: 204, statusText: 'No Content' });
+      await settle();
+      expectFolders().flush([{ name: 'abc', sizeBytes: 15 }, { name: 'def', sizeBytes: 30 }]);
+      await settle();
+
+      expect(shownRows()).toEqual([
+        `[def · 1 file · ${formatFileSize(30)}]`, 'd.m4a',
+        `[abc · 1 file · ${formatFileSize(15)}]`, 'b.webm',
+        `[Other files · 1 file · ${formatFileSize(7)}]`, 'loose.mp4',
+      ]);
+    });
+
+    it('groups by video when the current profile says so', async () => {
+      open(true);
+      expectFolders().flush(folderSizes);
+      await settle();
+
+      expect(box().checked).toBeTrue();
+      expect(shownRows()).toEqual([
+        `[abc · 2 files · ${formatFileSize(115)}]`, 'a.mp4', 'b.webm',
+        `[def · 1 file · ${formatFileSize(30)}]`, 'd.m4a',
+        `[Other files · 1 file · ${formatFileSize(7)}]`, 'loose.mp4',
+      ]);
+
+      open(false);
+      await settle();
+
+      expect(box().checked).toBeFalse();
+      http.expectNone(request => request.url.endsWith('/StreamStorage/folders'));
+      expect(shownRows()).toEqual(['a.mp4', 'd.m4a', 'loose.mp4', 'b.webm']);
+    });
+
+    it('saves the grouping on the current profile', async () => {
+      open(false);
+      await settle();
+      const expectPut = () => http.expectOne(request => request.method === 'PUT' && request.url.endsWith('/Profiles/p1/library-grouping'));
+      const expectProfiles = () => http.expectOne(request => request.method === 'GET' && request.url.endsWith('/Profiles'));
+
+      box().click();
+      await settle();
+      const tick = expectPut();
+      expect(tick.request.body).toEqual({ byVideo: true });
+      tick.flush(profile(true));
+      expectProfiles().flush([profile(true)]);
+      await settle();
+      expectFolders().flush(folderSizes);
+      await settle();
+
+      expect(box().checked).toBeTrue();
+      expect(shownRows()[0]).toBe(`[abc · 2 files · ${formatFileSize(115)}]`);
+
+      box().click();
+      await settle();
+      const untick = expectPut();
+      expect(untick.request.body).toEqual({ byVideo: false });
+      untick.flush(null, { status: 500, statusText: 'Error' });
+      expectProfiles().flush([profile(true)]);
+      await settle();
+
+      expect(box().checked).toBeTrue();
+      expect(fixture.nativeElement.querySelector('.error')?.textContent).toContain('Could not save the grouping.');
+      expect(shownRows()[0]).toBe(`[abc · 2 files · ${formatFileSize(115)}]`);
+    });
   });
 
   describe('sort and filters', () => {

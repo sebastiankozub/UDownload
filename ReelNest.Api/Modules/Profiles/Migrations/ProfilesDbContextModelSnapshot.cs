@@ -37,6 +37,10 @@ namespace ReelNest.Api.Profiles.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("download_kind");
 
+                    b.Property<bool>("LibraryByVideo")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("library_by_video");
+
                     b.Property<int?>("MaxHeight")
                         .HasColumnType("INTEGER")
                         .HasColumnName("max_height");

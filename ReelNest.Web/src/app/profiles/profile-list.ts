@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Subscription, finalize } from 'rxjs';
-import { Profile, ProfileDefaults, SearchDefaults, ReelNestApiService } from '../service/reelnest-api.service';
+import { LibraryGrouping, Profile, ProfileDefaults, SearchDefaults, ReelNestApiService } from '../service/reelnest-api.service';
 
 /**
  * The current user's profiles as the API last answered, shared by the top bar and `/profiles`:
@@ -54,6 +54,16 @@ export class ProfileList {
     this.api.setProfileSearchDefaults(profileId, defaults).pipe(finalize(() => this.reload())).subscribe({
       error: error => {
         console.error('Failed to set the profile search defaults:', error);
+        refused?.(error);
+      },
+    });
+  }
+
+  /** Sets a profile's library grouping, then reads the list again whatever the answer (R49, R92); `refused` hears a failure. */
+  setLibraryGrouping(profileId: string, grouping: LibraryGrouping, refused?: (error: unknown) => void): void {
+    this.api.setProfileLibraryGrouping(profileId, grouping).pipe(finalize(() => this.reload())).subscribe({
+      error: error => {
+        console.error('Failed to set the library grouping:', error);
         refused?.(error);
       },
     });

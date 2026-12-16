@@ -115,6 +115,17 @@ namespace ReelNest.Api.Profiles
             }
         }
 
+        /// <summary>The profile with its new library grouping. 400 without <c>byVideo</c>, 404 for a profile the user does not have (R92).</summary>
+        [HttpPut("{id:guid}/library-grouping")]
+        public async Task<ActionResult<ProfileView>> SetLibraryGrouping(Guid id, LibraryGroupingRequest request, CancellationToken cancellationToken)
+        {
+            if (request.ByVideo is not { } byVideo)
+                return Problem(detail: "byVideo is needed", statusCode: StatusCodes.Status400BadRequest);
+
+            var (profiles, changed) = await store.SetLibraryGroupingAsync(currentUser.UserId, Preferred, id, new LibraryGrouping(byVideo), cancellationToken);
+            return changed is null ? NotFound() : View(profiles, changed);
+        }
+
         /// <summary>204; 409 for the last profile (R45), 404 for a profile the user does not have.</summary>
         [HttpDelete("{id:guid}")]
         public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
@@ -130,7 +141,7 @@ namespace ReelNest.Api.Profiles
         }
 
         private static ProfileView View(UserProfiles profiles, Profile profile) =>
-            new(profile.Id, profile.Name, profile == profiles.Current, profile.ThemeId, profile.Defaults, profile.SearchDefaults);
+            new(profile.Id, profile.Name, profile == profiles.Current, profile.ThemeId, profile.Defaults, profile.SearchDefaults, profile.LibraryGrouping);
 
         private ObjectResult Refusal(ProfileRefused refused) => Problem(
             detail: refused.Message,
@@ -139,8 +150,8 @@ namespace ReelNest.Api.Profiles
                 : StatusCodes.Status400BadRequest);
     }
 
-    /// <summary><paramref name="ThemeId"/>: the profile theme, null follows the default (R80). <paramref name="Defaults"/>: the profile defaults (R83), <paramref name="SearchDefaults"/> their search part (R85).</summary>
-    public sealed record ProfileView(Guid Id, string Name, bool Current, string? ThemeId, ProfileDefaults Defaults, SearchDefaults SearchDefaults);
+    /// <summary><paramref name="ThemeId"/>: the profile theme, null follows the default (R80). <paramref name="Defaults"/>: the profile defaults (R83), <paramref name="SearchDefaults"/> their search part (R85). <paramref name="LibraryGrouping"/>: how Downloaded files are grouped (R92).</summary>
+    public sealed record ProfileView(Guid Id, string Name, bool Current, string? ThemeId, ProfileDefaults Defaults, SearchDefaults SearchDefaults, LibraryGrouping LibraryGrouping);
 
     public sealed record ProfileRequest(string? Name);
 
@@ -151,6 +162,9 @@ namespace ReelNest.Api.Profiles
 
     /// <summary>The profile defaults to store (R83); a null field is unset.</summary>
     public sealed record ProfileDefaultsRequest(string? DownloadKind, int? MaxHeight, string? Container);
+
+    /// <summary>The library grouping to store (R92); a missing <paramref name="ByVideo"/> is refused.</summary>
+    public sealed record LibraryGroupingRequest(bool? ByVideo);
 
     /// <summary>The search defaults to store (R85); a null field is unset, no features is none.</summary>
     public sealed record SearchDefaultsRequest(string? Uploaded, string? Length, IReadOnlyList<string>? Features, string? Order, string? Sort, string? SortDirection);

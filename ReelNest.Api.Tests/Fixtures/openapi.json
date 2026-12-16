@@ -402,6 +402,62 @@
         }
       }
     },
+    "/api/Profiles/{id}/library-grouping": {
+      "put": {
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LibraryGroupingRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LibraryGroupingRequest"
+              }
+            },
+            "application/*\u002Bjson": {
+              "schema": {
+                "$ref": "#/components/schemas/LibraryGroupingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileView"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileView"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Profiles/{id}/search-defaults": {
       "put": {
         "parameters": [
@@ -955,6 +1011,41 @@
         }
       }
     },
+    "/api/StreamStorage/folders": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FolderSize"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FolderSize"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FolderSize"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/StreamStorage/space": {
       "get": {
         "responses": {
@@ -1501,6 +1592,39 @@
         },
         "additionalProperties": false
       },
+      "FolderSize": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LibraryGrouping": {
+        "type": "object",
+        "properties": {
+          "byVideo": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LibraryGroupingRequest": {
+        "type": "object",
+        "properties": {
+          "byVideo": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "Me": {
         "type": "object",
         "properties": {
@@ -1640,6 +1764,9 @@
           },
           "searchDefaults": {
             "$ref": "#/components/schemas/SearchDefaults"
+          },
+          "libraryGrouping": {
+            "$ref": "#/components/schemas/LibraryGrouping"
           }
         },
         "additionalProperties": false

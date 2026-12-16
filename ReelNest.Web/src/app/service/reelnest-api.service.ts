@@ -46,6 +46,19 @@ export interface Profile {
   defaults?: ProfileDefaults | null;
   /** The search defaults (R85); missing on an older API. */
   searchDefaults?: SearchDefaults | null;
+  /** How Downloaded files are grouped (R92); missing on an older API. */
+  libraryGrouping?: LibraryGrouping | null;
+}
+
+/** A profile's library grouping (FILE-9): `byVideo` groups Downloaded files by video folder (R93). */
+export interface LibraryGrouping {
+  byVideo: boolean;
+}
+
+/** A top-level folder of the downloads folder (a video folder) and the bytes of every file below it (R93). */
+export interface FolderSize {
+  name: string;
+  sizeBytes: number;
 }
 
 /** What a profile's search pages start with (USER-10); a null field is unset, no features is none. */
@@ -298,6 +311,11 @@ export class ReelNestApiService {
     return this.http.put<Profile>(`${this.baseUrl}/Profiles/${encodeURIComponent(id)}/search-defaults`, defaults);
   }
 
+  /** Stores a profile's library grouping (R92). */
+  setProfileLibraryGrouping(id: string, grouping: LibraryGrouping): Observable<Profile> {
+    return this.http.put<Profile>(`${this.baseUrl}/Profiles/${encodeURIComponent(id)}/library-grouping`, grouping);
+  }
+
   /** Stores a profile's download defaults; all null clears them (R83). */
   setProfileDefaults(id: string, defaults: ProfileDefaults): Observable<Profile> {
     return this.http.put<Profile>(`${this.baseUrl}/Profiles/${encodeURIComponent(id)}/defaults`, defaults);
@@ -341,6 +359,11 @@ export class ReelNestApiService {
 
   getDiskSpace(): Observable<DiskSpace> {
     return this.http.get<DiskSpace>(`${this.baseUrl}/StreamStorage/space`);
+  }
+
+  /** Each video folder with the size of every file below it, by name (R93). */
+  getFolderSizes(): Observable<FolderSize[]> {
+    return this.http.get<FolderSize[]>(`${this.baseUrl}/StreamStorage/folders`);
   }
 
   deleteDownloadedFile(path: string): Observable<void> {

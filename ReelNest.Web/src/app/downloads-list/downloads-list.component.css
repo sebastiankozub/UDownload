@@ -61,6 +61,18 @@ th.end button {
   text-align: end;
 }
 
+/* A video folder's header row (R93): one cell over every column. */
+.group-row td {
+  background: var(--mat-sys-surface-container);
+  color: var(--mat-sys-on-surface-variant);
+  word-break: break-word;
+}
+
+.group-name {
+  font-weight: 500;
+  color: var(--mat-sys-on-surface);
+}
+
 .actions {
   white-space: nowrap;
 }

@@ -31,7 +31,7 @@ Files land in the download folder as:
 
 ## Play and manage files
 
-- **Downloaded files** lists every file in the download folder, newest first. Sort by clicking a header; filter by type, size and download dates. **Play** opens the player, **Delete** removes one file after asking. **Remove empty folders** (bottom bar) cleans up folders left empty by deletes. Only an admin sees Delete and Remove empty folders; every user lists and plays.
+- **Downloaded files** lists every file in the download folder, newest first. Sort by clicking a header; filter by type, size and download dates. **Play** opens the player, **Delete** removes one file after asking. **Remove empty folders** (bottom bar) cleans up folders left empty by deletes. Only an admin sees Delete and Remove empty folders; every user lists and plays. Tick **Group by video** to see the files under each video folder, with the size of the whole folder (info files included); files outside a video folder come last under "Other files". The choice is saved on your current profile.
 - **Player** plays video or audio from the server in the browser, with seeking.
 
 Only an admin can delete files or remove empty folders.

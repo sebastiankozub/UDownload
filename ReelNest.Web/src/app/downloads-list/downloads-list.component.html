@@ -6,6 +6,7 @@
 <p *ngIf="error" class="error">{{ error }}</p>
 <p *ngIf="deleteError" class="error" role="alert">{{ deleteError }}</p>
 <p *ngIf="cleanError" class="error" role="alert">{{ cleanError }}</p>
+<p *ngIf="groupingError" class="error" role="alert">{{ groupingError }}</p>
 
 <p *ngIf="!loading && !error && files.length === 0" class="hint">
   No downloaded files yet. Find a video in <a routerLink="/video-search">Video search</a> and queue a download.
@@ -34,6 +35,7 @@
     <mat-label>To</mat-label>
     <input matInput type="date" [(ngModel)]="view.to" (ngModelChange)="update()">
   </mat-form-field>
+  <mat-checkbox [checked]="byVideo()" [disabled]="!profile()" (change)="setGrouping($event)">Group by video</mat-checkbox>
   <button *ngIf="view.hasFilters" mat-stroked-button type="button" (click)="clearFilters()">Clear filters</button>
   <ng-container *ngIf="hiddenSort() as sort">
     <span class="sort-note">Sorted by {{ sort }}</span>
@@ -45,7 +47,7 @@
   {{ view.datesReversed ? 'From is after To.' : 'No files match the filters.' }}
 </p>
 
-<table mat-table *ngIf="!loading && !error && shown.length > 0" [dataSource]="shown" class="files">
+<table mat-table *ngIf="!loading && !error && shown.length > 0" [dataSource]="rows" class="files">
   <ng-container matColumnDef="name">
     <th mat-header-cell *matHeaderCellDef>
       <button mat-button type="button" (click)="sortBy('name')">Name {{ sortMark('name') }}</button>
@@ -82,7 +84,15 @@
     </td>
   </ng-container>
 
+  <!-- A video folder's header row (R93): its name, the files it shows and the whole folder's size. -->
+  <ng-container matColumnDef="group">
+    <td mat-cell *matCellDef="let group" [attr.colspan]="columns().length" [title]="group.name ?? ''">
+      <span class="group-name">{{ group.name ?? 'Other files' }}</span> · {{ fileCount(group) }} · {{ formatGroupSize(group) }}
+    </td>
+  </ng-container>
+
   <tr mat-header-row *matHeaderRowDef="columns(); sticky: true"></tr>
+  <tr mat-row *matRowDef="let group; columns: ['group']; when: isGroup" class="group-row"></tr>
   <tr mat-row *matRowDef="let file; columns: columns()"></tr>
 </table>
 

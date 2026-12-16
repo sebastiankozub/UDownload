@@ -59,6 +59,14 @@ public class StorageController : ControllerBase
         return Ok(files);
     }
 
+    /// <summary>Each top-level folder of the downloads folder with the size of every file below it, by name (R93); none when the folder is missing.</summary>
+    [HttpGet("folders")]
+    public ActionResult<IEnumerable<FolderSize>> GetFolders()
+    {
+        var baseDir = Path.GetFullPath(_mediaRoot);
+        return Ok(Directory.Exists(baseDir) ? FolderSizes.Read(baseDir) : []);
+    }
+
     [HttpGet("space")]
     public ActionResult<DiskSpace> GetSpace()
     {
