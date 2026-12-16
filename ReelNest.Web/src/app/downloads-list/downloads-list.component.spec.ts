@@ -7,11 +7,14 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
 import { AppModule } from '../app.module';
 import { BottomBar } from '../bottom-bar';
+import { DiskSpaceRefresh } from '../disk-space-refresh';
 import { formatFileSize } from '../formatting';
-import { DownloadedFileItem, Me, Profile } from '../service/reelnest-api.service';
+import { EVENT_SOURCE } from '../search-stream';
+import { DownloadedFileItem, DownloadJob, Me, Profile } from '../service/reelnest-api.service';
 import { ProfileList } from '../profiles/profile-list';
 import { DownloadsListComponent } from './downloads-list.component';
 import { fakeScreenSize } from '../testing/fake-screen-size';
+import { FakeStream } from '../testing/fake-stream';
 
 /** The bottom bar, as `AppComponent` shows it. */
 @Component({
@@ -32,15 +35,25 @@ describe('DownloadsListComponent', () => {
   let bar: ComponentFixture<BottomBarHostComponent>;
   let http: HttpTestingController;
   let screen: ReturnType<typeof fakeScreenSize>;
+  /** Every downloads stream the page opened, the last one last. */
+  let streams: FakeStream[];
 
   const expectMe = () => http.expectOne(request => request.url.endsWith('/Account/me'));
 
   beforeEach(async () => {
     screen = fakeScreenSize('desktop');
+    streams = [];
     await TestBed.configureTestingModule({
       imports: [AppModule, PortalModule],
       declarations: [BottomBarHostComponent],
-      providers: [provideNoopAnimations(), provideHttpClientTesting(), screen.provider],
+      providers: [
+        provideNoopAnimations(), provideHttpClientTesting(), screen.provider,
+        { provide: EVENT_SOURCE, useValue: (url: string) => {
+          const stream = new FakeStream(url);
+          streams.push(stream);
+          return stream as unknown as EventSource;
+        } },
+      ],
     }).compileComponents();
 
     http = TestBed.inject(HttpTestingController);
@@ -321,6 +334,132 @@ describe('DownloadsListComponent', () => {
       expect(box().checked).toBeTrue();
       expect(fixture.nativeElement.querySelector('.error')?.textContent).toContain('Could not save the grouping.');
       expect(shownRows()[0]).toBe(`[abc · 2 files · ${formatFileSize(115)}]`);
+    });
+  });
+
+  describe('download jobs (R97)', () => {
+    const job = (id: string, state: DownloadJob['state'], changes: Partial<DownloadJob> = {}): DownloadJob => ({
+      id, videoId: id, videoFormatId: '160', audioFormatId: '140', state,
+      file: 0, percent: null, size: null, speed: null, eta: null, error: null, ...changes,
+    });
+    const running = (id: string, percent: number) =>
+      job(id, 'running', { file: 1, percent, size: '190.70KiB', speed: '1.86MiB/s', eta: '00:00' });
+    const three = [file('a.mp4', true), file('b.mp4', true), file('c.mp4', true)];
+    const expectFiles = () => http.expectOne(request => request.url.endsWith('/StreamStorage/files'));
+    const expectFolders = () => http.expectOne(request => request.url.endsWith('/StreamStorage/folders'));
+    const jobLines = () => Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.jobs .job'))
+      .map(row => row.textContent!.replace(/\s+/g, ' ').trim());
+    const status = () => fixture.componentInstance.statusMessage();
+    const stream = () => streams[streams.length - 1];
+    let diskSpace: jasmine.Spy;
+
+    /** Opens the page again on three files, grouped by video or not; the folder sizes are answered. */
+    const open = async (byVideo = false) => {
+      TestBed.inject(ProfileList).profiles.set([{ id: 'p1', name: 'Home', current: true, libraryGrouping: { byVideo } }]);
+      fixture.destroy();
+      fixture = TestBed.createComponent(DownloadsListComponent);
+      fixture.detectChanges();
+      expectFiles().flush(three);
+      expectMe().flush(me(false));
+      if (byVideo) {
+        expectFolders().flush([]);
+      }
+      await settle();
+      diskSpace = spyOn(TestBed.inject(DiskSpaceRefresh), 'request');
+    };
+    const send = async (...jobs: DownloadJob[]) => {
+      for (const sent of jobs) {
+        stream().send(sent);
+      }
+      await settle();
+    };
+
+    it('shows each job from the stream and updates it in place', async () => {
+      await open();
+
+      expect(stream().url).toBe('/api/Downloads/stream');
+      expect(fixture.nativeElement.querySelector('.jobs')).toBeNull();
+
+      await send(job('A', 'finished'), running('C', 16.3));
+
+      expect(jobLines()).toEqual([
+        'C 160+140 file 1 of 2 · 16.3% of 190.70KiB at 1.86MiB/s · 00:00 left',
+        'A 160+140 finished',
+      ]);
+
+      await send(running('C', 33.0));
+
+      expect(jobLines()).toEqual([
+        'C 160+140 file 1 of 2 · 33% of 190.70KiB at 1.86MiB/s · 00:00 left',
+        'A 160+140 finished',
+      ]);
+    });
+
+    it('reads the files again when a job it saw running finishes', async () => {
+      await open(true);
+
+      await send(running('C', 16.3), job('C', 'finished'));
+
+      expectFiles().flush(three);
+      expectFolders().flush([]);
+      await settle();
+      expect(diskSpace).toHaveBeenCalledTimes(1);
+      expect(jobLines()).toEqual(['C 160+140 finished']);
+    });
+
+    it('reads nothing for a job first seen finished or a failed one', async () => {
+      await open(true);
+
+      await send(job('A', 'finished'), running('B', 5), job('B', 'failed', { error: 'ERROR: video unavailable' }));
+
+      http.expectNone(request => request.url.endsWith('/StreamStorage/files'));
+      http.expectNone(request => request.url.endsWith('/StreamStorage/folders'));
+      expect(diskSpace).not.toHaveBeenCalled();
+      expect(jobLines()).toEqual(['B 160+140 failed: ERROR: video unavailable', 'A 160+140 finished']);
+      expect(fixture.nativeElement.querySelector('.jobs .job')!.getAttribute('title')).toBe('ERROR: video unavailable');
+    });
+
+    it('sums up the jobs in the bottom bar', async () => {
+      await open();
+
+      await send(running('C', 16.3), job('D', 'queued'), job('E', 'queued'));
+      expect(status()).toBe('3 files · 1 downloading · 2 waiting');
+
+      await send(job('C', 'finished'), job('D', 'failed'), job('E', 'failed'));
+      expectFiles().flush(three);
+      stream().done();
+      await settle();
+
+      expect(status()).toBe('3 files');
+      expect(stream().closed).toBeTrue();
+
+      fixture.componentInstance.refresh();
+      expectFiles().flush(three);
+      stream().onerror!();
+      await settle();
+
+      expect(status()).toBe('3 files · Downloads stream failed.');
+    });
+
+    it('opens the stream again on Refresh and closes it on leaving', async () => {
+      await open();
+      const first = stream();
+      const opened = streams.length;
+      await send(running('A', 10));
+
+      fixture.componentInstance.refresh();
+      expectFiles().flush(three);
+      await settle();
+
+      expect(first.closed).toBeTrue();
+      expect(streams.length).toBe(opened + 1);
+      expect(jobLines()).toEqual([]);
+
+      await send(job('B', 'queued'));
+      expect(jobLines()).toEqual(['B 160+140 waiting']);
+
+      fixture.destroy();
+      expect(stream().closed).toBeTrue();
     });
   });
 

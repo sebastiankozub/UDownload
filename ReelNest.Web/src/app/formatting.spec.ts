@@ -1,4 +1,28 @@
-import { formatDuration, formatFileSize, initial, formatViews } from './formatting';
+import { describeJob, formatDuration, formatFileSize, initial, formatViews } from './formatting';
+import { DownloadJob } from './service/reelnest-api.service';
+
+describe('describeJob', () => {
+  const job = (changes: Partial<DownloadJob>): DownloadJob => ({
+    id: 'j1', videoId: 'abc', videoFormatId: '160', audioFormatId: '140', state: 'running',
+    file: 1, percent: 16.3, size: '190.70KiB', speed: '1.86MiB/s', eta: '00:00', error: null, ...changes,
+  });
+
+  it('describes a running download job', () => {
+    expect(describeJob(job({}))).toBe('file 1 of 2 · 16.3% of 190.70KiB at 1.86MiB/s · 00:00 left');
+    expect(describeJob(job({ file: 2 }))).toBe('file 2 of 2 · 16.3% of 190.70KiB at 1.86MiB/s · 00:00 left');
+    expect(describeJob(job({ videoFormatId: '18', audioFormatId: null, percent: 42, speed: null, eta: null })))
+      .toBe('42% of 190.70KiB');
+    expect(describeJob(job({ file: 0, percent: null, size: null, speed: null, eta: null }))).toBe('starting');
+  });
+
+  it('describes a waiting, finished or failed download job', () => {
+    const ended = { file: 0, percent: null, size: null, speed: null, eta: null };
+    expect(describeJob(job({ ...ended, state: 'queued' }))).toBe('waiting');
+    expect(describeJob(job({ ...ended, state: 'finished' }))).toBe('finished');
+    expect(describeJob(job({ ...ended, state: 'failed', error: 'ERROR: video unavailable\nWARNING: more' })))
+      .toBe('failed: ERROR: video unavailable');
+  });
+});
 
 describe('formatDuration', () => {
   const cases: [number | null | undefined, string][] = [

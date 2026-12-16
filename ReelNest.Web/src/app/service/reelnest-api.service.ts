@@ -221,6 +221,24 @@ export interface DownloadedFileItem {
   folderKind: string;
 }
 
+/**
+ * A download job and its progress (FILE-12, R95, R96): size, speed and ETA as `yt-dlp` prints them;
+ * `file` is 1, or 2 for the audio of a merge, 0 before the first progress line.
+ */
+export interface DownloadJob {
+  id: string;
+  videoId: string;
+  videoFormatId: string | null;
+  audioFormatId: string | null;
+  state: 'queued' | 'running' | 'finished' | 'failed';
+  file: number;
+  percent: number | null;
+  size: string | null;
+  speed: string | null;
+  eta: string | null;
+  error: string | null;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -376,6 +394,11 @@ export class ReelNestApiService {
 
   fetchManifest(videoId: string): Observable<any> {
     return this.http.get(`${this.baseUrl}/Search/fetchmanifest/${encodeURIComponent(videoId)}`);
+  }
+
+  /** The download jobs now and every later change, then `done` once none is queued or running (R95, R96). */
+  getDownloadsStreamUrl(): string {
+    return `${this.baseUrl}/Downloads/stream`;
   }
 
   getStreamUrl(path: string): string {

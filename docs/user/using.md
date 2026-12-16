@@ -19,7 +19,7 @@ Results stay when you switch pages; a reload clears them. Stop ends a running se
 2. The Formats page lists the video's downloadable audio and video streams with quality, codec and size. Click a row to pick it, click again to clear it. Pick one video stream, one audio stream, or one of each (they are merged into one file). If the current profile has download defaults (see Profiles), some rows are already picked when the page opens; change them as you like.
 3. **Queue download** in the bottom bar. The download runs in the background on the server; you can leave the page.
 
-There is no progress display yet. A finished download appears under Downloaded files; a failed one shows only in the API log (`docker compose logs api`).
+Open **Downloaded files** to follow your downloads: a Downloads section lists each queued, running, finished or failed download, with the running one's percent, size, speed and time left (for a video + audio download, `file 1 of 2` is the video and `file 2 of 2` the audio). A failed download shows the first line of its error; hover it for the whole error. When a download finishes, the file list refreshes by itself. A download queued in another tab while the page is open shows after **Refresh**.
 
 Files land in the download folder as:
 

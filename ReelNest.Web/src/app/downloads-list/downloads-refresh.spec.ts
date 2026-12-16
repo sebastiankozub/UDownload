@@ -6,6 +6,8 @@ import { PortalModule } from '@angular/cdk/portal';
 import { MatDialog } from '@angular/material/dialog';
 import { of } from 'rxjs';
 import { DiskSpaceRefresh } from '../disk-space-refresh';
+import { EVENT_SOURCE } from '../search-stream';
+import { FakeStream } from '../testing/fake-stream';
 import { DownloadedFileItem } from '../service/reelnest-api.service';
 import { DownloadsListComponent } from './downloads-list.component';
 
@@ -19,6 +21,7 @@ describe('DownloadsListComponent and the disk space', () => {
       providers: [
         provideHttpClient(), provideHttpClientTesting(),
         { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of(true) }) } },
+        { provide: EVENT_SOURCE, useValue: (url: string) => new FakeStream(url) as unknown as EventSource },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();

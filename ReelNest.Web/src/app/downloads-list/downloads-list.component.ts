@@ -5,9 +5,9 @@ import { MatDialog } from '@angular/material/dialog';
 import { finalize } from 'rxjs';
 import { BottomBar } from '../bottom-bar';
 import { DiskSpaceRefresh } from '../disk-space-refresh';
-import { formatFileSize } from '../formatting';
+import { describeJob, formatFileSize } from '../formatting';
 import { ScreenSize } from '../screen-size';
-import { DownloadedFileItem, FolderSize, ReelNestApiService } from '../service/reelnest-api.service';
+import { DownloadedFileItem, DownloadJob, FolderSize, ReelNestApiService } from '../service/reelnest-api.service';
 import { ProfileList } from '../profiles/profile-list';
 import { groupByVideo, LibraryGroup } from './library-groups';
 import { ConfirmDeleteDialogComponent } from './confirm-delete-dialog.component';
@@ -35,6 +35,7 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
   /** A phone's bottom bar has no room for the full name next to the status and Refresh. */
   readonly cleanLabel = computed(() => this.screen.size() === 'phone' ? 'Clean folders' : 'Remove empty folders');
   readonly formatFileSize = formatFileSize;
+  readonly describeJob = describeJob;
   readonly fileType = fileType;
   readonly sizeBands: { value: SizeBand, label: string }[] = [
     { value: '', label: 'Any size' },
@@ -99,6 +100,7 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.bottomBar.show(this.bottomBarContent);
     this.loadFiles();
+    this.followJobs();
     this.api.getMe().subscribe({
       next: me => this.admin = me.admin,
       error: () => this.admin = false,
@@ -106,11 +108,32 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.session.stopJobs();
     this.bottomBar.clear(this.bottomBarContent);
   }
 
-  /** The Refresh button: the list and the disk space in the top bar. */
+  /** The Refresh button: the list, the disk space in the top bar, and the download jobs from a new stream (R97). */
   refresh(): void {
+    this.readLibrary();
+    this.followJobs();
+  }
+
+  /** The download jobs the page follows, in R97's order. */
+  get jobs(): DownloadJob[] {
+    return this.session.jobs.rows();
+  }
+
+  /** A job's formats, e.g. `160+140`. */
+  jobFormats(job: DownloadJob): string {
+    return [job.videoFormatId, job.audioFormatId].filter(id => id).join('+');
+  }
+
+  /** A finished download changed the files: read them, the folder sizes and the disk space again (R97). */
+  private followJobs(): void {
+    this.session.followJobs(() => this.readLibrary());
+  }
+
+  private readLibrary(): void {
     this.loadFiles();
     if (this.byVideo()) {
       this.loadFolderSizes();
@@ -289,7 +312,7 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
     }
     const count = this.files.length === 1 ? '1 file' : `${this.files.length} files`;
     const listed = this.view.hasFilters ? `${this.shown.length} of ${count}` : count;
-    return this.cleanResult ? `${listed} · ${this.cleanResult}` : listed;
+    return [listed, this.cleanResult, this.session.jobsStatus()].filter(part => part).join(' · ');
   }
 
   formatModifiedAt(value: string): string {

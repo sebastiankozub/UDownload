@@ -8,6 +8,7 @@ When a check passes, tick its box here (`- [x]`). When it fails, write what you 
 
 | Waiting from | Slice folder | Checks |
 |---|---|---|
+| FILE-13 `download-progress-page` | `.dev-flow/archive/2026-12-16-download-progress-page/` | 4 (section 4f) |
 | FILE-11 `download-log-lines` | `.dev-flow/archive/2026-12-16-download-log-lines/` | 2 (section 4d) |
 | FILE-9 `files-by-video` | `.dev-flow/archive/2026-12-16-files-by-video/` | 5 (section 4c) |
 | FILE-6 `download-timeout` | `.dev-flow/archive/2026-12-15-download-timeout/` | 2 (rows 8 and 9, section 3) |
@@ -252,6 +253,15 @@ From `download-progress` (run A going):
 - [ ] **P1.** Queue a merge download (video + audio), then `curl -kN -b <session cookie> https://localhost:7101/api/Downloads/stream`. Expected: the jobs first, then the running job's percent moves for file 1, again from 0 for file 2, then `finished`, then `event: done`.
 - [ ] **P2.** `GET https://localhost:7101/api/Downloads` afterwards lists the job `finished`; a download made to time out (`YtDlp:DownloadTimeoutSeconds` small) is listed `failed` with the timeout message.
 - [ ] **P3.** Compare the parser with a real log of a fragment download (HLS-only format or live replay) showing `~` sizes, `Unknown` speed or `(frag N/M)`. Expected: fields null or parsed, never a wrong percent (today such lines give no match, so the percent stays 0).
+
+## 4f. Download progress on "Downloaded files": development, `none` mode (run A)
+
+From `download-progress-page` (run A going, real downloads):
+
+- [ ] **J1.** Queue a merge download (video + audio) from Video search, open "Downloaded files". Expected: the job row shows `file 1 of 2 · N% of ... at ... · ... left` moving live, then `file 2 of 2`, then `finished`; the new file appears in the list without Refresh, the disk space in the top bar changes; the bottom bar shows `... · 1 downloading`, then only the file count.
+- [ ] **J2.** Queue two downloads. Expected: the second shows `waiting` under the running one.
+- [ ] **J3.** A failing download (e.g. `YtDlp:DownloadTimeoutSeconds` small). Expected: the row shows `failed: ...` with the full error in its tooltip; the file list is not read again.
+- [ ] **J4.** On a phone: the Downloads section fits (rows wrap, nothing cut).
 
 ## 5. Back to `none`: development (run A)
 
