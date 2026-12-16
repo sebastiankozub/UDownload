@@ -38,8 +38,7 @@ Ways 1-5 and 7 run the same script, so they do the same steps with the same mode
 | "Was the milestone prepared?" (`/night-prep`) | asked (in 7 nobody is there to answer; not tested) | not asked | 4 asks, but no one can answer headless | not asked |
 | Morning report | the skill writes it from the result and `night.log` | the raw workflow result only | the final answer | `.claude/night/report.md` |
 | Routine steps (start, next, gate, commit, finish) | a Haiku `night-runner` agent runs each `nightctl` command (a few cents each) | same as 1 | same as 1 | run by the script, no agent, no tokens |
-| SessionStart hook for the builder | no (workflow agents are subagents); the prompt carries the facts | no | no | yes |
-| Review hand-over | findings passed in the next prompt | same as 1 | same as 1 | through `.claude/night/review.md`, named in the retry's prompt (and by the SessionStart hook) |
+| Review hand-over | findings passed in the next prompt | same as 1 | same as 1 | through `.claude/night/review.md`, named in the retry's prompt |
 | Cost per step, cap | no; read the session's usage afterwards | no | no | `cost.csv`, `-MaxCost` (default $60), `--max-budget-usd` per step |
 | Other limits | max slices, tries | same as 1 | same as 1 | also `-Until 07:00`, `-MaxTurns`, `-ShortCache`, `-Push` |
 | Watch, stop, resume | `/workflows`; resume with `resumeFromRunId` | same as 1 | only the final answer; no resume | `night.log`, `agents.log`; Ctrl+C switches night mode off, and the unfinished work stays in the tree (commit or park it: a new run needs a clean tree) |
@@ -61,10 +60,12 @@ The hooks live in the frontmatter of the `night-*` agents (`.claude/agents/`), n
 
 So the guard follows the agent, whichever loop starts it. Ordinary sessions use no `night-*` agent and run no hook at all. Before the move, the hooks sat in `.claude/settings.json` and cost about 0.6 s of `pwsh` start-up per tool call in every session.
 
-| Agent | Guard (`night-guard.ps1`, PreToolUse) | Stop gate (`night-stop-gate.ps1`) | Session start (`night-session-start.ps1`) |
-|---|---|---|---|
-| `night-builder` | yes | yes | yes |
-| `night-planner`, `night-reviewer`, `night-runner` | yes | no | no |
+| Agent | Guard (`night-guard.ps1`, PreToolUse) | Stop gate (`night-stop-gate.ps1`) |
+|---|---|---|
+| `night-builder` | yes | yes |
+| `night-planner`, `night-reviewer`, `night-runner` | yes | no |
+
+No night agent has a SessionStart hook (see "Why the night agents have no SessionStart hook" below).
 
 No night agent has the Agent tool: a subagent it started would not carry the guard.
 
@@ -76,53 +77,49 @@ Every way of starting a run has a session. What differs is which agent is the se
 - **SessionStart** fires once, when a session starts (`source: startup`), or when it is resumed, cleared or compacted. It runs the hooks in `settings.json`, plus the frontmatter hooks of the session's **main** agent. The main agent is the default one, or the one named with `--agent`.
 - **A subagent** runs inside a session that already exists: started with the Agent tool, or by a workflow's `agent()`. It gets its own agent id and transcript (`<session id>/subagents/...`), but the session id stays the parent's. No session starts, so there is no SessionStart for it. Its frontmatter hooks run only while it works: PreToolUse as written, and `Stop` turned into SubagentStop.
 
-### The SessionStart event and `night-builder`'s hook
+### Why the night agents have no SessionStart hook
 
-Two different things are both called SessionStart. Keep them apart:
-- **The SessionStart event.** Claude Code raises it once when a session starts: every new window, every `claude -p`, every `--agent` run. It is never raised for a subagent.
-- **`night-builder`'s SessionStart hook** (`night-session-start.ps1`). This is a handler for that event, written in `night-builder`'s frontmatter.
+Until 2026-12-16 `night-builder` had a SessionStart hook (`night-session-start.ps1`). It told the agent where the run stood: the branch, the open slice, the review findings and the last runner steps. It was removed because it printed in only one way of starting a run. A frontmatter hook runs at the SessionStart event only for the session's main agent, and only `night.ps1` starts `night-builder` that way (`claude -p --agent night-builder`). In the workflow, `night-builder` is a subagent, and a subagent gets no event. Moving the hook to `settings.json` would not help: night mode comes on inside the run (`nightctl start`), after the session's own event has passed.
 
-The hook prints its context only when all three of these hold:
-1. **A session starts**, so the event is raised.
-2. **That session's main agent is `night-builder`.** Frontmatter hooks belong to their agent. The main agent is fixed when the session starts: it is the one named with `--agent`, or the default one.
-3. **Night mode is on** (`.claude/night/active`) at that moment. Otherwise the hook runs but prints nothing.
+When the agents of one run see different context depending on how it was started, a bad run can happen one way and not the other, and that is hard to debug. Everything the hook printed was already somewhere that works in every case:
+- the rules are in the agent's body, which is its system prompt both as a main agent and as a subagent;
+- `slice-implement` finds the open slice itself;
+- a retry's prompt names the review findings.
 
-Condition 2 decides every case. Only `claude -p --agent night-builder` makes `night-builder` the main agent of a new session, and only `night.ps1` starts it that way. Every other way starts a session whose main agent is the default one. The event fires there too, but `night-builder`'s hook is not attached to it. `night-builder` comes in later as a subagent, and a subagent gets no event at all. Condition 3 fails there as well: night mode is switched on by `nightctl start` inside the run, after the session's event has passed. So moving the hook to `settings.json` would not help either: it would run at the event, before night mode was on, and print nothing.
+The rule now: what an agent needs to know goes in its prompt or its agent body. Hooks only refuse or check. The guard and the stop gate are hooks of that kind, and they fire the same for a main agent and a subagent. `test-hooks.ps1` fails if a night agent gets a SessionStart hook again. The case-by-case explanation of the removed hook is in git history: `.dev-flow/night-run-session-start.md` at `a27e572`.
 
 ### Call by call
-
-Each call below is explained in plain words, with its own diagram, in `night-run-session-start.md`.
 
 "Place" is where you type the query.
 - **Terminal:** a PowerShell prompt, or a tab of the desktop app's Terminal panel. The two behave the same: no Claude variables are set.
 - **CLI:** the text box of `claude` running interactively in a terminal.
 - **Desktop:** the text box of a session in the desktop app's Code tab.
 
-"Event" says whether this call raises a SessionStart event of its own, and in which session. "Hook" says whether `night-builder`'s hook prints its context. "Tested" refers to the probe runs below; "same mechanism" names the tested call that works the same way.
+"Event" says whether this call raises a SessionStart event of its own, and in which session. "Night agents run as" says whether the night agents are that session's main agent or subagents inside it. "Tested" refers to the probe runs below; "same mechanism" names the tested call that works the same way.
 
-| # | Place | Query | What it starts | Event | Main agent of that session | Hook | Why | Tested |
-|---|---|---|---|---|---|---|---|---|
-| 1 | Terminal | `pwsh scripts/night/night.ps1 -Milestone M5` | `pwsh`, which runs `claude -p --agent night-<role>` once per step: a new process and a new session each time | yes, once per step | `night-builder` for slice-new, implement and close; `night-planner` or `night-reviewer` for the others | **yes**, in each `night-builder` step | all three hold: a new session, `night-builder` as its main agent, and night mode already on (`nightctl start` ran before the first step) | yes (the agent start, with `night.ps1`'s flags) |
-| 2 | Terminal | `claude -p "/night M5"` with `CLAUDE_CODE_WORKFLOWS=1` | one new headless session. In it: the skill, the Workflow tool, then the night agents as subagents | yes, once, at the start | default | **no** | condition 2 fails: the main agent is the default one. `night-builder` enters later as a workflow subagent, with no event. Condition 3 fails too: night mode comes on after the event | yes |
-| 3 | Terminal | `claude -p "/night-slices M5"` with `CLAUDE_CODE_WORKFLOWS=1` | as 2, without the skill | yes, once | default | **no** | as 2 | yes |
-| 4 | Terminal | `claude`, then `/night M5` typed; or `claude "/night M5"` | an interactive CLI session, then call 6 inside it | yes, when the session opens | default | **no** | as 6 | same mechanism as 6 |
-| 5 | Terminal | `/night M5` typed at the PowerShell prompt | nothing: PowerShell does not know the command | - | - | - | not a Claude call | - |
-| 6 | CLI | `/night M5` | nothing new: the skill and the Workflow tool run in the open session; the night agents are its subagents | **no** (it was raised when you opened the session) | default | **no** | condition 1 fails for this call: no session starts. The event raised when you opened the session also failed 2 (default agent) and 3 (night mode off) | same mechanism as 12 |
-| 7 | CLI | `/night-slices M5` | as 6, without the skill | no | default | **no** | as 6 | same mechanism as 12 |
-| 8 | CLI | a request in words, such as "run the night for M5" | the model calls the Skill tool with `night-slices`, or the Workflow tool (it cannot call `/night`). Then as 7 | no | default | **no** | as 6 | same mechanism as 13 |
-| 9 | CLI | `!claude -p "/night M5"` (bash mode), or the model running it with its shell tool | a child `claude` process with a session of its own, as 2 | yes, in the child's new session | default | **no** | as 2. The outer session plays no part; the child only inherits its environment | same mechanism as 14 |
-| 10 | CLI | `!pwsh scripts/night/night.ps1 -Milestone M5`, or the model running it | as 1, as a child process | yes, once per step | as 1 | **yes**, in each `night-builder` step | as 1 | same mechanism as 16 |
-| 11 | Desktop | `/night M5` | as 6 | no | default | **no** | as 6 | not tested; same workflow as 13 |
-| 12 | Desktop | `/night-slices M5` | as 7 | no | default | **no** | as 6 | yes |
-| 13 | Desktop | a request in words | as 8 | no | default | **no** | as 6 | yes (Workflow tool and Skill tool) |
-| 14 | Desktop | a request to run `claude -p "/night M5"`: the model uses its PowerShell or Bash tool | as 9 | yes, in the child's new session | default | **no** | as 2 | yes |
-| 15 | Desktop | the same with `claude -p "/night-slices M5"` | as 9 | yes, in the child's new session | default | **no** | as 2 | yes |
-| 16 | Desktop | a request to run `night.ps1`: the model uses its shell tool, in the background | as 1, as a child process | yes, once per step | as 1 | **yes**, in each `night-builder` step | as 1 | yes (the agent start) |
-| 17 | Desktop | a scheduled task (Scheduled, in the sidebar) whose prompt is `/night M5` | at the set time, the app opens a new session and sends the prompt; then as 11 | yes, when the task's session opens | default | **no** | as 2: a new session, but its main agent is the default one, and night mode comes on later | not tested |
+| # | Place | Query | What it starts | Event | Main agent of that session | Night agents run as | Tested |
+|---|---|---|---|---|---|---|---|
+| 1 | Terminal | `pwsh scripts/night/night.ps1 -Milestone M5` | `pwsh`, which runs `claude -p --agent night-<role>` once per step: a new process and a new session each time | yes, once per step | `night-builder` for slice-new, implement and close; `night-planner` or `night-reviewer` for the others | main agents, one per step | yes (the agent start, with `night.ps1`'s flags) |
+| 2 | Terminal | `claude -p "/night M5"` with `CLAUDE_CODE_WORKFLOWS=1` | one new headless session. In it: the skill, the Workflow tool, then the night agents | yes, once, at the start | default | subagents | yes |
+| 3 | Terminal | `claude -p "/night-slices M5"` with `CLAUDE_CODE_WORKFLOWS=1` | as 2, without the skill | yes, once | default | subagents | yes |
+| 4 | Terminal | `claude`, then `/night M5` typed; or `claude "/night M5"` | an interactive CLI session, then call 6 inside it | yes, when the session opens | default | subagents | same mechanism as 6 |
+| 5 | Terminal | `/night M5` typed at the PowerShell prompt | nothing: PowerShell does not know the command | - | - | - | - |
+| 6 | CLI | `/night M5` | nothing new: the skill and the Workflow tool run in the open session | no (it was raised when you opened the session) | default | subagents | same mechanism as 12 |
+| 7 | CLI | `/night-slices M5` | as 6, without the skill | no | default | subagents | same mechanism as 12 |
+| 8 | CLI | a request in words, such as "run the night for M5" | the model calls the Skill tool with `night-slices`, or the Workflow tool (it cannot call `/night`). Then as 7 | no | default | subagents | same mechanism as 13 |
+| 9 | CLI | `!claude -p "/night M5"` (bash mode), or the model running it with its shell tool | a child `claude` process with a session of its own, as 2. The outer session only passes on its environment | yes, in the child's new session | default | subagents of the child's session | same mechanism as 14 |
+| 10 | CLI | `!pwsh scripts/night/night.ps1 -Milestone M5`, or the model running it | as 1, as a child process | yes, once per step | as 1 | main agents, one per step | same mechanism as 16 |
+| 11 | Desktop | `/night M5` | as 6 | no | default | subagents | not tested; same workflow as 13 |
+| 12 | Desktop | `/night-slices M5` | as 7 | no | default | subagents | yes |
+| 13 | Desktop | a request in words | as 8 | no | default | subagents | yes (Workflow tool and Skill tool) |
+| 14 | Desktop | a request to run `claude -p "/night M5"`: the model uses its PowerShell or Bash tool | as 9 | yes, in the child's new session | default | subagents of the child's session | yes |
+| 15 | Desktop | the same with `claude -p "/night-slices M5"` | as 9 | yes, in the child's new session | default | subagents of the child's session | yes |
+| 16 | Desktop | a request to run `night.ps1`: the model uses its shell tool, in the background | as 1, as a child process | yes, once per step | as 1 | main agents, one per step | yes (the agent start) |
+| 17 | Desktop | a scheduled task (Scheduled, in the sidebar) whose prompt is `/night M5` | at the set time, the app opens a new session and sends the prompt; then as 11 | yes, when the task's session opens | default | subagents | not tested |
 
 Call 10 and call 16 also depend on the outer session's shell tool. A night run takes hours, and a foreground command is stopped after at most 10 minutes, so start it in the background.
 
-The hook only adds context, and the workflow's prompts carry the same facts, so nothing is lost. The guard (PreToolUse) and the stop gate (Stop/SubagentStop) fire for a subagent too, and they are the checks that matter.
+In every row the guard (PreToolUse) and the stop gate (Stop, SubagentStop for a subagent) fire. Those are the checks that matter.
 
 ### The general shape
 
@@ -137,7 +134,7 @@ flowchart LR
     style H fill:#fff3cd,stroke:#b8860b
 ```
 
-Green: the SessionStart event, and whose hooks it runs. Yellow: a subagent, where only the per-tool and stop hooks fire. `night-builder`'s hook prints its context only in a green box that names it.
+Green: the SessionStart event, and whose hooks it runs. Yellow: a subagent, where only the per-tool and stop hooks fire.
 
 ### 6 `night.ps1`: a new session per step
 
@@ -147,14 +144,14 @@ flowchart TD
     N -->|"start, next, gate, commit, finish"| C["nightctl.ps1<br/>(no agent, no session)"]
     N -->|"one step"| P1["claude -p --agent night-builder"]
     P1 --> S1[("new session<br/>main agent: night-builder")]
-    S1 --> SS1{{"SessionStart event<br/>main agent night-builder:<br/>its hook night-session-start.ps1 RUNS"}}
+    S1 --> SS1{{"SessionStart event<br/>main agent night-builder:<br/>no SessionStart hook in its frontmatter"}}
     S1 --> W1["night-builder works<br/>PreToolUse: guard<br/>Stop: stop gate"]
     N -->|"next step"| P2["claude -p --agent night-reviewer"]
     P2 --> S2[("another new session<br/>main agent: night-reviewer<br/>(no SessionStart hook in its frontmatter)")]
     style SS1 fill:#d4edda,stroke:#2e7d32
 ```
 
-Each step is its own process and its own session, so each `night-builder` step gets SessionStart. Started from a Claude session's shell, the outer session only waits for `pwsh`; its hooks and agent play no part.
+Each step is its own process and its own session, so each step raises its own SessionStart event. Started from a Claude session's shell, the outer session only waits for `pwsh`; its hooks and agent play no part.
 
 ### 4, 5 `claude -p "/night M5"`, `claude -p "/night-slices M5"`: one session, agents inside it
 
@@ -162,7 +159,7 @@ Each step is its own process and its own session, so each `night-builder` step g
 flowchart TD
     T["terminal, scheduled task,<br/>or a Claude session's shell tool"] --> P["claude -p '/night M5'<br/>CLAUDE_CODE_WORKFLOWS=1"]
     P --> S[("new session<br/>main agent: default")]
-    S --> SS{{"SessionStart event fires<br/>main agent default: settings.json hooks only (none)<br/>night-builder's hook: NOT attached"}}
+    S --> SS{{"SessionStart event fires<br/>main agent default: settings.json hooks only (none)"}}
     S --> M["main loop"]
     M -->|"/night: the skill reads the arguments"| WF["Workflow tool: night.js"]
     M -->|"/night-slices: straight to"| WF
@@ -180,7 +177,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     O["you open a session:<br/>desktop app or claude in a terminal"] --> S[("session<br/>main agent: default")]
-    S --> SS{{"SessionStart event fired when it opened,<br/>maybe hours earlier: settings.json hooks only<br/>night-builder's hook: NOT attached"}}
+    S --> SS{{"SessionStart event fired when it opened,<br/>maybe hours earlier: settings.json hooks only"}}
     S --> M["main loop"]
     U1["you type /night M5"] --> M
     U2["you type /night-slices M5"] --> M
@@ -199,7 +196,7 @@ The run is part of the session you are in. `/workflows` shows it, and a resume w
 ```mermaid
 flowchart TD
     A["desktop app, at the set time"] --> S[("new session<br/>main agent: default")]
-    S --> SS{{"SessionStart event<br/>settings.json hooks only<br/>night-builder's hook: NOT attached"}}
+    S --> SS{{"SessionStart event<br/>settings.json hooks only"}}
     S --> M["prompt: /night M5"]
     M --> WF["skill, then Workflow tool: night.js"]
     WF --> B["night agents: subagents<br/>guard + stop gate, no SessionStart"]
@@ -254,7 +251,7 @@ The test agent `night-hook-probe` has a hook for each event. Each hook appends t
 
 The terminal and session-shell rows were run on 2026-12-15 with Claude Code 2.1.341, through `scripts/night/test-hooks.ps1 -Live`. From the terminal the four live runs took 1 min 40 s. Each `claude -p` made a new transcript under `~/.claude/projects/E--repos-udownload/`. A subagent's transcript went under that session's `subagents/`, a workflow agent's under `subagents/workflows/wf_.../`. Where a run was started from made no difference to the hooks.
 
-The probe's SessionStart hook column is condition 2 above: the hook ran only where the probe was the main agent. The SessionStart event itself was raised in every `claude -p` row; each got a new session id and transcript. A subagent (also a workflow agent) gets no SessionStart event. The workflow puts the same facts in each agent's prompt: the slice, the findings to fix, and the gate command. In `night.ps1` the hook only adds context too: a retry's implement prompt names `.claude/night/review.md` itself, so the findings reach the builder even if SessionStart stops firing. Nothing depends on the hook; it is not a safety check (the guard and the stop gate are).
+The probe's SessionStart hook ran only where the probe was the main agent. The SessionStart event itself was raised in every `claude -p` row; each got a new session id and transcript. A subagent (also a workflow agent) gets no SessionStart event. That is why no night agent has a SessionStart hook: the workflow and `night.ps1` put what an agent needs in its prompt (the slice, the findings to fix, the gate command), and the probe keeps its SessionStart hook only to show where the event reaches an agent.
 
 ### Other checks
 

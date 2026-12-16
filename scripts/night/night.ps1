@@ -185,8 +185,8 @@ risk is "low" only for a slice that changes docs, settings files or names; other
         $ownerNotes = ''
         for ($try = 1; $try -le $MaxTries; $try++) {
             $buildModel = if ($pick.risk -eq 'low' -and $try -eq 1) { 'sonnet' } else { 'opus' }
-            # A retry names review.md in the prompt itself, so the hand-over does not rest on the SessionStart
-            # hook alone. Text after a slash command would become its arguments, so a retry names the skill.
+            # A retry names review.md in the prompt: what an agent needs goes in its prompt, not in a hook.
+            # Text after a slash command would become its arguments, so a retry names the skill.
             $implement = if (Test-Path $review) {
                 "Read .claude/skills/slice-implement/SKILL.md and follow it with argument `"all`" for the open slice $id, including its `"Night run`" section.`nFirst fix every finding in .claude/night/review.md, from the last gate or review."
             } else { '/slice-implement all' }
