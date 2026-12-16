@@ -1,6 +1,6 @@
 # Night run: every way to start it, tested
 
-The night run (`.dev-flow/README.md`, "Night run") can be started in several ways. This page records the tests showing they all run the same hooks, so the run is guarded the same way whichever entry point is used.
+The night run (`.dev-flow/README.md`, "Night run") can be started in several ways. This page records the tests showing they all run the same hooks, so the run is guarded the same way whichever entry point is used. The short version, one command per way: [`night-run-entry-short.md`](night-run-entry-short.md).
 
 Tested on 2026-12-15 with Claude Code 2.1.341, branch `devflow/night-milestone` (commits `68abed1`, `b4f8782`, `25fce5b`). Rerun the tests after a Claude Code update (see the end of this page) and update this page if anything changes.
 
