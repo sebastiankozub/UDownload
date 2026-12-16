@@ -2,21 +2,27 @@ using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
+using ReelNest.Api.Accounts.Contracts;
 using ReelNest.Api.Acquisition.Contracts;
 using ReelNest.Api.Host;
 
 namespace ReelNest.Api.Storage;
 
-/// <summary>The stored files: list, play, delete, empty folders, disk space. Keeps the <c>api/StreamStorage</c> routes it shared with Import.</summary>
+/// <summary>
+/// The stored files: list, play, delete, empty folders, disk space. Keeps the <c>api/StreamStorage</c> routes it shared with Import.
+/// Every signed-in user lists and plays; only an admin deletes files and removes empty folders, in every mode (R91).
+/// </summary>
 [Route("api/StreamStorage")]
 [ApiController]
 public class StorageController : ControllerBase
 {
     private readonly string _mediaRoot;
+    private readonly ICurrentUser _currentUser;
 
-    public StorageController(IOptions<StorageOptions> storageOptions)
+    public StorageController(IOptions<StorageOptions> storageOptions, ICurrentUser currentUser)
     {
         _mediaRoot = storageOptions.Value.DownloadsRoot;
+        _currentUser = currentUser;
     }
 
     [HttpGet("files")]
@@ -69,6 +75,9 @@ public class StorageController : ControllerBase
     [HttpDelete("files")]
     public IActionResult DeleteFile([FromQuery] string path)
     {
+        if (!_currentUser.IsAdmin)
+            return AdminsOnly("Only admins can delete files.");
+
         var fullPath = LibraryPath.Resolve(_mediaRoot, path ?? string.Empty);
         if (fullPath is null)
             return BadRequest("Invalid path");
@@ -79,11 +88,17 @@ public class StorageController : ControllerBase
     [HttpDelete("empty-folders")]
     public ActionResult<EmptyFoldersRemoved> DeleteEmptyFolders()
     {
+        if (!_currentUser.IsAdmin)
+            return AdminsOnly("Only admins can remove empty folders.");
+
         var baseDir = Path.GetFullPath(_mediaRoot);
         var removed = Directory.Exists(baseDir) ? EmptyFolders.Remove(baseDir) : 0;
 
         return Ok(new EmptyFoldersRemoved(removed));
     }
+
+    private ObjectResult AdminsOnly(string detail) =>
+        Problem(detail: detail, statusCode: StatusCodes.Status403Forbidden);
 
     [HttpGet("stream")]
     public async Task<IActionResult> Stream([FromQuery] string path)

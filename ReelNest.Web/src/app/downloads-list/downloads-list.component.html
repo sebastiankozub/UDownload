@@ -78,7 +78,7 @@
         mat-stroked-button
         [routerLink]="['/video-display']"
         [queryParams]="{ path: file.path }">Play</a>
-      <button mat-button type="button" class="delete" (click)="confirmDelete(file)" [disabled]="deleting.has(file.path)">Delete</button>
+      <button *ngIf="admin" mat-button type="button" class="delete" (click)="confirmDelete(file)" [disabled]="deleting.has(file.path)">Delete</button>
     </td>
   </ng-container>
 
@@ -88,6 +88,6 @@
 
 <ng-template cdkPortal>
   <span class="status">{{ statusMessage() }}</span>
-  <button mat-stroked-button type="button" class="clean" (click)="confirmRemoveEmptyFolders()" [disabled]="cleaning">{{ cleanLabel() }}</button>
+  <button *ngIf="admin" mat-stroked-button type="button" class="clean" (click)="confirmRemoveEmptyFolders()" [disabled]="cleaning">{{ cleanLabel() }}</button>
   <button mat-stroked-button type="button" (click)="refresh()" [disabled]="loading">Refresh</button>
 </ng-template>

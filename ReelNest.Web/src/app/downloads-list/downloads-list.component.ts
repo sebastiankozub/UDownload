@@ -58,6 +58,8 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
   cleanResult: string | null = null;
   /** Why the last removal of empty folders failed; the list stays visible. */
   cleanError: string | null = null;
+  /** Only an admin sees Delete and Remove empty folders: false until `Account/me` says admin, and when it fails (R91). */
+  admin = false;
 
   constructor(
     private api: ReelNestApiService,
@@ -73,6 +75,10 @@ export class DownloadsListComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.bottomBar.show(this.bottomBarContent);
     this.loadFiles();
+    this.api.getMe().subscribe({
+      next: me => this.admin = me.admin,
+      error: () => this.admin = false,
+    });
   }
 
   ngOnDestroy(): void {

@@ -31,10 +31,10 @@ Files land in the download folder as:
 
 ## Play and manage files
 
-- **Downloaded files** lists every file in the download folder, newest first. Sort by clicking a header; filter by type, size and download dates. **Play** opens the player, **Delete** removes one file after asking. **Remove empty folders** (bottom bar) cleans up folders left empty by deletes.
+- **Downloaded files** lists every file in the download folder, newest first. Sort by clicking a header; filter by type, size and download dates. **Play** opens the player, **Delete** removes one file after asking. **Remove empty folders** (bottom bar) cleans up folders left empty by deletes. Only an admin sees Delete and Remove empty folders; every user lists and plays.
 - **Player** plays video or audio from the server in the browser, with seeking.
 
-Anyone who can use the app can delete files.
+Only an admin can delete files or remove empty folders.
 
 ## Profiles
 

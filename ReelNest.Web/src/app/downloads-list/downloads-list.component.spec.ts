@@ -1,37 +1,57 @@
+import { Component } from '@angular/core';
+import { PortalModule } from '@angular/cdk/portal';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
 import { AppModule } from '../app.module';
+import { BottomBar } from '../bottom-bar';
 import { formatFileSize } from '../formatting';
-import { DownloadedFileItem } from '../service/reelnest-api.service';
+import { DownloadedFileItem, Me } from '../service/reelnest-api.service';
 import { DownloadsListComponent } from './downloads-list.component';
 import { fakeScreenSize } from '../testing/fake-screen-size';
+
+/** The bottom bar, as `AppComponent` shows it. */
+@Component({
+  template: `<footer><ng-template [cdkPortalOutlet]="bottomBar.content()" /></footer>`,
+  standalone: false
+})
+class BottomBarHostComponent {
+  constructor(readonly bottomBar: BottomBar) {}
+}
 
 const file = (name: string, isPlayable: boolean): DownloadedFileItem => ({
   name, path: `V [id]/${name}`, sizeBytes: 2048, modifiedAtUtc: '2026-12-01T10:00:00Z', contentType: 'video/mp4', isPlayable, folderKind: '',
 });
+const me = (admin: boolean): Me => ({ id: 'o', name: 'Owner', admin, mode: 'local' });
 
 describe('DownloadsListComponent', () => {
   let fixture: ComponentFixture<DownloadsListComponent>;
+  let bar: ComponentFixture<BottomBarHostComponent>;
   let http: HttpTestingController;
   let screen: ReturnType<typeof fakeScreenSize>;
+
+  const expectMe = () => http.expectOne(request => request.url.endsWith('/Account/me'));
 
   beforeEach(async () => {
     screen = fakeScreenSize('desktop');
     await TestBed.configureTestingModule({
-      imports: [AppModule],
+      imports: [AppModule, PortalModule],
+      declarations: [BottomBarHostComponent],
       providers: [provideNoopAnimations(), provideHttpClientTesting(), screen.provider],
     }).compileComponents();
 
     http = TestBed.inject(HttpTestingController);
     http.expectOne('config.json').flush({});
+    bar = TestBed.createComponent(BottomBarHostComponent);
     fixture = TestBed.createComponent(DownloadsListComponent);
     fixture.detectChanges();
     http.expectOne(request => request.url.endsWith('/StreamStorage/files'))
       .flush([file('a #1.mp4', true), file('b.part', false)]);
+    expectMe().flush(me(true));
     fixture.detectChanges();
+    bar.detectChanges();
   });
 
   const rows = () => Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('tr[mat-row]'));
@@ -59,6 +79,56 @@ describe('DownloadsListComponent', () => {
 
   it('offers Delete on every row, next to Play when there is one', () => {
     expect(rows().map(actions)).toEqual([['Play', 'Delete'], ['Delete']]);
+  });
+
+  describe('who may delete (R91)', () => {
+    const barButtons = () => Array.from<HTMLElement>((bar.nativeElement as HTMLElement).querySelectorAll('button'))
+      .map(element => element.textContent!.trim());
+
+    /** Opens the page again; `Account/me` answers `answer`, fails on 'fail', or stays unanswered on null. */
+    const reopen = (answer: Me | 'fail' | null) => {
+      fixture.destroy();
+      fixture = TestBed.createComponent(DownloadsListComponent);
+      fixture.detectChanges();
+      http.expectOne(request => request.url.endsWith('/StreamStorage/files'))
+        .flush([file('a #1.mp4', true), file('b.part', false)]);
+      if (answer === 'fail') {
+        expectMe().flush(null, { status: 500, statusText: 'Error' });
+      } else if (answer) {
+        expectMe().flush(answer);
+      }
+      fixture.detectChanges();
+      bar.detectChanges();
+    };
+
+    it('shows Delete and Remove empty folders to an admin', () => {
+      reopen(me(true));
+
+      expect(rows().map(actions)).toEqual([['Play', 'Delete'], ['Delete']]);
+      expect(barButtons()).toEqual(['Remove empty folders', 'Refresh']);
+    });
+
+    it('hides Delete and Remove empty folders from a user', () => {
+      reopen(me(false));
+
+      expect(rows().map(actions)).toEqual([['Play'], []]);
+      expect(barButtons()).toEqual(['Refresh']);
+    });
+
+    it('hides both until me says admin', () => {
+      reopen(null);
+
+      expect(rows().map(actions)).toEqual([['Play'], []]);
+      expect(barButtons()).toEqual(['Refresh']);
+      expect(fixture.componentInstance.statusMessage()).toBe('2 files');
+
+      expectMe().flush(null, { status: 500, statusText: 'Error' });
+      fixture.detectChanges();
+      bar.detectChanges();
+
+      expect(rows().map(actions)).toEqual([['Play'], []]);
+      expect(barButtons()).toEqual(['Refresh']);
+    });
   });
 
   const settle = async () => {
@@ -287,6 +357,7 @@ describe('DownloadsListComponent', () => {
       fixture = TestBed.createComponent(DownloadsListComponent);
       fixture.detectChanges();
       http.expectOne(request => request.url.endsWith('/StreamStorage/files')).flush(twelve);
+      expectMe().flush(me(true));
       await settle();
 
       expect(names()).toEqual(['m4', 'm3', 'm2', 'm1', 'm5']);

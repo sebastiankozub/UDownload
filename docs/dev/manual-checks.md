@@ -13,6 +13,7 @@ When a check passes, tick its box here (`- [x]`). When it fails, write what you 
 | USER-10 `search-defaults` | `.dev-flow/archive/2026-12-14-search-defaults/` | 5 |
 | AUTH-10 `local-sign-up` | `.dev-flow/archive/2026-12-14-local-sign-up/` | 1 (S6, its HTTPS sign-in only) |
 | FILE-4 `files-sort-filter` | `.dev-flow/archive/2026-12-09-files-sort-filter/` | 6 |
+| FILE-10 `admin-only-files` | `.dev-flow/archive/2026-12-16-admin-only-files/` | 3 (section 4b, `local` mode) |
 | FILE-5 `clean-empty-folders` | `.dev-flow/archive/2026-12-09-clean-empty-folders/` | 4 |
 | FILE-3 `download-dir` | `.dev-flow/archive/2026-12-09-download-dir/` | 4 (examples 8 and 9 among them) |
 | AUTH-2 `local-sign-in` | `.dev-flow/archive/2026-12-09-local-sign-in/` | 2 (also covered by tests) |
@@ -212,6 +213,14 @@ From `local-sign-in`:
   Invoke-Api POST /Account/signin (Get-OwnerSignIn)                                                    # 204
   ```
   The old password gets 401, the new one 204. You may keep the new password.
+
+## 4b. Only an admin deletes files: development, `local` mode (run B)
+
+From `admin-only-files` (with run B going, as in section 4):
+
+- [ ] **F1.** Sign in as a member (`user`), open "Downloaded files": files list and play, no Delete and no Remove empty folders, also at phone width.
+- [ ] **F2.** Same browser, sign in as the owner: Delete and Remove empty folders are there and work as before (R30, R39).
+- [ ] **F3.** Start A (`none` mode): the page looks and works as before, both buttons there.
 
 ## 5. Back to `none`: development (run A)
 

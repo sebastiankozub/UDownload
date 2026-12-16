@@ -44,6 +44,7 @@ describe('DownloadsListComponent removing empty folders (R39)', () => {
     fixture = TestBed.createComponent(DownloadsListComponent);
     fixture.detectChanges();
     http.expectOne(request => request.url.endsWith('/StreamStorage/files')).flush([file('a.mp4'), file('b.m4a')]);
+    http.expectOne(request => request.url.endsWith('/Account/me')).flush({ id: 'o', name: 'Owner', admin: true, mode: 'local' });
     fixture.detectChanges();
     bar.detectChanges();
   });

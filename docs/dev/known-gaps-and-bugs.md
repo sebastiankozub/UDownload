@@ -4,7 +4,7 @@ What is missing today and defects found in code and not fixed yet. Remove an ent
 
 ## Known gaps
 
-- **Delete is open to everyone**: limit it to the admin (FILE-10 `admin-only-files`). Deleting whole folders or several files at once is not built either.
+- **Deleting folders or several files**: deleting whole folders or several files at once is not built.
 - **Locked or read-only file on delete**: `DELETE StreamStorage/files` answers `500` and the page only says "Could not delete". Answer with a reason instead.
 - **Failed download leaves its folder behind**: a timed-out or failed download leaves its folder (empty, or with a `merge` subfolder). Its status and progress on the page are FILE-12 `download-progress`.
 - **Sign-in timing tells which e-mails exist** (`local` mode): `LocalSignIn.Check` answers an unknown e-mail without checking a password hash, so it is measurably faster than a wrong password, although both get the same 401 (R53). Hash a dummy password for an unknown e-mail. Low risk while sign-up is off; with `LOCAL_SIGNUP` on, a sign-up's 409 tells the same more directly (accepted, slice `local-sign-up`).
