@@ -114,8 +114,7 @@ nav a.active {
     max-width: 6em;
   }
 
-  .sign-out,
-  .clear-queue {
+  .sign-out {
     min-width: 0;
     padding-inline: 8px;
   }

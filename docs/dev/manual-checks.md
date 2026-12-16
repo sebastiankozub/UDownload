@@ -270,7 +270,7 @@ From `clear-download-queue` (run A going, real downloads):
 - [ ] **Q1.** Queue three short downloads. Expected: Clear queue next to the disk space is enabled; click it, the dialog says "Drop 2 waiting downloads? The one downloading now finishes." (3 if none started yet). Drop: the running one finishes; "Downloaded files" (open in another tab) drops the waiting rows at once and its stream ends after the running one; the button turns disabled.
 - [ ] **Q2.** Cancel in the dialog leaves the queue as it was.
 - [ ] **Q3.** (run B) Signed in as a member (`user`): no Clear queue button.
-- [ ] **Q4.** On a phone width the button still fits in the top bar.
+- [ ] **Q4.** On a phone width Clear queue is the last item of the page menu (not in the top bar), and the top bar fits without scrolling sideways.
 
 ## 5. Back to `none`: development (run A)
 

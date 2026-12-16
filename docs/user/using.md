@@ -21,7 +21,7 @@ Results stay when you switch pages; a reload clears them. Stop ends a running se
 
 Open **Downloaded files** to follow your downloads: a Downloads section lists each queued, running, finished or failed download, with the running one's percent, size, speed and time left (for a video + audio download, `file 1 of 2` is the video and `file 2 of 2` the audio). A failed download shows the first line of its error; hover it for the whole error. When a download finishes, the file list refreshes by itself. A download queued in another tab while the page is open shows after **Refresh**.
 
-An admin can drop every waiting download at once with **Clear queue** in the top bar, next to the disk space. It asks first ("Drop 2 waiting downloads? The one downloading now finishes."); the download running now still finishes, and the dropped ones leave the Downloads section. The button is greyed out while nothing waits.
+An admin can drop every waiting download at once with **Clear queue** in the top bar, next to the disk space (on a phone, at the end of the page menu). It asks first ("Drop 2 waiting downloads? The one downloading now finishes."); the download running now still finishes, and the dropped ones leave the Downloads section. The button is greyed out while nothing waits.
 
 Files land in the download folder as:
 

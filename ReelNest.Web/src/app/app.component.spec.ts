@@ -701,6 +701,26 @@ describe('AppComponent', () => {
       expect(clears(app).length).toBe(0);
       expect(clearQueue(app)!.disabled).toBeTrue();
     });
+
+    it('clear queue on a phone: in the page menu instead of the top bar, asking first as on a wide screen', async () => {
+      screen.set('phone');
+      const app = await openAsAdmin([running, ...waiting(2)]);
+      const menuItem = () => document.querySelector<HTMLButtonElement>('.page-menu button.clear-queue');
+
+      expect(clearQueue(app)).withContext('no top-bar button on a phone').toBeNull();
+
+      app.shell.querySelector<HTMLButtonElement>('.top-bar .menu-button')!.click();
+      await settle(app);
+
+      expect(menuItem()?.textContent?.trim()).toBe('Clear queue');
+      expect(menuItem()!.disabled).toBeFalse();
+
+      menuItem()!.click();
+      answerDownloads(app, [running, ...waiting(2)]);
+      await settle(app);
+
+      expect(dialog()?.textContent).toContain('Drop 2 waiting downloads? The one downloading now finishes.');
+    });
   });
 
   describe('on a phone', () => {

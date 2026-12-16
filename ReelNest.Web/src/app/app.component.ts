@@ -122,6 +122,10 @@ export class AppComponent {
     ).subscribe(waiting => this.waitingDownloads.set(waiting));
   }
 
+  clearQueueTitle() {
+    return this.waitingDownloads() ? 'Drop the waiting downloads; the one downloading now finishes' : 'No download waits';
+  }
+
   /** Reads the waiting count afresh; drops the waiting downloads only after the admin confirms (R98). */
   clearQueue() {
     this.readWaiting().pipe(
