@@ -52,7 +52,8 @@ approval" step in `slice-new`, `slice-implement` and `slice-close`. Everything e
 - Never run `yt-dlp` on the host, and never start, stop or recreate containers (`docker compose up/down`,
   `docker stop/rm/run`): one backend at a time, and it may be the owner's.
 - If `docker ps` shows the `reelnest-api` container running, `slice-new` may check `yt-dlp` behaviour there
-  with `docker exec`, read-only commands only (no downloads, `--js-runtime node`, never kill a command:
+  with `docker exec`, read-only commands only (no downloads, except the one a roadmap row's "Decided before the
+  night run" note allows, as it says; `--js-runtime node`, never kill a command:
   lessons). Otherwise base the examples on saved fixtures in `ReelNest.Api.Tests/Fixtures/`; block only when
   an example depends on `yt-dlp` behaviour nobody has seen yet.
 - Never read or write `cookies/`, `download/` or `data/`.

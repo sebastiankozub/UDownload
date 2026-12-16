@@ -55,7 +55,8 @@ A user's own library and personal folders (M7) are not Storage: they go to Profi
 | Manifest | all details and formats of one video | |
 | Format | one downloadable audio or video stream | |
 | Selection | at most one video and one audio format of one video; on the format picker a format is picked by clicking its row, picking it again clears it | |
-| Download job | a queued selection with a state | |
+| Download job | a queued selection with a state (queued, running, finished, failed) and its progress; kept in memory by Acquisition, the same list for every user, the 50 most recent finished or failed until the API restarts (FILE-12) | the files it writes |
+| Library grouping | Downloaded files grouped by top-level folder (the video folder) with each folder's size; a setting of the profile, off by default (FILE-9) | the library view's sort and filters |
 | Library item | a downloaded media file in the download volume | the info files |
 | Video folder | `<downloads>/<video id>/`, holding `audio`, `video`, `merge` and the info files | the older `Title-[id]` folders |
 | Info files | `description.md` (title and description) and `manifest.json` (raw `yt-dlp` output) in the video folder | library items |
