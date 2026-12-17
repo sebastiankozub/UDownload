@@ -252,7 +252,8 @@ From `download-progress` (run A going):
 
 - [ ] **P1.** Queue a merge download (video + audio), then `curl -kN -b <session cookie> https://localhost:7101/api/Downloads/stream`. Expected: the jobs first, then the running job's percent moves for file 1, again from 0 for file 2, then `finished`, then `event: done`.
 - [ ] **P2.** `GET https://localhost:7101/api/Downloads` afterwards lists the job `finished`; a download made to time out (`YtDlp:DownloadTimeoutSeconds` small) is listed `failed` with the timeout message.
-- [ ] **P3.** Compare the parser with a real log of a fragment download (HLS-only format or live replay) showing `~` sizes, `Unknown` speed or `(frag N/M)`. Expected: fields null or parsed, never a wrong percent (today such lines give no match, so the percent stays 0).
+- [x] **P3.** Compare the parser with a real log of a fragment download (HLS-only format or live replay) showing `~` sizes, `Unknown` speed or `(frag N/M)`. Expected: fields null or parsed, never a wrong percent (today such lines give no match, so the percent stays 0).
+  Done 2026-12-17 with `--extractor-args youtube:formats=dashy` (DASH fragments; the test video has no HLS formats): no fragment line parses, the closing 100 % lines do. Now automated: `Fixtures/download-output-fragments.txt` in `DownloadProgressTests` and `DownloadLogLinesTests`.
 
 ## 4f. Download progress on "Downloaded files": development, `none` mode (run A)
 

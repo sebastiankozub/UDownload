@@ -1,0 +1,40 @@
+[youtube] Extracting URL: https://www.youtube.com/watch?v=jNQXAC9IVRw
+[youtube] jNQXAC9IVRw: Downloading webpage
+[youtube] jNQXAC9IVRw: Downloading tv downgraded client config
+[youtube] jNQXAC9IVRw: Downloading player 1ba5f3ca-tcl
+[youtube] jNQXAC9IVRw: Downloading tv downgraded player API JSON
+[youtube] [jsc:node] Solving JS challenges using node
+[info] jNQXAC9IVRw: Downloading 1 format(s): 160+140
+[dashsegments] Total fragments: 1
+[download] Destination: /tmp/p3/jNQXAC9IVRw.f160.mp4
+[download]   0.5% of ~ 190.70KiB at    1.67KiB/s ETA Unknown (frag 0/1)
+[download]   1.6% of ~ 191.70KiB at    5.07KiB/s ETA Unknown (frag 0/1)
+[download]   3.6% of ~ 193.70KiB at    9.89KiB/s ETA Unknown (frag 0/1)
+[download]   7.6% of ~ 197.70KiB at   15.40KiB/s ETA Unknown (frag 0/1)
+[download]  15.1% of ~ 205.70KiB at   20.77KiB/s ETA Unknown (frag 0/1)
+[download]  28.4% of ~ 221.70KiB at   25.46KiB/s ETA 00:04 (frag 0/1)
+[download]  40.6% of ~ 253.70KiB at   29.14KiB/s ETA 00:04 (frag 0/1)
+[download]  48.7% of ~ 293.70KiB at   32.40KiB/s ETA 00:04 (frag 0/1)
+[download]  54.8% of ~ 333.70KiB at   34.68KiB/s ETA 00:04 (frag 0/1)
+[download]  51.0% of ~ 373.70KiB at   36.27KiB/s ETA 00:04 (frag 0/1)
+[download]  50.0% of ~ 381.40KiB at   36.27KiB/s ETA 00:04 (frag 1/1)
+[download] 100% of  190.70KiB in 00:00:04 at 38.68KiB/s
+[dashsegments] Total fragments: 1
+[download] Destination: /tmp/p3/jNQXAC9IVRw.f140.m4a
+[download]   0.3% of ~ 302.04KiB at    3.74KiB/s ETA Unknown (frag 0/1)
+[download]   1.0% of ~ 303.04KiB at    3.74KiB/s ETA Unknown (frag 0/1)
+[download]   2.3% of ~ 305.04KiB at   12.28KiB/s ETA Unknown (frag 0/1)
+[download]   4.9% of ~ 309.04KiB at   19.38KiB/s ETA Unknown (frag 0/1)
+[download]   9.8% of ~ 317.04KiB at   24.94KiB/s ETA Unknown (frag 0/1)
+[download]  18.9% of ~ 333.04KiB at   29.15KiB/s ETA 00:06 (frag 0/1)
+[download]  28.2% of ~ 365.04KiB at   32.21KiB/s ETA 00:06 (frag 0/1)
+[download]  35.3% of ~ 405.05KiB at   34.55KiB/s ETA 00:06 (frag 0/1)
+[download]  41.1% of ~ 445.06KiB at   36.18KiB/s ETA 00:06 (frag 0/1)
+[download]  46.0% of ~ 485.05KiB at   37.33KiB/s ETA 00:06 (frag 0/1)
+[download]  50.1% of ~ 525.06KiB at   38.13KiB/s ETA 00:06 (frag 0/1)
+[download]  53.5% of ~ 565.05KiB at   38.69KiB/s ETA 00:06 (frag 0/1)
+[download]  50.0% of ~ 604.08KiB at   38.69KiB/s ETA 00:06 (frag 1/1)
+[download] 100% of  302.04KiB in 00:00:07 at 39.76KiB/s
+[Merger] Merging formats into "/tmp/p3/jNQXAC9IVRw.mp4"
+Deleting original file /tmp/p3/jNQXAC9IVRw.f140.m4a (pass -k to keep)
+Deleting original file /tmp/p3/jNQXAC9IVRw.f160.mp4 (pass -k to keep)

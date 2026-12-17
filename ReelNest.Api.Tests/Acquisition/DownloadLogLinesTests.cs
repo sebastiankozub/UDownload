@@ -74,6 +74,22 @@ public class DownloadLogLinesTests
     }
 
     [Fact]
+    public void Thins_a_fragment_download_and_skips_a_percent_that_goes_back()
+    {
+        var fragments = Fixture.ReadLines("download-output-fragments.txt");
+        Assert.Equal(40, fragments.Length);
+
+        var logged = LoggedOutput(new DownloadLogLines(), fragments);
+
+        // Logged: 15.1, 28.4, 40.6, 54.8 % of the first file (not 51.0 and 50.0 after 54.8),
+        // 18.9, 28.2, 35.3, 41.1, 50.1 % of the second; both closing lines; every other line.
+        int[] skipped = [9, 10, 11, 12, 16, 18, 19, 23, 24, 25, 26, 27, 32, 34, 35];
+        var expected = fragments.Where((_, index) => !skipped.Contains(index)).ToList();
+        Assert.Equal(25, logged.Count);
+        Assert.Equal(expected, logged);
+    }
+
+    [Fact]
     public void Logs_one_line_per_ten_percent_with_small_steps()
     {
         var lines = new[] { "9.9", "10.0", "10.1", "19.9", "20.0" }.Select(Progress).ToList();
